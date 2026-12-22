@@ -47,3 +47,11 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocal
 
 /** Order numbers read as PF-1042. */
 export const orderRef = (n: number) => `PF-${n}`
+
+/** The instant today started in the business time zone, as an ISO string for queries. */
+export function startOfToday(now = new Date()) {
+  const local = new Date(now.toLocaleString("en-US", { timeZone: TIME_ZONE }))
+  const offsetMs = now.getTime() - local.getTime()
+  local.setHours(0, 0, 0, 0)
+  return new Date(local.getTime() + offsetMs).toISOString()
+}

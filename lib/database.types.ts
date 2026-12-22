@@ -270,7 +270,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            "public_carriers": {
+            "dealer_balances": {
+                  Row: {
+                    "balance_cents": number | null,"dealer_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "wallet_ledger_dealer_id_fkey"
+      columns: ["dealer_id"]
+isOneToOne: false
+      referencedRelation: "dealers"
+      referencedColumns: ["profile_id"]
+    }
+                  ]
+                },"public_carriers": {
                   Row: {
                     "delivery_time": string,"display_price_cents": number,"id": string,"line_type": string,"logo_path": string | null,"name": string,"slug": string,"sort": number,"updated_at": string,"validity_days": number
                   }

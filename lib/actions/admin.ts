@@ -1,0 +1,236 @@
+"use server"
+
+import { revalidatePath, updateTag } from "next/cache"
+import { redirect } from "next/navigation"
+import { z } from "zod"
+
+import { requireAdmin } from "@/lib/auth"
+import { createAuthLink } from "@/lib/auth-links"
+import { CATALOG_TAG } from "@/lib/data/public"
+import { sendEmail } from "@/lib/email"
+import { fundsAddedEmail, inviteEmail } from "@/lib/emails"
+import { errorMessage } from "@/lib/errors"
+import { parseDollars } from "@/lib/format"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { createClient } from "@/lib/supabase/server"
+
+/**
+ * Owner actions. Each one checks requireAdmin() (signed in, owner, two-step passed) first.
+ * Money moves only through the database functions, which check is_admin() again.
+ * Creating sign-in accounts needs the service role; nothing else uses it here.
+ */
+
+export type ActionState = { error?: string; fieldErrors?: Record<string, string>; done?: string; values?: Record<string, string> }
+
+/** What was typed, so a form that failed can show it again (React resets forms after an action). */
+const typed = (form: FormData) => Object.fromEntries([...form.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")).map(([k, v]) => [k, String(v)]))
+
+const issues = (error: z.ZodError) => {
+  const out: Record<string, string> = {}
+  for (const i of error.issues) out[String(i.path[0])] ??= i.message
+  return out
+}
+const text = (max: number, required?: string) =>
+  required ? z.string().trim().min(1, required).max(max, `Keep this under ${max} characters.`) : z.string().trim().max(max, `Keep this under ${max} characters.`)
+const email = z.string().trim().toLowerCase().min(1, "Enter an email address.").email("Enter a valid email address.").max(254)
+const money = (label: string) =>
+  z.string().transform((v, ctx) => {
+    const cents = parseDollars(v)
+    if (cents === null) {
+      ctx.addIssue({ code: "custom", message: `Enter ${label} in dollars, for example 12.50.` })
+      return z.NEVER
+    }
+    return cents
+  })
+
+const dealerSchema = z.object({
+  full_name: text(120, "Enter the contact name."),
+  business_name: text(120, "Enter the business name."),
+  email,
+  phone: text(40),
+  note: text(1000),
+})
+
+// Accounts ----------------------------------------------------------------------------------
+
+/** Creates the sign-in user, profile and role row, then emails a set-password link. */
+async function createAccount(input: { full_name: string; email: string; role: "dealer" | "agent"; dealer?: { business_name: string; phone: string; note: string } }) {
+  const admin = createAdminClient()
+  const { data: existing } = await admin.from("profiles").select("id").eq("email", input.email).maybeSingle()
+  if (existing) return { error: "An account with this email already exists." }
+
+  let link: string, userId: string
+  try {
+    ;({ link, userId } = await createAuthLink("invite", input.email))
+  } catch (error) {
+    console.error("[admin] invite link", error)
+    return { error: "The account could not be created. Check the email address and try again." }
+  }
+
+  const { error: profileError } = await admin.from("profiles").insert({ id: userId, role: input.role, full_name: input.full_name, email: input.email })
+  const { error: dealerError } =
+    !profileError && input.dealer ? await admin.from("dealers").insert({ profile_id: userId, ...input.dealer }) : { error: null }
+  if (profileError || dealerError) {
+    console.error("[admin] create account", profileError ?? dealerError)
+    await admin.auth.admin.deleteUser(userId)
+    return { error: "The account could not be created. Try again." }
+  }
+
+  await sendEmail({ to: input.email, ...inviteEmail({ name: input.full_name.split(" ")[0]!, role: input.role, link }) })
+  return { userId }
+}
+
+export async function createDealer(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const parsed = dealerSchema.safeParse(Object.fromEntries(form))
+  if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
+  const { full_name, email: address, business_name, phone, note } = parsed.data
+  const result = await createAccount({ full_name, email: address, role: "dealer", dealer: { business_name, phone, note } })
+  if (result.error) return { error: result.error, values: typed(form) }
+  revalidatePath("/admin/dealers")
+  redirect(`/admin/dealers/${result.userId}?created=1`)
+}
+
+export async function approveRequest(id: string): Promise<ActionState> {
+  const session = await requireAdmin()
+  const supabase = await createClient()
+  const { data: request } = await supabase.from("access_requests").select("*").eq("id", id).eq("status", "pending").maybeSingle()
+  if (!request) return { error: "This request was already decided." }
+
+  const result = await createAccount({
+    full_name: request.name,
+    email: request.email,
+    role: "dealer",
+    dealer: { business_name: request.business_name, phone: request.phone, note: [request.carriers && `Carriers: ${request.carriers}`, request.message].filter(Boolean).join("\n") },
+  })
+  if (result.error) return { error: result.error }
+
+  await supabase
+    .from("access_requests")
+    .update({ status: "approved", decided_by: session.id, decided_at: new Date().toISOString(), dealer_id: result.userId })
+    .eq("id", id)
+  revalidatePath("/admin", "layout")
+  return { done: `${request.business_name} approved. A set-password email is on its way to ${request.email}.` }
+}
+
+export async function declineRequest(id: string): Promise<ActionState> {
+  const session = await requireAdmin()
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from("access_requests")
+    .update({ status: "declined", decided_by: session.id, decided_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("status", "pending")
+  if (error) return { error: errorMessage(error) }
+  revalidatePath("/admin", "layout")
+  return { done: "Request declined." }
+}
+
+/** A fresh set-password link: for an invite that expired or a dealer who forgot their password. */
+export async function sendSignInLink(profileId: string): Promise<ActionState> {
+  await requireAdmin()
+  const admin = createAdminClient()
+  const { data: profile } = await admin.from("profiles").select("email, full_name, role").eq("id", profileId).maybeSingle()
+  if (!profile || profile.role === "admin") return { error: "That account no longer exists." }
+  try {
+    const { link } = await createAuthLink("recovery", profile.email)
+    await sendEmail({ to: profile.email, ...inviteEmail({ name: profile.full_name.split(" ")[0]!, role: profile.role, link }) })
+  } catch (error) {
+    console.error("[admin] sign-in link", error)
+    return { error: "The link could not be sent. Try again." }
+  }
+  return { done: `Set-password link sent to ${profile.email}.` }
+}
+
+export async function setAccountActive(profileId: string, active: boolean): Promise<ActionState> {
+  const session = await requireAdmin()
+  if (profileId === session.id) return { error: "You can't switch off your own account." }
+  const supabase = await createClient()
+  const { error } = await supabase.from("profiles").update({ active }).eq("id", profileId).neq("role", "admin")
+  if (error) return { error: errorMessage(error) }
+  revalidatePath("/admin", "layout")
+  return { done: active ? "Account switched on." : "Account switched off. They can no longer sign in or order." }
+}
+
+// Dealers -----------------------------------------------------------------------------------
+
+export async function updateDealer(profileId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const parsed = dealerSchema.omit({ email: true }).safeParse(Object.fromEntries(form))
+  if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
+  const supabase = await createClient()
+  const { full_name, ...dealer } = parsed.data
+  const [a, b] = await Promise.all([
+    supabase.from("profiles").update({ full_name }).eq("id", profileId),
+    supabase.from("dealers").update(dealer).eq("profile_id", profileId),
+  ])
+  if (a.error || b.error) return { error: errorMessage(a.error ?? b.error), values: typed(form) }
+  revalidatePath(`/admin/dealers/${profileId}`)
+  return { done: "Details saved." }
+}
+
+const fundsSchema = z.object({ amount: money("an amount"), reference: text(120), note: text(500) })
+
+export async function addFunds(dealerId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const parsed = fundsSchema
+    .refine((v) => v.reference.length > 0, { message: "Enter the payment reference.", path: ["reference"] })
+    .safeParse(Object.fromEntries(form))
+  if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
+  const supabase = await createClient()
+  const { data: balance, error } = await supabase.rpc("add_funds", {
+    p_dealer_id: dealerId,
+    p_amount_cents: parsed.data.amount,
+    p_reference: parsed.data.reference,
+    p_note: parsed.data.note || undefined,
+  })
+  if (error) return { error: errorMessage(error), values: typed(form) }
+
+  const { data: profile } = await supabase.from("profiles").select("email").eq("id", dealerId).single()
+  if (profile) await sendEmail({ to: profile.email, ...fundsAddedEmail(parsed.data.amount, Number(balance), parsed.data.reference) })
+  revalidatePath(`/admin/dealers/${dealerId}`)
+  return { done: "Funds added and the dealer has been emailed." }
+}
+
+export async function removeFunds(dealerId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const parsed = fundsSchema
+    .refine((v) => v.note.length > 0, { message: "Write why the funds are removed.", path: ["note"] })
+    .safeParse(Object.fromEntries(form))
+  if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc("remove_funds", {
+    p_dealer_id: dealerId,
+    p_amount_cents: parsed.data.amount,
+    p_reason: parsed.data.note,
+    p_reference: parsed.data.reference || undefined,
+  })
+  if (error) return { error: errorMessage(error), values: typed(form) }
+  revalidatePath(`/admin/dealers/${dealerId}`)
+  return { done: "Funds removed." }
+}
+
+/** Sets a dealer's own price for one carrier, or clears it to fall back to the default. */
+export async function setDealerPrice(dealerId: string, carrierId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const raw = String(form.get("price") ?? "").trim()
+  const supabase = await createClient()
+  if (!raw) {
+    const { error } = await supabase.from("dealer_prices").delete().eq("dealer_id", dealerId).eq("carrier_id", carrierId)
+    if (error) return { error: errorMessage(error) }
+  } else {
+    const cents = parseDollars(raw)
+    if (cents === null) return { fieldErrors: { price: "Enter a price in dollars." }, values: { price: raw } }
+    const { error } = await supabase.from("dealer_prices").upsert({ dealer_id: dealerId, carrier_id: carrierId, price_cents: cents })
+    if (error) return { error: errorMessage(error) }
+  }
+  revalidatePath(`/admin/dealers/${dealerId}`)
+  return { done: raw ? "Price saved." : "Back to the default price." }
+}
+
+// Website catalogue -------------------------------------------------------------------------
+
+/** Refreshes the public website after a catalogue or contact change. */
+export async function refreshCatalog() {
+  updateTag(CATALOG_TAG)
+}

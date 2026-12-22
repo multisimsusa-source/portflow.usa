@@ -16,10 +16,11 @@ export type OrderRow = {
   total_cents: number
   status: Database["public"]["Enums"]["order_status"]
   created_at: string
+  dealer_name?: string
 }
 
 /** Orders as a table on wider screens and as stacked rows on phones. Each row opens the order. */
-export function OrderList({ orders, base = "/portal/orders" }: { orders: OrderRow[]; base?: string }) {
+export function OrderList({ orders, base = "/portal/orders", showDealer = false }: { orders: OrderRow[]; base?: string; showDealer?: boolean }) {
   return (
     <>
       <ul className="divide-y rounded-lg border bg-card md:hidden">
@@ -32,6 +33,7 @@ export function OrderList({ orders, base = "/portal/orders" }: { orders: OrderRo
               </div>
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span>
+                  {showDealer && <span className="font-medium">{o.dealer_name}: </span>}
                   {o.quantity} {o.carrier_name} <span className="text-muted-foreground">in</span> <span className="num">{o.area_code}</span>
                 </span>
                 <span className="num font-medium">{money(o.total_cents)}</span>
@@ -51,6 +53,7 @@ export function OrderList({ orders, base = "/portal/orders" }: { orders: OrderRo
             <TableRow>
               <TableHead className="pl-4">Order</TableHead>
               <TableHead>Placed</TableHead>
+              {showDealer && <TableHead>Dealer</TableHead>}
               <TableHead>Carrier</TableHead>
               <TableHead>Zip</TableHead>
               <TableHead>Area code</TableHead>
@@ -68,6 +71,7 @@ export function OrderList({ orders, base = "/portal/orders" }: { orders: OrderRo
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{date(o.created_at)}</TableCell>
+                {showDealer && <TableCell className="max-w-48 truncate font-medium">{o.dealer_name}</TableCell>}
                 <TableCell className="font-medium">{o.carrier_name}</TableCell>
                 <TableCell className="num">{o.zip}</TableCell>
                 <TableCell className="num">{o.area_code}</TableCell>
