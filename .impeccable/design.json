@@ -602,7 +602,7 @@
       },
       {
         "name": "The One Ink Rule",
-        "body": "One solid ink button per view. It is always \"Become a dealer\" (or the page's single main action) and it sits beside the outline WhatsApp button, never beside a second ink button.",
+        "body": "One solid ink button per view. It is always \"Become a dealer\" (or the page's single main action) and it sits beside the outline WhatsApp button, never beside a second ink button. The header repeats \"Become a dealer\" as an outline button, so the page's own ink button stays the only one in view.",
         "section": "colors"
       },
       {

@@ -8,6 +8,11 @@
         "value": "arial",
         "createdAt": "2026-12-22T17:04:49.970Z",
         "reason": "Claude: lib/emails.ts is HTML email; clients cannot load web fonts, so Arial is the email-safe stack"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "createdAt": "2026-12-22T18:58:35.264Z"
       }
     ]
   }
