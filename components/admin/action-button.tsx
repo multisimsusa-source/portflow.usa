@@ -28,12 +28,15 @@ export function ActionButton({
   confirm,
   variant = "outline",
   size,
+  label,
 }: {
   action: () => Promise<ActionState>
   children: React.ReactNode
   confirm?: Confirm
   variant?: React.ComponentProps<typeof Button>["variant"]
   size?: React.ComponentProps<typeof Button>["size"]
+  /** Accessible name, for icon-only buttons. */
+  label?: string
 }) {
   const router = useRouter()
   const [pending, start] = useTransition()
@@ -48,7 +51,8 @@ export function ActionButton({
       router.refresh()
     })
 
-  const label = (
+  const iconOnly = size?.startsWith("icon")
+  const content = iconOnly ? (pending ? <Spinner /> : children) : (
     <>
       {pending && <Spinner data-icon="inline-start" />}
       {children}
@@ -57,15 +61,15 @@ export function ActionButton({
 
   if (!confirm) {
     return (
-      <Button type="button" variant={variant} size={size} disabled={pending} onClick={run}>
-        {label}
+      <Button type="button" variant={variant} size={size} disabled={pending} onClick={run} aria-label={label}>
+        {content}
       </Button>
     )
   }
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button type="button" variant={variant} size={size} disabled={pending} />}>{children}</AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button type="button" variant={variant} size={size} disabled={pending} aria-label={label} />}>{children}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{confirm.title}</AlertDialogTitle>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeftIcon } from "lucide-react"
 
 import { FormAlert } from "@/components/patterns/form-alert"
+import { Stat } from "@/components/patterns/stat"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
 import { OrderLines, type Line } from "@/components/portal/order-lines"
 import { requireDealer } from "@/lib/auth"
@@ -69,16 +70,6 @@ export default async function OrderPage({ params, searchParams }: Props) {
       </dl>
 
       <OrderLines orderId={order.id} number={order.number} initial={(lines ?? []) as Line[]} />
-    </div>
-  )
-}
-
-function Stat({ label, value, sub, sans, tone }: { label: string; value: string; sub?: string; sans?: boolean; tone?: "live" }) {
-  return (
-    <div className="flex flex-col gap-1 bg-card px-4 py-3.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={`${sans ? "" : "num "}font-semibold ${tone === "live" ? "text-live-ink" : ""}`}>{value}</dd>
-      {sub && <dd className="text-xs text-muted-foreground">{sub}</dd>}
     </div>
   )
 }

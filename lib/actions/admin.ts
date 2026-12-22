@@ -6,9 +6,9 @@ import { z } from "zod"
 
 import { requireAdmin } from "@/lib/auth"
 import { createAuthLink } from "@/lib/auth-links"
-import { CATALOG_TAG } from "@/lib/data/public"
 import { sendEmail } from "@/lib/email"
 import { fundsAddedEmail, inviteEmail } from "@/lib/emails"
+import { CATALOG_TAG } from "@/lib/data/public"
 import { errorMessage } from "@/lib/errors"
 import { parseDollars } from "@/lib/format"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -228,9 +228,54 @@ export async function setDealerPrice(dealerId: string, carrierId: string, _: Act
   return { done: raw ? "Price saved." : "Back to the default price." }
 }
 
-// Website catalogue -------------------------------------------------------------------------
+// Agents ------------------------------------------------------------------------------------
 
-/** Refreshes the public website after a catalogue or contact change. */
-export async function refreshCatalog() {
+const agentSchema = z.object({ full_name: text(120, "Enter their name."), email })
+
+/** Agents fill orders from the queue. They get a set-password link by email, like dealers. */
+export async function inviteAgent(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const parsed = agentSchema.safeParse(Object.fromEntries(form))
+  if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
+  const result = await createAccount({ ...parsed.data, role: "agent" })
+  if (result.error) return { error: result.error, values: typed(form) }
+  revalidatePath("/admin/agents")
+  return { done: `Invite sent to ${parsed.data.email}. The link works for 1 hour; send a new one from the list if it runs out.` }
+}
+
+// Settings ----------------------------------------------------------------------------------
+
+const settingsSchema = z.object({
+  whatsapp_number: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s().-]/g, ""))
+    .refine((v) => v === "" || /^\+?\d{8,15}$/.test(v), "Enter the number with country code, for example +1 312 555 0182."),
+  contact_email: z.union([z.literal(""), z.string().trim().toLowerCase().email("Enter a valid email address.").max(254)]),
+  supplier_timeout_minutes: z.coerce.number().int("Enter whole minutes.").min(1, "At least 1 minute.").max(240, "At most 240 minutes."),
+  max_order_quantity: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (!v) return null
+      const n = Number(v)
+      if (!Number.isInteger(n) || n < 1 || n > 100000) {
+        ctx.addIssue({ code: "custom", message: "Enter a whole number, or leave empty for no limit." })
+        return z.NEVER
+      }
+      return n
+    }),
+})
+
+export async function saveSettings(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const parsed = settingsSchema.safeParse(Object.fromEntries(form))
+  if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
+  const supabase = await createClient()
+  const { error } = await supabase.from("settings").update(parsed.data).eq("id", true)
+  if (error) return { error: errorMessage(error), values: typed(form) }
   updateTag(CATALOG_TAG)
+  revalidatePath("/admin/settings")
+  revalidatePath("/portal", "layout")
+  return { done: "Settings saved. The website shows the new contact details now." }
 }

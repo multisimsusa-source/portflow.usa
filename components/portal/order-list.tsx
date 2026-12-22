@@ -3,6 +3,7 @@ import Link from "next/link"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { date, money, orderRef } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import type { Database } from "@/lib/database.types"
 
 export type OrderRow = {
@@ -55,7 +56,7 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
               <TableHead>Placed</TableHead>
               {showDealer && <TableHead>Dealer</TableHead>}
               <TableHead>Carrier</TableHead>
-              <TableHead>Zip</TableHead>
+              <TableHead className={showDealer ? "hidden xl:table-cell" : undefined}>Zip</TableHead>
               <TableHead>Area code</TableHead>
               <TableHead>Numbers</TableHead>
               <TableHead className="text-right">Total</TableHead>
@@ -73,7 +74,7 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
                 <TableCell className="text-muted-foreground">{date(o.created_at)}</TableCell>
                 {showDealer && <TableCell className="max-w-48 truncate font-medium">{o.dealer_name}</TableCell>}
                 <TableCell className="font-medium">{o.carrier_name}</TableCell>
-                <TableCell className="num">{o.zip}</TableCell>
+                <TableCell className={cn("num", showDealer && "hidden xl:table-cell")}>{o.zip}</TableCell>
                 <TableCell className="num">{o.area_code}</TableCell>
                 <TableCell>
                   <Progress order={o} />
