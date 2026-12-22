@@ -9,6 +9,7 @@ import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { buttonVariants } from "@/components/ui/button"
 import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
 import { faqs } from "@/lib/faq"
+import { site } from "@/lib/site"
 
 const reasons = [
   {
@@ -38,8 +39,18 @@ const steps = [
 export default async function HomePage() {
   const [carriers, contact] = await Promise.all([getPublicCarriers(), getContactDetails()])
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: site.name,
+    url: site.url,
+    description: site.description,
+    ...(contact.email && { email: contact.email }),
+  }
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <section className="border-b">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-16 md:px-8 md:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-20">
           <div className="flex flex-col justify-center gap-6 lg:col-span-6 lg:pr-6">
