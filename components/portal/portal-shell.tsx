@@ -3,6 +3,7 @@
 import { AppShell } from "@astryxdesign/core/AppShell"
 import { Link } from "@astryxdesign/core/Link"
 import { TopNav } from "@astryxdesign/core/TopNav"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { Wordmark } from "@/components/patterns/wordmark"
 import { PortalBarEnd, PortalNav } from "@/components/portal/portal-nav"
@@ -39,7 +40,7 @@ export function PortalShell({
         />
       }
     >
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-10">{children}</div>
+      <VStack className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-10">{children}</VStack>
     </AppShell>
   )
 }

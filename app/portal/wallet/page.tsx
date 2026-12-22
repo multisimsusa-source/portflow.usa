@@ -32,43 +32,41 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
     <VStack gap={8}>
       <PageHeader title="Wallet" />
       <Card>
-        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <VStack gap={5} className="md:flex-row md:items-end md:justify-between">
           <VStack gap={2}>
             <Text color="secondary">Balance</Text>
             <Text size="4xl" weight="semibold" className="num leading-none">
               {money(dealer.balanceCents)}
             </Text>
           </VStack>
-          <div className="flex max-w-md flex-col gap-3 md:items-end md:text-right">
+          <VStack gap={3} className="max-w-md md:items-end md:text-right">
             <Text type="supporting" as="p">
               To add funds, pay us directly, for example by bank transfer, and send us the reference. We add it here and email you.
             </Text>
             <WhatsAppButton number={contact.whatsapp} message="Hi, I've sent a payment for my Portflow wallet. Reference: " label="Send a payment reference" />
-          </div>
-        </div>
+          </VStack>
+        </VStack>
       </Card>
 
-      <section aria-labelledby="history">
-        <VStack gap={4}>
-          <Heading level={2} id="history">
-            History
-          </Heading>
-          {entries.length ? (
-            <>
-              <LedgerTable entries={entries} orderBase="/portal/orders" />
-              <Pager page={page} pageSize={PAGE_SIZE} total={total} href={(p) => (p > 1 ? `/portal/wallet?page=${p}` : "/portal/wallet")} />
-            </>
-          ) : (
-            <Card>
-              <EmptyState
-                title="No wallet activity yet"
-                headingLevel={3}
-                description="Top-ups, order payments and refunds appear here with the balance after each one."
-              />
-            </Card>
-          )}
-        </VStack>
-      </section>
+      <VStack as="section" aria-labelledby="history" gap={4}>
+        <Heading level={2} id="history">
+          History
+        </Heading>
+        {entries.length ? (
+          <>
+            <LedgerTable entries={entries} orderBase="/portal/orders" />
+            <Pager page={page} pageSize={PAGE_SIZE} total={total} href={(p) => (p > 1 ? `/portal/wallet?page=${p}` : "/portal/wallet")} />
+          </>
+        ) : (
+          <Card>
+            <EmptyState
+              title="No wallet activity yet"
+              headingLevel={3}
+              description="Top-ups, order payments and refunds appear here with the balance after each one."
+            />
+          </Card>
+        )}
+      </VStack>
     </VStack>
   )
 }

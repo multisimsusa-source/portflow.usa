@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Button } from "@astryxdesign/core/Button"
 import { TextInput } from "@astryxdesign/core/TextInput"
+import { Icon } from "@astryxdesign/core/Icon"
 import { SearchIcon } from "lucide-react"
 
 /** A GET search box for list pages: submits `q` (and any kept filters) to the same page. */
@@ -22,12 +23,27 @@ export function SearchForm({
   return (
     <form role="search" className="flex w-full max-w-md items-end gap-2">
       <span className="min-w-0 flex-1">
-        <TextInput label={label} isLabelHidden value={q} onChange={setQ} htmlName="q" type="search" placeholder={placeholder} autoComplete="off" />
+        <TextInput
+          label={label}
+          isLabelHidden
+          value={q}
+          onChange={setQ}
+          htmlName="q"
+          type="search"
+          placeholder={placeholder}
+          autoComplete="off"
+        />
       </span>
       {Object.entries(keep).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Button type="submit" variant="secondary" icon={<SearchIcon aria-hidden className="size-4" />} isIconOnly label="Search" />
+      <Button
+        type="submit"
+        variant="secondary"
+        icon={<Icon icon={SearchIcon} size="sm" />}
+        isIconOnly
+        label="Search"
+      />
     </form>
   )
 }

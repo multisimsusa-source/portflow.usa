@@ -191,10 +191,8 @@ export function ChoiceCards({
     <VStack gap={1.5}>
       {group}
       {error && (
-        <Text type="supporting" color="inherit" as="p">
-          <span role="alert" className="text-danger-ink">
-            {error}
-          </span>
+        <Text type="supporting" color="inherit" as="p" role="alert" className="text-danger-ink">
+          {error}
         </Text>
       )}
     </VStack>

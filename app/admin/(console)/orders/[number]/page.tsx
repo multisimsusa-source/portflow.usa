@@ -36,7 +36,9 @@ export default async function AdminOrderPage({ params }: Props) {
   if (!order) notFound()
   const { data: lines } = await supabase
     .from("order_lines")
-    .select("id, position, status, phone, account_number, pin, valid_until, refund_reason")
+    .select(
+      "id, position, status, phone, account_number, pin, valid_until, refund_reason"
+    )
     .eq("order_id", order.id)
     .order("position")
 
@@ -54,26 +56,77 @@ export default async function AdminOrderPage({ params }: Props) {
           <OrderStatusTag status={order.status} />
         </HStack>
         <Text type="supporting" as="p">
-          <Link href={`/admin/dealers/${order.dealer_id}`} color="primary" weight="medium" type="inherit">
+          <Link
+            href={`/admin/dealers/${order.dealer_id}`}
+            color="primary"
+            weight="medium"
+            type="inherit"
+          >
             {order.dealer_name}
           </Link>{" "}
-          ordered {plural(order.quantity, "number")} of {order.carrier_name} in area code <span className="num">{order.area_code}</span>,{" "}
-          {dateTime(order.created_at)}
+          ordered {plural(order.quantity, "number")} of {order.carrier_name} in
+          area code{" "}
+          <Text type="inherit" className="num">
+            {order.area_code}
+          </Text>
+          , {dateTime(order.created_at)}
         </Text>
       </VStack>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4">
-        <Stat label="Delivered" value={`${order.delivered_count} of ${order.quantity}`} />
-        <Stat label="Waiting" value={String(waiting)} tone={waiting > 0 ? "live" : undefined} />
-        <Stat label="Refunded" value={order.refunded_count ? `${order.refunded_count} (${money(refundedCents)})` : "0"} />
-        <Stat label="Total paid" value={money(order.total_cents)} sub={`${money(order.unit_price_cents)} each`} />
+        <Stat
+          label="Delivered"
+          value={`${order.delivered_count} of ${order.quantity}`}
+        />
+        <Stat
+          label="Waiting"
+          value={String(waiting)}
+          tone={waiting > 0 ? "live" : undefined}
+        />
+        <Stat
+          label="Refunded"
+          value={
+            order.refunded_count
+              ? `${order.refunded_count} (${money(refundedCents)})`
+              : "0"
+          }
+        />
+        <Stat
+          label="Total paid"
+          value={money(order.total_cents)}
+          sub={`${money(order.unit_price_cents)} each`}
+        />
         <Stat label="Zip code" value={order.zip} />
-        <Stat label="Supplied by" value={order.fulfilment === "automatic" ? (order.queued_at ? "Your team, after the supplier" : "Supplier") : "Your team"} sans />
-        <Stat label="Valid for" value={plural(order.validity_days, "day")} sans sub="from delivery" />
-        <Stat label="Finished" value={order.completed_at ? dateTime(order.completed_at) : "Not yet"} sans />
+        <Stat
+          label="Supplied by"
+          value={
+            order.fulfilment === "automatic"
+              ? order.queued_at
+                ? "Your team, after the supplier"
+                : "Supplier"
+              : "Your team"
+          }
+          sans
+        />
+        <Stat
+          label="Valid for"
+          value={plural(order.validity_days, "day")}
+          sans
+          sub="from delivery"
+        />
+        <Stat
+          label="Finished"
+          value={order.completed_at ? dateTime(order.completed_at) : "Not yet"}
+          sans
+        />
       </dl>
 
-      <RefundLines key={`${order.delivered_count}-${order.refunded_count}`} orderId={order.id} lines={(lines ?? []) as AdminLine[]} unitCents={order.unit_price_cents} />
+      <RefundLines
+        key={`${order.delivered_count}-${order.refunded_count}`}
+        orderId={order.id}
+        lines={(lines ?? []) as AdminLine[]}
+        unitCents={order.unit_price_cents}
+      />
     </VStack>
   )
 }

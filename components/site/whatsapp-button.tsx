@@ -1,6 +1,6 @@
 import { Button } from "@astryxdesign/core/Button"
-import { MessageCircleIcon } from "lucide-react"
 
+import { Glyph } from "@/components/patterns/glyph"
 import { whatsappLink } from "@/lib/site"
 
 type Variant = "primary" | "secondary" | "ghost"
@@ -29,7 +29,7 @@ export function WhatsAppButton({
   const href = whatsappLink(number, message)
   const v = variants[variant] ?? (variant as Variant)
   const s = sizes[size] ?? (size as Size)
-  const icon = <MessageCircleIcon aria-hidden className="size-4" />
+  const icon = <Glyph name="whatsapp" size="sm" />
   const button = href ? (
     <Button href={href} target="_blank" rel="noopener noreferrer" variant={v} size={s} icon={icon} label={label} />
   ) : (

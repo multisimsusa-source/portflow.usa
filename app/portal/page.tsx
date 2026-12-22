@@ -6,8 +6,8 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
-import { ArrowRightIcon, PlusIcon } from "lucide-react"
 
+import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
 import { OrderList } from "@/components/portal/order-list"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
@@ -34,11 +34,11 @@ export default async function PortalHome() {
       <PageHeader
         title={dealer.businessName}
         description={`Signed in as ${session.fullName}`}
-        actions={<Button label="New order" variant="primary" size="lg" href="/portal/new" icon={<PlusIcon aria-hidden />} />}
+        actions={<Button label="New order" variant="primary" size="lg" href="/portal/new" icon={<Glyph name="plus" />} />}
       />
 
       <dl className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2">
-        <div className="flex flex-col gap-2 bg-card p-5">
+        <VStack gap={2} padding={5} className="bg-card">
           <dt>
             <Text color="secondary">Balance</Text>
           </dt>
@@ -51,8 +51,8 @@ export default async function PortalHome() {
             <Link href="/portal/wallet">Wallet history</Link>
             <Text type="supporting">To add funds, pay us and send the reference.</Text>
           </dd>
-        </div>
-        <div className="flex flex-col gap-2 bg-card p-5">
+        </VStack>
+        <VStack gap={2} padding={5} className="bg-card">
           <dt>
             <Text color="secondary">Numbers on the way</Text>
           </dt>
@@ -66,48 +66,46 @@ export default async function PortalHome() {
               {onTheWay ? `Across ${plural(open?.length ?? 0, "open order")}. They appear in the order as they are filled.` : "Nothing waiting right now."}
             </Text>
           </dd>
-        </div>
+        </VStack>
       </dl>
 
-      <section aria-labelledby="latest">
-        <VStack gap={4}>
-          <HStack gap={4} justify="between" align="center">
-            <Heading level={2} id="latest">
-              Latest orders
-            </Heading>
-            {orders.length > 0 && (
-              <Link href="/portal/orders" weight="medium">
-                <HStack gap={1} align="center" as="span">
-                  All orders
-                  <ArrowRightIcon className="size-4" aria-hidden />
-                </HStack>
-              </Link>
-            )}
-          </HStack>
-          {orders.length ? (
-            <OrderList orders={orders} />
-          ) : (
-            <Card>
-              <EmptyState
-                title="No orders yet"
-                headingLevel={3}
-                description={
-                  dealer.balanceCents > 0
-                    ? "Pick a carrier, zip code, area code and quantity. Numbers appear in the order as they are filled."
-                    : "Add funds first: pay us, for example by bank transfer, and send us the reference. We add it to your wallet."
-                }
-                actions={
-                  dealer.balanceCents > 0 ? (
-                    <Button label="Place your first order" variant="primary" href="/portal/new" />
-                  ) : (
-                    <WhatsAppButton number={contact.whatsapp} message="Hi, I'd like to add funds to my Portflow wallet." />
-                  )
-                }
-              />
-            </Card>
+      <VStack as="section" aria-labelledby="latest" gap={4}>
+        <HStack gap={4} justify="between" align="center">
+          <Heading level={2} id="latest">
+            Latest orders
+          </Heading>
+          {orders.length > 0 && (
+            <Link href="/portal/orders" weight="medium">
+              <HStack gap={1} align="center" as="span">
+                All orders
+                <Glyph name="arrowRight" size="sm" />
+              </HStack>
+            </Link>
           )}
-        </VStack>
-      </section>
+        </HStack>
+        {orders.length ? (
+          <OrderList orders={orders} />
+        ) : (
+          <Card>
+            <EmptyState
+              title="No orders yet"
+              headingLevel={3}
+              description={
+                dealer.balanceCents > 0
+                  ? "Pick a carrier, zip code, area code and quantity. Numbers appear in the order as they are filled."
+                  : "Add funds first: pay us, for example by bank transfer, and send us the reference. We add it to your wallet."
+              }
+              actions={
+                dealer.balanceCents > 0 ? (
+                  <Button label="Place your first order" variant="primary" href="/portal/new" />
+                ) : (
+                  <WhatsAppButton number={contact.whatsapp} message="Hi, I'd like to add funds to my Portflow wallet." />
+                )
+              }
+            />
+          </Card>
+        )}
+      </VStack>
     </VStack>
   )
 }

@@ -18,7 +18,12 @@ export function LinkTabs({
   hasDivider?: boolean
 }) {
   return (
-    <TabList value={value} onChange={() => {}} hasDivider={hasDivider} aria-label={label}>
+    <TabList
+      value={value}
+      onChange={() => {}}
+      hasDivider={hasDivider}
+      aria-label={label}
+    >
       {tabs.map((t) => (
         <Tab key={t.value} value={t.value} label={t.label} href={t.href} />
       ))}

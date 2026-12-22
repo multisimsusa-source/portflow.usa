@@ -1,11 +1,12 @@
 import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { cn } from "@/lib/utils"
 
 /** One cell of a facts grid (`<dl>` with `gap-px bg-border`). Values are mono unless `sans`; `live` marks waiting work. */
 export function Stat({ label, value, sub, sans, tone }: { label: string; value: string; sub?: string; sans?: boolean; tone?: "live" }) {
   return (
-    <div className="flex flex-col gap-1 bg-card px-4 py-3.5">
+    <VStack gap={1} paddingInline={4} className="bg-card py-3.5">
       <dt>
         <Text type="supporting">{label}</Text>
       </dt>
@@ -19,6 +20,6 @@ export function Stat({ label, value, sub, sans, tone }: { label: string; value: 
           <Text type="supporting">{sub}</Text>
         </dd>
       )}
-    </div>
+    </VStack>
   )
 }

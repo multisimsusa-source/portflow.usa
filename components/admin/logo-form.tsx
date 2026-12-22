@@ -14,7 +14,11 @@ import type { ActionState } from "@/lib/actions/admin"
  * state (its native input is emptied after each pick), so the form action puts
  * that File into the FormData under "logo" before the server action runs.
  */
-export function LogoForm({ action }: { action: (state: ActionState, form: FormData) => Promise<ActionState> }) {
+export function LogoForm({
+  action,
+}: {
+  action: (state: ActionState, form: FormData) => Promise<ActionState>
+}) {
   const [state, formAction] = useActionState(action, {})
   const [file, setFile] = useState<File | null>(null)
   const submit = (form: FormData) => {

@@ -15,7 +15,13 @@ import type { ActionState } from "@/lib/actions/admin"
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>
 
 /** Add or remove wallet funds. Amounts are typed in dollars; the server converts to cents. */
-export function FundsForm({ action, kind }: { action: Action; kind: "add" | "remove" }) {
+export function FundsForm({
+  action,
+  kind,
+}: {
+  action: Action
+  kind: "add" | "remove"
+}) {
   const [state, formAction] = useActionState(action, {})
   const key = useResultKey(state)
   const e = state.fieldErrors ?? {}
@@ -30,12 +36,23 @@ export function FundsForm({ action, kind }: { action: Action; kind: "add" | "rem
           {state.error && <FormAlert>{state.error}</FormAlert>}
           {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
           <VStack gap={4} key={key}>
-            <TextField name="amount" label="Amount in dollars" inputMode="decimal" mono defaultValue={v.amount} error={e.amount} />
+            <TextField
+              name="amount"
+              label="Amount in dollars"
+              inputMode="decimal"
+              mono
+              defaultValue={v.amount}
+              error={e.amount}
+            />
             <TextField
               name="reference"
               label={add ? "Payment reference" : "Reference"}
               optional={!add}
-              hint={add ? "For example the bank transfer reference. The dealer sees it." : undefined}
+              hint={
+                add
+                  ? "For example the bank transfer reference. The dealer sees it."
+                  : undefined
+              }
               defaultValue={v.reference}
               error={e.reference}
             />
@@ -43,13 +60,20 @@ export function FundsForm({ action, kind }: { action: Action; kind: "add" | "rem
               name="note"
               label={add ? "Note" : "Reason"}
               optional={add}
-              hint={add ? undefined : "The dealer sees this in their wallet history."}
+              hint={
+                add
+                  ? undefined
+                  : "The dealer sees this in their wallet history."
+              }
               defaultValue={v.note}
               error={e.note}
             />
           </VStack>
           <HStack>
-            <SubmitButton variant={add ? "primary" : "secondary"} pendingLabel="Saving">
+            <SubmitButton
+              variant={add ? "primary" : "secondary"}
+              pendingLabel="Saving"
+            >
               {add ? "Add funds and email dealer" : "Remove funds"}
             </SubmitButton>
           </HStack>

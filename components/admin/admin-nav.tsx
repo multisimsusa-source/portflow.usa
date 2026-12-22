@@ -2,7 +2,10 @@
 
 import { usePathname } from "next/navigation"
 import { Badge } from "@astryxdesign/core/Badge"
+import { Icon } from "@astryxdesign/core/Icon"
 import { SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav"
+import { Text } from "@astryxdesign/core/Text"
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import {
   BoxesIcon,
   InboxIcon,
@@ -15,52 +18,97 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-type Item = { href: string; label: string; icon: LucideIcon; count?: "queue" | "requests"; ownerOnly?: boolean }
+type Item = {
+  href: string
+  label: string
+  icon: LucideIcon
+  count?: "queue" | "requests"
+  ownerOnly?: boolean
+}
 
 const items: Item[] = [
   { href: "/admin", label: "Overview", icon: LayoutGridIcon, ownerOnly: true },
-  { href: "/admin/queue", label: "Queue", icon: ListOrderedIcon, count: "queue" },
+  {
+    href: "/admin/queue",
+    label: "Queue",
+    icon: ListOrderedIcon,
+    count: "queue",
+  },
   { href: "/admin/orders", label: "Orders", icon: BoxesIcon, ownerOnly: true },
-  { href: "/admin/dealers", label: "Dealers", icon: StoreIcon, ownerOnly: true },
-  { href: "/admin/requests", label: "Access requests", icon: InboxIcon, count: "requests", ownerOnly: true },
-  { href: "/admin/carriers", label: "Carriers", icon: RadioTowerIcon, ownerOnly: true },
+  {
+    href: "/admin/dealers",
+    label: "Dealers",
+    icon: StoreIcon,
+    ownerOnly: true,
+  },
+  {
+    href: "/admin/requests",
+    label: "Access requests",
+    icon: InboxIcon,
+    count: "requests",
+    ownerOnly: true,
+  },
+  {
+    href: "/admin/carriers",
+    label: "Carriers",
+    icon: RadioTowerIcon,
+    ownerOnly: true,
+  },
   { href: "/admin/agents", label: "Agents", icon: UsersIcon, ownerOnly: true },
-  { href: "/admin/settings", label: "Settings", icon: SettingsIcon, ownerOnly: true },
+  {
+    href: "/admin/settings",
+    label: "Settings",
+    icon: SettingsIcon,
+    ownerOnly: true,
+  },
 ]
 
 export type NavCounts = { queue: number; requests: number }
 
 /** The console's destinations. Waiting numbers count in tangerine, access requests in cobalt. */
-export function AdminNavItems({ owner, counts }: { owner: boolean; counts: NavCounts }) {
+export function AdminNavItems({
+  owner,
+  counts,
+}: {
+  owner: boolean
+  counts: NavCounts
+}) {
   const pathname = usePathname()
   return (
     <SideNavSection title="Console" isHeaderHidden>
       {items
         .filter((i) => owner || !i.ownerOnly)
         .map((item) => {
-          const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href)
+          const active =
+            item.href === "/admin"
+              ? pathname === "/admin"
+              : pathname.startsWith(item.href)
           const count = item.count ? counts[item.count] : 0
           return (
             <SideNavItem
               key={item.href}
               href={item.href}
               label={item.label}
-              icon={<item.icon aria-hidden className="size-4" />}
+              icon={<Icon icon={item.icon} size="sm" />}
               size="sm"
               isSelected={active}
               endContent={
                 count > 0 && (
-                  <span className="num">
+                  <Text type="inherit" className="num">
                     <Badge
                       variant={item.count === "queue" ? "orange" : "info"}
                       label={
                         <>
                           {count}
-                          <span className="sr-only">{item.count === "queue" ? " numbers waiting" : " pending"}</span>
+                          <VisuallyHidden>
+                            {item.count === "queue"
+                              ? " numbers waiting"
+                              : " pending"}
+                          </VisuallyHidden>
                         </>
                       }
                     />
-                  </span>
+                  </Text>
                 )
               }
             />

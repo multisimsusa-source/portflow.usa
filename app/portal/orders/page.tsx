@@ -53,7 +53,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   return (
     <VStack gap={6}>
       <PageHeader title="Orders" />
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <VStack gap={3} className="lg:flex-row lg:items-end lg:justify-between">
         <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
           <HStack gap={2} className="w-max">
             {filters.map((f) => (
@@ -69,7 +69,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           </HStack>
         </nav>
         <OrderSearch key={q} status={status} q={q} />
-      </div>
+      </VStack>
 
       {orders?.length ? (
         <>

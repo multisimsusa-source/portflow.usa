@@ -6,9 +6,11 @@ import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
+import { Icon } from "@astryxdesign/core/Icon"
 import { List, ListItem } from "@astryxdesign/core/List"
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { VStack } from "@astryxdesign/core/VStack"
 import { DownloadIcon } from "lucide-react"
 
@@ -103,8 +105,8 @@ export function OrderLines({
   )
 
   return (
-    <section aria-labelledby="lines-title" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <VStack as="section" aria-labelledby="lines-title" gap={4}>
+      <VStack gap={3} className="sm:flex-row sm:items-center sm:justify-between">
         <Heading level={2} id="lines-title">
           Numbers
         </Heading>
@@ -112,20 +114,20 @@ export function OrderLines({
           <CopyButton text={() => toTsv([[...LINE_HEADER], ...rows])} label="Copy all" size="md" />
           <Button
             label="Excel"
-            icon={<DownloadIcon aria-hidden />}
+            icon={<Icon icon={DownloadIcon} />}
             href={rows.length ? `/api/export/${number}?format=xlsx` : undefined}
             isDisabled={!rows.length}
             as={FileLink}
           />
           <Button
             label="CSV"
-            icon={<DownloadIcon aria-hidden />}
+            icon={<Icon icon={DownloadIcon} />}
             href={rows.length ? `/api/export/${number}?format=csv` : undefined}
             isDisabled={!rows.length}
             as={FileLink}
           />
         </HStack>
-      </div>
+      </VStack>
 
       <Card padding={0} className="md:hidden">
         <List hasDividers>
@@ -198,7 +200,7 @@ export function OrderLines({
               <TableHeaderCell scope="col">Valid until</TableHeaderCell>
               <TableHeaderCell scope="col">Status</TableHeaderCell>
               <TableHeaderCell scope="col" className="w-24">
-                <span className="sr-only">Copy</span>
+                <VisuallyHidden>Copy</VisuallyHidden>
               </TableHeaderCell>
             </TableRow>
           </TableHeader>
@@ -250,6 +252,6 @@ export function OrderLines({
       <Text type="supporting" as="p">
         Copies are tab-separated, so they paste into separate cells in Excel or Google Sheets.
       </Text>
-    </section>
+    </VStack>
   )
 }

@@ -1,4 +1,5 @@
 import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible"
+import { Section } from "@astryxdesign/core/Section"
 import { Text } from "@astryxdesign/core/Text"
 
 import type { Faq } from "@/lib/faq"
@@ -6,7 +7,7 @@ import type { Faq } from "@/lib/faq"
 /** Questions as a divided accordion: any number open at once, all closed to start. */
 export function FaqList({ items }: { items: Faq[] }) {
   return (
-    <div className="border-t">
+    <Section variant="transparent" padding={0} dividers={["top"]}>
       <CollapsibleGroup type="multiple" defaultValue={[]} hasDividers density="spacious">
         {items.map((item) => (
           <Collapsible
@@ -24,6 +25,6 @@ export function FaqList({ items }: { items: Faq[] }) {
           </Collapsible>
         ))}
       </CollapsibleGroup>
-    </div>
+    </Section>
   )
 }

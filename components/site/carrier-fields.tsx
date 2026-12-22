@@ -1,11 +1,12 @@
 import Link from "next/link"
 import { Card } from "@astryxdesign/core/Card"
 import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
-import { ArrowRightIcon, MapPinIcon } from "lucide-react"
 
 import { CarrierMark, mapField } from "@/components/patterns/carrier-mark"
+import { Glyph } from "@/components/patterns/glyph"
 import { logoUrl, type PublicCarrier } from "@/lib/data/public"
 import { money, plural } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -38,12 +39,12 @@ export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
             href={`/carriers/${carrier.slug}`}
             className="group flex h-full flex-col gap-6 p-6 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
-            <div className="flex items-center gap-3">
+            <HStack gap={3} vAlign="center">
               <CarrierMark name={carrier.name} logoUrl={logoUrl(carrier.logo_path)} index={index} className="ring-1 ring-current/15" />
               <Heading level={3} color="inherit" className="type-title text-lg">
                 {carrier.name}
               </Heading>
-            </div>
+            </HStack>
 
             <p className="flex items-baseline gap-1.5">
               <Text color="inherit" className="type-title text-[2.5rem] leading-none tabular-nums">
@@ -62,13 +63,13 @@ export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
               </Fact>
             </dl>
 
-            <div className="mt-auto flex items-center justify-between gap-3 border-t border-current/15 pt-4 text-sm font-semibold">
+            <HStack gap={3} hAlign="between" vAlign="center" className="mt-auto border-t border-current/15 pt-4 text-sm font-semibold">
               <Text color="inherit" weight="semibold" className="inline-flex items-center gap-1.5 text-sm">
-                <MapPinIcon className="size-4" aria-hidden />
+                <Glyph name="mapPin" size="sm" />
                 You choose the area code
               </Text>
-              <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
-            </div>
+              <Glyph name="arrowRight" size="sm" className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            </HStack>
           </Link>
         </li>
       ))}
@@ -78,7 +79,7 @@ export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
 
 function Fact({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className={cn("flex flex-col gap-0.5", wide && "col-span-2")}>
+    <VStack gap={0.5} className={cn(wide && "col-span-2")}>
       <dt>
         <Text color="inherit" className="text-xs opacity-75">
           {label}
@@ -89,6 +90,6 @@ function Fact({ label, children, wide }: { label: string; children: React.ReactN
           {children}
         </Text>
       </dd>
-    </div>
+    </VStack>
   )
 }

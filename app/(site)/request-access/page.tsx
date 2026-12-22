@@ -30,21 +30,21 @@ export default async function RequestAccessPage() {
         lead="Dealer accounts are approved one by one. Tell us about your business and the carriers you need."
       />
       <section className="mx-auto grid max-w-6xl gap-14 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <VStack className="lg:col-span-7">
           <AccessForm carriers={carriers.map((c) => c.name)} />
-        </div>
-        <aside className="lg:col-span-4 lg:col-start-9">
+        </VStack>
+        <VStack as="aside" gap={6} className="lg:col-span-4 lg:col-start-9">
           <Heading level={2} className="type-title text-xl">
             What happens next
           </Heading>
-          <ol className="mt-6 flex flex-col">
+          <VStack as="ol">
             {next.map((step, index) => (
               <li key={step.title} className="relative flex gap-4 pb-7 last:pb-0">
                 {index < next.length - 1 && <span aria-hidden className="absolute top-8 bottom-1 left-[0.9rem] w-px bg-input" />}
                 <span className="num grid size-7 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
                   {index + 1}
                 </span>
-                <VStack gap={1} className="pt-0.5">
+                <VStack gap={1} paddingBlockStart={0.5}>
                   <Heading level={3} className="text-base">
                     {step.title}
                   </Heading>
@@ -54,8 +54,8 @@ export default async function RequestAccessPage() {
                 </VStack>
               </li>
             ))}
-          </ol>
-        </aside>
+          </VStack>
+        </VStack>
       </section>
     </>
   )

@@ -19,28 +19,42 @@ const PAGE_SIZE = 25
 type Status = keyof typeof orderStatus
 const filters: { id: Status | "all"; label: string }[] = [
   { id: "all", label: "All" },
-  ...(Object.keys(orderStatus) as Status[]).map((id) => ({ id, label: orderStatus[id].label })),
+  ...(Object.keys(orderStatus) as Status[]).map((id) => ({
+    id,
+    label: orderStatus[id].label,
+  })),
 ]
 
-type Props = { searchParams: Promise<{ q?: string; status?: string; page?: string }> }
+type Props = {
+  searchParams: Promise<{ q?: string; status?: string; page?: string }>
+}
 
 export default async function OrdersPage({ searchParams }: Props) {
   await requireAdmin()
   const sp = await searchParams
   const q = (sp.q ?? "").trim().slice(0, 80)
-  const status = filters.some((f) => f.id === sp.status) ? (sp.status as Status | "all") : "all"
+  const status = filters.some((f) => f.id === sp.status)
+    ? (sp.status as Status | "all")
+    : "all"
   const page = pageOf(sp.page)
 
   const supabase = await createClient()
   let query = supabase
     .from("orders")
-    .select("number, dealer_name, carrier_name, zip, area_code, quantity, delivered_count, refunded_count, total_cents, status, created_at", { count: "exact" })
+    .select(
+      "number, dealer_name, carrier_name, zip, area_code, quantity, delivered_count, refunded_count, total_cents, status, created_at",
+      { count: "exact" }
+    )
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
   if (status !== "all") query = query.eq("status", status)
   const orderNumber = /^(pf-?)?(\d{1,12})$/i.exec(q)?.[2]
   if (orderNumber) query = query.eq("number", Number(orderNumber))
-  else if (q) query = query.ilike("dealer_name", `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
+  else if (q)
+    query = query.ilike(
+      "dealer_name",
+      `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+    )
   const { data: orders, count } = await query
 
   const href = (next: { status?: string; page?: number }) => {
@@ -56,23 +70,56 @@ export default async function OrdersPage({ searchParams }: Props) {
   const filtered = q || status !== "all"
   return (
     <VStack gap={6}>
-      <PageHeader title="Orders" description="Every dealer order, newest first." />
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <SearchForm label="Search orders" placeholder="Order number or dealer" defaultValue={q} keep={status !== "all" ? { status } : {}} />
-        <LinkTabs label="Filter by status" value={status} tabs={filters.map((f) => ({ value: f.id, label: f.label, href: href({ status: f.id }) }))} />
-      </div>
+      <PageHeader
+        title="Orders"
+        description="Every dealer order, newest first."
+      />
+      <VStack gap={4} className="lg:flex-row lg:items-end lg:justify-between">
+        <SearchForm
+          label="Search orders"
+          placeholder="Order number or dealer"
+          defaultValue={q}
+          keep={status !== "all" ? { status } : {}}
+        />
+        <LinkTabs
+          label="Filter by status"
+          value={status}
+          tabs={filters.map((f) => ({
+            value: f.id,
+            label: f.label,
+            href: href({ status: f.id }),
+          }))}
+        />
+      </VStack>
 
       {orders?.length ? (
         <>
           <OrderList orders={orders} base="/admin/orders" showDealer />
-          <Pager page={page} pageSize={PAGE_SIZE} total={count ?? 0} href={(p) => href({ page: p })} />
+          <Pager
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={count ?? 0}
+            href={(p) => href({ page: p })}
+          />
         </>
       ) : (
         <Card>
           <EmptyState
             title={filtered ? "No orders match" : "No orders yet"}
-            description={filtered ? undefined : "Orders appear here as soon as dealers place them."}
-            actions={filtered ? <Button href="/admin/orders" variant="secondary" label="Clear the search and filter" /> : undefined}
+            description={
+              filtered
+                ? undefined
+                : "Orders appear here as soon as dealers place them."
+            }
+            actions={
+              filtered ? (
+                <Button
+                  href="/admin/orders"
+                  variant="secondary"
+                  label="Clear the search and filter"
+                />
+              ) : undefined
+            }
           />
         </Card>
       )}

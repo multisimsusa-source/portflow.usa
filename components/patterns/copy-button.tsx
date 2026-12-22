@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { Button } from "@astryxdesign/core/Button"
+import { Icon } from "@astryxdesign/core/Icon"
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
 type Size = "sm" | "md" | "lg" | "xs" | "default" | "icon-sm" | "icon-xs"
@@ -35,7 +37,6 @@ export function CopyButton({
     setTimeout(() => setCopied(false), 1600)
   }
 
-  const Icon = copied ? CheckIcon : CopyIcon
   return (
     <>
       <Button
@@ -44,12 +45,10 @@ export function CopyButton({
         size={sizeOf(size)}
         variant={variantOf(variant)}
         isIconOnly={iconOnly}
-        icon={<Icon aria-hidden className={copied ? "size-4 text-success-ink" : "size-4"} />}
+        icon={<Icon icon={copied ? CheckIcon : CopyIcon} size="sm" className={copied ? "text-success-ink" : undefined} />}
         onClick={copy}
       />
-      <span className="sr-only" aria-live="polite">
-        {copied ? copiedLabel : ""}
-      </span>
+      <VisuallyHidden aria-live="polite">{copied ? copiedLabel : ""}</VisuallyHidden>
     </>
   )
 }

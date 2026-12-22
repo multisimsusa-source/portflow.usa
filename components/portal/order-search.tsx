@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
+import { Icon } from "@astryxdesign/core/Icon"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { SearchIcon } from "lucide-react"
 
@@ -25,7 +26,7 @@ export function OrderSearch({ status, q }: { status?: string; q: string }) {
           onChange={setValue}
           containerClassName="num-field w-full lg:w-64"
         />
-        <Button type="submit" label="Find order" isIconOnly icon={<SearchIcon aria-hidden />} />
+        <Button type="submit" label="Find order" isIconOnly icon={<Icon icon={SearchIcon} />} />
       </HStack>
     </form>
   )

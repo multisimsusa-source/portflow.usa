@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
+import { Icon } from "@astryxdesign/core/Icon"
 import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { TopNavItem, useTopNavRenderMode } from "@astryxdesign/core/TopNav"
@@ -33,16 +34,18 @@ export function PortalNav({ businessName }: { businessName: string }) {
   return (
     <>
       {drawer && (
-        <Text weight="semibold" display="block" className="px-3 pt-2 pb-3">
-          {businessName}
-        </Text>
+        <VStack paddingInline={3} paddingBlockStart={2} paddingBlockEnd={3}>
+          <Text weight="semibold" display="block">
+            {businessName}
+          </Text>
+        </VStack>
       )}
       {portalNav.map((item) => (
         <TopNavItem key={item.href} label={item.label} href={item.href} isSelected={isActive(pathname, item.href)} size="lg" />
       ))}
       {drawer && (
         <VStack gap={2} paddingBlockStart={6} paddingInline={3}>
-          <Button label="New order" variant="primary" href="/portal/new" icon={<PlusIcon aria-hidden />} width="100%" />
+          <Button label="New order" variant="primary" href="/portal/new" icon={<Icon icon={PlusIcon} />} width="100%" />
           <form action={signOut}>
             <Button type="submit" label="Sign out" width="100%" />
           </form>
@@ -69,9 +72,9 @@ export function PortalBarEnd({ balanceCents }: { balanceCents: number }) {
       </Link>
       {!bar && (
         <>
-          <Button label="New order" variant="primary" href="/portal/new" icon={<PlusIcon aria-hidden />} />
+          <Button label="New order" variant="primary" href="/portal/new" icon={<Icon icon={PlusIcon} />} />
           <form action={signOut}>
-            <Button type="submit" label="Sign out" variant="ghost" isIconOnly tooltip="Sign out" icon={<LogOutIcon aria-hidden />} />
+            <Button type="submit" label="Sign out" variant="ghost" isIconOnly tooltip="Sign out" icon={<Icon icon={LogOutIcon} />} />
           </form>
         </>
       )}

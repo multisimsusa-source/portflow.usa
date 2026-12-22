@@ -6,7 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 /** The top of a portal page: one h1, an optional line of context, actions on the end. */
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <VStack as="header" gap={4} className="sm:flex-row sm:items-end sm:justify-between">
       <VStack gap={1}>
         <Heading level={1}>{title}</Heading>
         {description && (
@@ -20,6 +20,6 @@ export function PageHeader({ title, description, actions }: { title: string; des
           {actions}
         </HStack>
       )}
-    </header>
+    </VStack>
   )
 }

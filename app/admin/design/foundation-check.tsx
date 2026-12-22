@@ -1,6 +1,8 @@
 "use client"
 
+import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
+import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Table } from "@astryxdesign/core/Table"
@@ -8,16 +10,31 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { ActionButton } from "@/components/patterns/action-button"
+import { CarrierMark } from "@/components/patterns/carrier-mark"
+import { CopyButton } from "@/components/patterns/copy-button"
 import { CheckField, ChoiceCards, TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
+import { LedgerTable, type LedgerEntry } from "@/components/patterns/ledger-table"
 import { PageHeader } from "@/components/patterns/page-header"
+import { Pager } from "@/components/patterns/pager"
+import { Stat } from "@/components/patterns/stat"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { SubmitButton } from "@/components/patterns/submit-button"
+import { Wordmark } from "@/components/patterns/wordmark"
 
 const rows = [
   { order: "PF-1003", dealer: "Northside Wireless", carrier: "Verizon", total: "$56.00" },
   { order: "PF-1002", dealer: "Northside Wireless", carrier: "T-Mobile", total: "$36.00" },
 ]
+
+// Demo wallet rows; not real dealers or payments.
+const ledger: LedgerEntry[] = [
+  { id: 3, kind: "refund", amount_cents: 2800, balance_after_cents: 47200, reference: null, note: "Area code 312 not available", created_at: "2026-12-22T15:10:00Z", order_number: 1003 },
+  { id: 2, kind: "order_payment", amount_cents: 5600, balance_after_cents: 44400, reference: null, note: null, created_at: "2026-12-22T14:02:00Z", order_number: 1003 },
+  { id: 1, kind: "funds_added", amount_cents: 50000, balance_after_cents: 50000, reference: "Demo transfer", note: null, created_at: "2026-12-22T09:30:00Z", order_number: null },
+]
+
+const carriers = ["T-Mobile", "Verizon", "AT&T", "Boost Mobile", "US Cellular"]
 
 const swatches = [
   { name: "Cobalt: actions, links, focus", className: "bg-primary text-primary-foreground" },
@@ -44,13 +61,58 @@ export function FoundationCheck() {
       <Card>
         <VStack gap={4}>
           <Heading level={2}>Colour roles</Heading>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Grid columns={{ minWidth: 180 }} gap={2}>
             {swatches.map((s, i) => (
+              // A swatch is the colour role itself, so it stays a classed box.
               <div key={i} className={`flex min-h-16 items-end rounded-md p-2 text-xs font-semibold ${s.className}`}>
                 {s.name}
               </div>
             ))}
-          </div>
+          </Grid>
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Actions</Heading>
+          <HStack gap={2} wrap="wrap">
+            <Button variant="primary" label="Place order" />
+            <Button variant="secondary" label="Export to Excel" />
+            <Button variant="ghost" label="Cancel" />
+            <Button variant="destructive" label="Refund 2 lines" />
+            <Button variant="primary" label="Saving" isLoading />
+            <Button variant="primary" label="Place order" isDisabled />
+          </HStack>
+          <HStack gap={2} wrap="wrap">
+            <CopyButton text="3125550147" label="Copy number" />
+            <CopyButton text="3125550147" label="Copy number" iconOnly />
+          </HStack>
+          <Text type="supporting">Secondary is the outline action and stays solid on coloured grounds.</Text>
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Brand and carriers</Heading>
+          <Wordmark />
+          <HStack gap={3} wrap="wrap">
+            {carriers.map((name, i) => (
+              <CarrierMark key={name} name={name} logoUrl={null} index={i} />
+            ))}
+          </HStack>
+          <Text type="supporting">Without a logo, a carrier shows its initials on its map tile. Map hues never colour controls.</Text>
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Figures</Heading>
+          {/* The hairline figure grid used on order pages: a description list, so it stays a <dl>. */}
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3">
+            <Stat label="Balance" value="$472.00" />
+            <Stat label="Waiting" value="3" tone="live" sub="Across 1 open order" />
+            <Stat label="Supplied by" value="Your team" sans />
+          </dl>
         </VStack>
       </Card>
 
@@ -73,12 +135,12 @@ export function FoundationCheck() {
         <form onSubmit={(e) => e.preventDefault()}>
           <VStack gap={5}>
             <Heading level={2}>Form fields</Heading>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <Grid columns={{ minWidth: 260, max: 2 }} gap={5}>
               <TextField name="zip" label="Zip code" hint="Where the numbers will be used." mono inputMode="numeric" defaultValue="60614" />
               <TextField name="area_code" label="Area code" mono inputMode="numeric" defaultValue="31" error="Enter three digits." />
               <TextField name="business" label="Business name" />
               <TextField name="note" label="Private note" optional hint="Only you see this." />
-            </div>
+            </Grid>
             <ChoiceCards
               name="fulfilment"
               label="How numbers are supplied"
@@ -111,6 +173,14 @@ export function FoundationCheck() {
             ]}
           />
           <Text type="supporting">Numbers people compare or read out use Geist Mono; words never do.</Text>
+          <Pager page={2} pageSize={25} total={140} href={(page) => `/admin/design?page=${page}`} />
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Wallet history</Heading>
+          <LedgerTable entries={ledger} orderBase="/admin/orders" />
         </VStack>
       </Card>
     </main>

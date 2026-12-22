@@ -1,5 +1,6 @@
 "use client"
 
+import { HStack } from "@astryxdesign/core/HStack"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { TextField } from "@/components/patterns/fields"
@@ -24,11 +25,11 @@ export function ChangePasswordForm({ email }: { email: string }) {
         <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
         <TextField name="password" label="New password" type="password" autoComplete="new-password" hint="At least 10 characters." error={e.password} />
         <TextField name="confirm" label="Type it again" type="password" autoComplete="new-password" error={e.confirm} />
-        <div>
+        <HStack>
           <SubmitButton variant="secondary" pendingLabel="Saving">
             Change password
           </SubmitButton>
-        </div>
+        </HStack>
       </VStack>
     </form>
   )

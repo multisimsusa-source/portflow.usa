@@ -14,8 +14,14 @@ export default async function NewCarrierPage() {
   return (
     <VStack gap={6}>
       <BackLink href="/admin/carriers">Carriers</BackLink>
-      <PageHeader title="New carrier" description="It stays switched off until you switch it on. You can add the logo after saving." />
-      <CarrierForm action={saveCarrier.bind(null, null)} submitLabel="Save carrier" />
+      <PageHeader
+        title="New carrier"
+        description="It stays switched off until you switch it on. You can add the logo after saving."
+      />
+      <CarrierForm
+        action={saveCarrier.bind(null, null)}
+        submitLabel="Save carrier"
+      />
     </VStack>
   )
 }

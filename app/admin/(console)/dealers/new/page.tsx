@@ -14,8 +14,15 @@ export default async function NewDealerPage() {
   return (
     <VStack gap={6}>
       <BackLink href="/admin/dealers">Dealers</BackLink>
-      <PageHeader title="New dealer" description="Creates the account and emails a link to set a password. Add funds and special prices after." />
-      <DealerForm action={createDealer} submitLabel="Create and send invite" withEmail />
+      <PageHeader
+        title="New dealer"
+        description="Creates the account and emails a link to set a password. Add funds and special prices after."
+      />
+      <DealerForm
+        action={createDealer}
+        submitLabel="Create and send invite"
+        withEmail
+      />
     </VStack>
   )
 }

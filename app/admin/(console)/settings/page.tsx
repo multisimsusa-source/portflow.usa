@@ -14,7 +14,12 @@ export const metadata: Metadata = { title: "Settings" }
 export default async function SettingsPage() {
   const session = await requireAdmin()
   const supabase = await createClient()
-  const { data: s } = await supabase.from("settings").select("whatsapp_number, contact_email, supplier_timeout_minutes, max_order_quantity").single()
+  const { data: s } = await supabase
+    .from("settings")
+    .select(
+      "whatsapp_number, contact_email, supplier_timeout_minutes, max_order_quantity"
+    )
+    .single()
 
   return (
     <VStack gap={8}>
@@ -24,7 +29,9 @@ export default async function SettingsPage() {
           whatsapp_number: s?.whatsapp_number ?? "",
           contact_email: s?.contact_email ?? "",
           supplier_timeout_minutes: String(s?.supplier_timeout_minutes ?? 5),
-          max_order_quantity: s?.max_order_quantity ? String(s.max_order_quantity) : "",
+          max_order_quantity: s?.max_order_quantity
+            ? String(s.max_order_quantity)
+            : "",
         }}
       />
       <Divider />

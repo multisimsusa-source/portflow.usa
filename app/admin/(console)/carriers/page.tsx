@@ -2,13 +2,23 @@ import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { Grid } from "@astryxdesign/core/Grid"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table"
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { VStack } from "@astryxdesign/core/VStack"
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from "lucide-react"
 
 import { ActionButton } from "@/components/patterns/action-button"
 import { CarrierMark } from "@/components/patterns/carrier-mark"
+import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { moveCarrier } from "@/lib/actions/carriers"
@@ -24,7 +34,9 @@ export default async function CarriersPage() {
   const supabase = await createClient()
   const { data } = await supabase
     .from("carriers")
-    .select("id, name, slug, logo_path, default_price_cents, display_price_cents, fulfilment, active")
+    .select(
+      "id, name, slug, logo_path, default_price_cents, display_price_cents, fulfilment, active"
+    )
     .order("sort")
     .order("name")
   const carriers = data ?? []
@@ -34,7 +46,14 @@ export default async function CarriersPage() {
       <PageHeader
         title="Carriers"
         description="The order here is the order dealers and website visitors see."
-        actions={<Button href="/admin/carriers/new" variant="primary" icon={<PlusIcon aria-hidden className="size-4" />} label="New carrier" />}
+        actions={
+          <Button
+            href="/admin/carriers/new"
+            variant="primary"
+            icon={<Glyph name="plus" size="sm" />}
+            label="New carrier"
+          />
+        }
       />
       {carriers.length ? (
         <Card padding={0}>
@@ -42,12 +61,18 @@ export default async function CarriersPage() {
             <TableHeader>
               <TableRow isHeaderRow>
                 <TableHeaderCell className="pl-4">Carrier</TableHeaderCell>
-                <TableHeaderCell className="text-right">Dealer price</TableHeaderCell>
-                <TableHeaderCell className="hidden text-right md:table-cell">Website price</TableHeaderCell>
-                <TableHeaderCell className="hidden lg:table-cell">Supplied by</TableHeaderCell>
+                <TableHeaderCell className="text-right">
+                  Dealer price
+                </TableHeaderCell>
+                <TableHeaderCell className="hidden text-right md:table-cell">
+                  Website price
+                </TableHeaderCell>
+                <TableHeaderCell className="hidden lg:table-cell">
+                  Supplied by
+                </TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
                 <TableHeaderCell className="pr-4 text-right">
-                  <span className="sr-only">Order</span>
+                  <VisuallyHidden>Order</VisuallyHidden>
                 </TableHeaderCell>
               </TableRow>
             </TableHeader>
@@ -55,40 +80,64 @@ export default async function CarriersPage() {
               {carriers.map((c, i) => (
                 <TableRow key={c.id}>
                   <TableCell className="pl-4">
-                    <span className="flex items-center gap-3">
-                      <CarrierMark name={c.name} logoUrl={logoUrl(c.logo_path)} index={i} size="sm" />
-                      <Link href={`/admin/carriers/${c.id}`} color="primary" weight="semibold" type="inherit">
+                    <HStack as="span" gap={3} align="center">
+                      <CarrierMark
+                        name={c.name}
+                        logoUrl={logoUrl(c.logo_path)}
+                        index={i}
+                        size="sm"
+                      />
+                      <Link
+                        href={`/admin/carriers/${c.id}`}
+                        color="primary"
+                        weight="semibold"
+                        type="inherit"
+                      >
                         {c.name}
                       </Link>
-                    </span>
+                    </HStack>
                   </TableCell>
-                  <TableCell className="num text-right font-medium">{money(c.default_price_cents)}</TableCell>
-                  <TableCell className="num hidden text-right text-muted-foreground md:table-cell">{money(c.display_price_cents)}</TableCell>
-                  <TableCell className="hidden text-muted-foreground lg:table-cell">{c.fulfilment === "automatic" ? "Supplier" : "Your team"}</TableCell>
-                  <TableCell>{c.active ? <StatusTag tone="success">On</StatusTag> : <StatusTag tone="neutral">Off</StatusTag>}</TableCell>
+                  <TableCell className="num text-right font-medium">
+                    {money(c.default_price_cents)}
+                  </TableCell>
+                  <TableCell className="num hidden text-right text-muted-foreground md:table-cell">
+                    {money(c.display_price_cents)}
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground lg:table-cell">
+                    {c.fulfilment === "automatic" ? "Supplier" : "Your team"}
+                  </TableCell>
+                  <TableCell>
+                    {c.active ? (
+                      <StatusTag tone="success">On</StatusTag>
+                    ) : (
+                      <StatusTag tone="neutral">Off</StatusTag>
+                    )}
+                  </TableCell>
                   <TableCell className="pr-4">
-                    <span className="ml-auto grid w-fit grid-cols-2 gap-1">
-                      {i > 0 ? (
-                        <ActionButton
-                          action={moveCarrier.bind(null, c.id, -1)}
-                          variant="ghost"
-                          icon={<ArrowUpIcon aria-hidden className="size-4" />}
-                          iconOnly
-                          label={`Move ${c.name} up`}
-                        />
-                      ) : (
-                        <span />
-                      )}
-                      {i < carriers.length - 1 && (
-                        <ActionButton
-                          action={moveCarrier.bind(null, c.id, 1)}
-                          variant="ghost"
-                          icon={<ArrowDownIcon aria-hidden className="size-4" />}
-                          iconOnly
-                          label={`Move ${c.name} down`}
-                        />
-                      )}
-                    </span>
+                    <HStack hAlign="end">
+                      <Grid columns={2} gap={1}>
+                        {i > 0 ? (
+                          <ActionButton
+                            action={moveCarrier.bind(null, c.id, -1)}
+                            variant="ghost"
+                            icon={<Glyph name="arrowUp" size="sm" />}
+                            iconOnly
+                            label={`Move ${c.name} up`}
+                          />
+                        ) : (
+                          <VStack />
+                        )}
+                        {i < carriers.length - 1 && (
+                          <ActionButton
+                            action={moveCarrier.bind(null, c.id, 1)}
+                            variant="ghost"
+                            icon={<Glyph name="arrowDown" size="sm" />}
+                            iconOnly
+                            label={`Move ${c.name} down`}
+                          />
+                        )}
+                      </Grid>
+                    </HStack>
                   </TableCell>
                 </TableRow>
               ))}
@@ -97,7 +146,10 @@ export default async function CarriersPage() {
         </Card>
       ) : (
         <Card>
-          <EmptyState title="No carriers yet" description="Add the first carrier. It stays hidden until you switch it on." />
+          <EmptyState
+            title="No carriers yet"
+            description="Add the first carrier. It stays hidden until you switch it on."
+          />
         </Card>
       )}
     </VStack>

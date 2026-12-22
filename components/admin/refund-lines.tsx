@@ -8,9 +8,18 @@ import { Card } from "@astryxdesign/core/Card"
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
+import { Text } from "@astryxdesign/core/Text"
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 
 import { FormAlert } from "@/components/patterns/form-alert"
 import { useNotify } from "@/components/patterns/notify"
@@ -31,7 +40,15 @@ export type AdminLine = {
 }
 
 /** Every line of an order for the owner, with refunds: waiting lines, or delivered ones after a complaint. */
-export function RefundLines({ orderId, lines, unitCents }: { orderId: string; lines: AdminLine[]; unitCents: number }) {
+export function RefundLines({
+  orderId,
+  lines,
+  unitCents,
+}: {
+  orderId: string
+  lines: AdminLine[]
+  unitCents: number
+}) {
   const router = useRouter()
   const notify = useNotify()
   const [selected, setSelected] = useState<Set<number>>(new Set())
@@ -55,7 +72,10 @@ export function RefundLines({ orderId, lines, unitCents }: { orderId: string; li
 
   const ask = () => {
     if (!picked.length) return setError("Tick the lines to refund.")
-    if (!reason.trim()) return setError("Write a short reason. The dealer sees it next to each refunded line.")
+    if (!reason.trim())
+      return setError(
+        "Write a short reason. The dealer sees it next to each refunded line."
+      )
     setError(undefined)
     setConfirming(true)
   }
@@ -83,7 +103,11 @@ export function RefundLines({ orderId, lines, unitCents }: { orderId: string; li
             Lines
           </Heading>
           {waiting.length > 0 && (
-            <Button variant="secondary" label={`Select all waiting (${waiting.length})`} onClick={() => setSelected(new Set(waiting.map((l) => l.id)))} />
+            <Button
+              variant="secondary"
+              label={`Select all waiting (${waiting.length})`}
+              onClick={() => setSelected(new Set(waiting.map((l) => l.id)))}
+            />
           )}
         </HStack>
 
@@ -92,33 +116,61 @@ export function RefundLines({ orderId, lines, unitCents }: { orderId: string; li
             <TableHeader>
               <TableRow isHeaderRow>
                 <TableHeaderCell className="w-10 pl-4">
-                  <span className="sr-only">Select</span>
+                  <VisuallyHidden>Select</VisuallyHidden>
                 </TableHeaderCell>
                 <TableHeaderCell>Line</TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
                 <TableHeaderCell>Phone number</TableHeaderCell>
-                <TableHeaderCell className="hidden md:table-cell">Account number</TableHeaderCell>
-                <TableHeaderCell className="hidden md:table-cell">PIN</TableHeaderCell>
-                <TableHeaderCell className="hidden pr-4 lg:table-cell">Valid until or reason</TableHeaderCell>
+                <TableHeaderCell className="hidden md:table-cell">
+                  Account number
+                </TableHeaderCell>
+                <TableHeaderCell className="hidden md:table-cell">
+                  PIN
+                </TableHeaderCell>
+                <TableHeaderCell className="hidden pr-4 lg:table-cell">
+                  Valid until or reason
+                </TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
               {lines.map((l) => (
-                <TableRow key={l.id} className={selected.has(l.id) ? "bg-muted" : undefined}>
+                <TableRow
+                  key={l.id}
+                  className={selected.has(l.id) ? "bg-muted" : undefined}
+                >
                   <TableCell className="pl-4">
                     {l.status !== "refunded" && (
-                      <CheckboxInput label={`Select line ${l.position}`} isLabelHidden value={selected.has(l.id)} onChange={(on) => toggle(l.id, on)} />
+                      <CheckboxInput
+                        label={`Select line ${l.position}`}
+                        isLabelHidden
+                        value={selected.has(l.id)}
+                        onChange={(on) => toggle(l.id, on)}
+                      />
                     )}
                   </TableCell>
-                  <TableCell className="num text-muted-foreground">{l.position}</TableCell>
+                  <TableCell className="num text-muted-foreground">
+                    {l.position}
+                  </TableCell>
                   <TableCell>
                     <LineStatusTag status={l.status} />
                   </TableCell>
-                  <TableCell className="num font-medium whitespace-nowrap">{l.phone ? phone(l.phone) : ""}</TableCell>
-                  <TableCell className="num hidden md:table-cell">{l.account_number}</TableCell>
-                  <TableCell className="num hidden md:table-cell">{l.pin}</TableCell>
+                  <TableCell className="num font-medium whitespace-nowrap">
+                    {l.phone ? phone(l.phone) : ""}
+                  </TableCell>
+                  <TableCell className="num hidden md:table-cell">
+                    {l.account_number}
+                  </TableCell>
+                  <TableCell className="num hidden md:table-cell">
+                    {l.pin}
+                  </TableCell>
                   <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
-                    {l.status === "refunded" ? l.refund_reason : l.valid_until ? <span className="num">{calendarDate(l.valid_until)}</span> : null}
+                    {l.status === "refunded" ? (
+                      l.refund_reason
+                    ) : l.valid_until ? (
+                      <Text type="inherit" className="num">
+                        {calendarDate(l.valid_until)}
+                      </Text>
+                    ) : null}
                   </TableCell>
                 </TableRow>
               ))}
@@ -131,8 +183,8 @@ export function RefundLines({ orderId, lines, unitCents }: { orderId: string; li
             <VStack gap={4}>
               <Heading level={3}>Refund to the dealer&apos;s wallet</Heading>
               {error && <FormAlert>{error}</FormAlert>}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                <span className="w-full sm:max-w-md">
+              <VStack gap={4} className="sm:flex-row sm:items-end">
+                <VStack width="100%" className="sm:max-w-md">
                   <TextInput
                     label="Reason"
                     description="The dealer sees this next to each refunded line."
@@ -140,16 +192,20 @@ export function RefundLines({ orderId, lines, unitCents }: { orderId: string; li
                     onChange={(v) => setReason(v.slice(0, 200))}
                     autoComplete="off"
                   />
-                </span>
+                </VStack>
                 <HStack>
                   <Button
                     variant="destructive"
                     onClick={ask}
                     isDisabled={pending}
-                    label={picked.length ? `Refund ${plural(picked.length, "line")} (${money(picked.length * unitCents)})` : "Refund selected lines"}
+                    label={
+                      picked.length
+                        ? `Refund ${plural(picked.length, "line")} (${money(picked.length * unitCents)})`
+                        : "Refund selected lines"
+                    }
                   />
                 </HStack>
-              </div>
+              </VStack>
             </VStack>
           </Card>
         )}
@@ -159,7 +215,9 @@ export function RefundLines({ orderId, lines, unitCents }: { orderId: string; li
           onOpenChange={setConfirming}
           title={`Refund ${plural(picked.length, "line")} for ${money(picked.length * unitCents)}?`}
           description={`The money goes straight back to the dealer's wallet. This cannot be undone.${
-            pickedDelivered > 0 ? ` ${plural(pickedDelivered, "delivered line")} will be marked refunded and stop counting as delivered.` : ""
+            pickedDelivered > 0
+              ? ` ${plural(pickedDelivered, "delivered line")} will be marked refunded and stop counting as delivered.`
+              : ""
           }`}
           actionLabel="Refund"
           actionVariant="destructive"

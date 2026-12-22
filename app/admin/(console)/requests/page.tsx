@@ -20,63 +20,118 @@ import { whatsappLink } from "@/lib/site"
 
 export const metadata: Metadata = { title: "Access requests" }
 
-export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function RequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string }>
+}) {
   await requireAdmin()
   const decided = (await searchParams).show === "decided"
   const supabase = await createClient()
-  let query = supabase.from("access_requests").select("*").order("created_at", { ascending: false }).limit(100)
-  query = decided ? query.neq("status", "pending") : query.eq("status", "pending")
+  let query = supabase
+    .from("access_requests")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100)
+  query = decided
+    ? query.neq("status", "pending")
+    : query.eq("status", "pending")
   const { data: requests } = await query
 
   return (
     <VStack gap={6}>
-      <PageHeader title="Access requests" description="Dealers who asked for an account on the website. Approving creates the account and emails a set-password link." />
+      <PageHeader
+        title="Access requests"
+        description="Dealers who asked for an account on the website. Approving creates the account and emails a set-password link."
+      />
       <LinkTabs
         label="Show"
         value={decided ? "decided" : "waiting"}
         tabs={[
           { value: "waiting", label: "Waiting", href: "/admin/requests" },
-          { value: "decided", label: "Decided", href: "/admin/requests?show=decided" },
+          {
+            value: "decided",
+            label: "Decided",
+            href: "/admin/requests?show=decided",
+          },
         ]}
       />
 
       {requests?.length ? (
-        <ul className="flex flex-col gap-3">
+        <VStack as="ul" gap={3}>
           {requests.map((r) => {
             const wa = whatsappLink(r.phone)
             return (
-              <li key={r.id}>
+              <VStack as="li" key={r.id}>
                 <Card padding={4}>
-                  <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                  <VStack
+                    gap={4}
+                    className="md:flex-row md:items-start md:justify-between"
+                  >
                     <VStack gap={2}>
                       <HStack gap={2} align="center" wrap="wrap">
                         <Heading level={3} accessibilityLevel={2}>
                           {r.business_name}
                         </Heading>
-                        {r.status !== "pending" && <StatusTag tone={r.status === "approved" ? "success" : "neutral"}>{r.status === "approved" ? "Approved" : "Declined"}</StatusTag>}
+                        {r.status !== "pending" && (
+                          <StatusTag
+                            tone={
+                              r.status === "approved" ? "success" : "neutral"
+                            }
+                          >
+                            {r.status === "approved" ? "Approved" : "Declined"}
+                          </StatusTag>
+                        )}
                       </HStack>
                       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                        <dt className="text-muted-foreground">Contact</dt>
+                        <dt>
+                          <Text type="inherit" color="secondary">
+                            Contact
+                          </Text>
+                        </dt>
                         <dd>{r.name}</dd>
-                        <dt className="text-muted-foreground">Email</dt>
+                        <dt>
+                          <Text type="inherit" color="secondary">
+                            Email
+                          </Text>
+                        </dt>
                         <dd className="break-all">
-                          <Link href={`mailto:${r.email}`} type="inherit">{r.email}</Link>
+                          <Link href={`mailto:${r.email}`} type="inherit">
+                            {r.email}
+                          </Link>
                         </dd>
-                        <dt className="text-muted-foreground">Phone</dt>
+                        <dt>
+                          <Text type="inherit" color="secondary">
+                            Phone
+                          </Text>
+                        </dt>
                         <dd className="num">
                           {wa ? (
-                            <Link href={wa} target="_blank" rel="noopener noreferrer" type="inherit">
+                            <Link
+                              href={wa}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              type="inherit"
+                            >
                               {r.phone}
                             </Link>
                           ) : (
                             r.phone
                           )}
                         </dd>
-                        <dt className="text-muted-foreground">Carriers</dt>
+                        <dt>
+                          <Text type="inherit" color="secondary">
+                            Carriers
+                          </Text>
+                        </dt>
                         <dd>{r.carriers || "Not given"}</dd>
                         {r.message && (
                           <>
-                            <dt className="text-muted-foreground">Message</dt>
+                            <dt>
+                              <Text type="inherit" color="secondary">
+                                Message
+                              </Text>
+                            </dt>
                             <dd className="whitespace-pre-line">{r.message}</dd>
                           </>
                         )}
@@ -101,18 +156,30 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                         <ActionButton
                           label="Decline"
                           action={declineRequest.bind(null, r.id)}
-                          confirm={{ title: `Decline ${r.business_name}?`, description: "No account is created and no email is sent.", action: "Decline", destructive: true }}
+                          confirm={{
+                            title: `Decline ${r.business_name}?`,
+                            description:
+                              "No account is created and no email is sent.",
+                            action: "Decline",
+                            destructive: true,
+                          }}
                         />
                       </HStack>
                     ) : (
-                      r.dealer_id && <Button href={`/admin/dealers/${r.dealer_id}`} variant="secondary" label="Open dealer" />
+                      r.dealer_id && (
+                        <Button
+                          href={`/admin/dealers/${r.dealer_id}`}
+                          variant="secondary"
+                          label="Open dealer"
+                        />
+                      )
                     )}
-                  </div>
+                  </VStack>
                 </Card>
-              </li>
+              </VStack>
             )
           })}
-        </ul>
+        </VStack>
       ) : (
         <Card>
           <EmptyState

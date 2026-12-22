@@ -9,12 +9,12 @@ import { siteNav } from "@/lib/site"
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 md:px-8">
+      <HStack gap={6} vAlign="center" className="mx-auto h-16 max-w-6xl px-5 md:px-8">
         <Link href="/" label="Portflow USA home" color="inherit">
           <Wordmark />
         </Link>
         <nav aria-label="Main" className="ml-auto hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <HStack as="ul" gap={1} vAlign="center">
             {siteNav.map((item) => (
               <li key={item.href}>
                 <Link
@@ -28,7 +28,7 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
-          </ul>
+          </HStack>
         </nav>
         <HStack gap={2} vAlign="center" className="ml-auto shrink-0 lg:ml-2">
           <span className="hidden sm:contents">
@@ -39,7 +39,7 @@ export function SiteHeader() {
             <MobileNav />
           </span>
         </HStack>
-      </div>
+      </HStack>
     </header>
   )
 }

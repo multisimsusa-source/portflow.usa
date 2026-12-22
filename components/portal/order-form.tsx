@@ -6,6 +6,7 @@ import { Card } from "@astryxdesign/core/Card"
 import { Divider } from "@astryxdesign/core/Divider"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
+import { Icon } from "@astryxdesign/core/Icon"
 import { Link } from "@astryxdesign/core/Link"
 import { SelectableCard } from "@astryxdesign/core/SelectableCard"
 import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup"
@@ -101,8 +102,8 @@ export function OrderForm({
             ))}
           </SelectableCardGroup>
           {e.carrier_id && (
-            <Text type="supporting" color="inherit" as="p" className="text-danger-ink">
-              <span role="alert">{e.carrier_id}</span>
+            <Text type="supporting" color="inherit" as="p" role="alert" className="text-danger-ink">
+              {e.carrier_id}
             </Text>
           )}
         </VStack>
@@ -140,7 +141,7 @@ export function OrderForm({
               <Button
                 label="One less"
                 isIconOnly
-                icon={<MinusIcon aria-hidden />}
+                icon={<Icon icon={MinusIcon} />}
                 onClick={() => setQuantity(String(Math.max(1, qty - 1)))}
               />
               <TextInput
@@ -153,11 +154,11 @@ export function OrderForm({
                 status={e.quantity ? { type: "error" } : undefined}
                 containerClassName="num-field min-w-0 flex-1 px-1 text-center [&_input]:text-center"
               />
-              <Button label="One more" isIconOnly icon={<PlusIcon aria-hidden />} onClick={() => setQuantity(String(qty + 1))} />
+              <Button label="One more" isIconOnly icon={<Icon icon={PlusIcon} />} onClick={() => setQuantity(String(qty + 1))} />
             </HStack>
             {e.quantity && (
-              <Text type="supporting" color="inherit" as="p" className="text-danger-ink">
-                <span role="alert">{e.quantity}</span>
+              <Text type="supporting" color="inherit" as="p" role="alert" className="text-danger-ink">
+                {e.quantity}
               </Text>
             )}
           </VStack>
@@ -217,7 +218,7 @@ export function OrderForm({
 
 function Row({ label, children, mono, strong, danger }: { label: string; children: React.ReactNode; mono?: boolean; strong?: boolean; danger?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4">
+    <HStack gap={4} justify="between" className="items-baseline">
       <dt>
         <Text color={strong ? "primary" : "secondary"} weight={strong ? "semibold" : undefined}>
           {label}
@@ -233,6 +234,6 @@ function Row({ label, children, mono, strong, danger }: { label: string; childre
           {children}
         </Text>
       </dd>
-    </div>
+    </HStack>
   )
 }

@@ -13,7 +13,7 @@ export function LegalPage({ title, updated, lead, children }: { title: string; u
         <Text type="supporting">Last updated {updated}</Text>
       </PageIntro>
       <article className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
-        <VStack gap={4} className="max-w-[68ch]">
+        <VStack gap={4} maxWidth="68ch">
           {children}
         </VStack>
       </article>

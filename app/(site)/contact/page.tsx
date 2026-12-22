@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
 import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
-import { MailIcon } from "lucide-react"
 
 import { ContactForm } from "@/components/site/contact-form"
 import { PageIntro } from "@/components/site/page-intro"
+import { Glyph } from "@/components/patterns/glyph"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
 
@@ -26,9 +27,9 @@ export default async function ContactPage() {
         lead="Questions about carriers, prices or a bulk order? Send a message, or chat with us on WhatsApp for the fastest answer."
       />
       <section className="mx-auto grid max-w-6xl gap-14 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <VStack className="lg:col-span-7">
           <ContactForm carriers={carriers.map((c) => c.name)} />
-        </div>
+        </VStack>
         <VStack as="aside" gap={10} className="lg:col-span-4 lg:col-start-9">
           <VStack gap={3} hAlign="start">
             <AsideTitle>Chat with us</AsideTitle>
@@ -41,10 +42,10 @@ export default async function ContactPage() {
             <VStack gap={3} hAlign="start">
               <AsideTitle>Email</AsideTitle>
               <Link href={`mailto:${contact.email}`} weight="medium" size="sm">
-                <span className="inline-flex items-center gap-2">
-                  <MailIcon className="size-4" aria-hidden />
+                <HStack as="span" gap={2} vAlign="center" className="inline-flex">
+                  <Glyph name="mail" size="sm" />
                   {contact.email}
-                </span>
+                </HStack>
               </Link>
             </VStack>
           )}

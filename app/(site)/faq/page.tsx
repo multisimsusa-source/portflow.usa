@@ -31,9 +31,9 @@ export default async function FaqPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageIntro title="Questions" lead="What dealers ask before their first order. Something missing? Ask us directly." />
       <section className="mx-auto grid max-w-6xl gap-14 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+        <VStack className="lg:col-span-8">
           <FaqList items={faqs} />
-        </div>
+        </VStack>
         <VStack as="aside" gap={3} className="lg:col-span-3 lg:col-start-10">
           <Heading level={2} className="type-title text-xl">
             Still have a question?

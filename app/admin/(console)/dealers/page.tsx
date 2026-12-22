@@ -3,11 +3,19 @@ import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Link } from "@astryxdesign/core/Link"
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table"
+import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
-import { PlusIcon } from "lucide-react"
 
 import { SearchForm } from "@/components/admin/search-form"
+import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { requireAdmin } from "@/lib/auth"
@@ -16,27 +24,53 @@ import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Dealers" }
 
-export default async function DealersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function DealersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>
+}) {
   await requireAdmin()
   const q = ((await searchParams).q ?? "").trim()
   const supabase = await createClient()
   const [{ data: dealers }, { data: balances }] = await Promise.all([
     supabase
       .from("dealers")
-      .select("profile_id, business_name, phone, created_at, profiles!inner(full_name, email, active)")
+      .select(
+        "profile_id, business_name, phone, created_at, profiles!inner(full_name, email, active)"
+      )
       .order("business_name"),
     supabase.from("dealer_balances").select("dealer_id, balance_cents"),
   ])
-  const balanceOf = new Map((balances ?? []).map((b) => [b.dealer_id, Number(b.balance_cents)]))
+  const balanceOf = new Map(
+    (balances ?? []).map((b) => [b.dealer_id, Number(b.balance_cents)])
+  )
   const needle = q.toLowerCase()
   const rows = (dealers ?? []).filter(
-    (d) => !needle || [d.business_name, d.profiles.full_name, d.profiles.email, d.phone].some((v) => v.toLowerCase().includes(needle))
+    (d) =>
+      !needle ||
+      [d.business_name, d.profiles.full_name, d.profiles.email, d.phone].some(
+        (v) => v.toLowerCase().includes(needle)
+      )
   )
 
   return (
     <VStack gap={6}>
-      <PageHeader title="Dealers" actions={<Button href="/admin/dealers/new" variant="primary" icon={<PlusIcon aria-hidden className="size-4" />} label="New dealer" />} />
-      <SearchForm label="Search dealers" placeholder="Business, name, email or phone" defaultValue={q} />
+      <PageHeader
+        title="Dealers"
+        actions={
+          <Button
+            href="/admin/dealers/new"
+            variant="primary"
+            icon={<Glyph name="plus" size="sm" />}
+            label="New dealer"
+          />
+        }
+      />
+      <SearchForm
+        label="Search dealers"
+        placeholder="Business, name, email or phone"
+        defaultValue={q}
+      />
 
       {rows.length ? (
         <Card padding={0}>
@@ -45,27 +79,53 @@ export default async function DealersPage({ searchParams }: { searchParams: Prom
               <TableRow isHeaderRow>
                 <TableHeaderCell className="pl-4">Business</TableHeaderCell>
                 <TableHeaderCell>Contact</TableHeaderCell>
-                <TableHeaderCell className="hidden md:table-cell">Email</TableHeaderCell>
-                <TableHeaderCell className="text-right">Balance</TableHeaderCell>
+                <TableHeaderCell className="hidden md:table-cell">
+                  Email
+                </TableHeaderCell>
+                <TableHeaderCell className="text-right">
+                  Balance
+                </TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
-                <TableHeaderCell className="hidden pr-4 lg:table-cell">Since</TableHeaderCell>
+                <TableHeaderCell className="hidden pr-4 lg:table-cell">
+                  Since
+                </TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map((d) => (
                 <TableRow key={d.profile_id} className="relative">
                   <TableCell className="pl-4">
-                    <span className="after:absolute after:inset-0">
-                      <Link href={`/admin/dealers/${d.profile_id}`} color="primary" weight="semibold" type="inherit">
+                    <Text
+                      type="inherit"
+                      className="after:absolute after:inset-0"
+                    >
+                      <Link
+                        href={`/admin/dealers/${d.profile_id}`}
+                        color="primary"
+                        weight="semibold"
+                        type="inherit"
+                      >
                         {d.business_name}
                       </Link>
-                    </span>
+                    </Text>
                   </TableCell>
                   <TableCell>{d.profiles.full_name}</TableCell>
-                  <TableCell className="hidden text-muted-foreground md:table-cell">{d.profiles.email}</TableCell>
-                  <TableCell className="num text-right font-medium">{money(balanceOf.get(d.profile_id) ?? 0)}</TableCell>
-                  <TableCell>{d.profiles.active ? <StatusTag tone="success">Active</StatusTag> : <StatusTag tone="neutral">Switched off</StatusTag>}</TableCell>
-                  <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">{date(d.created_at)}</TableCell>
+                  <TableCell className="hidden text-muted-foreground md:table-cell">
+                    {d.profiles.email}
+                  </TableCell>
+                  <TableCell className="num text-right font-medium">
+                    {money(balanceOf.get(d.profile_id) ?? 0)}
+                  </TableCell>
+                  <TableCell>
+                    {d.profiles.active ? (
+                      <StatusTag tone="success">Active</StatusTag>
+                    ) : (
+                      <StatusTag tone="neutral">Switched off</StatusTag>
+                    )}
+                  </TableCell>
+                  <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
+                    {date(d.created_at)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -73,7 +133,10 @@ export default async function DealersPage({ searchParams }: { searchParams: Prom
         </Card>
       ) : (
         <Card>
-          <EmptyState title={q ? `No dealer matches "${q}"` : "No dealers yet"} description="Approve an access request or create a dealer yourself." />
+          <EmptyState
+            title={q ? `No dealer matches "${q}"` : "No dealers yet"}
+            description="Approve an access request or create a dealer yourself."
+          />
         </Card>
       )}
     </VStack>

@@ -22,9 +22,23 @@ export function AgentForm() {
       <VStack gap={4}>
         {state.error && <FormAlert>{state.error}</FormAlert>}
         {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
-        <div key={key} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <TextField name="full_name" label="Name" defaultValue={v.full_name} error={e.full_name} />
-          <TextField name="email" label="Email" type="email" defaultValue={v.email} error={e.email} />
+        <div
+          key={key}
+          className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+        >
+          <TextField
+            name="full_name"
+            label="Name"
+            defaultValue={v.full_name}
+            error={e.full_name}
+          />
+          <TextField
+            name="email"
+            label="Email"
+            type="email"
+            defaultValue={v.email}
+            error={e.email}
+          />
           <HStack>
             <SubmitButton pendingLabel="Sending">Send invite</SubmitButton>
           </HStack>

@@ -157,7 +157,7 @@ export default async function CarrierPage({ params }: Props) {
 
       {others.length > 0 && (
         <Section title="Other carriers">
-          <ul className="flex flex-wrap gap-3">
+          <HStack as="ul" gap={3} wrap="wrap">
             {others.map((other) => {
               const i = carriers.indexOf(other)
               return (
@@ -175,7 +175,7 @@ export default async function CarrierPage({ params }: Props) {
                 </li>
               )
             })}
-          </ul>
+          </HStack>
         </Section>
       )}
     </>

@@ -68,9 +68,9 @@ export default async function HomePage() {
               <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to order port numbers." />
             </HStack>
           </VStack>
-          <div className="lg:col-span-6">
+          <VStack className="lg:col-span-6">
             <AreaCodeMap />
-          </div>
+          </VStack>
         </div>
       </section>
 

@@ -1,3 +1,6 @@
+import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
+
 import { cn } from "@/lib/utils"
 
 /**
@@ -6,17 +9,21 @@ import { cn } from "@/lib/utils"
  */
 export function Wordmark({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 text-foreground", className)}>
+    <HStack as="span" gap={2} align="center" className={cn("inline-flex text-foreground", className)}>
       <span aria-hidden className="grid size-5 grid-cols-2 gap-px overflow-hidden rounded-[3px]">
         <span className="bg-primary" />
         <span className="bg-map-2" />
         <span className="bg-map-4" />
         <span className="bg-map-3" />
       </span>
-      <span className="type-title text-[1.0625rem] leading-none">
+      <Text color="inherit" className="type-title text-[1.0625rem] leading-none">
         Portflow
-        {!compact && <span className="ml-1 font-mono text-[0.6875rem] font-semibold tracking-normal text-muted-foreground">USA</span>}
-      </span>
-    </span>
+        {!compact && (
+          <Text weight="semibold" color="inherit" className="ml-1 font-mono text-[0.6875rem] tracking-normal text-muted-foreground">
+            USA
+          </Text>
+        )}
+      </Text>
+    </HStack>
   )
 }

@@ -5,6 +5,7 @@ import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Item } from "@astryxdesign/core/Item"
+import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { AgentForm } from "@/components/admin/agent-form"
@@ -21,12 +22,19 @@ export const metadata: Metadata = { title: "Agents" }
 export default async function AgentsPage() {
   await requireAdmin()
   const supabase = await createClient()
-  const { data } = await supabase.from("profiles").select("id, full_name, email, active, created_at").eq("role", "agent").order("full_name")
+  const { data } = await supabase
+    .from("profiles")
+    .select("id, full_name, email, active, created_at")
+    .eq("role", "agent")
+    .order("full_name")
   const agents = data ?? []
 
   return (
     <VStack gap={8}>
-      <PageHeader title="Agents" description="Agents fill orders from the queue. They can't see dealers, wallets, prices or settings." />
+      <PageHeader
+        title="Agents"
+        description="Agents fill orders from the queue. They can't see dealers, wallets, prices or settings."
+      />
 
       <section aria-labelledby="invite-heading">
         <Card padding={5}>
@@ -41,43 +49,66 @@ export default async function AgentsPage() {
 
       {agents.length ? (
         <Card padding={0}>
-          <ul className="divide-y">
+          <VStack as="ul" className="divide-y">
             {agents.map((a) => (
-              <li key={a.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <VStack
+                as="li"
+                key={a.id}
+                gap={3}
+                paddingInline={4}
+                paddingBlock={3}
+                className="sm:flex-row sm:items-center sm:justify-between"
+              >
                 <Item
                   label={
                     <HStack gap={2} align="center" wrap="wrap">
-                      <span className="font-semibold">{a.full_name}</span>
-                      {a.active ? <StatusTag tone="success">Active</StatusTag> : <StatusTag tone="neutral">Switched off</StatusTag>}
+                      <Text type="inherit" weight="semibold">
+                        {a.full_name}
+                      </Text>
+                      {a.active ? (
+                        <StatusTag tone="success">Active</StatusTag>
+                      ) : (
+                        <StatusTag tone="neutral">Switched off</StatusTag>
+                      )}
                     </HStack>
                   }
                   description={`${a.email}, added ${date(a.created_at)}`}
                   descriptionLines={1}
                 />
                 <HStack gap={2} wrap="wrap">
-                  <ActionButton label="Send sign-in link" action={sendSignInLink.bind(null, a.id)} />
+                  <ActionButton
+                    label="Send sign-in link"
+                    action={sendSignInLink.bind(null, a.id)}
+                  />
                   {a.active ? (
                     <ActionButton
                       label="Switch off"
                       action={setAccountActive.bind(null, a.id, false)}
                       confirm={{
                         title: `Switch off ${a.full_name}?`,
-                        description: "They are signed out and can no longer open the queue. You can switch them back on at any time.",
+                        description:
+                          "They are signed out and can no longer open the queue. You can switch them back on at any time.",
                         action: "Switch off",
                         destructive: true,
                       }}
                     />
                   ) : (
-                    <ActionButton label="Switch on" action={setAccountActive.bind(null, a.id, true)} />
+                    <ActionButton
+                      label="Switch on"
+                      action={setAccountActive.bind(null, a.id, true)}
+                    />
                   )}
                 </HStack>
-              </li>
+              </VStack>
             ))}
-          </ul>
+          </VStack>
         </Card>
       ) : (
         <Card>
-          <EmptyState title="No agents yet" description="Until you invite one, the queue is yours to fill." />
+          <EmptyState
+            title="No agents yet"
+            description="Until you invite one, the queue is yours to fill."
+          />
         </Card>
       )}
     </VStack>

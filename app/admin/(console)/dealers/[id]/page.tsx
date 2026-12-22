@@ -2,10 +2,18 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Card } from "@astryxdesign/core/Card"
 import { Divider } from "@astryxdesign/core/Divider"
+import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
@@ -20,7 +28,14 @@ import { LedgerTable } from "@/components/patterns/ledger-table"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
-import { addFunds, removeFunds, sendSignInLink, setAccountActive, setDealerPrice, updateDealer } from "@/lib/actions/admin"
+import {
+  addFunds,
+  removeFunds,
+  sendSignInLink,
+  setAccountActive,
+  setDealerPrice,
+  updateDealer,
+} from "@/lib/actions/admin"
 import { requireAdmin } from "@/lib/auth"
 import { getLedgerPage } from "@/lib/data/ledger"
 import { date, money } from "@/lib/format"
@@ -36,7 +51,10 @@ const tabs = [
 ] as const
 type Tab = (typeof tabs)[number]["id"]
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; page?: string; created?: string }> }
+type Props = {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ tab?: string; page?: string; created?: string }>
+}
 
 export default async function DealerPage({ params, searchParams }: Props) {
   await requireAdmin()
@@ -46,7 +64,13 @@ export default async function DealerPage({ params, searchParams }: Props) {
 
   const supabase = await createClient()
   const [{ data: dealer }, { data: balance }] = await Promise.all([
-    supabase.from("dealers").select("profile_id, business_name, phone, note, created_at, profiles!inner(full_name, email, active)").eq("profile_id", id).maybeSingle(),
+    supabase
+      .from("dealers")
+      .select(
+        "profile_id, business_name, phone, note, created_at, profiles!inner(full_name, email, active)"
+      )
+      .eq("profile_id", id)
+      .maybeSingle(),
     supabase.rpc("dealer_balance", { p_dealer_id: id }),
   ])
   if (!dealer) notFound()
@@ -57,46 +81,70 @@ export default async function DealerPage({ params, searchParams }: Props) {
     <VStack gap={6}>
       <BackLink href="/admin/dealers">Dealers</BackLink>
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <VStack gap={4} className="md:flex-row md:items-start md:justify-between">
         <VStack gap={1}>
           <HStack gap={3} align="center" wrap="wrap">
             <Heading level={1}>{dealer.business_name}</Heading>
-            {p.active ? <StatusTag tone="success">Active</StatusTag> : <StatusTag tone="neutral">Switched off</StatusTag>}
+            {p.active ? (
+              <StatusTag tone="success">Active</StatusTag>
+            ) : (
+              <StatusTag tone="neutral">Switched off</StatusTag>
+            )}
           </HStack>
           <Text type="supporting" as="p">
             {p.full_name}, {p.email}
             {dealer.phone && (
               <>
-                , <span className="num">{dealer.phone}</span>
+                ,{" "}
+                <Text type="inherit" className="num">
+                  {dealer.phone}
+                </Text>
               </>
             )}
             . Dealer since {date(dealer.created_at)}.
           </Text>
         </VStack>
-        <div className="flex flex-col items-start gap-1 md:items-end">
+        <VStack gap={1} hAlign="start" className="md:items-end">
           <Text type="supporting">Balance</Text>
-          <span className="num text-2xl font-semibold">{money(Number(balance ?? 0))}</span>
-        </div>
-      </div>
+          <Text type="inherit" className="num text-2xl font-semibold">
+            {money(Number(balance ?? 0))}
+          </Text>
+        </VStack>
+      </VStack>
 
-      {sp.created && <FormAlert tone="success">Dealer created. A set-password email is on its way to {p.email}.</FormAlert>}
+      {sp.created && (
+        <FormAlert tone="success">
+          Dealer created. A set-password email is on its way to {p.email}.
+        </FormAlert>
+      )}
 
       <LinkTabs
         label="Dealer sections"
         value={tab}
         hasDivider
-        tabs={tabs.map((t) => ({ value: t.id, label: t.label, href: t.id === "funds" ? base : `${base}?tab=${t.id}` }))}
+        tabs={tabs.map((t) => ({
+          value: t.id,
+          label: t.label,
+          href: t.id === "funds" ? base : `${base}?tab=${t.id}`,
+        }))}
       />
 
       {tab === "funds" && <FundsTab id={id} />}
       {tab === "prices" && <PricesTab id={id} />}
-      {tab === "wallet" && <WalletTab id={id} page={pageOf(sp.page)} base={base} />}
+      {tab === "wallet" && (
+        <WalletTab id={id} page={pageOf(sp.page)} base={base} />
+      )}
       {tab === "details" && (
         <VStack gap={8}>
           <DealerForm
             action={updateDealer.bind(null, id)}
             submitLabel="Save details"
-            values={{ full_name: p.full_name, business_name: dealer.business_name, phone: dealer.phone, note: dealer.note }}
+            values={{
+              full_name: p.full_name,
+              business_name: dealer.business_name,
+              phone: dealer.phone,
+              note: dealer.note,
+            }}
           />
           <Divider />
           <section aria-labelledby="access">
@@ -105,15 +153,23 @@ export default async function DealerPage({ params, searchParams }: Props) {
                 Sign-in
               </Heading>
               <Text as="p" color="secondary">
-                <span className="block max-w-[65ch]">
-                  Sign-in email: <Text weight="medium" color="primary">{p.email}</Text>. To change it, switch this account off and create a new one.
-                </span>
+                <Text type="inherit" display="block" className="max-w-prose">
+                  Sign-in email:{" "}
+                  <Text weight="medium" color="primary">
+                    {p.email}
+                  </Text>
+                  . To change it, switch this account off and create a new one.
+                </Text>
               </Text>
               <HStack gap={2} wrap="wrap">
                 <ActionButton
                   label="Send set-password link"
                   action={sendSignInLink.bind(null, id)}
-                  confirm={{ title: "Send a set-password link?", description: `${p.email} gets a link, valid for one hour, to set a new password.`, action: "Send link" }}
+                  confirm={{
+                    title: "Send a set-password link?",
+                    description: `${p.email} gets a link, valid for one hour, to set a new password.`,
+                    action: "Send link",
+                  }}
                 />
                 {p.active ? (
                   <ActionButton
@@ -121,13 +177,17 @@ export default async function DealerPage({ params, searchParams }: Props) {
                     action={setAccountActive.bind(null, id, false)}
                     confirm={{
                       title: `Switch off ${dealer.business_name}?`,
-                      description: "They can no longer sign in or place orders. Their orders and wallet stay as they are, and you can switch them back on.",
+                      description:
+                        "They can no longer sign in or place orders. Their orders and wallet stay as they are, and you can switch them back on.",
                       action: "Switch off",
                       destructive: true,
                     }}
                   />
                 ) : (
-                  <ActionButton label="Switch account back on" action={setAccountActive.bind(null, id, true)} />
+                  <ActionButton
+                    label="Switch account back on"
+                    action={setAccountActive.bind(null, id, true)}
+                  />
                 )}
               </HStack>
             </VStack>
@@ -142,16 +202,18 @@ async function FundsTab({ id }: { id: string }) {
   const supabase = await createClient()
   const { data: orders } = await supabase
     .from("orders")
-    .select("number, carrier_name, zip, area_code, quantity, delivered_count, refunded_count, total_cents, status, created_at")
+    .select(
+      "number, carrier_name, zip, area_code, quantity, delivered_count, refunded_count, total_cents, status, created_at"
+    )
     .eq("dealer_id", id)
     .order("created_at", { ascending: false })
     .limit(10)
   return (
     <VStack gap={8}>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <Grid columns={{ minWidth: 340, max: 2 }} gap={4} align="start">
         <FundsForm action={addFunds.bind(null, id)} kind="add" />
         <FundsForm action={removeFunds.bind(null, id)} kind="remove" />
-      </div>
+      </Grid>
       <section aria-labelledby="dealer-orders">
         <VStack gap={3}>
           <Heading level={2} id="dealer-orders">
@@ -173,14 +235,24 @@ async function FundsTab({ id }: { id: string }) {
 async function PricesTab({ id }: { id: string }) {
   const supabase = await createClient()
   const [{ data: carriers }, { data: prices }] = await Promise.all([
-    supabase.from("carriers").select("id, name, default_price_cents, active").order("sort").order("name"),
-    supabase.from("dealer_prices").select("carrier_id, price_cents").eq("dealer_id", id),
+    supabase
+      .from("carriers")
+      .select("id, name, default_price_cents, active")
+      .order("sort")
+      .order("name"),
+    supabase
+      .from("dealer_prices")
+      .select("carrier_id, price_cents")
+      .eq("dealer_id", id),
   ])
-  const priceOf = new Map((prices ?? []).map((p) => [p.carrier_id, p.price_cents]))
+  const priceOf = new Map(
+    (prices ?? []).map((p) => [p.carrier_id, p.price_cents])
+  )
   return (
     <VStack gap={3}>
       <Text type="supporting" as="p">
-        Leave a price empty to use the carrier&apos;s default. Changes apply to new orders only.
+        Leave a price empty to use the carrier&apos;s default. Changes apply to
+        new orders only.
       </Text>
       <Card padding={0}>
         <Table>
@@ -188,7 +260,9 @@ async function PricesTab({ id }: { id: string }) {
             <TableRow isHeaderRow>
               <TableHeaderCell className="pl-4">Carrier</TableHeaderCell>
               <TableHeaderCell className="text-right">Default</TableHeaderCell>
-              <TableHeaderCell className="pr-4">This dealer pays</TableHeaderCell>
+              <TableHeaderCell className="pr-4">
+                This dealer pays
+              </TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -196,9 +270,15 @@ async function PricesTab({ id }: { id: string }) {
               <TableRow key={c.id}>
                 <TableCell className="pl-4 font-medium">
                   {c.name}
-                  {!c.active && <span className="ml-2 text-xs font-normal text-muted-foreground">(off)</span>}
+                  {!c.active && (
+                    <Text type="inherit" weight="normal" color="secondary" className="ml-2 text-xs">
+                      (off)
+                    </Text>
+                  )}
                 </TableCell>
-                <TableCell className="num text-right text-muted-foreground">{money(c.default_price_cents)}</TableCell>
+                <TableCell className="num text-right text-muted-foreground">
+                  {money(c.default_price_cents)}
+                </TableCell>
                 <TableCell className="pr-4">
                   <PriceRow
                     action={setDealerPrice.bind(null, id, c.id)}
@@ -212,21 +292,34 @@ async function PricesTab({ id }: { id: string }) {
           </TableBody>
         </Table>
       </Card>
-      <span className="self-start">
+      <HStack>
         <Link href="/admin/carriers" weight="medium">
           Change default prices on Carriers
         </Link>
-      </span>
+      </HStack>
     </VStack>
   )
 }
 
-async function WalletTab({ id, page, base }: { id: string; page: number; base: string }) {
+async function WalletTab({
+  id,
+  page,
+  base,
+}: {
+  id: string
+  page: number
+  base: string
+}) {
   const { entries, total } = await getLedgerPage(id, page, 25)
   return entries.length ? (
     <VStack gap={4}>
       <LedgerTable entries={entries} orderBase="/admin/orders" />
-      <Pager page={page} pageSize={25} total={total} href={(n) => `${base}?tab=wallet${n > 1 ? `&page=${n}` : ""}`} />
+      <Pager
+        page={page}
+        pageSize={25}
+        total={total}
+        href={(n) => `${base}?tab=wallet${n > 1 ? `&page=${n}` : ""}`}
+      />
     </VStack>
   ) : (
     <Text type="supporting" as="p">

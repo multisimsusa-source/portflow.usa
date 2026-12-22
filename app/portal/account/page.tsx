@@ -59,9 +59,9 @@ export default async function AccountPage() {
             Forgotten it? Sign out and use Forgot password on the sign-in page.
           </Text>
         </VStack>
-        <div className="lg:col-span-8">
+        <VStack className="lg:col-span-8">
           <ChangePasswordForm email={session.email} />
-        </div>
+        </VStack>
       </section>
     </VStack>
   )

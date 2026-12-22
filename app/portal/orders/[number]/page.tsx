@@ -5,9 +5,9 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
-import { ArrowLeftIcon } from "lucide-react"
 
 import { FormAlert } from "@/components/patterns/form-alert"
+import { Glyph } from "@/components/patterns/glyph"
 import { Stat } from "@/components/patterns/stat"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
 import { OrderLines, type Line } from "@/components/portal/order-lines"
@@ -44,7 +44,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       <VStack gap={4}>
         <Link href="/portal/orders" color="secondary" className="self-start">
           <HStack gap={1.5} align="center" as="span">
-            <ArrowLeftIcon className="size-4" aria-hidden />
+            <Glyph name="arrowLeft" size="sm" />
             Orders
           </HStack>
         </Link>

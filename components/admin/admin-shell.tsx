@@ -6,6 +6,8 @@ import { Item } from "@astryxdesign/core/Item"
 import { Link } from "@astryxdesign/core/Link"
 import { SideNav } from "@astryxdesign/core/SideNav"
 import { SizeProvider } from "@astryxdesign/core/SizeContext"
+import { Icon } from "@astryxdesign/core/Icon"
+import { VStack } from "@astryxdesign/core/VStack"
 import { LogOutIcon } from "lucide-react"
 
 import { AdminNavItems, type NavCounts } from "@/components/admin/admin-nav"
@@ -28,7 +30,11 @@ export function AdminShell({
     <SideNav
       aria-label="Console"
       header={
-        <Link href={owner ? "/admin" : "/admin/queue"} color="inherit" label="Console home">
+        <Link
+          href={owner ? "/admin" : "/admin/queue"}
+          color="inherit"
+          label="Console home"
+        >
           <Wordmark compact />
         </Link>
       }
@@ -39,7 +45,14 @@ export function AdminShell({
           labelLines={1}
           endContent={
             <form action={signOut}>
-              <Button type="submit" variant="ghost" icon={<LogOutIcon aria-hidden />} isIconOnly label="Sign out" tooltip="Sign out" />
+              <Button
+                type="submit"
+                variant="ghost"
+                icon={<Icon icon={LogOutIcon} />}
+                isIconOnly
+                label="Sign out"
+                tooltip="Sign out"
+              />
             </form>
           }
         />
@@ -51,8 +64,15 @@ export function AdminShell({
 
   return (
     <SizeProvider value="sm">
-      <AppShell sideNav={nav} variant="section" height="auto" mobileNav={{ breakpoint: "lg" }}>
-        <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">{children}</div>
+      <AppShell
+        sideNav={nav}
+        variant="section"
+        height="auto"
+        mobileNav={{ breakpoint: "lg" }}
+      >
+        <VStack className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">
+          {children}
+        </VStack>
       </AppShell>
     </SizeProvider>
   )

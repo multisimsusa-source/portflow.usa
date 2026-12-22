@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
+import { Grid } from "@astryxdesign/core/Grid"
 import { HStack } from "@astryxdesign/core/HStack"
 import { VStack } from "@astryxdesign/core/VStack"
 
@@ -22,8 +23,17 @@ export type CarrierValues = {
 }
 
 const supply = [
-  { value: "manual", label: "By your team", description: "Orders go to the fulfilment queue." },
-  { value: "automatic", label: "From a supplier", description: "Requested from the supplier first; the queue takes over if it is slow." },
+  {
+    value: "manual",
+    label: "By your team",
+    description: "Orders go to the fulfilment queue.",
+  },
+  {
+    value: "automatic",
+    label: "From a supplier",
+    description:
+      "Requested from the supplier first; the queue takes over if it is slow.",
+  },
 ]
 
 /** Everything the owner sets about a carrier. The web address is made from the name when left empty. */
@@ -45,8 +55,13 @@ export function CarrierForm({
       <VStack gap={6} key={key}>
         {state.error && <FormAlert>{state.error}</FormAlert>}
         {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TextField name="name" label="Carrier name" defaultValue={v.name} error={e.name} />
+        <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
+          <TextField
+            name="name"
+            label="Carrier name"
+            defaultValue={v.name}
+            error={e.name}
+          />
           <TextField
             name="slug"
             label="Web address"
@@ -56,8 +71,21 @@ export function CarrierForm({
             error={e.slug}
             spellCheck={false}
           />
-          <TextField name="line_type" label="Line type" hint="For example: Prepaid mobile line" defaultValue={v.line_type ?? "Mobile line"} error={e.line_type} />
-          <TextField name="validity_days" label="Valid for (days)" inputMode="numeric" mono defaultValue={v.validity_days ?? "30"} error={e.validity_days} />
+          <TextField
+            name="line_type"
+            label="Line type"
+            hint="For example: Prepaid mobile line"
+            defaultValue={v.line_type ?? "Mobile line"}
+            error={e.line_type}
+          />
+          <TextField
+            name="validity_days"
+            label="Valid for (days)"
+            inputMode="numeric"
+            mono
+            defaultValue={v.validity_days ?? "30"}
+            error={e.validity_days}
+          />
           <TextField
             name="default_price"
             label="Dealer price ($)"
@@ -76,10 +104,22 @@ export function CarrierForm({
             defaultValue={v.display_price}
             error={e.display_price}
           />
-          <TextField name="delivery_time" label="Delivery time" hint="Shown to dealers and on the website." defaultValue={v.delivery_time ?? "Usually within minutes"} error={e.delivery_time} />
-        </div>
+          <TextField
+            name="delivery_time"
+            label="Delivery time"
+            hint="Shown to dealers and on the website."
+            defaultValue={v.delivery_time ?? "Usually within minutes"}
+            error={e.delivery_time}
+          />
+        </Grid>
 
-        <ChoiceCards name="fulfilment" label="How numbers are supplied" choices={supply} defaultValue={v.fulfilment ?? "manual"} error={e.fulfilment} />
+        <ChoiceCards
+          name="fulfilment"
+          label="How numbers are supplied"
+          choices={supply}
+          defaultValue={v.fulfilment ?? "manual"}
+          error={e.fulfilment}
+        />
 
         <HStack>
           <SubmitButton pendingLabel="Saving">{submitLabel}</SubmitButton>

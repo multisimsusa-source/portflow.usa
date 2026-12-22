@@ -1,7 +1,8 @@
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+
+import { Glyph } from "@/components/patterns/glyph"
 
 /** "21-40 of 132" with previous and next links that keep the other query parameters. */
 export function Pager({ page, pageSize, total, href }: { page: number; pageSize: number; total: number; href: (page: number) => string }) {
@@ -19,14 +20,14 @@ export function Pager({ page, pageSize, total, href }: { page: number; pageSize:
           <Button
             label="Previous page"
             isIconOnly
-            icon={<ChevronLeftIcon aria-hidden className="size-4" />}
+            icon={<Glyph name="chevronLeft" size="sm" />}
             href={page > 1 ? href(page - 1) : undefined}
             isDisabled={page <= 1}
           />
           <Button
             label="Next page"
             isIconOnly
-            icon={<ChevronRightIcon aria-hidden className="size-4" />}
+            icon={<Glyph name="chevronRight" size="sm" />}
             href={page < last ? href(page + 1) : undefined}
             isDisabled={page >= last}
           />

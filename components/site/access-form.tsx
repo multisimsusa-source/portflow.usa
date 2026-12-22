@@ -2,6 +2,8 @@
 
 import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
+import { Grid } from "@astryxdesign/core/Grid"
+import { HStack } from "@astryxdesign/core/HStack"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { TextField } from "@/components/patterns/fields"
@@ -34,7 +36,7 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
       <VStack gap={8} key={key}>
         {state.error && <FormAlert>{state.error}</FormAlert>}
         <Honeypot />
-        <div className="grid gap-6 sm:grid-cols-2">
+        <Grid columns={{ minWidth: 240, max: 2 }} gap={6}>
           <TextField name="name" label="Your name" autoComplete="name" defaultValue={v.name} error={e.name} />
           <TextField name="business_name" label="Business name" autoComplete="organization" defaultValue={v.business_name} error={e.business_name} />
           <TextField
@@ -48,7 +50,7 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
             error={e.email}
           />
           <TextField name="phone" label="Phone or WhatsApp" type="tel" inputMode="tel" autoComplete="tel" mono defaultValue={v.phone} error={e.phone} />
-        </div>
+        </Grid>
         <CarrierChoice legend="Carriers you need" carriers={carriers} selected={v.carriers} />
         <TextField
           name="message"
@@ -59,11 +61,11 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
           defaultValue={v.message}
           error={e.message}
         />
-        <div>
+        <HStack>
           <SubmitButton size="lg" pendingLabel="Sending">
             Request access
           </SubmitButton>
-        </div>
+        </HStack>
       </VStack>
     </form>
   )

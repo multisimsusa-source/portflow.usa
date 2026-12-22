@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react"
 import { HStack } from "@astryxdesign/core/HStack"
 import { TextInput } from "@astryxdesign/core/TextInput"
+import { Text } from "@astryxdesign/core/Text"
 
 import { SubmitButton } from "@/components/patterns/submit-button"
 import type { ActionState } from "@/lib/actions/admin"
@@ -21,7 +22,9 @@ export function PriceRow({
   priceCents: number | null
 }) {
   const [state, formAction] = useActionState(action, {})
-  const [price, setPrice] = useState(priceCents === null ? "" : centsToInput(priceCents))
+  const [price, setPrice] = useState(
+    priceCents === null ? "" : centsToInput(priceCents)
+  )
   const id = `price-${carrier.replace(/\W+/g, "-").toLowerCase()}`
   const problem = state.fieldErrors?.price ?? state.error
   return (
@@ -36,7 +39,11 @@ export function PriceRow({
           inputMode="decimal"
           autoComplete="off"
           placeholder={centsToInput(defaultCents)}
-          startIcon={<span className="text-sm text-muted-foreground">$</span>}
+          startIcon={
+            <Text type="inherit" color="secondary">
+              $
+            </Text>
+          }
           status={problem ? { type: "error", message: problem } : undefined}
           width={128}
           containerClassName="num-field"
@@ -44,9 +51,15 @@ export function PriceRow({
         <SubmitButton variant="secondary" pendingLabel="Saving">
           Save
         </SubmitButton>
-        <span id={`${id}-status`} role="status" className="text-xs text-success-ink">
+        <Text
+          id={`${id}-status`}
+          role="status"
+          size="sm"
+          color="inherit"
+          className="text-success-ink"
+        >
           {problem ? "" : state.done}
-        </span>
+        </Text>
       </HStack>
     </form>
   )

@@ -19,7 +19,9 @@ export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
     return (
       <VStack gap={6}>
         <FormAlert tone="success">
-          If <span className="font-semibold">{state.values?.email}</span> has an account, a reset link is on its way. It works for
+          If <Text type="inherit" color="inherit" weight="semibold">
+            {state.values?.email}
+          </Text> has an account, a reset link is on its way. It works for
           one hour.
         </FormAlert>
         <Text as="p" type="supporting">

@@ -1,6 +1,7 @@
+import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { ArrowRightIcon } from "lucide-react"
 
+import { Glyph } from "@/components/patterns/glyph"
 import { cn } from "@/lib/utils"
 
 /** A standalone "read more" link with a trailing arrow, used under a section's content. */
@@ -12,10 +13,10 @@ export function MoreLink({ href, children, className }: { href: string; children
       size="sm"
       className={cn("group min-h-11 underline-offset-4 hover:underline", className)}
     >
-      <span className="inline-flex items-center gap-1.5">
+      <HStack as="span" gap={1.5} vAlign="center" className="inline-flex">
         {children}
-        <ArrowRightIcon aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-      </span>
+        <Glyph name="arrowRight" size="sm" className="transition-transform duration-200 group-hover:translate-x-0.5" />
+      </HStack>
     </Link>
   )
 }

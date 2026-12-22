@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
+import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
@@ -13,7 +14,12 @@ import { SubmitButton } from "@/components/patterns/submit-button"
 import type { ActionState } from "@/lib/actions/admin"
 import { saveSettings } from "@/lib/actions/admin"
 
-type Values = { whatsapp_number: string; contact_email: string; supplier_timeout_minutes: string; max_order_quantity: string }
+type Values = {
+  whatsapp_number: string
+  contact_email: string
+  supplier_timeout_minutes: string
+  max_order_quantity: string
+}
 
 export function SettingsForm({ values }: { values: Values }) {
   const [state, formAction] = useActionState(saveSettings, {} as ActionState)
@@ -34,7 +40,7 @@ export function SettingsForm({ values }: { values: Values }) {
             <Text type="supporting" as="p">
               Shown on the website and in the dealer portal. Empty hides them.
             </Text>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
               <TextField
                 name="whatsapp_number"
                 label="WhatsApp number"
@@ -45,8 +51,15 @@ export function SettingsForm({ values }: { values: Values }) {
                 defaultValue={v.whatsapp_number}
                 error={e.whatsapp_number}
               />
-              <TextField name="contact_email" label="Contact email" optional type="email" defaultValue={v.contact_email} error={e.contact_email} />
-            </div>
+              <TextField
+                name="contact_email"
+                label="Contact email"
+                optional
+                type="email"
+                defaultValue={v.contact_email}
+                error={e.contact_email}
+              />
+            </Grid>
           </VStack>
         </fieldset>
 
@@ -55,7 +68,7 @@ export function SettingsForm({ values }: { values: Values }) {
             <Heading level={2}>Orders</Heading>
           </legend>
           <VStack gap={4}>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
               <TextField
                 name="max_order_quantity"
                 label="Most numbers in one order"
@@ -75,7 +88,7 @@ export function SettingsForm({ values }: { values: Values }) {
                 defaultValue={v.supplier_timeout_minutes}
                 error={e.supplier_timeout_minutes}
               />
-            </div>
+            </Grid>
           </VStack>
         </fieldset>
 

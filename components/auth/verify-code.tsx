@@ -86,7 +86,7 @@ export function VerifyCode() {
     >
       <VStack gap={6}>
         {setup.kind === "enrol" && (
-          <ol className="flex flex-col gap-4">
+          <VStack as="ol" gap={4}>
             <li>
               <VStack gap={3} hAlign="start">
                 <Text as="p" className="text-sm">
@@ -110,7 +110,7 @@ export function VerifyCode() {
                 <Text weight="semibold">2.</Text> Type the 6-digit code the app shows.
               </Text>
             </li>
-          </ol>
+          </VStack>
         )}
 
         {error && <FormAlert>{error}</FormAlert>}
