@@ -1,7 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { Theme } from "@astryxdesign/core/theme"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+
+import { defaultThemeSlug, themes } from "@/astryx-themes"
 
 function ThemeProvider({
   children,
@@ -9,15 +12,34 @@ function ThemeProvider({
 }: React.ComponentProps<typeof NextThemesProvider>) {
   return (
     <NextThemesProvider
-      attribute="class"
+      // The class drives the app's own tokens; data-theme drives Astryx's light-dark() tokens.
+      attribute={["class", "data-theme"]}
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
       {...props}
     >
       <ThemeHotkey />
-      {children}
+      <AstryxTheme>{children}</AstryxTheme>
     </NextThemesProvider>
+  )
+}
+
+const noop = () => () => {}
+
+/**
+ * Astryx follows the same light or dark choice as the rest of the app. Until
+ * hydration it stays on "system" so server and client markup match; the
+ * data-theme next-themes puts on <html> already sets the right scheme for paint.
+ */
+function AstryxTheme({ children }: { children: React.ReactNode }) {
+  const { resolvedTheme } = useTheme()
+  const hydrated = React.useSyncExternalStore(noop, () => true, () => false)
+  const mode = hydrated && (resolvedTheme === "dark" || resolvedTheme === "light") ? resolvedTheme : "system"
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+      {children}
+    </Theme>
   )
 }
 

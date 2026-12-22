@@ -1,6 +1,13 @@
+/* Cascade order: Astryx sits between Tailwind's base and its utilities, so the
+ * app's own utility classes still win and preflight never flattens Astryx parts.
+ * Must stay above the Tailwind import (it names its layers as it loads). */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
 
 @custom-variant dark (&:is(.dark *));
 

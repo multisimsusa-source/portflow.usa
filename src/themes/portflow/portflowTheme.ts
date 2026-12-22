@@ -1,0 +1,88 @@
+/**
+ * Portflow's Astryx theme: the Area Code Map look on top of Astryx Neutral.
+ * Values mirror the tokens in app/globals.css so Astryx parts and the existing
+ * screens read as one product. Cobalt is the one action colour; tangerine is
+ * not mapped to any Astryx role, because it means "waiting" and nothing else.
+ *
+ * After editing: `bunx astryx theme build src/themes/portflow/portflowTheme.ts`.
+ */
+import { defineTheme } from "@astryxdesign/core/theme"
+import { neutralTheme } from "@astryxdesign/theme-neutral/built"
+
+export const portflowTheme = defineTheme({
+  name: "portflow",
+  extends: neutralTheme,
+  typography: {
+    scale: { base: 16, ratio: 1.2 },
+    body: { family: "var(--font-archivo)", fallbacks: "ui-sans-serif, system-ui, sans-serif" },
+    heading: { family: "var(--font-archivo)", fallbacks: "ui-sans-serif, system-ui, sans-serif", weight: "bold" },
+    code: { family: "var(--font-geist-mono)", fallbacks: "ui-monospace, SFMono-Regular, monospace" },
+  },
+  tokens: {
+    // Shape: square-ish, like map tiles. Controls 6px, cards 8px, never pills.
+    "--radius-inner": "4px",
+    "--radius-element": "6px",
+    "--radius-container": "8px",
+    "--radius-page": "12px",
+    "--radius-chat": "8px",
+
+    // Control heights. md is the 44px touch target of the site and dealer
+    // portal; the owner console wraps itself in size "sm" for 36px.
+    "--size-element-sm": "36px",
+    "--size-element-md": "44px",
+    "--size-element-lg": "48px",
+
+    "--color-accent": ["oklch(0.52 0.2 263)", "oklch(0.7 0.15 262)"],
+    "--color-on-accent": ["oklch(0.99 0.005 255)", "oklch(0.17 0.03 262)"],
+    "--color-accent-muted": ["oklch(0.95 0.03 263)", "oklch(0.3 0.08 263)"],
+    "--color-text-accent": ["oklch(0.44 0.18 263)", "oklch(0.85 0.08 262)"],
+    "--color-icon-accent": ["oklch(0.52 0.2 263)", "oklch(0.7 0.15 262)"],
+    "--focus-outline-color": "var(--color-accent)",
+
+    "--color-background-body": ["oklch(0.985 0.004 255)", "oklch(0.175 0.018 262)"],
+    "--color-background-surface": ["oklch(0.985 0.004 255)", "oklch(0.175 0.018 262)"],
+    "--color-background-card": ["oklch(1 0 0)", "oklch(0.21 0.02 262)"],
+    "--color-background-popover": ["oklch(1 0 0)", "oklch(0.23 0.022 262)"],
+    "--color-background-muted": ["oklch(0.955 0.008 255)", "oklch(0.245 0.02 262)"],
+
+    "--color-text-primary": ["oklch(0.21 0.025 262)", "oklch(0.95 0.008 255)"],
+    "--color-text-secondary": ["oklch(0.47 0.022 262)", "oklch(0.73 0.02 258)"],
+    "--color-icon-primary": ["oklch(0.21 0.025 262)", "oklch(0.95 0.008 255)"],
+    "--color-icon-secondary": ["oklch(0.47 0.022 262)", "oklch(0.73 0.02 258)"],
+
+    "--color-border": ["oklch(0.905 0.01 255)", "oklch(0.3 0.02 262)"],
+    "--color-border-control": ["oklch(0.65 0.015 258)", "oklch(0.53 0.02 262)"],
+
+    "--color-success": ["oklch(0.6 0.14 158)", "oklch(0.7 0.13 158)"],
+    "--color-success-muted": ["oklch(0.955 0.035 160)", "oklch(0.28 0.05 160)"],
+    "--color-on-success-muted": ["oklch(0.42 0.1 160)", "oklch(0.85 0.09 160)"],
+    "--color-error": ["oklch(0.56 0.2 27)", "oklch(0.68 0.17 25)"],
+    "--color-error-muted": ["oklch(0.96 0.025 25)", "oklch(0.3 0.07 25)"],
+    "--color-on-error-muted": ["oklch(0.48 0.17 27)", "oklch(0.86 0.08 25)"],
+    "--color-info": ["oklch(0.52 0.2 263)", "oklch(0.7 0.15 262)"],
+    "--color-info-muted": ["oklch(0.95 0.03 263)", "oklch(0.3 0.08 263)"],
+    "--color-on-info-muted": ["oklch(0.44 0.18 263)", "oklch(0.85 0.08 262)"],
+  },
+  components: {
+    // Actions: 14px semibold, the weight Portflow's buttons have always had.
+    button: {
+      base: { fontSize: "0.875rem", fontWeight: "600" },
+      "variant:destructive": { backgroundColor: "var(--color-error-muted)", color: "var(--color-on-error-muted)" },
+    },
+    // Status words sit on soft tints so a list of them stays calm; colour backs the word.
+    badge: {
+      base: { fontWeight: "600" },
+      "variant:success": { backgroundColor: "var(--color-success-muted)", color: "var(--color-on-success-muted)" },
+      "variant:error": { backgroundColor: "var(--color-error-muted)", color: "var(--color-on-error-muted)" },
+      "variant:info": { backgroundColor: "var(--color-info-muted)", color: "var(--color-on-info-muted)" },
+    },
+    // Fields sit on white (the card colour), so they read as places to type.
+    "text-input": { base: { backgroundColor: "var(--color-background-card)" } },
+    "table-cell": { base: { fontSize: "0.875rem" } },
+    "table-header-cell": { base: { fontSize: "0.8125rem", fontWeight: "600", color: "var(--color-text-secondary)" } },
+    // Labels read as part of the question, not as hints: dark, 14px, semibold.
+    "field-label": {
+      base: { color: "var(--color-text-primary)", fontSize: "0.875rem", fontWeight: "600" },
+    },
+  },
+})
