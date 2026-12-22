@@ -2,15 +2,15 @@
 
 import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { REGEXP_ONLY_DIGITS } from "input-otp"
+import { Button } from "@astryxdesign/core/Button"
+import { Code } from "@astryxdesign/core/Code"
+import { Skeleton } from "@astryxdesign/core/Skeleton"
+import { Text } from "@astryxdesign/core/Text"
+import { TextInput } from "@astryxdesign/core/TextInput"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { CopyButton } from "@/components/patterns/copy-button"
 import { FormAlert } from "@/components/patterns/form-alert"
-import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Spinner } from "@/components/ui/spinner"
 import { getBrowserClient } from "@/lib/supabase/browser"
 
 type Setup = { kind: "enrol"; factorId: string; qr: string; secret: string } | { kind: "challenge"; factorId: string }
@@ -66,69 +66,78 @@ export function VerifyCode() {
   }
 
   if (!setup) {
-    return error ? <FormAlert>{error}</FormAlert> : <Skeleton className="h-48 w-full" />
+    return error ? <FormAlert>{error}</FormAlert> : <Skeleton height="12rem" />
+  }
+
+  // Astryx has no one-time-code input: a single numeric field, Geist Mono, six digits,
+  // that submits itself when the sixth digit lands (as the old segmented input did).
+  function change(value: string) {
+    const digits = value.replace(/\D/g, "").slice(0, 6)
+    setCode(digits)
+    if (digits.length === 6) submit(digits)
   }
 
   return (
     <form
-      className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault()
         submit(code)
       }}
     >
-      {setup.kind === "enrol" && (
-        <ol className="flex flex-col gap-4 text-sm">
-          <li className="flex flex-col gap-3">
-            <span>
-              <span className="font-medium">1.</span> Scan this code with an authenticator app such as Google Authenticator,
-              1Password or Authy.
-            </span>
-            {/* design-check-ignore: QR codes need a white quiet zone to scan in dark mode */}
-            <span className="size-44 self-start rounded-md border bg-white p-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={setup.qr} alt="QR code for your authenticator app" className="size-full" />
-            </span>
-            <span className="flex flex-wrap items-center gap-2 text-muted-foreground">
-              Cannot scan? Enter this key:
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs break-all text-foreground">{setup.secret}</code>
-              <CopyButton text={setup.secret} label="Copy key" />
-            </span>
-          </li>
-          <li>
-            <span className="font-medium">2.</span> Type the 6-digit code the app shows.
-          </li>
-        </ol>
-      )}
+      <VStack gap={6}>
+        {setup.kind === "enrol" && (
+          <ol className="flex flex-col gap-4">
+            <li>
+              <VStack gap={3} hAlign="start">
+                <Text as="p" className="text-sm">
+                  <Text weight="semibold">1.</Text> Scan this code with an authenticator app such as Google Authenticator, 1Password
+                  or Authy.
+                </Text>
+                {/* design-check-ignore: QR codes need a white quiet zone to scan in dark mode */}
+                <span className="size-44 rounded-md border bg-white p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={setup.qr} alt="QR code for your authenticator app" className="size-full" />
+                </span>
+                <Text as="p" type="supporting" className="flex flex-wrap items-center gap-2">
+                  Cannot scan? Enter this key:
+                  <Code className="break-all">{setup.secret}</Code>
+                  <CopyButton text={setup.secret} label="Copy key" />
+                </Text>
+              </VStack>
+            </li>
+            <li>
+              <Text as="p" className="text-sm">
+                <Text weight="semibold">2.</Text> Type the 6-digit code the app shows.
+              </Text>
+            </li>
+          </ol>
+        )}
 
-      {error && <FormAlert>{error}</FormAlert>}
+        {error && <FormAlert>{error}</FormAlert>}
 
-      <Field>
-        <FieldLabel htmlFor="code">Code from your authenticator app</FieldLabel>
-        <InputOTP
-          id="code"
-          maxLength={6}
-          pattern={REGEXP_ONLY_DIGITS}
+        <TextInput
+          label="Code from your authenticator app"
+          description={setup.kind === "challenge" ? "Lost your phone? Your developer can reset two-step sign-in for you." : undefined}
           value={code}
-          onChange={setCode}
-          onComplete={submit}
-          autoFocus
+          onChange={change}
+          inputMode="numeric"
           autoComplete="one-time-code"
-          disabled={pending}
-        >
-          <InputOTPGroup>
-            {Array.from({ length: 6 }, (_, i) => (
-              <InputOTPSlot key={i} index={i} />
-            ))}
-          </InputOTPGroup>
-        </InputOTP>
-        {setup.kind === "challenge" && <FieldDescription>Lost your phone? Your developer can reset two-step sign-in for you.</FieldDescription>}
-      </Field>
+          enterKeyHint="done"
+          hasAutoFocus
+          isReadOnly={pending}
+          containerClassName="num-field [&_input]:text-lg [&_input]:font-semibold [&_input]:tracking-[0.3em]"
+        />
 
-      <Button type="submit" size="lg" disabled={pending || code.length !== 6}>
-        {pending && <Spinner data-icon="inline-start" />}
-        {pending ? "Checking" : setup.kind === "enrol" ? "Turn on and continue" : "Continue"}
-      </Button>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          width="100%"
+          isLoading={pending}
+          isDisabled={code.length !== 6}
+          label={pending ? "Checking" : setup.kind === "enrol" ? "Turn on and continue" : "Continue"}
+        />
+      </VStack>
     </form>
   )
 }

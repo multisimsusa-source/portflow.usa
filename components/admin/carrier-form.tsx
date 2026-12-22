@@ -1,12 +1,13 @@
 "use client"
 
 import { useActionState } from "react"
+import { HStack } from "@astryxdesign/core/HStack"
+import { VStack } from "@astryxdesign/core/VStack"
 
+import { useResultKey } from "@/components/patterns/use-result-key"
+import { ChoiceCards, TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
-import { TextField } from "@/components/site/form-parts"
-import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import type { ActionState } from "@/lib/actions/admin"
 
 export type CarrierValues = {
@@ -20,8 +21,10 @@ export type CarrierValues = {
   fulfilment?: string
 }
 
-const choice =
-  "flex min-h-(--control-h) cursor-pointer items-start gap-3 rounded-md border border-input bg-card px-3 py-2.5 text-sm transition-colors has-data-checked:border-primary has-data-checked:bg-primary/8 has-focus-visible:ring-3 has-focus-visible:ring-ring/25"
+const supply = [
+  { value: "manual", label: "By your team", description: "Orders go to the fulfilment queue." },
+  { value: "automatic", label: "From a supplier", description: "Requested from the supplier first; the queue takes over if it is slow." },
+]
 
 /** Everything the owner sets about a carrier. The web address is made from the name when left empty. */
 export function CarrierForm({
@@ -34,73 +37,54 @@ export function CarrierForm({
   submitLabel: string
 }) {
   const [state, formAction] = useActionState(action, {})
+  const key = useResultKey(state)
   const e = state.fieldErrors ?? {}
   const v: CarrierValues = state.values ?? values
   return (
-    <form action={formAction} noValidate className="flex max-w-2xl flex-col gap-6">
-      {state.error && <FormAlert>{state.error}</FormAlert>}
-      {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
-      <FieldGroup className="grid gap-5 sm:grid-cols-2">
-        <TextField name="name" label="Carrier name" defaultValue={v.name} error={e.name} autoComplete="off" />
-        <TextField
-          name="slug"
-          label="Web address"
-          optional
-          hint="portflowusa.com/carriers/… Made from the name if empty."
-          defaultValue={v.slug}
-          error={e.slug}
-          autoComplete="off"
-          spellCheck={false}
-        />
-        <TextField name="line_type" label="Line type" hint="For example: Prepaid mobile line" defaultValue={v.line_type ?? "Mobile line"} error={e.line_type} autoComplete="off" />
-        <TextField name="validity_days" label="Valid for (days)" inputMode="numeric" className="num" defaultValue={v.validity_days ?? "30"} error={e.validity_days} autoComplete="off" />
-        <TextField
-          name="default_price"
-          label="Dealer price ($)"
-          hint="What dealers pay unless they have their own price."
-          inputMode="decimal"
-          className="num"
-          defaultValue={v.default_price}
-          error={e.default_price}
-          autoComplete="off"
-        />
-        <TextField
-          name="display_price"
-          label="Website price ($)"
-          hint="Shown on the public site as “from”."
-          inputMode="decimal"
-          className="num"
-          defaultValue={v.display_price}
-          error={e.display_price}
-          autoComplete="off"
-        />
-        <TextField name="delivery_time" label="Delivery time" hint="Shown to dealers and on the website." defaultValue={v.delivery_time ?? "Usually within minutes"} error={e.delivery_time} autoComplete="off" />
-      </FieldGroup>
+    <form action={formAction} noValidate className="max-w-2xl">
+      <VStack gap={6} key={key}>
+        {state.error && <FormAlert>{state.error}</FormAlert>}
+        {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField name="name" label="Carrier name" defaultValue={v.name} error={e.name} />
+          <TextField
+            name="slug"
+            label="Web address"
+            optional
+            hint="portflowusa.com/carriers/… Made from the name if empty."
+            defaultValue={v.slug}
+            error={e.slug}
+            spellCheck={false}
+          />
+          <TextField name="line_type" label="Line type" hint="For example: Prepaid mobile line" defaultValue={v.line_type ?? "Mobile line"} error={e.line_type} />
+          <TextField name="validity_days" label="Valid for (days)" inputMode="numeric" mono defaultValue={v.validity_days ?? "30"} error={e.validity_days} />
+          <TextField
+            name="default_price"
+            label="Dealer price ($)"
+            hint="What dealers pay unless they have their own price."
+            inputMode="decimal"
+            mono
+            defaultValue={v.default_price}
+            error={e.default_price}
+          />
+          <TextField
+            name="display_price"
+            label="Website price ($)"
+            hint="Shown on the public site as “from”."
+            inputMode="decimal"
+            mono
+            defaultValue={v.display_price}
+            error={e.display_price}
+          />
+          <TextField name="delivery_time" label="Delivery time" hint="Shown to dealers and on the website." defaultValue={v.delivery_time ?? "Usually within minutes"} error={e.delivery_time} />
+        </div>
 
-      <FieldSet>
-        <FieldLegend variant="label">How numbers are supplied</FieldLegend>
-        <RadioGroup name="fulfilment" defaultValue={v.fulfilment ?? "manual"} className="grid gap-2 sm:grid-cols-2">
-          <label className={choice}>
-            <RadioGroupItem value="manual" className="mt-0.5" />
-            <span className="flex flex-col gap-0.5">
-              <span className="font-medium">By your team</span>
-              <span className="text-muted-foreground">Orders go to the fulfilment queue.</span>
-            </span>
-          </label>
-          <label className={choice}>
-            <RadioGroupItem value="automatic" className="mt-0.5" />
-            <span className="flex flex-col gap-0.5">
-              <span className="font-medium">From a supplier</span>
-              <span className="text-muted-foreground">Requested from the supplier first; the queue takes over if it is slow.</span>
-            </span>
-          </label>
-        </RadioGroup>
-      </FieldSet>
+        <ChoiceCards name="fulfilment" label="How numbers are supplied" choices={supply} defaultValue={v.fulfilment ?? "manual"} error={e.fulfilment} />
 
-
-      <SubmitButton className="self-start" pendingLabel="Saving">
-        {submitLabel}
-      </SubmitButton>
+        <HStack>
+          <SubmitButton pendingLabel="Saving">{submitLabel}</SubmitButton>
+        </HStack>
+      </VStack>
     </form>
   )
 }

@@ -1,9 +1,10 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
+import { HStack } from "@astryxdesign/core/HStack"
+import { TextInput } from "@astryxdesign/core/TextInput"
 
 import { SubmitButton } from "@/components/patterns/submit-button"
-import { Input } from "@/components/ui/input"
 import type { ActionState } from "@/lib/actions/admin"
 import { centsToInput } from "@/lib/format"
 
@@ -20,31 +21,33 @@ export function PriceRow({
   priceCents: number | null
 }) {
   const [state, formAction] = useActionState(action, {})
+  const [price, setPrice] = useState(priceCents === null ? "" : centsToInput(priceCents))
   const id = `price-${carrier.replace(/\W+/g, "-").toLowerCase()}`
+  const problem = state.fieldErrors?.price ?? state.error
   return (
-    <form action={formAction} className="flex flex-wrap items-center gap-2">
-      <label htmlFor={id} className="sr-only">
-        {carrier} price for this dealer
-      </label>
-      <div className="relative w-32">
-        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">$</span>
-        <Input
-          id={id}
-          name="price"
+    <form action={formAction}>
+      <HStack gap={2} align="center" wrap="wrap">
+        <TextInput
+          label={`${carrier} price for this dealer`}
+          isLabelHidden
+          value={price}
+          onChange={setPrice}
+          htmlName="price"
           inputMode="decimal"
-          defaultValue={state.values?.price ?? (priceCents === null ? "" : centsToInput(priceCents))}
+          autoComplete="off"
           placeholder={centsToInput(defaultCents)}
-          className="num pl-6"
-          aria-invalid={!!state.fieldErrors?.price || undefined}
-          aria-describedby={`${id}-status`}
+          startIcon={<span className="text-sm text-muted-foreground">$</span>}
+          status={problem ? { type: "error", message: problem } : undefined}
+          width={128}
+          containerClassName="num-field"
         />
-      </div>
-      <SubmitButton variant="outline" size="sm" pendingLabel="Saving">
-        Save
-      </SubmitButton>
-      <span id={`${id}-status`} role="status" className={state.error || state.fieldErrors ? "text-xs text-danger-ink" : "text-xs text-success-ink"}>
-        {state.fieldErrors?.price ?? state.error ?? state.done}
-      </span>
+        <SubmitButton variant="secondary" pendingLabel="Saving">
+          Save
+        </SubmitButton>
+        <span id={`${id}-status`} role="status" className="text-xs text-success-ink">
+          {problem ? "" : state.done}
+        </span>
+      </HStack>
     </form>
   )
 }

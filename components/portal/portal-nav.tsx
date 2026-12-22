@@ -1,12 +1,16 @@
 "use client"
 
-import { useState } from "react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { MenuIcon } from "lucide-react"
+import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { TopNavItem, useTopNavRenderMode } from "@astryxdesign/core/TopNav"
+import { VStack } from "@astryxdesign/core/VStack"
+import { LogOutIcon, PlusIcon } from "lucide-react"
 
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { signOut } from "@/lib/actions/auth"
+import { money } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 export const portalNav = [
@@ -18,64 +22,59 @@ export const portalNav = [
 
 const isActive = (pathname: string, href: string) => (href === "/portal" ? pathname === href : pathname.startsWith(href))
 
-export function PortalNav() {
+/**
+ * The portal's destinations. In the top bar they sit after the wordmark; on phones
+ * AppShell moves them into the drawer, under the business name, with New order and
+ * Sign out after them.
+ */
+export function PortalNav({ businessName }: { businessName: string }) {
   const pathname = usePathname()
+  const drawer = useTopNavRenderMode() === "drawer"
   return (
-    <nav aria-label="Portal" className="hidden items-center gap-1 md:flex">
-      {portalNav.map((item) => {
-        const active = isActive(pathname, item.href)
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
-              active && "bg-muted text-foreground"
-            )}
-          >
-            {item.label}
-          </Link>
-        )
-      })}
-    </nav>
+    <>
+      {drawer && (
+        <Text weight="semibold" display="block" className="px-3 pt-2 pb-3">
+          {businessName}
+        </Text>
+      )}
+      {portalNav.map((item) => (
+        <TopNavItem key={item.href} label={item.label} href={item.href} isSelected={isActive(pathname, item.href)} size="lg" />
+      ))}
+      {drawer && (
+        <VStack gap={2} paddingBlockStart={6} paddingInline={3}>
+          <Button label="New order" variant="primary" href="/portal/new" icon={<PlusIcon aria-hidden />} width="100%" />
+          <form action={signOut}>
+            <Button type="submit" label="Sign out" width="100%" />
+          </form>
+        </VStack>
+      )}
+    </>
   )
 }
 
-export function PortalMobileNav({ businessName, signOut }: { businessName: string; signOut: () => Promise<void> }) {
-  const [open, setOpen] = useState(false)
-  const pathname = usePathname()
+/** Balance always in view; New order and Sign out in the bar from tablet width up. */
+export function PortalBarEnd({ balanceCents }: { balanceCents: number }) {
+  const bar = useTopNavRenderMode() === "mobile-bar"
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" />}>
-        <MenuIcon />
-      </SheetTrigger>
-      <SheetContent side="right" className="gap-0 p-5">
-        <SheetTitle className="mt-8 text-base">{businessName}</SheetTitle>
-        <nav aria-label="Portal" className="mt-4 flex flex-col">
-          {portalNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              aria-current={isActive(pathname, item.href) ? "page" : undefined}
-              className="border-b py-3.5 text-base font-medium aria-[current=page]:text-primary"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-6 flex flex-col gap-2">
-          <Link href="/portal/new" onClick={() => setOpen(false)} className={buttonVariants()}>
-            New order
-          </Link>
+    <HStack gap={3} align="center">
+      <Link href="/portal/wallet" color="inherit" label={`Balance ${money(balanceCents)}, wallet`} className="rounded-md px-2 py-1 hover:bg-muted">
+        <VStack gap={0} hAlign="end">
+          <Text type="supporting" size="xsm">
+            Balance
+          </Text>
+          <Text weight="semibold" size="sm" color="inherit" className={cn("num", balanceCents <= 0 && "text-danger-ink")}>
+            {money(balanceCents)}
+          </Text>
+        </VStack>
+      </Link>
+      {!bar && (
+        <>
+          <Button label="New order" variant="primary" href="/portal/new" icon={<PlusIcon aria-hidden />} />
           <form action={signOut}>
-            <Button type="submit" variant="outline" className="w-full">
-              Sign out
-            </Button>
+            <Button type="submit" label="Sign out" variant="ghost" isIconOnly tooltip="Sign out" icon={<LogOutIcon aria-hidden />} />
           </form>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </>
+      )}
+    </HStack>
   )
 }

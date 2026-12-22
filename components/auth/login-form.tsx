@@ -1,59 +1,47 @@
 "use client"
 
-import Link from "next/link"
-import { useActionState } from "react"
+import { Link } from "@astryxdesign/core/Link"
+import { VStack } from "@astryxdesign/core/VStack"
 
+import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { signIn, type FormState } from "@/lib/actions/auth"
+import { useActionState } from "react"
+import { useResultKey } from "@/components/patterns/use-result-key"
 
 export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, {})
+  const key = useResultKey(state)
   const errors = state.fieldErrors ?? {}
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-6">
-      {state.error ? <FormAlert>{state.error}</FormAlert> : notice ? <FormAlert>{notice}</FormAlert> : null}
-      {next && <input type="hidden" name="next" value={next} />}
-      <FieldGroup>
-        <Field data-invalid={!!errors.email || undefined}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            required
-            autoFocus
-            defaultValue={state.values?.email}
-            aria-invalid={!!errors.email || undefined}
-          />
-          <FieldError>{errors.email}</FieldError>
-        </Field>
-        <Field data-invalid={!!errors.password || undefined}>
-          <div className="flex items-baseline justify-between gap-4">
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Link href="/forgot-password" className="text-sm text-primary underline-offset-4 hover:underline">
+    <form action={action} noValidate>
+      <VStack gap={6} key={key}>
+        {state.error ? <FormAlert>{state.error}</FormAlert> : notice ? <FormAlert>{notice}</FormAlert> : null}
+        {next && <input type="hidden" name="next" value={next} />}
+        <TextField
+          name="email"
+          label="Email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoFocus
+          defaultValue={state.values?.email}
+          error={errors.email}
+        />
+        <VStack gap={2}>
+          <TextField name="password" label="Password" type="password" autoComplete="current-password" error={errors.password} />
+          <div>
+            <Link href="/forgot-password" size="sm">
               Forgot password?
             </Link>
           </div>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            aria-invalid={!!errors.password || undefined}
-          />
-          <FieldError>{errors.password}</FieldError>
-        </Field>
-      </FieldGroup>
-      <SubmitButton size="lg" pendingLabel="Signing in">
-        Sign in
-      </SubmitButton>
+        </VStack>
+        <SubmitButton size="lg" width="100%" pendingLabel="Signing in">
+          Sign in
+        </SubmitButton>
+      </VStack>
     </form>
   )
 }

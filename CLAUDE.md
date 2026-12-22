@@ -7,7 +7,7 @@ Scope: the client-confirmed scope document (outside the repo, `../brief/`). Plan
 ## UI
 
 - The design system is Astryx (`@astryxdesign/core`) with the Portflow theme in `src/themes/portflow/portflowTheme.ts`. Build screens from Astryx components (read `bunx astryx component <Name>` first) and Portflow patterns in `components/patterns/`. Look and density changes go in the theme, then `bunx astryx theme build src/themes/portflow/portflowTheme.ts`; never per page.
-- `components/ui/` (shadcn) is being retired screen by screen; don't use it in new or migrated code. Tailwind stays for page layout with token-backed utilities. App-only roles the theme has no name for (tangerine `live`, map hues, `.num`) stay in `app/globals.css`.
+- shadcn is gone; there is no `components/ui/`. Tailwind stays for page layout with token-backed utilities. App-only roles the theme has no name for (tangerine `live`, map hues, `.num`) stay in `app/globals.css`.
 - Missing something: add it to the theme or `components/patterns/` and show it on `/admin/design` in the same change.
 - No literal or palette colours, gradients, heavy shadows, em or en dashes, emoji, or hand-set control heights in screens. `bun run lint` runs `scripts/check-design.mjs`.
 - Tangerine (`live`) means waiting / processing / arriving and nothing else. Map hues (`map-1..5`) are for map tiles and carrier identity, never controls.

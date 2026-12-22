@@ -1,8 +1,11 @@
 "use client"
 
 import { useId, useState } from "react"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
+import { TextInput } from "@astryxdesign/core/TextInput"
+import { VStack } from "@astryxdesign/core/VStack"
 
-import { Input } from "@/components/ui/input"
 import { areaCodesOf, isAreaCode, stateOfAreaCode } from "@/lib/area-codes"
 import { MAP_COLS, MAP_ROWS, stateTiles, type Region } from "@/lib/us-map"
 import { cn } from "@/lib/utils"
@@ -27,27 +30,24 @@ export function AreaCodeMap({ initialCode = "312" }: { initialCode?: string }) {
   const lit = stateTiles.find((t) => t.code === litState)
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={inputId} className="text-sm font-semibold">
-            Try an area code
-          </label>
-          <Input
-            id={inputId}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 3))}
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={3}
-            aria-describedby={`${inputId}-status`}
-            className="num w-28 text-lg font-semibold"
-          />
-        </div>
-        <p id={`${inputId}-status`} aria-live="polite" className="pb-3 text-sm text-muted-foreground">
+    <VStack gap={5}>
+      <HStack gap={4} vAlign="end" wrap="wrap" className="gap-y-2">
+        <TextInput
+          label="Try an area code"
+          value={code}
+          onChange={(v) => setCode(v.replace(/\D/g, "").slice(0, 3))}
+          inputMode="numeric"
+          autoComplete="off"
+          width="7rem"
+          containerClassName="num-field [&_input]:text-lg [&_input]:font-semibold"
+        />
+        <Text as="p" type="supporting" id={`${inputId}-status`} aria-live="polite" className="pb-3">
           {lit ? (
             <>
-              <span className="font-semibold text-foreground">{code}</span> is in {lit.name}.
+              <Text weight="semibold" color="primary" size="sm" className="num">
+                {code}
+              </Text>{" "}
+              is in {lit.name}.
             </>
           ) : valid ? (
             <>{code} is not on this map yet. You can still order it.</>
@@ -56,8 +56,8 @@ export function AreaCodeMap({ initialCode = "312" }: { initialCode?: string }) {
           ) : (
             <>Three digits, like 212 or 713.</>
           )}
-        </p>
-      </div>
+        </Text>
+      </HStack>
 
       <div
         role="group"
@@ -88,14 +88,16 @@ export function AreaCodeMap({ initialCode = "312" }: { initialCode?: string }) {
       </div>
 
       {lit && (
-        <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{lit.name}:</span>{" "}
+        <Text as="p" type="supporting">
+          <Text weight="semibold" color="primary">
+            {lit.name}:
+          </Text>{" "}
           <span className="num">{areaCodesOf(lit.code).join("  ")}</span>
-        </p>
+        </Text>
       )}
 
       <ExampleLine code={valid ? code : "312"} />
-    </div>
+    </VStack>
   )
 }
 
@@ -108,15 +110,27 @@ function ExampleLine({ code }: { code: string }) {
   ] as const
   return (
     <figure className="rounded-lg border bg-card">
-      <figcaption className="flex items-center justify-between border-b px-4 py-2.5 text-xs font-semibold text-muted-foreground">
-        <span>Example of one delivered line</span>
-        <span>Not a real number</span>
+      <figcaption className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
+        <Text type="supporting" weight="semibold" className="text-xs">
+          Example of one delivered line
+        </Text>
+        <Text type="supporting" weight="semibold" className="text-xs">
+          Not a real number
+        </Text>
       </figcaption>
       <dl className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {cells.map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-3 px-4 py-3 sm:flex-col sm:items-start sm:gap-1">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="num text-base font-semibold">{value}</dd>
+            <dt>
+              <Text type="supporting" className="text-xs">
+                {label}
+              </Text>
+            </dt>
+            <dd>
+              <Text weight="semibold" className="num text-base">
+                {value}
+              </Text>
+            </dd>
           </div>
         ))}
       </dl>

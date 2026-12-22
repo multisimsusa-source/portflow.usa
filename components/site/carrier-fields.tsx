@@ -1,4 +1,8 @@
 import Link from "next/link"
+import { Card } from "@astryxdesign/core/Card"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { ArrowRightIcon, MapPinIcon } from "lucide-react"
 
 import { CarrierMark, mapField } from "@/components/patterns/carrier-mark"
@@ -13,10 +17,16 @@ import { cn } from "@/lib/utils"
 export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
   if (!carriers.length) {
     return (
-      <div className="rounded-lg border bg-card px-6 py-10 text-center">
-        <p className="font-semibold">The carrier list is being updated.</p>
-        <p className="mt-1 text-sm text-muted-foreground">Message us for the carriers available today.</p>
-      </div>
+      <Card padding={10}>
+        <VStack gap={1} hAlign="center">
+          <Text as="p" weight="semibold">
+            The carrier list is being updated.
+          </Text>
+          <Text as="p" type="supporting">
+            Message us for the carriers available today.
+          </Text>
+        </VStack>
+      </Card>
     )
   }
 
@@ -30,12 +40,18 @@ export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
           >
             <div className="flex items-center gap-3">
               <CarrierMark name={carrier.name} logoUrl={logoUrl(carrier.logo_path)} index={index} className="ring-1 ring-current/15" />
-              <h3 className="type-title text-lg">{carrier.name}</h3>
+              <Heading level={3} color="inherit" className="type-title text-lg">
+                {carrier.name}
+              </Heading>
             </div>
 
             <p className="flex items-baseline gap-1.5">
-              <span className="type-title text-[2.5rem] leading-none tabular-nums">{money(carrier.display_price_cents)}</span>
-              <span className="text-sm opacity-80">per number</span>
+              <Text color="inherit" className="type-title text-[2.5rem] leading-none tabular-nums">
+                {money(carrier.display_price_cents)}
+              </Text>
+              <Text color="inherit" className="text-sm opacity-80">
+                per number
+              </Text>
             </p>
 
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
@@ -47,10 +63,10 @@ export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
             </dl>
 
             <div className="mt-auto flex items-center justify-between gap-3 border-t border-current/15 pt-4 text-sm font-semibold">
-              <span className="inline-flex items-center gap-1.5">
+              <Text color="inherit" weight="semibold" className="inline-flex items-center gap-1.5 text-sm">
                 <MapPinIcon className="size-4" aria-hidden />
                 You choose the area code
-              </span>
+              </Text>
               <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
             </div>
           </Link>
@@ -63,8 +79,16 @@ export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
 function Fact({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <div className={cn("flex flex-col gap-0.5", wide && "col-span-2")}>
-      <dt className="text-xs opacity-75">{label}</dt>
-      <dd className="font-semibold">{children}</dd>
+      <dt>
+        <Text color="inherit" className="text-xs opacity-75">
+          {label}
+        </Text>
+      </dt>
+      <dd>
+        <Text color="inherit" weight="semibold" className="text-sm">
+          {children}
+        </Text>
+      </dd>
     </div>
   )
 }

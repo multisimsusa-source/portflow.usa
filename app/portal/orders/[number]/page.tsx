@@ -1,6 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { ArrowLeftIcon } from "lucide-react"
 
 import { FormAlert } from "@/components/patterns/form-alert"
@@ -36,21 +40,25 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const refundedCents = order.refunded_count * order.unit_price_cents
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4">
-        <Link href="/portal/orders" className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeftIcon className="size-4" aria-hidden />
-          Orders
+    <VStack gap={8}>
+      <VStack gap={4}>
+        <Link href="/portal/orders" color="secondary" className="self-start">
+          <HStack gap={1.5} align="center" as="span">
+            <ArrowLeftIcon className="size-4" aria-hidden />
+            Orders
+          </HStack>
         </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="type-page-title num">{orderRef(order.number)}</h1>
+        <HStack gap={3} align="center" wrap="wrap">
+          <Heading level={1} className="num">
+            {orderRef(order.number)}
+          </Heading>
           <OrderStatusTag status={order.status} />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {plural(order.quantity, "number")} of {order.carrier_name} in area code <span className="num">{order.area_code}</span>, placed{" "}
+        </HStack>
+        <Text type="supporting" as="p">
+          {plural(order.quantity, "number")} of {order.carrier_name} in area code <Text type="inherit" className="num">{order.area_code}</Text>, placed{" "}
           {dateTime(order.created_at)}
-        </p>
-      </div>
+        </Text>
+      </VStack>
 
       {placed && order.status === "processing" && (
         <FormAlert tone="success">
@@ -70,6 +78,6 @@ export default async function OrderPage({ params, searchParams }: Props) {
       </dl>
 
       <OrderLines orderId={order.id} number={order.number} initial={(lines ?? []) as Line[]} />
-    </div>
+    </VStack>
   )
 }

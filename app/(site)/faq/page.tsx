@@ -1,10 +1,13 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Button } from "@astryxdesign/core/Button"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { FaqList } from "@/components/site/faq-list"
 import { PageIntro } from "@/components/site/page-intro"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
-import { buttonVariants } from "@/components/ui/button"
 import { getContactDetails } from "@/lib/data/public"
 import { faqs } from "@/lib/faq"
 
@@ -31,16 +34,18 @@ export default async function FaqPage() {
         <div className="lg:col-span-8">
           <FaqList items={faqs} />
         </div>
-        <aside className="flex flex-col gap-3 lg:col-span-3 lg:col-start-10">
-          <h2 className="type-title text-xl">Still have a question?</h2>
-          <p className="text-sm text-muted-foreground">Message us and we will answer it.</p>
-          <div className="flex flex-wrap gap-2">
+        <VStack as="aside" gap={3} className="lg:col-span-3 lg:col-start-10">
+          <Heading level={2} className="type-title text-xl">
+            Still have a question?
+          </Heading>
+          <Text as="p" type="supporting">
+            Message us and we will answer it.
+          </Text>
+          <HStack gap={2} wrap="wrap">
             <WhatsAppButton number={contact.whatsapp} />
-            <Link href="/contact" className={buttonVariants({ variant: "ghost" })}>
-              Contact form
-            </Link>
-          </div>
-        </aside>
+            <Button href="/contact" variant="ghost" label="Contact form" />
+          </HStack>
+        </VStack>
       </section>
     </>
   )

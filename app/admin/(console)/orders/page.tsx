@@ -1,17 +1,17 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { SearchIcon } from "lucide-react"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { VStack } from "@astryxdesign/core/VStack"
 
+import { LinkTabs } from "@/components/admin/link-tabs"
+import { SearchForm } from "@/components/admin/search-form"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { orderStatus } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
-import { Button } from "@/components/ui/button"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Input } from "@/components/ui/input"
 import { requireAdmin } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/server"
-import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Orders" }
 
@@ -53,35 +53,13 @@ export default async function OrdersPage({ searchParams }: Props) {
     return `/admin/orders${qs ? `?${qs}` : ""}`
   }
 
+  const filtered = q || status !== "all"
   return (
-    <div className="flex flex-col gap-6">
+    <VStack gap={6}>
       <PageHeader title="Orders" description="Every dealer order, newest first." />
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <form role="search" className="flex w-full max-w-md gap-2">
-          <label htmlFor="q" className="sr-only">
-            Search orders
-          </label>
-          <Input id="q" name="q" defaultValue={q} placeholder="Order number or dealer" />
-          {status !== "all" && <input type="hidden" name="status" value={status} />}
-          <Button type="submit" variant="outline" size="icon" aria-label="Search">
-            <SearchIcon />
-          </Button>
-        </form>
-        <nav aria-label="Filter by status" className="-mx-1 flex gap-1 overflow-x-auto px-1">
-          {filters.map((f) => (
-            <Link
-              key={f.id}
-              href={href({ status: f.id })}
-              aria-current={f.id === status ? "page" : undefined}
-              className={cn(
-                "inline-flex h-(--control-h) shrink-0 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                f.id === status && "bg-secondary text-foreground"
-              )}
-            >
-              {f.label}
-            </Link>
-          ))}
-        </nav>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <SearchForm label="Search orders" placeholder="Order number or dealer" defaultValue={q} keep={status !== "all" ? { status } : {}} />
+        <LinkTabs label="Filter by status" value={status} tabs={filters.map((f) => ({ value: f.id, label: f.label, href: href({ status: f.id }) }))} />
       </div>
 
       {orders?.length ? (
@@ -90,21 +68,14 @@ export default async function OrdersPage({ searchParams }: Props) {
           <Pager page={page} pageSize={PAGE_SIZE} total={count ?? 0} href={(p) => href({ page: p })} />
         </>
       ) : (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyTitle>{q || status !== "all" ? "No orders match" : "No orders yet"}</EmptyTitle>
-            <EmptyDescription>
-              {q || status !== "all" ? (
-                <Link href="/admin/orders" className="underline underline-offset-4">
-                  Clear the search and filter
-                </Link>
-              ) : (
-                "Orders appear here as soon as dealers place them."
-              )}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <Card>
+          <EmptyState
+            title={filtered ? "No orders match" : "No orders yet"}
+            description={filtered ? undefined : "Orders appear here as soon as dealers place them."}
+            actions={filtered ? <Button href="/admin/orders" variant="secondary" label="Clear the search and filter" /> : undefined}
+          />
+        </Card>
       )}
-    </div>
+    </VStack>
   )
 }

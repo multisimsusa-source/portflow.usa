@@ -62,11 +62,24 @@ export const portflowTheme = defineTheme({
     "--color-info": ["oklch(0.52 0.2 263)", "oklch(0.7 0.15 262)"],
     "--color-info-muted": ["oklch(0.95 0.03 263)", "oklch(0.3 0.08 263)"],
     "--color-on-info-muted": ["oklch(0.44 0.18 263)", "oklch(0.85 0.08 262)"],
+
+    // Tangerine is Portflow's "waiting / arriving" colour. It lives in Astryx's
+    // orange role, and only StatusTag tone="live" may use that role.
+    "--color-background-orange": ["oklch(0.96 0.04 70)", "oklch(0.3 0.06 55)"],
+    "--color-text-orange": ["oklch(0.47 0.13 50)", "oklch(0.86 0.1 65)"],
+    "--color-icon-orange": ["oklch(0.74 0.16 58)", "oklch(0.76 0.15 60)"],
+    "--color-border-orange": ["oklch(0.74 0.16 58)", "oklch(0.76 0.15 60)"],
   },
   components: {
     // Actions: 14px semibold, the weight Portflow's buttons have always had.
     button: {
       base: { fontSize: "0.875rem", fontWeight: "600" },
+      // Secondary reads as Portflow's outline button: an opaque card fill with a
+      // control edge, so it holds up on coloured grounds (the cobalt band, map tiles).
+      "variant:secondary": {
+        backgroundColor: "var(--color-background-card)",
+        boxShadow: "inset 0 0 0 1px var(--color-border-control)",
+      },
       "variant:destructive": { backgroundColor: "var(--color-error-muted)", color: "var(--color-on-error-muted)" },
     },
     // Status words sit on soft tints so a list of them stays calm; colour backs the word.
@@ -79,6 +92,10 @@ export const portflowTheme = defineTheme({
     // Fields sit on white (the card colour), so they read as places to type.
     "text-input": { base: { backgroundColor: "var(--color-background-card)" } },
     "table-cell": { base: { fontSize: "0.875rem" } },
+    // A chosen card is tinted cobalt, not grey, so the choice reads at a glance.
+    "selectable-card": { "selected:true": { backgroundColor: "var(--color-accent-muted)" } },
+    // Bars line up with page content (16px gutters on phones).
+    "app-shell-header": { base: { paddingInline: "var(--spacing-2)" } },
     "table-header-cell": { base: { fontSize: "0.8125rem", fontWeight: "600", color: "var(--color-text-secondary)" } },
     // Labels read as part of the question, not as hints: dark, 14px, semibold.
     "field-label": {

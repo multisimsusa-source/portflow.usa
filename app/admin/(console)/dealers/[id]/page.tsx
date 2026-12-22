@@ -1,19 +1,25 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeftIcon } from "lucide-react"
+import { Card } from "@astryxdesign/core/Card"
+import { Divider } from "@astryxdesign/core/Divider"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
-import { ActionButton } from "@/components/admin/action-button"
+import { BackLink } from "@/components/admin/back-link"
 import { DealerForm } from "@/components/admin/dealer-form"
 import { FundsForm } from "@/components/admin/funds-forms"
+import { LinkTabs } from "@/components/admin/link-tabs"
 import { PriceRow } from "@/components/admin/price-row"
+import { ActionButton } from "@/components/patterns/action-button"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { LedgerTable } from "@/components/patterns/ledger-table"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
-import { buttonVariants } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { addFunds, removeFunds, sendSignInLink, setAccountActive, setDealerPrice, updateDealer } from "@/lib/actions/admin"
 import { requireAdmin } from "@/lib/auth"
 import { getLedgerPage } from "@/lib/data/ledger"
@@ -48,88 +54,87 @@ export default async function DealerPage({ params, searchParams }: Props) {
   const base = `/admin/dealers/${id}`
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/admin/dealers" className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeftIcon className="size-4" aria-hidden />
-        Dealers
-      </Link>
+    <VStack gap={6}>
+      <BackLink href="/admin/dealers">Dealers</BackLink>
 
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="type-page-title">{dealer.business_name}</h1>
+        <VStack gap={1}>
+          <HStack gap={3} align="center" wrap="wrap">
+            <Heading level={1}>{dealer.business_name}</Heading>
             {p.active ? <StatusTag tone="success">Active</StatusTag> : <StatusTag tone="neutral">Switched off</StatusTag>}
-          </div>
-          <p className="text-sm text-muted-foreground">
+          </HStack>
+          <Text type="supporting" as="p">
             {p.full_name}, {p.email}
-            {dealer.phone && `, ${dealer.phone}`}. Dealer since {date(dealer.created_at)}.
-          </p>
-        </div>
+            {dealer.phone && (
+              <>
+                , <span className="num">{dealer.phone}</span>
+              </>
+            )}
+            . Dealer since {date(dealer.created_at)}.
+          </Text>
+        </VStack>
         <div className="flex flex-col items-start gap-1 md:items-end">
-          <span className="text-sm text-muted-foreground">Balance</span>
+          <Text type="supporting">Balance</Text>
           <span className="num text-2xl font-semibold">{money(Number(balance ?? 0))}</span>
         </div>
       </div>
 
       {sp.created && <FormAlert tone="success">Dealer created. A set-password email is on its way to {p.email}.</FormAlert>}
 
-      <nav aria-label="Dealer sections" className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
-        {tabs.map((t) => (
-          <Link
-            key={t.id}
-            href={t.id === "funds" ? base : `${base}?tab=${t.id}`}
-            aria-current={tab === t.id ? "page" : undefined}
-            className="-mb-px shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+      <LinkTabs
+        label="Dealer sections"
+        value={tab}
+        hasDivider
+        tabs={tabs.map((t) => ({ value: t.id, label: t.label, href: t.id === "funds" ? base : `${base}?tab=${t.id}` }))}
+      />
 
       {tab === "funds" && <FundsTab id={id} />}
       {tab === "prices" && <PricesTab id={id} />}
       {tab === "wallet" && <WalletTab id={id} page={pageOf(sp.page)} base={base} />}
       {tab === "details" && (
-        <div className="flex flex-col gap-10">
+        <VStack gap={8}>
           <DealerForm
             action={updateDealer.bind(null, id)}
             submitLabel="Save details"
             values={{ full_name: p.full_name, business_name: dealer.business_name, phone: dealer.phone, note: dealer.note }}
           />
-          <section aria-labelledby="access" className="flex flex-col gap-4 border-t pt-8">
-            <h2 id="access" className="type-title text-lg">
-              Sign-in
-            </h2>
-            <p className="max-w-[65ch] text-sm text-muted-foreground">
-              Sign-in email: <span className="font-medium text-foreground">{p.email}</span>. To change it, switch this account off and create a new one.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <ActionButton
-                action={sendSignInLink.bind(null, id)}
-                confirm={{ title: "Send a set-password link?", description: `${p.email} gets a link, valid for one hour, to set a new password.`, action: "Send link" }}
-              >
-                Send set-password link
-              </ActionButton>
-              {p.active ? (
+          <Divider />
+          <section aria-labelledby="access">
+            <VStack gap={4}>
+              <Heading level={2} id="access">
+                Sign-in
+              </Heading>
+              <Text as="p" color="secondary">
+                <span className="block max-w-[65ch]">
+                  Sign-in email: <Text weight="medium" color="primary">{p.email}</Text>. To change it, switch this account off and create a new one.
+                </span>
+              </Text>
+              <HStack gap={2} wrap="wrap">
                 <ActionButton
-                  action={setAccountActive.bind(null, id, false)}
-                  confirm={{
-                    title: `Switch off ${dealer.business_name}?`,
-                    description: "They can no longer sign in or place orders. Their orders and wallet stay as they are, and you can switch them back on.",
-                    action: "Switch off",
-                    destructive: true,
-                  }}
-                >
-                  Switch off account
-                </ActionButton>
-              ) : (
-                <ActionButton action={setAccountActive.bind(null, id, true)}>Switch account back on</ActionButton>
-              )}
-            </div>
+                  label="Send set-password link"
+                  action={sendSignInLink.bind(null, id)}
+                  confirm={{ title: "Send a set-password link?", description: `${p.email} gets a link, valid for one hour, to set a new password.`, action: "Send link" }}
+                />
+                {p.active ? (
+                  <ActionButton
+                    label="Switch off account"
+                    action={setAccountActive.bind(null, id, false)}
+                    confirm={{
+                      title: `Switch off ${dealer.business_name}?`,
+                      description: "They can no longer sign in or place orders. Their orders and wallet stay as they are, and you can switch them back on.",
+                      action: "Switch off",
+                      destructive: true,
+                    }}
+                  />
+                ) : (
+                  <ActionButton label="Switch account back on" action={setAccountActive.bind(null, id, true)} />
+                )}
+              </HStack>
+            </VStack>
           </section>
-        </div>
+        </VStack>
       )}
-    </div>
+    </VStack>
   )
 }
 
@@ -142,18 +147,26 @@ async function FundsTab({ id }: { id: string }) {
     .order("created_at", { ascending: false })
     .limit(10)
   return (
-    <div className="flex flex-col gap-8">
-      <div className="grid gap-4 lg:grid-cols-2">
+    <VStack gap={8}>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <FundsForm action={addFunds.bind(null, id)} kind="add" />
         <FundsForm action={removeFunds.bind(null, id)} kind="remove" />
       </div>
-      <section aria-labelledby="dealer-orders" className="flex flex-col gap-3">
-        <h2 id="dealer-orders" className="type-title text-lg">
-          Latest orders
-        </h2>
-        {orders?.length ? <OrderList orders={orders} base="/admin/orders" /> : <p className="text-sm text-muted-foreground">No orders yet.</p>}
+      <section aria-labelledby="dealer-orders">
+        <VStack gap={3}>
+          <Heading level={2} id="dealer-orders">
+            Latest orders
+          </Heading>
+          {orders?.length ? (
+            <OrderList orders={orders} base="/admin/orders" />
+          ) : (
+            <Text type="supporting" as="p">
+              No orders yet.
+            </Text>
+          )}
+        </VStack>
       </section>
-    </div>
+    </VStack>
   )
 }
 
@@ -165,17 +178,17 @@ async function PricesTab({ id }: { id: string }) {
   ])
   const priceOf = new Map((prices ?? []).map((p) => [p.carrier_id, p.price_cents]))
   return (
-    <div className="flex flex-col gap-3">
-      <p className="max-w-[65ch] text-sm text-muted-foreground">
+    <VStack gap={3}>
+      <Text type="supporting" as="p">
         Leave a price empty to use the carrier&apos;s default. Changes apply to new orders only.
-      </p>
-      <div className="rounded-lg border bg-card">
+      </Text>
+      <Card padding={0}>
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead className="pl-4">Carrier</TableHead>
-              <TableHead className="text-right">Default</TableHead>
-              <TableHead className="pr-4">This dealer pays</TableHead>
+            <TableRow isHeaderRow>
+              <TableHeaderCell className="pl-4">Carrier</TableHeaderCell>
+              <TableHeaderCell className="text-right">Default</TableHeaderCell>
+              <TableHeaderCell className="pr-4">This dealer pays</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -198,22 +211,26 @@ async function PricesTab({ id }: { id: string }) {
             ))}
           </TableBody>
         </Table>
-      </div>
-      <Link href="/admin/carriers" className={buttonVariants({ variant: "link", className: "self-start px-0" })}>
-        Change default prices on Carriers
-      </Link>
-    </div>
+      </Card>
+      <span className="self-start">
+        <Link href="/admin/carriers" weight="medium">
+          Change default prices on Carriers
+        </Link>
+      </span>
+    </VStack>
   )
 }
 
 async function WalletTab({ id, page, base }: { id: string; page: number; base: string }) {
   const { entries, total } = await getLedgerPage(id, page, 25)
   return entries.length ? (
-    <div className="flex flex-col gap-4">
+    <VStack gap={4}>
       <LedgerTable entries={entries} orderBase="/admin/orders" />
       <Pager page={page} pageSize={25} total={total} href={(n) => `${base}?tab=wallet${n > 1 ? `&page=${n}` : ""}`} />
-    </div>
+    </VStack>
   ) : (
-    <p className="text-sm text-muted-foreground">No wallet activity yet.</p>
+    <Text type="supporting" as="p">
+      No wallet activity yet.
+    </Text>
   )
 }

@@ -1,12 +1,15 @@
-import Link from "next/link"
-import { ArrowRightIcon } from "lucide-react"
+import { Button } from "@astryxdesign/core/Button"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { AreaCodeMap } from "@/components/site/area-code-map"
 import { CarrierFields } from "@/components/site/carrier-fields"
 import { FaqList } from "@/components/site/faq-list"
-import { Section } from "@/components/site/section"
+import { MoreLink } from "@/components/site/more-link"
+import { Section, SectionTitle } from "@/components/site/section"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
-import { buttonVariants } from "@/components/ui/button"
 import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
 import { faqs } from "@/lib/faq"
 import { site } from "@/lib/site"
@@ -53,18 +56,18 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <section className="border-b">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-16 md:px-8 md:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-20">
-          <div className="flex flex-col justify-center gap-6 lg:col-span-6 lg:pr-6">
-            <h1 className="type-display text-[2.375rem] sm:text-[3rem] lg:text-[3rem] xl:text-[3.375rem]">Port numbers in the area code you choose</h1>
-            <p className="max-w-[44ch] text-lg text-muted-foreground">
+          <VStack gap={6} vAlign="center" className="lg:col-span-6 lg:pr-6">
+            <Heading level={1} textWrap="balance" className="type-display text-[2.375rem] sm:text-[3rem] lg:text-[3rem] xl:text-[3.375rem]">
+              Port numbers in the area code you choose
+            </Heading>
+            <Text as="p" type="large" color="secondary" className="max-w-[44ch] text-lg">
               Phone number, account number and PIN for every line, straight into your dealer portal.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/request-access" className={buttonVariants({ size: "lg" })}>
-                Become a dealer
-              </Link>
+            </Text>
+            <HStack gap={3} wrap="wrap">
+              <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
               <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to order port numbers." />
-            </div>
-          </div>
+            </HStack>
+          </VStack>
           <div className="lg:col-span-6">
             <AreaCodeMap />
           </div>
@@ -81,13 +84,19 @@ export default async function HomePage() {
 
       <Section band>
         <div className="grid gap-10 lg:grid-cols-12">
-          <h2 className="type-title text-[1.75rem] md:text-[2.125rem] lg:col-span-4">Built for dealers who order in bulk</h2>
+          <SectionTitle className="lg:col-span-4">Built for dealers who order in bulk</SectionTitle>
           <dl className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
             {reasons.map((reason) => (
-              <div key={reason.title} className="flex flex-col gap-2 border-t py-6">
-                <dt className="text-lg font-semibold">{reason.title}</dt>
-                <dd className="text-muted-foreground">{reason.body}</dd>
-              </div>
+              <VStack key={reason.title} gap={2} className="border-t py-6">
+                <dt>
+                  <Text weight="semibold" className="text-lg">
+                    {reason.title}
+                  </Text>
+                </dt>
+                <dd>
+                  <Text color="secondary">{reason.body}</Text>
+                </dd>
+              </VStack>
             ))}
           </dl>
         </div>
@@ -96,44 +105,48 @@ export default async function HomePage() {
       <Section title="How it works">
         <ol className="grid gap-8 md:grid-cols-3 md:gap-0">
           {steps.map((step, index) => (
-            <li key={step.title} className="flex flex-col gap-3 md:pr-8">
-              <div className="flex items-center gap-3">
+            <VStack as="li" key={step.title} gap={3} className="md:pr-8">
+              <HStack gap={3} vAlign="center">
                 <span className="num grid size-9 shrink-0 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
                   {index + 1}
                 </span>
                 {index < steps.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-input md:block" />}
-              </div>
-              <h3 className="text-lg font-semibold">{step.title}</h3>
-              <p className="max-w-[34ch] text-muted-foreground">{step.body}</p>
-            </li>
+              </HStack>
+              <Heading level={3} className="text-lg">
+                {step.title}
+              </Heading>
+              <Text as="p" color="secondary" className="max-w-[34ch]">
+                {step.body}
+              </Text>
+            </VStack>
           ))}
         </ol>
-        <Link href="/how-it-works" className={buttonVariants({ variant: "link", className: "mt-8" })}>
+        <MoreLink href="/how-it-works" className="mt-8">
           The full process
-          <ArrowRightIcon data-icon="inline-end" />
-        </Link>
+        </MoreLink>
       </Section>
 
       <Section title="Common questions" band>
         <FaqList items={faqs.slice(0, 5)} />
-        <Link href="/faq" className={buttonVariants({ variant: "link", className: "mt-6" })}>
+        <MoreLink href="/faq" className="mt-6">
           All questions
-          <ArrowRightIcon data-icon="inline-end" />
-        </Link>
+        </MoreLink>
       </Section>
 
       <section className="bg-primary text-primary-foreground">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-14 md:flex-row md:items-center md:justify-between md:px-8">
-          <div className="flex flex-col gap-2">
-            <h2 className="type-title text-[1.75rem]">Start ordering port numbers</h2>
-            <p className="opacity-90">Request access today. We review every dealer personally.</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/request-access" className={buttonVariants({ variant: "secondary", size: "lg" })}>
-              Become a dealer
-            </Link>
-            <WhatsAppButton number={contact.whatsapp} variant="outline" size="lg" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10" />
-          </div>
+          <VStack gap={2}>
+            <Heading level={2} color="inherit" className="type-title text-[1.75rem]">
+              Start ordering port numbers
+            </Heading>
+            <Text as="p" color="inherit" className="opacity-90">
+              Request access today. We review every dealer personally.
+            </Text>
+          </VStack>
+          <HStack gap={3} wrap="wrap">
+            <Button href="/request-access" variant="secondary" size="lg" label="Become a dealer" />
+            <WhatsAppButton number={contact.whatsapp} variant="secondary" size="lg" />
+          </HStack>
         </div>
       </section>
     </>

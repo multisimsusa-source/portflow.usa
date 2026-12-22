@@ -1,10 +1,16 @@
 import type { Metadata } from "next"
 
-import { ActionButton } from "@/components/admin/action-button"
+import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Item } from "@astryxdesign/core/Item"
+import { VStack } from "@astryxdesign/core/VStack"
+
 import { AgentForm } from "@/components/admin/agent-form"
+import { ActionButton } from "@/components/patterns/action-button"
 import { PageHeader } from "@/components/patterns/page-header"
 import { StatusTag } from "@/components/patterns/status-tag"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { sendSignInLink, setAccountActive } from "@/lib/actions/admin"
 import { requireAdmin } from "@/lib/auth"
 import { date } from "@/lib/format"
@@ -19,63 +25,61 @@ export default async function AgentsPage() {
   const agents = data ?? []
 
   return (
-    <div className="flex flex-col gap-8">
+    <VStack gap={8}>
       <PageHeader title="Agents" description="Agents fill orders from the queue. They can't see dealers, wallets, prices or settings." />
 
-      <section aria-labelledby="invite-heading" className="flex flex-col gap-4 rounded-lg border bg-card p-5">
-        <h2 id="invite-heading" className="type-title text-lg">
-          Invite an agent
-        </h2>
-        <AgentForm />
+      <section aria-labelledby="invite-heading">
+        <Card padding={5}>
+          <VStack gap={4}>
+            <Heading level={2} id="invite-heading">
+              Invite an agent
+            </Heading>
+            <AgentForm />
+          </VStack>
+        </Card>
       </section>
 
       {agents.length ? (
-        <ul className="divide-y rounded-lg border bg-card">
-          {agents.map((a) => (
-            <li key={a.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">{a.full_name}</span>
-                  {a.active ? <StatusTag tone="success">Active</StatusTag> : <StatusTag tone="neutral">Switched off</StatusTag>}
-                </div>
-                <span className="truncate text-sm text-muted-foreground">
-                  {a.email}, added {date(a.created_at)}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <ActionButton action={sendSignInLink.bind(null, a.id)} size="sm">
-                  Send sign-in link
-                </ActionButton>
-                {a.active ? (
-                  <ActionButton
-                    action={setAccountActive.bind(null, a.id, false)}
-                    size="sm"
-                    confirm={{
-                      title: `Switch off ${a.full_name}?`,
-                      description: "They are signed out and can no longer open the queue. You can switch them back on at any time.",
-                      action: "Switch off",
-                      destructive: true,
-                    }}
-                  >
-                    Switch off
-                  </ActionButton>
-                ) : (
-                  <ActionButton action={setAccountActive.bind(null, a.id, true)} size="sm">
-                    Switch on
-                  </ActionButton>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Card padding={0}>
+          <ul className="divide-y">
+            {agents.map((a) => (
+              <li key={a.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <Item
+                  label={
+                    <HStack gap={2} align="center" wrap="wrap">
+                      <span className="font-semibold">{a.full_name}</span>
+                      {a.active ? <StatusTag tone="success">Active</StatusTag> : <StatusTag tone="neutral">Switched off</StatusTag>}
+                    </HStack>
+                  }
+                  description={`${a.email}, added ${date(a.created_at)}`}
+                  descriptionLines={1}
+                />
+                <HStack gap={2} wrap="wrap">
+                  <ActionButton label="Send sign-in link" action={sendSignInLink.bind(null, a.id)} />
+                  {a.active ? (
+                    <ActionButton
+                      label="Switch off"
+                      action={setAccountActive.bind(null, a.id, false)}
+                      confirm={{
+                        title: `Switch off ${a.full_name}?`,
+                        description: "They are signed out and can no longer open the queue. You can switch them back on at any time.",
+                        action: "Switch off",
+                        destructive: true,
+                      }}
+                    />
+                  ) : (
+                    <ActionButton label="Switch on" action={setAccountActive.bind(null, a.id, true)} />
+                  )}
+                </HStack>
+              </li>
+            ))}
+          </ul>
+        </Card>
       ) : (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyTitle>No agents yet</EmptyTitle>
-            <EmptyDescription>Until you invite one, the queue is yours to fill.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <Card>
+          <EmptyState title="No agents yet" description="Until you invite one, the queue is yours to fill." />
+        </Card>
       )}
-    </div>
+    </VStack>
   )
 }

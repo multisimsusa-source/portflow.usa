@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { Link } from "@astryxdesign/core/Link"
 
 import { Wordmark } from "@/components/patterns/wordmark"
 
@@ -6,11 +6,11 @@ import { Wordmark } from "@/components/patterns/wordmark"
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="rounded-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/25">
+      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" label="Portflow USA home" color="inherit">
           <Wordmark />
         </Link>
-        <Link href="/" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <Link href="/" color="secondary" size="sm" className="hover:text-foreground">
           Back to the website
         </Link>
       </header>

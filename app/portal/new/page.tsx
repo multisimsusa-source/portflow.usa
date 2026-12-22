@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
+import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { PageHeader } from "@/components/patterns/page-header"
 import { OrderForm } from "@/components/portal/order-form"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { requireDealer } from "@/lib/auth"
 import { getContactDetails, logoUrl } from "@/lib/data/public"
 import { getDealer } from "@/lib/data/portal"
@@ -31,18 +33,19 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
   }))
 
   return (
-    <div className="flex flex-col gap-8">
+    <VStack gap={8}>
       <PageHeader title="New order" description="One carrier, one zip code and one area code per order." />
       {carriers.length ? (
         <OrderForm carriers={carriers} balanceCents={dealer.balanceCents} whatsapp={contact.whatsapp} initialCarrier={carrier} />
       ) : (
-        <Empty className="rounded-lg border bg-card">
-          <EmptyHeader>
-            <EmptyTitle>No carriers available</EmptyTitle>
-            <EmptyDescription>There are no carriers open for ordering right now. Contact us for availability.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <Card>
+          <EmptyState
+            title="No carriers available"
+            headingLevel={2}
+            description="There are no carriers open for ordering right now. Contact us for availability."
+          />
+        </Card>
       )}
-    </div>
+    </VStack>
   )
 }

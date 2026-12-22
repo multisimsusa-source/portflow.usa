@@ -1,14 +1,16 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { Link } from "@astryxdesign/core/Link"
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import { VStack } from "@astryxdesign/core/VStack"
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from "lucide-react"
 
-import { ActionButton } from "@/components/admin/action-button"
+import { ActionButton } from "@/components/patterns/action-button"
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { PageHeader } from "@/components/patterns/page-header"
 import { StatusTag } from "@/components/patterns/status-tag"
-import { buttonVariants } from "@/components/ui/button"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { moveCarrier } from "@/lib/actions/carriers"
 import { requireAdmin } from "@/lib/auth"
 import { logoUrl } from "@/lib/data/public"
@@ -28,74 +30,76 @@ export default async function CarriersPage() {
   const carriers = data ?? []
 
   return (
-    <div className="flex flex-col gap-6">
+    <VStack gap={6}>
       <PageHeader
         title="Carriers"
         description="The order here is the order dealers and website visitors see."
-        actions={
-          <Link href="/admin/carriers/new" className={buttonVariants()}>
-            <PlusIcon data-icon="inline-start" />
-            New carrier
-          </Link>
-        }
+        actions={<Button href="/admin/carriers/new" variant="primary" icon={<PlusIcon aria-hidden className="size-4" />} label="New carrier" />}
       />
       {carriers.length ? (
-        <div className="rounded-lg border bg-card">
+        <Card padding={0}>
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4">Carrier</TableHead>
-                <TableHead className="text-right">Dealer price</TableHead>
-                <TableHead className="hidden text-right md:table-cell">Website price</TableHead>
-                <TableHead className="hidden lg:table-cell">Supplied by</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="pr-4 text-right">
+              <TableRow isHeaderRow>
+                <TableHeaderCell className="pl-4">Carrier</TableHeaderCell>
+                <TableHeaderCell className="text-right">Dealer price</TableHeaderCell>
+                <TableHeaderCell className="hidden text-right md:table-cell">Website price</TableHeaderCell>
+                <TableHeaderCell className="hidden lg:table-cell">Supplied by</TableHeaderCell>
+                <TableHeaderCell>Status</TableHeaderCell>
+                <TableHeaderCell className="pr-4 text-right">
                   <span className="sr-only">Order</span>
-                </TableHead>
+                </TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
               {carriers.map((c, i) => (
                 <TableRow key={c.id}>
                   <TableCell className="pl-4">
-                    <Link href={`/admin/carriers/${c.id}`} className="flex items-center gap-3 font-semibold hover:text-primary">
+                    <span className="flex items-center gap-3">
                       <CarrierMark name={c.name} logoUrl={logoUrl(c.logo_path)} index={i} size="sm" />
-                      {c.name}
-                    </Link>
+                      <Link href={`/admin/carriers/${c.id}`} color="primary" weight="semibold" type="inherit">
+                        {c.name}
+                      </Link>
+                    </span>
                   </TableCell>
                   <TableCell className="num text-right font-medium">{money(c.default_price_cents)}</TableCell>
                   <TableCell className="num hidden text-right text-muted-foreground md:table-cell">{money(c.display_price_cents)}</TableCell>
                   <TableCell className="hidden text-muted-foreground lg:table-cell">{c.fulfilment === "automatic" ? "Supplier" : "Your team"}</TableCell>
                   <TableCell>{c.active ? <StatusTag tone="success">On</StatusTag> : <StatusTag tone="neutral">Off</StatusTag>}</TableCell>
                   <TableCell className="pr-4">
-                    <div className="ml-auto grid w-fit grid-cols-2 gap-1">
+                    <span className="ml-auto grid w-fit grid-cols-2 gap-1">
                       {i > 0 ? (
-                        <ActionButton action={moveCarrier.bind(null, c.id, -1)} variant="ghost" size="icon" label={`Move ${c.name} up`}>
-                          <ArrowUpIcon />
-                        </ActionButton>
+                        <ActionButton
+                          action={moveCarrier.bind(null, c.id, -1)}
+                          variant="ghost"
+                          icon={<ArrowUpIcon aria-hidden className="size-4" />}
+                          iconOnly
+                          label={`Move ${c.name} up`}
+                        />
                       ) : (
                         <span />
                       )}
                       {i < carriers.length - 1 && (
-                        <ActionButton action={moveCarrier.bind(null, c.id, 1)} variant="ghost" size="icon" label={`Move ${c.name} down`}>
-                          <ArrowDownIcon />
-                        </ActionButton>
+                        <ActionButton
+                          action={moveCarrier.bind(null, c.id, 1)}
+                          variant="ghost"
+                          icon={<ArrowDownIcon aria-hidden className="size-4" />}
+                          iconOnly
+                          label={`Move ${c.name} down`}
+                        />
                       )}
-                    </div>
+                    </span>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       ) : (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyTitle>No carriers yet</EmptyTitle>
-            <EmptyDescription>Add the first carrier. It stays hidden until you switch it on.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <Card>
+          <EmptyState title="No carriers yet" description="Add the first carrier. It stays hidden until you switch it on." />
+        </Card>
       )}
-    </div>
+    </VStack>
   )
 }

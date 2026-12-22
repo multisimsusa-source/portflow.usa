@@ -1,15 +1,29 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible"
+import { Text } from "@astryxdesign/core/Text"
+
 import type { Faq } from "@/lib/faq"
 
+/** Questions as a divided accordion: any number open at once, all closed to start. */
 export function FaqList({ items }: { items: Faq[] }) {
   return (
-    <Accordion className="border-t">
-      {items.map((item) => (
-        <AccordionItem key={item.q} value={item.q}>
-          <AccordionTrigger className="py-5 text-base font-semibold">{item.q}</AccordionTrigger>
-          <AccordionContent className="max-w-[65ch] pb-5 text-base leading-relaxed text-muted-foreground">{item.a}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <div className="border-t">
+      <CollapsibleGroup type="multiple" defaultValue={[]} hasDividers density="spacious">
+        {items.map((item) => (
+          <Collapsible
+            key={item.q}
+            value={item.q}
+            trigger={
+              <Text weight="semibold" className="py-2 text-base">
+                {item.q}
+              </Text>
+            }
+          >
+            <Text as="p" color="secondary" className="max-w-[65ch] pb-2 text-base leading-relaxed">
+              {item.a}
+            </Text>
+          </Collapsible>
+        ))}
+      </CollapsibleGroup>
+    </div>
   )
 }

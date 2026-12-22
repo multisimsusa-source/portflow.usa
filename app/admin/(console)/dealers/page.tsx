@@ -1,13 +1,15 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { PlusIcon, SearchIcon } from "lucide-react"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { Link } from "@astryxdesign/core/Link"
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import { VStack } from "@astryxdesign/core/VStack"
+import { PlusIcon } from "lucide-react"
 
+import { SearchForm } from "@/components/admin/search-form"
 import { PageHeader } from "@/components/patterns/page-header"
 import { StatusTag } from "@/components/patterns/status-tag"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { requireAdmin } from "@/lib/auth"
 import { date, money } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
@@ -32,46 +34,32 @@ export default async function DealersPage({ searchParams }: { searchParams: Prom
   )
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Dealers"
-        actions={
-          <Link href="/admin/dealers/new" className={buttonVariants()}>
-            <PlusIcon data-icon="inline-start" />
-            New dealer
-          </Link>
-        }
-      />
-      <form role="search" className="flex max-w-md gap-2">
-        <label htmlFor="q" className="sr-only">
-          Search dealers
-        </label>
-        <Input id="q" name="q" defaultValue={q} placeholder="Business, name, email or phone" />
-        <Button type="submit" variant="outline" size="icon" aria-label="Search">
-          <SearchIcon />
-        </Button>
-      </form>
+    <VStack gap={6}>
+      <PageHeader title="Dealers" actions={<Button href="/admin/dealers/new" variant="primary" icon={<PlusIcon aria-hidden className="size-4" />} label="New dealer" />} />
+      <SearchForm label="Search dealers" placeholder="Business, name, email or phone" defaultValue={q} />
 
       {rows.length ? (
-        <div className="rounded-lg border bg-card">
-          <Table>
+        <Card padding={0}>
+          <Table hasHover>
             <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4">Business</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead className="hidden md:table-cell">Email</TableHead>
-                <TableHead className="text-right">Balance</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden pr-4 lg:table-cell">Since</TableHead>
+              <TableRow isHeaderRow>
+                <TableHeaderCell className="pl-4">Business</TableHeaderCell>
+                <TableHeaderCell>Contact</TableHeaderCell>
+                <TableHeaderCell className="hidden md:table-cell">Email</TableHeaderCell>
+                <TableHeaderCell className="text-right">Balance</TableHeaderCell>
+                <TableHeaderCell>Status</TableHeaderCell>
+                <TableHeaderCell className="hidden pr-4 lg:table-cell">Since</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.map((d) => (
                 <TableRow key={d.profile_id} className="relative">
-                  <TableCell className="pl-4 font-semibold">
-                    <Link href={`/admin/dealers/${d.profile_id}`} className="after:absolute after:inset-0 hover:text-primary">
-                      {d.business_name}
-                    </Link>
+                  <TableCell className="pl-4">
+                    <span className="after:absolute after:inset-0">
+                      <Link href={`/admin/dealers/${d.profile_id}`} color="primary" weight="semibold" type="inherit">
+                        {d.business_name}
+                      </Link>
+                    </span>
                   </TableCell>
                   <TableCell>{d.profiles.full_name}</TableCell>
                   <TableCell className="hidden text-muted-foreground md:table-cell">{d.profiles.email}</TableCell>
@@ -82,15 +70,12 @@ export default async function DealersPage({ searchParams }: { searchParams: Prom
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       ) : (
-        <Empty className="rounded-lg border bg-card">
-          <EmptyHeader>
-            <EmptyTitle>{q ? `No dealer matches "${q}"` : "No dealers yet"}</EmptyTitle>
-            <EmptyDescription>Approve an access request or create a dealer yourself.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <Card>
+          <EmptyState title={q ? `No dealer matches "${q}"` : "No dealers yet"} description="Approve an access request or create a dealer yourself." />
+        </Card>
       )}
-    </div>
+    </VStack>
   )
 }

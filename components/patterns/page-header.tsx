@@ -1,24 +1,25 @@
-import { cn } from "@/lib/utils"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
-/** The top of a portal page: one h1, an optional line of context, actions on the right. */
-export function PageHeader({
-  title,
-  description,
-  actions,
-  className,
-}: {
-  title: React.ReactNode
-  description?: React.ReactNode
-  actions?: React.ReactNode
-  className?: string
-}) {
+/** The top of a portal page: one h1, an optional line of context, actions on the end. */
+export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
-      <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="type-page-title">{title}</h1>
-        {description && <p className="max-w-[65ch] text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <VStack gap={1}>
+        <Heading level={1}>{title}</Heading>
+        {description && (
+          <Text type="supporting" as="p">
+            {description}
+          </Text>
+        )}
+      </VStack>
+      {actions && (
+        <HStack gap={2} wrap="wrap">
+          {actions}
+        </HStack>
+      )}
+    </header>
   )
 }

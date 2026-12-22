@@ -252,7 +252,7 @@ const settingsSchema = z.object({
     .transform((v) => v.replace(/[\s().-]/g, ""))
     .refine((v) => v === "" || /^\+?\d{8,15}$/.test(v), "Enter the number with country code, for example +1 312 555 0182."),
   contact_email: z.union([z.literal(""), z.string().trim().toLowerCase().email("Enter a valid email address.").max(254)]),
-  supplier_timeout_minutes: z.coerce.number().int("Enter whole minutes.").min(1, "At least 1 minute.").max(240, "At most 240 minutes."),
+  supplier_timeout_minutes: z.coerce.number({ error: "Enter the minutes as a number." }).int("Enter whole minutes.").min(1, "At least 1 minute.").max(240, "At most 240 minutes."),
   max_order_quantity: z
     .string()
     .trim()

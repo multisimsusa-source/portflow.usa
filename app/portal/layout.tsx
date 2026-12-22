@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import { headers } from "next/headers"
+import { userAgent } from "next/server"
 
 import { PortalShell } from "@/components/portal/portal-shell"
 import { requireDealer } from "@/lib/auth"
@@ -8,9 +10,9 @@ export const metadata: Metadata = { title: { default: "Dealer portal", template:
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const session = await requireDealer()
-  const dealer = await getDealer(session.id)
+  const [dealer, { device }] = await Promise.all([getDealer(session.id), headers().then((h) => userAgent({ headers: h }))])
   return (
-    <PortalShell businessName={dealer.businessName} balanceCents={dealer.balanceCents}>
+    <PortalShell businessName={dealer.businessName} balanceCents={dealer.balanceCents} isPhone={device.type === "mobile"}>
       {children}
     </PortalShell>
   )

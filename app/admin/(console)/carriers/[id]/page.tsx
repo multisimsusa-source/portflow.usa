@@ -1,15 +1,19 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-react"
+import { Card } from "@astryxdesign/core/Card"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
-import { ActionButton } from "@/components/admin/action-button"
+import { BackLink } from "@/components/admin/back-link"
 import { CarrierForm } from "@/components/admin/carrier-form"
 import { LogoForm } from "@/components/admin/logo-form"
+import { ActionButton } from "@/components/patterns/action-button"
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { StatusTag } from "@/components/patterns/status-tag"
-import { buttonVariants } from "@/components/ui/button"
 import { removeLogo, saveCarrier, setCarrierActive, uploadLogo } from "@/lib/actions/carriers"
 import { requireAdmin } from "@/lib/auth"
 import { logoUrl } from "@/lib/data/public"
@@ -34,89 +38,88 @@ export default async function CarrierPage({ params, searchParams }: Props) {
   const logo = logoUrl(c.logo_path)
 
   return (
-    <div className="flex flex-col gap-8">
-      <Link href="/admin/carriers" className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeftIcon className="size-4" aria-hidden />
-        Carriers
-      </Link>
+    <VStack gap={8}>
+      <BackLink href="/admin/carriers">Carriers</BackLink>
 
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
+        <HStack gap={4} align="center">
           <CarrierMark name={c.name} logoUrl={logo} index={index} size="lg" />
-          <div className="flex flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="type-page-title">{c.name}</h1>
+          <VStack gap={1}>
+            <HStack gap={3} align="center" wrap="wrap">
+              <Heading level={1}>{c.name}</Heading>
               {c.active ? <StatusTag tone="success">On</StatusTag> : <StatusTag tone="neutral">Off</StatusTag>}
-            </div>
+            </HStack>
             {c.active && (
-              <Link href={`/carriers/${c.slug}`} target="_blank" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+              <Link href={`/carriers/${c.slug}`} isExternalLink color="secondary" type="supporting">
                 See it on the website
-                <ExternalLinkIcon className="size-3.5" aria-hidden />
               </Link>
             )}
-          </div>
-        </div>
-        {c.active ? (
-          <ActionButton
-            action={setCarrierActive.bind(null, id, false)}
-            confirm={{
-              title: `Switch off ${c.name}?`,
-              description: "Dealers can no longer order it and the website stops listing it. Orders already placed carry on.",
-              action: "Switch off",
-              destructive: true,
-            }}
-          >
-            Switch off
-          </ActionButton>
-        ) : (
-          <ActionButton action={setCarrierActive.bind(null, id, true)}>Switch on</ActionButton>
-        )}
+          </VStack>
+        </HStack>
+        <HStack>
+          {c.active ? (
+            <ActionButton
+              label="Switch off"
+              action={setCarrierActive.bind(null, id, false)}
+              confirm={{
+                title: `Switch off ${c.name}?`,
+                description: "Dealers can no longer order it and the website stops listing it. Orders already placed carry on.",
+                action: "Switch off",
+                destructive: true,
+              }}
+            />
+          ) : (
+            <ActionButton label="Switch on" action={setCarrierActive.bind(null, id, true)} />
+          )}
+        </HStack>
       </div>
 
       {sp.created && <FormAlert tone="success">Carrier saved. Add a logo below, then switch it on when it is ready.</FormAlert>}
 
-      <section aria-labelledby="logo-heading" className="flex max-w-2xl flex-col gap-4 rounded-lg border bg-card p-5">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="logo-heading" className="type-title text-lg">
-            Logo
-          </h2>
-          {logo && (
-            <ActionButton action={removeLogo.bind(null, id)} variant="ghost" size="sm">
-              Remove logo
-            </ActionButton>
-          )}
-        </div>
-        {!logo && <p className="text-sm text-muted-foreground">No logo yet: dealers and visitors see the initials on a coloured tile.</p>}
-        <LogoForm key={c.logo_path ?? "none"} action={uploadLogo.bind(null, id)} />
+      <section aria-labelledby="logo-heading" className="max-w-2xl">
+        <Card padding={5}>
+          <VStack gap={4}>
+            <HStack justify="between" align="center" gap={4}>
+              <Heading level={2} id="logo-heading">
+                Logo
+              </Heading>
+              {logo && <ActionButton label="Remove logo" action={removeLogo.bind(null, id)} variant="ghost" />}
+            </HStack>
+            {!logo && (
+              <Text type="supporting" as="p">
+                No logo yet: dealers and visitors see the initials on a coloured tile.
+              </Text>
+            )}
+            <LogoForm key={c.logo_path ?? "none"} action={uploadLogo.bind(null, id)} />
+          </VStack>
+        </Card>
       </section>
 
-      <section aria-labelledby="details-heading" className="flex flex-col gap-4">
-        <h2 id="details-heading" className="type-title text-lg">
-          Details
-        </h2>
-        <CarrierForm
-          key={c.updated_at}
-          action={saveCarrier.bind(null, id)}
-          submitLabel="Save changes"
-          values={{
-            name: c.name,
-            slug: c.slug,
-            line_type: c.line_type,
-            validity_days: String(c.validity_days),
-            delivery_time: c.delivery_time,
-            default_price: centsToInput(c.default_price_cents),
-            display_price: centsToInput(c.display_price_cents),
-            fulfilment: c.fulfilment,
-          }}
-        />
+      <section aria-labelledby="details-heading">
+        <VStack gap={4}>
+          <Heading level={2} id="details-heading">
+            Details
+          </Heading>
+          <CarrierForm
+            key={c.updated_at}
+            action={saveCarrier.bind(null, id)}
+            submitLabel="Save changes"
+            values={{
+              name: c.name,
+              slug: c.slug,
+              line_type: c.line_type,
+              validity_days: String(c.validity_days),
+              delivery_time: c.delivery_time,
+              default_price: centsToInput(c.default_price_cents),
+              display_price: centsToInput(c.display_price_cents),
+              fulfilment: c.fulfilment,
+            }}
+          />
+        </VStack>
       </section>
-      <p className="text-sm text-muted-foreground">
-        Prices for one dealer are set on that dealer&apos;s page, under{" "}
-        <Link href="/admin/dealers" className={buttonVariants({ variant: "link", className: "h-auto p-0" })}>
-          Dealers
-        </Link>
-        .
-      </p>
-    </div>
+      <Text type="supporting" as="p">
+        Prices for one dealer are set on that dealer&apos;s page, under <Link href="/admin/dealers" type="inherit">Dealers</Link>.
+      </Text>
+    </VStack>
   )
 }

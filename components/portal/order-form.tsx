@@ -1,16 +1,23 @@
 "use client"
 
 import { useActionState, useState } from "react"
-import Link from "next/link"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { Divider } from "@astryxdesign/core/Divider"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
+import { SelectableCard } from "@astryxdesign/core/SelectableCard"
+import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup"
+import { Text } from "@astryxdesign/core/Text"
+import { TextInput } from "@astryxdesign/core/TextInput"
+import { VStack } from "@astryxdesign/core/VStack"
 import { MinusIcon, PlusIcon } from "lucide-react"
 
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
-import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { placeOrder, type OrderFormState } from "@/lib/actions/orders"
 import { isAreaCode, stateOfAreaCode } from "@/lib/area-codes"
 import { money, plural } from "@/lib/format"
@@ -30,6 +37,7 @@ export type OrderCarrier = {
 
 const stateName = Object.fromEntries(stateTiles.map((t) => [t.code, t.name]))
 const digits = (value: string, max: number) => value.replace(/\D/g, "").slice(0, max)
+const errorOf = (message?: string) => (message ? ({ type: "error", message } as const) : undefined)
 
 export function OrderForm({
   carriers,
@@ -54,172 +62,177 @@ export function OrderForm({
   const after = balanceCents - total
   const short = after < 0
   const areaState = isAreaCode(areaCode) ? stateOfAreaCode[areaCode] : undefined
+  const areaHint = areaState ? stateName[areaState] : areaCode.length === 3 ? "Not a US area code" : "The numbers you want"
   const ready = !!carrier && zip.length === 5 && isAreaCode(areaCode) && qty >= 1 && !short
   const e = state.fieldErrors ?? {}
 
   return (
-    <form action={action} className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-      <div className="flex flex-col gap-8 lg:col-span-7">
+    <form action={action} noValidate className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+      <VStack gap={8} className="lg:col-span-7">
         {state.error && <FormAlert>{state.error}</FormAlert>}
 
-        <FieldSet>
-          <FieldLegend>Carrier</FieldLegend>
-          <div className="grid gap-2 sm:grid-cols-2">
+        <VStack gap={1.5}>
+          {/* With no card chosen the group submits nothing; an empty value gets the "Pick a carrier." message. */}
+          {!carrierId && <input type="hidden" name="carrier_id" value="" />}
+          <SelectableCardGroup
+            label="Carrier"
+            htmlName="carrier_id"
+            value={carrierId || null}
+            onChange={(v: string) => setCarrierId(v)}
+            controlClassName="grid gap-2 sm:grid-cols-2"
+          >
             {carriers.map((c, index) => (
-              <label
-                key={c.id}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border bg-card p-3 transition-colors hover:border-ring/60 has-checked:border-primary has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary has-focus-visible:ring-3 has-focus-visible:ring-ring/25"
-              >
-                <input
-                  type="radio"
-                  name="carrier_id"
-                  value={c.id}
-                  checked={carrierId === c.id}
-                  onChange={() => setCarrierId(c.id)}
-                  className="sr-only"
-                />
-                <CarrierMark name={c.name} logoUrl={c.logoUrl} index={index} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-semibold">{c.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {plural(c.validityDays, "day")} valid, {c.deliveryTime.toLowerCase()}
-                  </span>
-                </span>
-                <span className="num text-sm font-semibold">{money(c.priceCents)}</span>
-              </label>
+              <SelectableCard key={c.id} value={c.id} label={`${c.name}, ${money(c.priceCents)} each`} padding={3}>
+                <HStack gap={3} align="center">
+                  <CarrierMark name={c.name} logoUrl={c.logoUrl} index={index} />
+                  <VStack gap={0.5} className="min-w-0 flex-1">
+                    <Text weight="semibold" maxLines={1}>
+                      {c.name}
+                    </Text>
+                    <Text type="supporting">
+                      {plural(c.validityDays, "day")} valid, {c.deliveryTime.toLowerCase()}
+                    </Text>
+                  </VStack>
+                  <Text weight="semibold" size="sm" className="num">
+                    {money(c.priceCents)}
+                  </Text>
+                </HStack>
+              </SelectableCard>
             ))}
-          </div>
-          <FieldError>{e.carrier_id}</FieldError>
-        </FieldSet>
+          </SelectableCardGroup>
+          {e.carrier_id && (
+            <Text type="supporting" color="inherit" as="p" className="text-danger-ink">
+              <span role="alert">{e.carrier_id}</span>
+            </Text>
+          )}
+        </VStack>
 
-        <div className="grid gap-6 sm:grid-cols-3">
-          <Field data-invalid={!!e.zip || undefined}>
-            <FieldLabel htmlFor="zip">Zip code</FieldLabel>
-            <Input
-              id="zip"
-              name="zip"
+        <div className="grid gap-6 sm:grid-cols-3 sm:items-start">
+          <TextInput
+            label="Zip code"
+            htmlName="zip"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            placeholder="60614"
+            value={zip}
+            onChange={(v) => setZip(digits(v, 5))}
+            status={errorOf(e.zip)}
+            containerClassName="num-field"
+          />
+          <VStack gap={1}>
+            <TextInput
+              label="Area code"
+              htmlName="area_code"
               inputMode="numeric"
-              autoComplete="postal-code"
-              placeholder="60614"
-              value={zip}
-              onChange={(ev) => setZip(digits(ev.target.value, 5))}
-              className="num"
-              aria-invalid={!!e.zip || undefined}
-            />
-            <FieldError>{e.zip}</FieldError>
-          </Field>
-          <Field data-invalid={!!e.area_code || undefined}>
-            <FieldLabel htmlFor="area_code">Area code</FieldLabel>
-            <Input
-              id="area_code"
-              name="area_code"
-              inputMode="numeric"
+              autoComplete="off"
               placeholder="312"
               value={areaCode}
-              onChange={(ev) => setAreaCode(digits(ev.target.value, 3))}
-              className="num"
-              aria-invalid={!!e.area_code || undefined}
-              aria-describedby="area-hint"
+              onChange={(v) => setAreaCode(digits(v, 3))}
+              status={errorOf(e.area_code)}
+              containerClassName="num-field"
             />
-            <FieldDescription id="area-hint" aria-live="polite">
-              {areaState ? stateName[areaState] : areaCode.length === 3 ? "Not a US area code" : "The numbers you want"}
-            </FieldDescription>
-            <FieldError>{e.area_code}</FieldError>
-          </Field>
-          <Field data-invalid={!!e.quantity || undefined}>
-            <FieldLabel htmlFor="quantity">Quantity</FieldLabel>
-            <div className="flex">
+            <Text type="supporting" as="p" aria-live="polite">
+              {areaHint}
+            </Text>
+          </VStack>
+          <VStack gap={1}>
+            <HStack gap={0} align="end">
               <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="rounded-r-none border-r-0"
-                aria-label="One less"
+                label="One less"
+                isIconOnly
+                icon={<MinusIcon aria-hidden />}
                 onClick={() => setQuantity(String(Math.max(1, qty - 1)))}
-              >
-                <MinusIcon />
-              </Button>
-              <Input
-                id="quantity"
-                name="quantity"
-                inputMode="numeric"
-                value={quantity}
-                onChange={(ev) => setQuantity(digits(ev.target.value, 6))}
-                className="num rounded-none text-center"
-                aria-invalid={!!e.quantity || undefined}
               />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="rounded-l-none border-l-0"
-                aria-label="One more"
-                onClick={() => setQuantity(String(qty + 1))}
-              >
-                <PlusIcon />
-              </Button>
-            </div>
-            <FieldError>{e.quantity}</FieldError>
-          </Field>
+              <TextInput
+                label="Quantity"
+                htmlName="quantity"
+                inputMode="numeric"
+                autoComplete="off"
+                value={quantity}
+                onChange={(v) => setQuantity(digits(v, 6))}
+                status={e.quantity ? { type: "error" } : undefined}
+                containerClassName="num-field min-w-0 flex-1 px-1 text-center [&_input]:text-center"
+              />
+              <Button label="One more" isIconOnly icon={<PlusIcon aria-hidden />} onClick={() => setQuantity(String(qty + 1))} />
+            </HStack>
+            {e.quantity && (
+              <Text type="supporting" color="inherit" as="p" className="text-danger-ink">
+                <span role="alert">{e.quantity}</span>
+              </Text>
+            )}
+          </VStack>
         </div>
-        <p className="text-sm text-muted-foreground">
+        <Text type="supporting" as="p">
           If the area code isn&apos;t available, those numbers are refunded to your wallet straight away.
-        </p>
-      </div>
+        </Text>
+      </VStack>
 
       <aside className="lg:col-span-5">
-        <div className="flex flex-col gap-5 rounded-lg border bg-card p-5 lg:sticky lg:top-24">
-          <h2 className="type-title text-lg">Summary</h2>
-          <dl className="flex flex-col gap-2.5 text-sm">
-            <Row label="Carrier">{carrier?.name ?? <span className="text-muted-foreground">Not picked</span>}</Row>
-            <Row label="Price per number" mono>
-              {carrier ? money(carrier.priceCents) : "-"}
-            </Row>
-            <Row label="Quantity" mono>
-              {qty || "-"}
-            </Row>
-            <div className="my-1 border-t" />
-            <Row label="Total" mono strong>
-              {money(total)}
-            </Row>
-            <Row label="Balance now" mono>
-              {money(balanceCents)}
-            </Row>
-            <Row label="Balance after" mono className={cn(short && "text-danger-ink")}>
-              {money(after)}
-            </Row>
-          </dl>
+        <Card className="lg:sticky lg:top-24">
+          <VStack gap={5}>
+            <Heading level={2}>Summary</Heading>
+            <dl className="flex flex-col gap-2.5">
+              <Row label="Carrier">{carrier?.name ?? <Text color="secondary">Not picked</Text>}</Row>
+              <Row label="Price per number" mono>
+                {carrier ? money(carrier.priceCents) : "-"}
+              </Row>
+              <Row label="Quantity" mono>
+                {qty || "-"}
+              </Row>
+              <Divider />
+              <Row label="Total" mono strong>
+                {money(total)}
+              </Row>
+              <Row label="Balance now" mono>
+                {money(balanceCents)}
+              </Row>
+              <Row label="Balance after" mono danger={short}>
+                {money(after)}
+              </Row>
+            </dl>
 
-          {short ? (
-            <div className="flex flex-col gap-3">
-              <FormAlert>
-                Your balance is {money(-after)} short for this order. Lower the quantity, or contact us to add funds.
-              </FormAlert>
-              <WhatsAppButton number={whatsapp} message="Hi, I'd like to add funds to my Portflow wallet." className="self-start" />
-            </div>
-          ) : (
-            <SubmitButton size="lg" disabled={!ready} pendingLabel="Placing order">
-              {carrier && qty ? `Place order for ${money(total)}` : "Place order"}
-            </SubmitButton>
-          )}
-          <p className="text-xs text-muted-foreground">
-            The total is taken from your wallet when you place the order. See{" "}
-            <Link href="/refund-policy" className="underline underline-offset-2">
-              refunds
-            </Link>
-            .
-          </p>
-        </div>
+            {short ? (
+              <VStack gap={3} hAlign="start">
+                <FormAlert>Your balance is {money(-after)} short for this order. Lower the quantity, or contact us to add funds.</FormAlert>
+                <WhatsAppButton number={whatsapp} message="Hi, I'd like to add funds to my Portflow wallet." />
+              </VStack>
+            ) : (
+              <SubmitButton size="lg" width="100%" disabled={!ready} pendingLabel="Placing order">
+                {carrier && qty ? `Place order for ${money(total)}` : "Place order"}
+              </SubmitButton>
+            )}
+            <Text type="supporting" as="p">
+              The total is taken from your wallet when you place the order. See{" "}
+              <Link href="/refund-policy" hasUnderline>
+                refunds
+              </Link>
+              .
+            </Text>
+          </VStack>
+        </Card>
       </aside>
     </form>
   )
 }
 
-function Row({ label, children, mono, strong, className }: { label: string; children: React.ReactNode; mono?: boolean; strong?: boolean; className?: string }) {
+function Row({ label, children, mono, strong, danger }: { label: string; children: React.ReactNode; mono?: boolean; strong?: boolean; danger?: boolean }) {
   return (
-    <div className={cn("flex items-baseline justify-between gap-4", className)}>
-      <dt className={cn("text-muted-foreground", strong && "font-semibold text-foreground")}>{label}</dt>
-      <dd className={cn(mono && "num", strong ? "text-lg font-semibold" : "font-medium")}>{children}</dd>
+    <div className="flex items-baseline justify-between gap-4">
+      <dt>
+        <Text color={strong ? "primary" : "secondary"} weight={strong ? "semibold" : undefined}>
+          {label}
+        </Text>
+      </dt>
+      <dd>
+        <Text
+          weight={strong ? "semibold" : "medium"}
+          size={strong ? "lg" : undefined}
+          color={danger ? "inherit" : "primary"}
+          className={cn(mono && "num", danger && "text-danger-ink")}
+        >
+          {children}
+        </Text>
+      </dd>
     </div>
   )
 }

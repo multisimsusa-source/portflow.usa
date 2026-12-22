@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { Button } from "@astryxdesign/core/Button"
 
 import { AuthHeading } from "@/components/auth/auth-heading"
 import { VerifyCode } from "@/components/auth/verify-code"
-import { Button } from "@/components/ui/button"
 import { getSession, homeFor } from "@/lib/auth"
 import { signOut } from "@/lib/actions/auth"
 
@@ -21,9 +21,7 @@ export default async function VerifyPage() {
       </AuthHeading>
       <VerifyCode />
       <form action={signOut} className="mt-8">
-        <Button type="submit" variant="link" className="h-auto px-0">
-          Sign out
-        </Button>
+        <Button type="submit" variant="ghost" label="Sign out" />
       </form>
     </>
   )

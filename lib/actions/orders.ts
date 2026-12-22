@@ -16,7 +16,7 @@ const orderSchema = z.object({
   carrier_id: z.string().uuid("Pick a carrier."),
   zip: z.string().trim().regex(/^\d{5}$/, "Enter a 5-digit zip code."),
   area_code: z.string().trim().regex(/^[2-9]\d{2}$/, "Enter a 3-digit US area code."),
-  quantity: z.coerce.number().int("Enter a whole number.").min(1, "Enter a quantity of 1 or more.").max(100000, "That quantity is too large."),
+  quantity: z.coerce.number({ error: "Enter the quantity as a number." }).int("Enter a whole number.").min(1, "Enter a quantity of 1 or more.").max(100000, "That quantity is too large."),
 })
 
 /** Places an order paid from the wallet. The database checks balance and price; this only validates input. */

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Design-system guard for screens (app/ and components/, excluding components/ui primitives
+ * Design-system guard for screens (app/ and components/, excluding app/globals.css
  * and email or generated-image files that cannot read CSS variables). Fails on:
  * literal colours, Tailwind palette colours, gradients, heavy shadows, em/en dashes in copy,
  * emoji, and hand-set control heights on buttons and inputs.
@@ -10,7 +10,7 @@ import { join, relative } from "node:path"
 
 const root = process.cwd()
 const roots = ["app", "components"]
-const skip = [/^components\/ui\//, /^app\/globals\.css$/, /opengraph-image\.tsx$/, /icon\.tsx$/, /^app\/admin\/design\//]
+const skip = [/^app\/globals\.css$/, /opengraph-image\.tsx$/, /icon\.tsx$/, /^app\/admin\/design\//]
 
 const palette =
   "(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)"

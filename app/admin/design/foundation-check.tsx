@@ -1,117 +1,118 @@
 "use client"
 
-import { useState } from "react"
-import { Badge } from "@astryxdesign/core/Badge"
-import { Banner } from "@astryxdesign/core/Banner"
-import { Button as AxButton } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
-import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Table as AxTable } from "@astryxdesign/core/Table"
+import { Table } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
-import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ActionButton } from "@/components/patterns/action-button"
+import { CheckField, ChoiceCards, TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
+import { PageHeader } from "@/components/patterns/page-header"
 import { StatusTag } from "@/components/patterns/status-tag"
-import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { SubmitButton } from "@/components/patterns/submit-button"
 
 const rows = [
   { order: "PF-1003", dealer: "Northside Wireless", carrier: "Verizon", total: "$56.00" },
   { order: "PF-1002", dealer: "Northside Wireless", carrier: "T-Mobile", total: "$36.00" },
 ]
 
+const swatches = [
+  { name: "Cobalt: actions, links, focus", className: "bg-primary text-primary-foreground" },
+  { name: "Tangerine: waiting and arriving only", className: "bg-live text-foreground" },
+  { name: "Map 1 to 5: map tiles and carrier identity", className: "bg-map-1 text-map-ink-1" },
+  { name: "", className: "bg-map-2 text-map-ink-2" },
+  { name: "", className: "bg-map-3 text-map-ink-3" },
+  { name: "", className: "bg-map-4 text-map-ink-4" },
+  { name: "", className: "bg-map-5 text-map-ink-5" },
+]
+
+/**
+ * The living reference for Portflow on Astryx: theme `src/themes/portflow`,
+ * patterns in `components/patterns`. Every new shared part shows up here.
+ */
 export function FoundationCheck() {
-  const [zip, setZip] = useState("60614")
   return (
-    <main data-foundation-check className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="type-page-title">Astryx foundation check</h1>
-        <p className="max-w-[65ch] text-sm text-muted-foreground">
-          Left: Astryx components under the Portflow theme. Right: the components the app uses today. Press D to switch light and dark.
-        </p>
-      </header>
+    <main data-foundation-check className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10 sm:px-6">
+      <PageHeader
+        title="Portflow design system"
+        description="Astryx with the Portflow theme. Press D to switch light and dark. Development only."
+      />
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Card>
-          <VStack gap={5}>
-            <Heading level={2}>Astryx</Heading>
-            <HStack gap={2}>
-              <AxButton label="Place order" variant="primary" />
-              <AxButton label="Export" variant="secondary" />
-              <AxButton label="Refund" variant="destructive" />
-            </HStack>
-            <TextInput label="Zip code" description="Five digits, where the numbers will be used." value={zip} onChange={setZip} />
-            <HStack gap={2}>
-              <Badge variant="success" label="Delivered" />
-              <Badge variant="info" label="Partly completed" />
-              <Badge variant="error" label="Refunded" />
-            </HStack>
-            <Banner status="success" title="Order placed. $36.00 was taken from your wallet." collapsible={false} />
-            <AxTable
-              data={rows}
-              idKey="order"
-              columns={[
-                { key: "order", header: "Order" },
-                { key: "dealer", header: "Dealer" },
-                { key: "carrier", header: "Carrier" },
-                { key: "total", header: "Total", align: "end" },
-              ]}
-            />
-            <Text type="supporting">Supporting text in the theme&apos;s secondary colour.</Text>
-          </VStack>
-        </Card>
-
-        <section className="flex flex-col gap-5 rounded-lg border bg-card p-5">
-          <h2 className="type-title text-xl">Current</h2>
-          <div className="flex flex-wrap gap-2">
-            <Button>Place order</Button>
-            <Button variant="outline">Export</Button>
-            <Button variant="destructive">Refund</Button>
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Colour roles</Heading>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {swatches.map((s, i) => (
+              <div key={i} className={`flex min-h-16 items-end rounded-md p-2 text-xs font-semibold ${s.className}`}>
+                {s.name}
+              </div>
+            ))}
           </div>
-          <Field>
-            <FieldLabel htmlFor="zip-current">Zip code</FieldLabel>
-            <Input id="zip-current" defaultValue="60614" className="num" />
-            <FieldDescription>Five digits, where the numbers will be used.</FieldDescription>
-          </Field>
-          <div className="flex flex-wrap gap-2">
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Status</Heading>
+          <HStack gap={2} wrap="wrap">
+            <StatusTag tone="live">Waiting</StatusTag>
             <StatusTag tone="success">Delivered</StatusTag>
             <StatusTag tone="brand">Partly completed</StatusTag>
             <StatusTag tone="danger">Refunded</StatusTag>
-          </div>
+            <StatusTag tone="neutral">Switched off</StatusTag>
+          </HStack>
           <FormAlert tone="success">Order placed. $36.00 was taken from your wallet.</FormAlert>
-          <div className="rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-4">Order</TableHead>
-                  <TableHead>Dealer</TableHead>
-                  <TableHead>Carrier</TableHead>
-                  <TableHead className="pr-4 text-right">Total</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.order}>
-                    <TableCell className="num pl-4">{r.order}</TableCell>
-                    <TableCell>{r.dealer}</TableCell>
-                    <TableCell>{r.carrier}</TableCell>
-                    <TableCell className="num pr-4 text-right">{r.total}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <p className="text-sm text-muted-foreground">Supporting text in the theme&apos;s secondary colour.</p>
-        </section>
-      </div>
-      <Grid columns={1} gap={2}>
-        <Text type="supporting">Grid and stacks render; spacing comes from the theme.</Text>
-      </Grid>
+          <FormAlert>Your balance is $12.00 short for this order.</FormAlert>
+        </VStack>
+      </Card>
+
+      <Card>
+        <form onSubmit={(e) => e.preventDefault()}>
+          <VStack gap={5}>
+            <Heading level={2}>Form fields</Heading>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <TextField name="zip" label="Zip code" hint="Where the numbers will be used." mono inputMode="numeric" defaultValue="60614" />
+              <TextField name="area_code" label="Area code" mono inputMode="numeric" defaultValue="31" error="Enter three digits." />
+              <TextField name="business" label="Business name" />
+              <TextField name="note" label="Private note" optional hint="Only you see this." />
+            </div>
+            <ChoiceCards
+              name="fulfilment"
+              label="How numbers are supplied"
+              defaultValue="manual"
+              choices={[
+                { value: "manual", label: "By your team", description: "Orders go to the fulfilment queue." },
+                { value: "automatic", label: "From a supplier", description: "The queue takes over if it is slow." },
+              ]}
+            />
+            <CheckField name="active" label="Switched on" hint="Dealers can order it and the website lists it." />
+            <HStack gap={2}>
+              <SubmitButton>Save</SubmitButton>
+              <ActionButton label="Switch off" action={async () => ({ done: "Switched off (demo)." })} confirm={{ title: "Switch off this carrier?", description: "Demo confirmation.", action: "Switch off", destructive: true }} />
+            </HStack>
+          </VStack>
+        </form>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Table</Heading>
+          <Table
+            data={rows}
+            idKey="order"
+            columns={[
+              { key: "order", header: "Order", renderCell: (r) => <span className="num">{r.order}</span> },
+              { key: "dealer", header: "Dealer" },
+              { key: "carrier", header: "Carrier" },
+              { key: "total", header: "Total", align: "end", renderCell: (r) => <span className="num">{r.total}</span> },
+            ]}
+          />
+          <Text type="supporting">Numbers people compare or read out use Geist Mono; words never do.</Text>
+        </VStack>
+      </Card>
     </main>
   )
 }

@@ -1,17 +1,30 @@
 "use client"
 
 import { useFormStatus } from "react-dom"
+import { Button } from "@astryxdesign/core/Button"
 
-import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
+type Props = {
+  children: string
+  /** Shown while the action runs, for example "Saving". */
+  pendingLabel?: string
+  variant?: "primary" | "secondary" | "ghost" | "destructive"
+  size?: "sm" | "md" | "lg"
+  width?: string | number
+  disabled?: boolean
+}
 
 /** A form's submit button that shows it is working and cannot be pressed twice. */
-export function SubmitButton({ children, pendingLabel, ...props }: React.ComponentProps<typeof Button> & { pendingLabel?: string }) {
+export function SubmitButton({ children, pendingLabel, variant = "primary", size, width, disabled }: Props) {
   const { pending } = useFormStatus()
   return (
-    <Button type="submit" disabled={pending || props.disabled} aria-disabled={pending} {...props}>
-      {pending && <Spinner data-icon="inline-start" />}
-      {pending ? (pendingLabel ?? children) : children}
-    </Button>
+    <Button
+      type="submit"
+      variant={variant}
+      size={size}
+      width={width}
+      isLoading={pending}
+      isDisabled={disabled}
+      label={pending ? (pendingLabel ?? children) : children}
+    />
   )
 }

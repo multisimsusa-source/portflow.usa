@@ -225,10 +225,10 @@ export const portflowTheme = {
     "--color-border-red": "light-dark(#ffaea7, #fa6762)",
     "--color-icon-red": "light-dark(#76000c, #ff9890)",
     "--color-text-red": "light-dark(#76000c, #ffaea7)",
-    "--color-background-orange": "light-dark(#ffc7a1, #503424)",
-    "--color-border-orange": "light-dark(#ffc7a1, #df843f)",
-    "--color-icon-orange": "light-dark(#622700, #ff9e55)",
-    "--color-text-orange": "light-dark(#622700, #ffb37e)",
+    "--color-background-orange": "light-dark(oklch(0.96 0.04 70), oklch(0.3 0.06 55))",
+    "--color-border-orange": "light-dark(oklch(0.74 0.16 58), oklch(0.76 0.15 60))",
+    "--color-icon-orange": "light-dark(oklch(0.74 0.16 58), oklch(0.76 0.15 60))",
+    "--color-text-orange": "light-dark(oklch(0.47 0.13 50), oklch(0.86 0.1 65))",
     "--color-background-yellow": "light-dark(#fae19e, #453a1c)",
     "--color-border-yellow": "light-dark(#e3c36c, #c29900)",
     "--color-icon-yellow": "light-dark(#4b3900, #e2b623)",
@@ -412,6 +412,10 @@ export const portflowTheme = {
       "base": {
         "fontSize": "0.875rem",
         "fontWeight": "600"
+      },
+      "variant:secondary": {
+        "backgroundColor": "var(--color-background-card)",
+        "boxShadow": "inset 0 0 0 1px var(--color-border-control)"
       }
     },
     "badge": {
@@ -560,6 +564,16 @@ export const portflowTheme = {
     "table-cell": {
       "base": {
         "fontSize": "0.875rem"
+      }
+    },
+    "selectable-card": {
+      "selected:true": {
+        "backgroundColor": "var(--color-accent-muted)"
+      }
+    },
+    "app-shell-header": {
+      "base": {
+        "paddingInline": "var(--spacing-2)"
       }
     },
     "table-header-cell": {

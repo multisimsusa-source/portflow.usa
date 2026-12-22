@@ -36,7 +36,7 @@ const carrierSchema = z.object({
   name: z.string().trim().min(1, "Enter the carrier name.").max(60),
   slug: z.string().trim().max(60),
   line_type: z.string().trim().min(1, "Enter the line type.").max(60),
-  validity_days: z.coerce.number().int("Enter whole days.").min(1, "At least 1 day.").max(365, "At most 365 days."),
+  validity_days: z.coerce.number({ error: "Enter the days as a number." }).int("Enter whole days.").min(1, "At least 1 day.").max(365, "At most 365 days."),
   delivery_time: z.string().trim().min(1, "Enter the usual delivery time.").max(60),
   default_price: dollars("dealer price"),
   display_price: dollars("website price"),

@@ -1,3 +1,8 @@
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+
 import { PageIntro } from "@/components/site/page-intro"
 
 /** Long-form legal text: one readable column, numbered sections, no decoration. */
@@ -5,14 +10,64 @@ export function LegalPage({ title, updated, lead, children }: { title: string; u
   return (
     <>
       <PageIntro title={title} lead={lead}>
-        <p className="text-sm text-muted-foreground">Last updated {updated}</p>
+        <Text type="supporting">Last updated {updated}</Text>
       </PageIntro>
       <article className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
-        <div className="flex max-w-[68ch] flex-col gap-4 text-base leading-relaxed [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2:first-child]:mt-0 [&_li]:pl-1 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-5 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4">
+        <VStack gap={4} className="max-w-[68ch]">
           {children}
-        </div>
+        </VStack>
       </article>
     </>
+  )
+}
+
+/** A numbered section title inside a legal page. */
+export function LegalHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <Heading level={2} className="mt-8 text-xl tracking-tight first:mt-0">
+      {children}
+    </Heading>
+  )
+}
+
+/** One paragraph of legal text. */
+export function LegalText({ children }: { children: React.ReactNode }) {
+  return (
+    <Text as="p" className="leading-relaxed">
+      {children}
+    </Text>
+  )
+}
+
+/** A bulleted list of legal points. */
+export function LegalList({ items }: { items: React.ReactNode[] }) {
+  return (
+    <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-muted-foreground">
+      {items.map((item, i) => (
+        <li key={i} className="pl-1">
+          <Text className="leading-relaxed">{item}</Text>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** "Questions: email, or contact us." with the owner's address when it is set. */
+export function LegalContact({ lead, email }: { lead: string; email: string | null }) {
+  return (
+    <LegalText>
+      {lead}:{" "}
+      {email ? (
+        <Link href={`mailto:${email}`} type="inherit" hasUnderline>
+          {email}
+        </Link>
+      ) : (
+        <Link href="/contact" type="inherit" hasUnderline>
+          contact us
+        </Link>
+      )}
+      .
+    </LegalText>
   )
 }
 

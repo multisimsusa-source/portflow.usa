@@ -1,10 +1,12 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
-import { PageIntro } from "@/components/site/page-intro"
-import { Section } from "@/components/site/section"
 import { StatusTag } from "@/components/patterns/status-tag"
-import { buttonVariants } from "@/components/ui/button"
+import { PageIntro } from "@/components/site/page-intro"
+import { Section, SectionTitle } from "@/components/site/section"
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -70,7 +72,7 @@ const stages: Stage[] = [
   },
 ]
 
-const whoClass = { You: "text-primary", We: "text-foreground", Portal: "text-muted-foreground" } as const
+const whoColor = { You: "accent", We: "primary", Portal: "secondary" } as const
 
 const statuses = [
   { label: "Processing", tone: "live", body: "Paid from your wallet and waiting for some or all of its numbers." },
@@ -86,29 +88,35 @@ export default function HowItWorksPage() {
         title="How it works"
         lead="From your first message to numbers in your portal. Who does what at each step, and what happens when a number can't be filled."
       >
-        <nav aria-label="Stages" className="flex flex-wrap gap-2">
-          {stages.map((stage) => (
-            <a key={stage.id} href={`#${stage.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-              {stage.title}
-            </a>
-          ))}
+        <nav aria-label="Stages">
+          <HStack as="ul" gap={2} wrap="wrap">
+            {stages.map((stage) => (
+              <li key={stage.id}>
+                <Button href={`#${stage.id}`} variant="secondary" size="sm" label={stage.title} />
+              </li>
+            ))}
+          </HStack>
         </nav>
       </PageIntro>
 
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         {stages.map((stage) => (
           <section key={stage.id} id={stage.id} aria-labelledby={`${stage.id}-title`} className="grid scroll-mt-20 gap-6 border-b py-12 last:border-b-0 md:py-16 lg:grid-cols-12">
-            <div className="flex flex-col gap-3 lg:col-span-4">
-              <h2 id={`${stage.id}-title`} className="type-title text-[1.75rem]">
+            <VStack gap={3} className="lg:col-span-4">
+              <SectionTitle id={`${stage.id}-title`} className="md:text-[1.75rem]">
                 {stage.title}
-              </h2>
-              <p className="max-w-[36ch] text-muted-foreground">{stage.summary}</p>
-            </div>
+              </SectionTitle>
+              <Text as="p" color="secondary" className="max-w-[36ch]">
+                {stage.summary}
+              </Text>
+            </VStack>
             <ol className="flex flex-col divide-y rounded-lg border bg-card lg:col-span-8">
               {stage.steps.map(([who, text], i) => (
                 <li key={i} className="grid grid-cols-[4.5rem_1fr] items-start gap-4 px-4 py-4 sm:grid-cols-[5.5rem_1fr] sm:px-5">
-                  <span className={`pt-px text-sm font-semibold ${whoClass[who]}`}>{who}</span>
-                  <p>{text}</p>
+                  <Text weight="semibold" color={whoColor[who]} className="pt-px text-sm">
+                    {who}
+                  </Text>
+                  <Text as="p">{text}</Text>
                 </li>
               ))}
             </ol>
@@ -119,28 +127,28 @@ export default function HowItWorksPage() {
       <Section title="Order statuses" band>
         <dl className="grid gap-x-10 sm:grid-cols-2">
           {statuses.map((status) => (
-            <div key={status.label} className="flex flex-col items-start gap-2 border-t py-6">
+            <VStack key={status.label} gap={2} hAlign="start" className="border-t py-6">
               <dt>
                 <StatusTag tone={status.tone}>{status.label}</StatusTag>
               </dt>
-              <dd className="text-muted-foreground">{status.body}</dd>
-            </div>
+              <dd>
+                <Text color="secondary">{status.body}</Text>
+              </dd>
+            </VStack>
           ))}
         </dl>
-        <p className="mt-6 max-w-[65ch] text-sm text-muted-foreground">Each number line also has its own status: Waiting, Delivered or Refunded.</p>
+        <Text as="p" type="supporting" className="mt-6 max-w-[65ch]">
+          Each number line also has its own status: Waiting, Delivered or Refunded.
+        </Text>
       </Section>
 
       <Section>
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <h2 className="type-title text-[1.75rem]">Ready to start?</h2>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/request-access" className={buttonVariants({ size: "lg" })}>
-              Become a dealer
-            </Link>
-            <Link href="/faq" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              Read the FAQ
-            </Link>
-          </div>
+          <SectionTitle className="md:text-[1.75rem]">Ready to start?</SectionTitle>
+          <HStack gap={3} wrap="wrap">
+            <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
+            <Button href="/faq" variant="secondary" size="lg" label="Read the FAQ" />
+          </HStack>
         </div>
       </Section>
     </>

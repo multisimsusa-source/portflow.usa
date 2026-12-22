@@ -1,4 +1,7 @@
 import type { Metadata } from "next"
+import { Divider } from "@astryxdesign/core/Divider"
+import { Heading } from "@astryxdesign/core/Heading"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { SettingsForm } from "@/components/admin/settings-form"
 import { ChangePasswordForm } from "@/components/auth/change-password-form"
@@ -14,7 +17,7 @@ export default async function SettingsPage() {
   const { data: s } = await supabase.from("settings").select("whatsapp_number, contact_email, supplier_timeout_minutes, max_order_quantity").single()
 
   return (
-    <div className="flex flex-col gap-10">
+    <VStack gap={8}>
       <PageHeader title="Settings" />
       <SettingsForm
         values={{
@@ -24,12 +27,15 @@ export default async function SettingsPage() {
           max_order_quantity: s?.max_order_quantity ? String(s.max_order_quantity) : "",
         }}
       />
-      <section aria-labelledby="password-heading" className="flex max-w-2xl flex-col gap-4 border-t pt-8">
-        <h2 id="password-heading" className="type-title text-lg">
-          Your password
-        </h2>
-        <ChangePasswordForm email={session.email} />
+      <Divider />
+      <section aria-labelledby="password-heading" className="max-w-2xl">
+        <VStack gap={4}>
+          <Heading level={2} id="password-heading">
+            Your password
+          </Heading>
+          <ChangePasswordForm email={session.email} />
+        </VStack>
       </section>
-    </div>
+    </VStack>
   )
 }

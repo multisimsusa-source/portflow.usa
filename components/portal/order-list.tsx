@@ -1,7 +1,12 @@
-import Link from "next/link"
+import { Card } from "@astryxdesign/core/Card"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
+import { List, ListItem } from "@astryxdesign/core/List"
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { OrderStatusTag } from "@/components/patterns/status-tag"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { date, money, orderRef } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Database } from "@/lib/database.types"
@@ -24,70 +29,105 @@ export type OrderRow = {
 export function OrderList({ orders, base = "/portal/orders", showDealer = false }: { orders: OrderRow[]; base?: string; showDealer?: boolean }) {
   return (
     <>
-      <ul className="divide-y rounded-lg border bg-card md:hidden">
-        {orders.map((o) => (
-          <li key={o.number}>
-            <Link href={`${base}/${o.number}`} className="flex flex-col gap-2 px-4 py-3.5 active:bg-muted">
-              <div className="flex items-center justify-between gap-3">
-                <span className="num font-semibold">{orderRef(o.number)}</span>
-                <OrderStatusTag status={o.status} />
-              </div>
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  {showDealer && <span className="font-medium">{o.dealer_name}: </span>}
-                  {o.quantity} {o.carrier_name} <span className="text-muted-foreground">in</span> <span className="num">{o.area_code}</span>
-                </span>
-                <span className="num font-medium">{money(o.total_cents)}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                <span>{date(o.created_at)}</span>
-                <Progress order={o} />
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Card padding={0} className="md:hidden">
+        <List hasDividers>
+          {orders.map((o) => (
+            <ListItem
+              key={o.number}
+              href={`${base}/${o.number}`}
+              label={
+                <HStack gap={3} justify="between" align="center">
+                  <Text weight="semibold" className="num">
+                    {orderRef(o.number)}
+                  </Text>
+                  <OrderStatusTag status={o.status} />
+                </HStack>
+              }
+              description={
+                <VStack gap={1}>
+                  <HStack gap={3} justify="between" align="center">
+                    <Text>
+                      {showDealer && <Text type="inherit" weight="medium">{o.dealer_name}: </Text>}
+                      {o.quantity} {o.carrier_name} <Text type="inherit" color="secondary">in</Text> <Text type="inherit" className="num">{o.area_code}</Text>
+                    </Text>
+                    <Text weight="medium" className="num">
+                      {money(o.total_cents)}
+                    </Text>
+                  </HStack>
+                  <HStack gap={3} justify="between" align="center">
+                    <Text type="supporting">{date(o.created_at)}</Text>
+                    <Progress order={o} />
+                  </HStack>
+                </VStack>
+              }
+            />
+          ))}
+        </List>
+      </Card>
 
-      <div className="hidden rounded-lg border bg-card md:block">
-        <Table>
+      <Card padding={0} className="hidden md:block">
+        <Table hasHover>
           <TableHeader>
-            <TableRow>
-              <TableHead className="pl-4">Order</TableHead>
-              <TableHead>Placed</TableHead>
-              {showDealer && <TableHead>Dealer</TableHead>}
-              <TableHead>Carrier</TableHead>
-              <TableHead className={showDealer ? "hidden xl:table-cell" : undefined}>Zip</TableHead>
-              <TableHead>Area code</TableHead>
-              <TableHead>Numbers</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-              <TableHead className="pr-4">Status</TableHead>
+            <TableRow isHeaderRow>
+              <TableHeaderCell scope="col">Order</TableHeaderCell>
+              <TableHeaderCell scope="col">Placed</TableHeaderCell>
+              {showDealer && <TableHeaderCell scope="col">Dealer</TableHeaderCell>}
+              <TableHeaderCell scope="col">Carrier</TableHeaderCell>
+              <TableHeaderCell scope="col" className={showDealer ? "hidden xl:table-cell" : undefined}>
+                Zip
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">Area code</TableHeaderCell>
+              <TableHeaderCell scope="col">Numbers</TableHeaderCell>
+              <TableHeaderCell scope="col" className="text-right">
+                Total
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">Status</TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
             {orders.map((o) => (
               <TableRow key={o.number} className="relative">
-                <TableCell className="pl-4">
-                  <Link href={`${base}/${o.number}`} className="num font-semibold text-primary after:absolute after:inset-0 hover:underline">
+                <TableCell>
+                  {/* The link covers the whole row, so any cell opens the order. */}
+                  <Link href={`${base}/${o.number}`} weight="semibold" className="num after:absolute after:inset-0">
                     {orderRef(o.number)}
                   </Link>
                 </TableCell>
-                <TableCell className="text-muted-foreground">{date(o.created_at)}</TableCell>
-                {showDealer && <TableCell className="max-w-48 truncate font-medium">{o.dealer_name}</TableCell>}
-                <TableCell className="font-medium">{o.carrier_name}</TableCell>
-                <TableCell className={cn("num", showDealer && "hidden xl:table-cell")}>{o.zip}</TableCell>
-                <TableCell className="num">{o.area_code}</TableCell>
+                <TableCell>
+                  <Text color="secondary">{date(o.created_at)}</Text>
+                </TableCell>
+                {showDealer && (
+                  <TableCell>
+                    <Text weight="medium" maxLines={1} className="max-w-48">
+                      {o.dealer_name}
+                    </Text>
+                  </TableCell>
+                )}
+                <TableCell>
+                  <Text weight="medium">{o.carrier_name}</Text>
+                </TableCell>
+                <TableCell className={cn(showDealer && "hidden xl:table-cell")}>
+                  <Text className="num">{o.zip}</Text>
+                </TableCell>
+                <TableCell>
+                  <Text className="num">{o.area_code}</Text>
+                </TableCell>
                 <TableCell>
                   <Progress order={o} />
                 </TableCell>
-                <TableCell className="num text-right font-medium">{money(o.total_cents)}</TableCell>
-                <TableCell className="pr-4">
+                <TableCell className="text-right">
+                  <Text weight="medium" className="num">
+                    {money(o.total_cents)}
+                  </Text>
+                </TableCell>
+                <TableCell>
                   <OrderStatusTag status={o.status} />
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </div>
+      </Card>
     </>
   )
 }
@@ -95,14 +135,14 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
 /** "38 of 50 delivered", plus refunds when there are any. */
 function Progress({ order }: { order: OrderRow }) {
   return (
-    <span className="text-sm">
-      <span className="num">{order.delivered_count}</span> of <span className="num">{order.quantity}</span>
-      <span className="text-muted-foreground"> delivered</span>
+    <Text size="sm">
+      <Text type="inherit" className="num">{order.delivered_count}</Text> of <Text type="inherit" className="num">{order.quantity}</Text>
+      <Text type="inherit" color="secondary"> delivered</Text>
       {order.refunded_count > 0 && (
-        <span className="text-danger-ink">
-          , <span className="num">{order.refunded_count}</span> refunded
-        </span>
+        <Text type="inherit" color="inherit" className="text-danger-ink">
+          , <Text type="inherit" color="inherit" className="num">{order.refunded_count}</Text> refunded
+        </Text>
       )}
-    </span>
+    </Text>
   )
 }

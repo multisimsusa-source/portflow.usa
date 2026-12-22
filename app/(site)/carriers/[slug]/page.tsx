@@ -1,13 +1,18 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowRightIcon } from "lucide-react"
+import { BreadcrumbItem, Breadcrumbs } from "@astryxdesign/core/Breadcrumbs"
+import { Button } from "@astryxdesign/core/Button"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { CarrierMark, mapField } from "@/components/patterns/carrier-mark"
 import { FaqList } from "@/components/site/faq-list"
+import { MoreLink } from "@/components/site/more-link"
 import { Section } from "@/components/site/section"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
-import { buttonVariants } from "@/components/ui/button"
 import { getContactDetails, getPublicCarrier, getPublicCarriers, logoUrl } from "@/lib/data/public"
 import { money, plural } from "@/lib/format"
 import { site } from "@/lib/site"
@@ -84,47 +89,42 @@ export default async function CarrierPage({ params }: Props) {
 
       <section className={cn(mapField(index))}>
         <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-10 pb-14 md:px-8 md:pt-14 md:pb-20 lg:grid-cols-12">
-          <div className="flex flex-col gap-6 lg:col-span-7">
-            <nav aria-label="Breadcrumb" className="text-sm">
-              <ol className="flex flex-wrap items-center gap-1.5 opacity-80">
-                <li>
-                  <Link href="/#carriers" className="underline-offset-4 hover:underline">
-                    Carriers
-                  </Link>
-                </li>
-                <li aria-hidden>/</li>
-                <li aria-current="page">{carrier.name}</li>
-              </ol>
-            </nav>
-            <div className="flex items-center gap-4">
+          <VStack gap={6} className="lg:col-span-7">
+            <Breadcrumbs>
+              <BreadcrumbItem href="/#carriers">Carriers</BreadcrumbItem>
+              <BreadcrumbItem isCurrent>{carrier.name}</BreadcrumbItem>
+            </Breadcrumbs>
+            <HStack gap={4} vAlign="center">
               <CarrierMark name={carrier.name} logoUrl={logoUrl(carrier.logo_path)} index={index} size="lg" className="ring-1 ring-current/15" />
-              <h1 className="type-display text-[2.25rem] md:text-[3rem]">{carrier.name} port numbers</h1>
-            </div>
-            <p className="max-w-[48ch] text-lg">
+              <Heading level={1} color="inherit" textWrap="balance" className="type-display text-[2.25rem] md:text-[3rem]">
+                {carrier.name} port numbers
+              </Heading>
+            </HStack>
+            <Text as="p" color="inherit" className="max-w-[48ch] text-lg">
               Phone number, account number and PIN for every line, in the zip code and area code you choose.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/request-access" className={buttonVariants({ size: "lg" })}>
-                Become a dealer
-              </Link>
-              <WhatsAppButton
-                number={contact.whatsapp}
-                size="lg"
-                label="Get numbers"
-                message={`Hi, I'd like ${carrier.name} port numbers.`}
-                className="border-current/30 bg-transparent text-current hover:bg-current/10"
-              />
-            </div>
-          </div>
+            </Text>
+            <HStack gap={3} wrap="wrap">
+              <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
+              <WhatsAppButton number={contact.whatsapp} size="lg" label="Get numbers" message={`Hi, I'd like ${carrier.name} port numbers.`} />
+            </HStack>
+          </VStack>
 
           <dl className="grid grid-cols-2 content-end gap-x-6 gap-y-6 border-t border-current/20 pt-6 lg:col-span-4 lg:col-start-9 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-            <div className="col-span-2 flex flex-col gap-1">
-              <dt className="text-sm opacity-80">Standard price</dt>
+            <VStack gap={1} className="col-span-2">
+              <dt>
+                <Text color="inherit" className="text-sm opacity-80">
+                  Standard price
+                </Text>
+              </dt>
               <dd className="flex items-baseline gap-1.5">
-                <span className="type-title text-[3rem] leading-none tabular-nums">{money(carrier.display_price_cents)}</span>
-                <span className="text-sm opacity-80">per number</span>
+                <Text color="inherit" className="type-title text-[3rem] leading-none tabular-nums">
+                  {money(carrier.display_price_cents)}
+                </Text>
+                <Text color="inherit" className="text-sm opacity-80">
+                  per number
+                </Text>
               </dd>
-            </div>
+            </VStack>
             <Fact label="Line type">{carrier.line_type}</Fact>
             <Fact label="Valid for">{plural(carrier.validity_days, "day")}</Fact>
             <Fact label="Usual delivery" wide>
@@ -137,27 +137,22 @@ export default async function CarrierPage({ params }: Props) {
       <Section title="What you receive for each number">
         <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {receive.map(([label, body]) => (
-            <div key={label} className="flex flex-col gap-1.5 border-t py-6">
-              <dt className="font-semibold">{label}</dt>
-              <dd className="text-muted-foreground">{body}</dd>
-            </div>
+            <ReceiveItem key={label} label={label}>
+              {body}
+            </ReceiveItem>
           ))}
-          <div className="flex flex-col gap-1.5 border-t py-6">
-            <dt className="font-semibold">Copy and export</dt>
-            <dd className="text-muted-foreground">Copy a line, a column or the whole order, or export it to Excel or CSV.</dd>
-          </div>
+          <ReceiveItem label="Copy and export">Copy a line, a column or the whole order, or export it to Excel or CSV.</ReceiveItem>
         </dl>
-        <p className="mt-6 max-w-[65ch] text-sm text-muted-foreground">
+        <Text as="p" type="supporting" className="mt-6 max-w-[65ch]">
           The price on this page is the standard price. Approved dealers order at their own price per carrier, paid from a prepaid wallet.
-        </p>
+        </Text>
       </Section>
 
       <Section title={`${carrier.name} questions`} band>
         <FaqList items={questions} />
-        <Link href="/faq" className={buttonVariants({ variant: "link", className: "mt-6" })}>
+        <MoreLink href="/faq" className="mt-6">
           All questions
-          <ArrowRightIcon data-icon="inline-end" />
-        </Link>
+        </MoreLink>
       </Section>
 
       {others.length > 0 && (
@@ -172,8 +167,10 @@ export default async function CarrierPage({ params }: Props) {
                     className="flex items-center gap-3 rounded-lg border bg-card py-2 pr-4 pl-2 transition-colors hover:border-ring"
                   >
                     <CarrierMark name={other.name} logoUrl={logoUrl(other.logo_path)} index={i} size="sm" />
-                    <span className="font-semibold">{other.name}</span>
-                    <span className="num text-sm text-muted-foreground">{money(other.display_price_cents)}</span>
+                    <Text weight="semibold">{other.name}</Text>
+                    <Text type="supporting" className="num">
+                      {money(other.display_price_cents)}
+                    </Text>
                   </Link>
                 </li>
               )
@@ -187,9 +184,30 @@ export default async function CarrierPage({ params }: Props) {
 
 function Fact({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className={cn("flex flex-col gap-1", wide && "col-span-2")}>
-      <dt className="text-sm opacity-80">{label}</dt>
-      <dd className="font-semibold">{children}</dd>
-    </div>
+    <VStack gap={1} className={cn(wide && "col-span-2")}>
+      <dt>
+        <Text color="inherit" className="text-sm opacity-80">
+          {label}
+        </Text>
+      </dt>
+      <dd>
+        <Text color="inherit" weight="semibold">
+          {children}
+        </Text>
+      </dd>
+    </VStack>
+  )
+}
+
+function ReceiveItem({ label, children }: { label: string; children: string }) {
+  return (
+    <VStack gap={1.5} className="border-t py-6">
+      <dt>
+        <Text weight="semibold">{label}</Text>
+      </dt>
+      <dd>
+        <Text color="secondary">{children}</Text>
+      </dd>
+    </VStack>
   )
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Text } from "@astryxdesign/core/Text"
 import { redirect } from "next/navigation"
 
 import { AuthHeading } from "@/components/auth/auth-heading"
@@ -15,7 +16,9 @@ export default async function SetPasswordPage({ searchParams }: { searchParams: 
     <>
       <AuthHeading title={welcome ? `Welcome, ${session.fullName.split(" ")[0]}` : "Choose a new password"}>
         {welcome ? "Choose a password for " : "For "}
-        <span className="font-medium text-foreground">{session.email}</span>.
+        <Text weight="semibold" color="primary">
+          {session.email}
+        </Text>.
       </AuthHeading>
       <SetPasswordForm email={session.email} />
     </>

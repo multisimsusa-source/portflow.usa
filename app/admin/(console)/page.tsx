@@ -1,11 +1,17 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import NextLink from "next/link"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { ArrowRightIcon } from "lucide-react"
 
 import { PageHeader } from "@/components/patterns/page-header"
 import { OrderList } from "@/components/portal/order-list"
-import { buttonVariants } from "@/components/ui/button"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { requireAdmin } from "@/lib/auth"
 import { money, plural, startOfToday } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
@@ -42,15 +48,17 @@ export default async function OverviewPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-8">
+    <VStack gap={8}>
       <PageHeader
         title="Overview"
         actions={
           (pending ?? 0) > 0 && (
-            <Link href="/admin/requests" className={buttonVariants({ variant: "outline" })}>
-              {plural(pending ?? 0, "access request")} to review
-              <ArrowRightIcon data-icon="inline-end" />
-            </Link>
+            <Button
+              href="/admin/requests"
+              variant="secondary"
+              label={`${plural(pending ?? 0, "access request")} to review`}
+              endContent={<ArrowRightIcon aria-hidden className="size-4" />}
+            />
           )
         }
       />
@@ -58,15 +66,21 @@ export default async function OverviewPage() {
         {stats.map((s) => {
           const body = (
             <>
-              <dt className="text-sm text-muted-foreground">{s.label}</dt>
+              <dt>
+                <Text type="supporting">{s.label}</Text>
+              </dt>
               <dd className={cn("num text-2xl font-semibold", s.live && "text-live-ink")}>{s.value}</dd>
-              <dd className="text-xs text-muted-foreground">{s.sub}</dd>
+              <dd>
+                <Text type="supporting" size="sm">
+                  {s.sub}
+                </Text>
+              </dd>
             </>
           )
           return s.href ? (
-            <Link key={s.label} href={s.href} className="flex flex-col gap-1 bg-card p-4 transition-colors hover:bg-muted/50">
+            <NextLink key={s.label} href={s.href} className="flex flex-col gap-1 bg-card p-4 transition-colors hover:bg-muted/50">
               {body}
-            </Link>
+            </NextLink>
           ) : (
             <div key={s.label} className="flex flex-col gap-1 bg-card p-4">
               {body}
@@ -75,27 +89,28 @@ export default async function OverviewPage() {
         })}
       </dl>
 
-      <section aria-labelledby="latest" className="flex flex-col gap-4">
-        <div className="flex items-baseline justify-between">
-          <h2 id="latest" className="type-title text-lg">
-            Latest orders
-          </h2>
-          <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline">
-            All orders
-            <ArrowRightIcon className="size-4" aria-hidden />
-          </Link>
-        </div>
-        {latest?.length ? (
-          <OrderList orders={latest} base="/admin/orders" showDealer />
-        ) : (
-          <Empty className="rounded-lg border bg-card">
-            <EmptyHeader>
-              <EmptyTitle>No orders yet</EmptyTitle>
-              <EmptyDescription>Orders from dealers appear here as they are placed.</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        )}
+      <section aria-labelledby="latest">
+        <VStack gap={4}>
+          <HStack justify="between" align="end">
+            <Heading level={2} id="latest">
+              Latest orders
+            </Heading>
+            <Link href="/admin/orders" weight="medium">
+              <span className="inline-flex items-center gap-1">
+                All orders
+                <ArrowRightIcon className="size-4" aria-hidden />
+              </span>
+            </Link>
+          </HStack>
+          {latest?.length ? (
+            <OrderList orders={latest} base="/admin/orders" showDealer />
+          ) : (
+            <Card>
+              <EmptyState title="No orders yet" description="Orders from dealers appear here as they are placed." headingLevel={3} />
+            </Card>
+          )}
+        </VStack>
       </section>
-    </div>
+    </VStack>
   )
 }

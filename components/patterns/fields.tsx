@@ -1,0 +1,202 @@
+"use client"
+
+import { useState } from "react"
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
+import { SelectableCard } from "@astryxdesign/core/SelectableCard"
+import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup"
+import { Text } from "@astryxdesign/core/Text"
+import { TextArea } from "@astryxdesign/core/TextArea"
+import { TextInput } from "@astryxdesign/core/TextInput"
+import { VStack } from "@astryxdesign/core/VStack"
+
+/*
+ * Form fields for server-action forms. Astryx inputs are controlled; these hold
+ * their own value from `defaultValue` and submit under `name`, so a <form
+ * action={...}> keeps working exactly as with native inputs. After a failed
+ * action, pass the typed values back as `defaultValue` and give the form a
+ * `key` that changes, or keep the field mounted (state survives).
+ */
+
+type InputType = "text" | "password" | "email" | "search" | "tel" | "url"
+type InputMode = "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search"
+
+export type TextFieldProps = {
+  name: string
+  label: string
+  /** Shown under the label: what to type or why it is asked. */
+  hint?: string
+  /** Field-level problem from the server, shown in red under the input. */
+  error?: string
+  defaultValue?: string
+  optional?: boolean
+  multiline?: boolean
+  rows?: number
+  type?: InputType
+  inputMode?: InputMode
+  autoComplete?: string
+  placeholder?: string
+  /** Phone, account, PIN, money and code values: Geist Mono, tabular. */
+  mono?: boolean
+  autoFocus?: boolean
+  spellCheck?: boolean
+  disabled?: boolean
+  readOnly?: boolean
+  /** Fired with every change, for fields that drive a live summary. */
+  onValueChange?: (value: string) => void
+}
+
+/** Label above, hint under the label, error under the input; submits under `name`. */
+export function TextField({
+  name,
+  label,
+  hint,
+  error,
+  defaultValue = "",
+  optional,
+  multiline,
+  rows,
+  type = "text",
+  inputMode,
+  autoComplete,
+  placeholder,
+  mono,
+  autoFocus,
+  spellCheck,
+  disabled,
+  readOnly,
+  onValueChange,
+}: TextFieldProps) {
+  const [value, setValue] = useState(defaultValue)
+  const change = (v: string) => {
+    setValue(v)
+    onValueChange?.(v)
+  }
+  const status = error ? ({ type: "error", message: error } as const) : undefined
+  if (multiline) {
+    return (
+      <TextArea
+        label={label}
+        description={hint}
+        value={value}
+        onChange={change}
+        htmlName={name}
+        status={status}
+        isOptional={optional}
+        isDisabled={disabled}
+        isReadOnly={readOnly}
+        placeholder={placeholder}
+        rows={rows ?? 5}
+      />
+    )
+  }
+  return (
+    <TextInput
+      label={label}
+      description={hint}
+      value={value}
+      onChange={change}
+      htmlName={name}
+      type={type}
+      inputMode={inputMode}
+      autoComplete={autoComplete ?? "off"}
+      placeholder={placeholder}
+      status={status}
+      isOptional={optional}
+      isDisabled={disabled}
+      isReadOnly={readOnly}
+      hasAutoFocus={autoFocus}
+      hasSpellCheck={spellCheck}
+      containerClassName={mono ? "num-field" : undefined}
+    />
+  )
+}
+
+/** One tick box that submits "on" under `name` when ticked. */
+export function CheckField({ name, label, hint, defaultChecked = false }: { name: string; label: string; hint?: string; defaultChecked?: boolean }) {
+  const [checked, setChecked] = useState(defaultChecked)
+  return <CheckboxInput label={label} description={hint} value={checked} onChange={setChecked} htmlName={name} />
+}
+
+export type Choice = { value: string; label: string; description?: string; content?: React.ReactNode }
+
+/**
+ * A set of selectable cards: one choice (radio) or several (tick boxes).
+ * Submits each chosen value under `name`.
+ */
+export function ChoiceCards({
+  name,
+  label,
+  hint,
+  error,
+  choices,
+  defaultValue,
+  multiple,
+  optional,
+  onValueChange,
+}: {
+  name: string
+  label: string
+  hint?: string
+  error?: string
+  choices: Choice[]
+  defaultValue?: string | string[]
+  multiple?: boolean
+  optional?: boolean
+  onValueChange?: (value: string | string[]) => void
+}) {
+  // The group has no optional mark of its own, so "Optional" leads the description under the label.
+  const description = optional ? (hint ? `Optional. ${hint}` : "Optional") : hint
+  const [single, setSingle] = useState<string | null>(typeof defaultValue === "string" ? defaultValue : null)
+  const [many, setMany] = useState<string[]>(Array.isArray(defaultValue) ? defaultValue : [])
+  const cards = choices.map((c) => (
+    <SelectableCard key={c.value} value={c.value} label={c.label} padding={3}>
+      {c.content ?? (
+        <VStack gap={0.5}>
+          <Text weight="semibold">{c.label}</Text>
+          {c.description && <Text type="supporting">{c.description}</Text>}
+        </VStack>
+      )}
+    </SelectableCard>
+  ))
+  const group = multiple ? (
+    <SelectableCardGroup
+      type="multiple"
+      label={label}
+      description={description}
+      htmlName={name}
+      value={many}
+      onChange={(v: string[]) => {
+        setMany(v)
+        onValueChange?.(v)
+      }}
+    >
+      {cards}
+    </SelectableCardGroup>
+  ) : (
+    <SelectableCardGroup
+      type="single"
+      label={label}
+      description={description}
+      htmlName={name}
+      value={single}
+      onChange={(v: string) => {
+        setSingle(v)
+        onValueChange?.(v)
+      }}
+    >
+      {cards}
+    </SelectableCardGroup>
+  )
+  return (
+    <VStack gap={1.5}>
+      {group}
+      {error && (
+        <Text type="supporting" color="inherit" as="p">
+          <span role="alert" className="text-danger-ink">
+            {error}
+          </span>
+        </Text>
+      )}
+    </VStack>
+  )
+}

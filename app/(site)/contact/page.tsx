@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { MailIcon } from "lucide-react"
 
 import { ContactForm } from "@/components/site/contact-form"
@@ -26,40 +29,42 @@ export default async function ContactPage() {
         <div className="lg:col-span-7">
           <ContactForm carriers={carriers.map((c) => c.name)} />
         </div>
-        <aside className="flex flex-col gap-10 lg:col-span-4 lg:col-start-9">
-          <div className="flex flex-col gap-3">
-            <h2 className="type-title text-xl">Chat with us</h2>
-            <p className="text-sm text-muted-foreground">Ask about availability or send us a payment reference.</p>
-            <WhatsAppButton number={contact.whatsapp} className="self-start" message="Hi, I have a question about port numbers." />
-          </div>
+        <VStack as="aside" gap={10} className="lg:col-span-4 lg:col-start-9">
+          <VStack gap={3} hAlign="start">
+            <AsideTitle>Chat with us</AsideTitle>
+            <Text as="p" type="supporting">
+              Ask about availability or send us a payment reference.
+            </Text>
+            <WhatsAppButton number={contact.whatsapp} message="Hi, I have a question about port numbers." />
+          </VStack>
           {contact.email && (
-            <div className="flex flex-col gap-3">
-              <h2 className="type-title text-xl">Email</h2>
-              <a
-                href={`mailto:${contact.email}`}
-                className="inline-flex items-center gap-2 self-start text-sm font-medium text-primary underline-offset-4 hover:underline"
-              >
-                <MailIcon className="size-4" aria-hidden />
-                {contact.email}
-              </a>
-            </div>
-          )}
-          <div className="flex flex-col gap-3 border-t pt-8">
-            <h2 className="type-title text-xl">Want to order?</h2>
-            <p className="text-sm text-muted-foreground">
-              Orders are placed in the dealer portal.{" "}
-              <Link href="/request-access" className="text-primary underline-offset-4 hover:underline">
-                Request dealer access
-              </Link>{" "}
-              or{" "}
-              <Link href="/login" className="text-primary underline-offset-4 hover:underline">
-                sign in
+            <VStack gap={3} hAlign="start">
+              <AsideTitle>Email</AsideTitle>
+              <Link href={`mailto:${contact.email}`} weight="medium" size="sm">
+                <span className="inline-flex items-center gap-2">
+                  <MailIcon className="size-4" aria-hidden />
+                  {contact.email}
+                </span>
               </Link>
-              .
-            </p>
-          </div>
-        </aside>
+            </VStack>
+          )}
+          <VStack gap={3} className="border-t pt-8">
+            <AsideTitle>Want to order?</AsideTitle>
+            <Text as="p" type="supporting">
+              Orders are placed in the dealer portal. <Link href="/request-access" type="inherit">Request dealer access</Link> or{" "}
+              <Link href="/login" type="inherit">sign in</Link>.
+            </Text>
+          </VStack>
+        </VStack>
       </section>
     </>
+  )
+}
+
+function AsideTitle({ children }: { children: string }) {
+  return (
+    <Heading level={2} className="type-title text-xl">
+      {children}
+    </Heading>
   )
 }

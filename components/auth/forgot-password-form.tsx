@@ -1,59 +1,53 @@
 "use client"
 
-import Link from "next/link"
-import { useActionState } from "react"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
+import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { requestPasswordReset, type FormState } from "@/lib/actions/auth"
+import { useActionState } from "react"
+import { useResultKey } from "@/components/patterns/use-result-key"
 
 export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(requestPasswordReset, {})
+  const key = useResultKey(state)
 
   if (state.done) {
     return (
-      <div className="flex flex-col gap-6">
+      <VStack gap={6}>
         <FormAlert tone="success">
-          If <span className="font-medium">{state.values?.email}</span> has an account, a reset link is on its way. It works
-          for one hour.
+          If <span className="font-semibold">{state.values?.email}</span> has an account, a reset link is on its way. It works for
+          one hour.
         </FormAlert>
-        <p className="text-sm text-muted-foreground">
-          Nothing after a few minutes? Check spam, then{" "}
-          <Link href="/contact" className="text-primary underline-offset-4 hover:underline">
-            contact us
-          </Link>
-          .
-        </p>
-      </div>
+        <Text as="p" type="supporting">
+          Nothing after a few minutes? Check spam, then <Link href="/contact" type="inherit">contact us</Link>.
+        </Text>
+      </VStack>
     )
   }
 
-  const error = state.fieldErrors?.email
   return (
-    <form action={action} noValidate className="flex flex-col gap-6">
-      {expired && <FormAlert>That reset link has expired or was already used. Ask for a new one below.</FormAlert>}
-      <Field data-invalid={!!error || undefined}>
-        <FieldLabel htmlFor="email">Email</FieldLabel>
-        <Input
-          id="email"
+    <form action={action} noValidate>
+      <VStack gap={6} key={key}>
+        {expired && <FormAlert>That reset link has expired or was already used. Ask for a new one below.</FormAlert>}
+        <TextField
           name="email"
+          label="Email"
           type="email"
-          autoComplete="email"
           inputMode="email"
-          required
+          autoComplete="email"
           autoFocus
+          hint="The address you sign in with."
           defaultValue={state.values?.email}
-          aria-invalid={!!error || undefined}
-          aria-describedby="email-help"
+          error={state.fieldErrors?.email}
         />
-        <FieldDescription id="email-help">The address you sign in with.</FieldDescription>
-        <FieldError>{error}</FieldError>
-      </Field>
-      <SubmitButton size="lg" pendingLabel="Sending">
-        Send reset link
-      </SubmitButton>
+        <SubmitButton size="lg" width="100%" pendingLabel="Sending">
+          Send reset link
+        </SubmitButton>
+      </VStack>
     </form>
   )
 }

@@ -1,5 +1,11 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Card } from "@astryxdesign/core/Card"
+import { Divider } from "@astryxdesign/core/Divider"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { ChangePasswordForm } from "@/components/auth/change-password-form"
 import { PageHeader } from "@/components/patterns/page-header"
@@ -20,41 +26,43 @@ export default async function AccountPage() {
   ] as const
 
   return (
-    <div className="flex flex-col gap-10">
+    <VStack gap={10}>
       <PageHeader title="Account" />
       <section aria-labelledby="details" className="grid gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-2 lg:col-span-4">
-          <h2 id="details" className="type-title text-xl">
+        <VStack gap={2} className="lg:col-span-4">
+          <Heading level={2} id="details">
             Details
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Need to change these?{" "}
-            <Link href="/contact" className="text-primary underline-offset-4 hover:underline">
-              Contact us
-            </Link>
-            .
-          </p>
-        </div>
-        <dl className="divide-y rounded-lg border bg-card lg:col-span-8">
-          {details.map(([label, value]) => (
-            <div key={label} className="flex flex-col gap-1 px-4 py-3.5 sm:flex-row sm:items-baseline sm:gap-6">
-              <dt className="text-sm text-muted-foreground sm:w-44 sm:shrink-0">{label}</dt>
-              <dd className="font-medium break-all">{value}</dd>
-            </div>
-          ))}
-        </dl>
+          </Heading>
+          <Text type="supporting" as="p">
+            Need to change these? <Link href="/contact">Contact us</Link>.
+          </Text>
+        </VStack>
+        <Card className="lg:col-span-8">
+          <MetadataList label={{ width: "11rem" }}>
+            {details.map(([label, value]) => (
+              <MetadataListItem key={label} label={label}>
+                <Text weight="medium" wordBreak="break-all">
+                  {value}
+                </Text>
+              </MetadataListItem>
+            ))}
+          </MetadataList>
+        </Card>
       </section>
-      <section aria-labelledby="password" className="grid gap-6 border-t pt-10 lg:grid-cols-12">
-        <div className="flex flex-col gap-2 lg:col-span-4">
-          <h2 id="password" className="type-title text-xl">
+      <Divider />
+      <section aria-labelledby="password" className="grid gap-6 lg:grid-cols-12">
+        <VStack gap={2} className="lg:col-span-4">
+          <Heading level={2} id="password">
             Password
-          </h2>
-          <p className="text-sm text-muted-foreground">Forgotten it? Sign out and use Forgot password on the sign-in page.</p>
-        </div>
+          </Heading>
+          <Text type="supporting" as="p">
+            Forgotten it? Sign out and use Forgot password on the sign-in page.
+          </Text>
+        </VStack>
         <div className="lg:col-span-8">
           <ChangePasswordForm email={session.email} />
         </div>
       </section>
-    </div>
+    </VStack>
   )
 }

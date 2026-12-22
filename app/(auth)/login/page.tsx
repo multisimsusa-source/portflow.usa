@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
 import { redirect } from "next/navigation"
 
 import { AuthHeading } from "@/components/auth/auth-heading"
@@ -21,12 +22,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <>
       <AuthHeading title="Sign in">For dealers, agents and the Portflow team.</AuthHeading>
       <LoginForm next={next} notice={link ? notices[link] : undefined} />
-      <p className="mt-8 text-sm text-muted-foreground">
-        No account yet?{" "}
-        <Link href="/request-access" className="text-primary underline-offset-4 hover:underline">
-          Request dealer access
-        </Link>
-      </p>
+      <Text as="p" type="supporting" className="mt-8">
+        No account yet? <Link href="/request-access" type="inherit">Request dealer access</Link>
+      </Text>
     </>
   )
 }

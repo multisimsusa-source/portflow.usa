@@ -1,18 +1,18 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { SearchIcon } from "lucide-react"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { HStack } from "@astryxdesign/core/HStack"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { orderStatus } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
-import { Input } from "@/components/ui/input"
+import { OrderSearch } from "@/components/portal/order-search"
 import { requireDealer } from "@/lib/auth"
 import { ORDER_COLUMNS } from "@/lib/data/portal"
 import { createClient } from "@/lib/supabase/server"
-import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Orders" }
 
@@ -51,31 +51,24 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <VStack gap={6}>
       <PageHeader title="Orders" />
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <nav aria-label="Filter by status" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-          {filters.map((f) => (
-            <Link
-              key={f.label}
-              href={href({ status: f.value })}
-              aria-current={status === f.value ? "page" : undefined}
-              className={cn(buttonVariants({ variant: status === f.value ? "secondary" : "ghost", size: "sm" }), "shrink-0")}
-            >
-              {f.label}
-            </Link>
-          ))}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+          <HStack gap={2} className="w-max">
+            {filters.map((f) => (
+              <Button
+                key={f.label}
+                label={f.label}
+                size="sm"
+                variant={status === f.value ? "secondary" : "ghost"}
+                href={href({ status: f.value })}
+                aria-current={status === f.value ? "page" : undefined}
+              />
+            ))}
+          </HStack>
         </nav>
-        <form role="search" className="flex gap-2" action="/portal/orders">
-          {status && <input type="hidden" name="status" value={status} />}
-          <label htmlFor="q" className="sr-only">
-            Order number
-          </label>
-          <Input id="q" name="q" inputMode="numeric" placeholder="Order number, e.g. 1042" defaultValue={q} className="num lg:w-64" />
-          <Button type="submit" variant="outline" size="icon" aria-label="Find order">
-            <SearchIcon />
-          </Button>
-        </form>
+        <OrderSearch key={q} status={status} q={q} />
       </div>
 
       {orders?.length ? (
@@ -84,23 +77,20 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <Pager page={page} pageSize={PAGE_SIZE} total={count ?? 0} href={(p) => href({ page: p })} />
         </>
       ) : (
-        <Empty className="rounded-lg border bg-card">
-          <EmptyHeader>
-            <EmptyTitle>{q ? `No order ${q}` : status || page > 1 ? "No orders here" : "No orders yet"}</EmptyTitle>
-            <EmptyDescription>
-              {q || status ? (
-                <Link href="/portal/orders" className="text-primary underline-offset-4 hover:underline">
-                  Show all orders
-                </Link>
+        <Card>
+          <EmptyState
+            title={q ? `No order ${q}` : status || page > 1 ? "No orders here" : "No orders yet"}
+            headingLevel={2}
+            actions={
+              q || status ? (
+                <Button label="Show all orders" href="/portal/orders" />
               ) : (
-                <Link href="/portal/new" className="text-primary underline-offset-4 hover:underline">
-                  Place your first order
-                </Link>
-              )}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+                <Button label="Place your first order" variant="primary" href="/portal/new" />
+              )
+            }
+          />
+        </Card>
       )}
-    </div>
+    </VStack>
   )
 }

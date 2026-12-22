@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { PageIntro } from "@/components/site/page-intro"
-import { Section } from "@/components/site/section"
-import { buttonVariants } from "@/components/ui/button"
+import { Section, SectionTitle } from "@/components/site/section"
 
 export const metadata: Metadata = {
   title: "About",
@@ -45,44 +47,48 @@ export default function AboutPage() {
 
       <Section>
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 text-lg lg:col-span-7">
-            <p>
+          <VStack gap={5} className="lg:col-span-7">
+            <Text as="p" type="large" className="text-lg">
               Dealers use port numbers to bring customers in on port-in offers. What matters is getting the right carrier and area
               code, getting the account details right, and getting them quickly enough to use while the number is still valid.
-            </p>
-            <p className="text-muted-foreground">
+            </Text>
+            <Text as="p" type="large" color="secondary" className="text-lg">
               Portflow USA is built around that. Approved dealers order from a portal, pay from a prepaid wallet, and see each number
               the moment it is filled. Every carrier shows its price, line type, validity and usual delivery time before you order.
-            </p>
-          </div>
+            </Text>
+          </VStack>
         </div>
       </Section>
 
       <Section title="How we work with dealers" band>
         <dl className="grid gap-x-10 sm:grid-cols-2">
           {commitments.map((item) => (
-            <div key={item.title} className="flex flex-col gap-2 border-t py-6">
-              <dt className="text-lg font-semibold">{item.title}</dt>
-              <dd className="text-muted-foreground">{item.body}</dd>
-            </div>
+            <VStack key={item.title} gap={2} className="border-t py-6">
+              <dt>
+                <Text weight="semibold" className="text-lg">
+                  {item.title}
+                </Text>
+              </dt>
+              <dd>
+                <Text color="secondary">{item.body}</Text>
+              </dd>
+            </VStack>
           ))}
         </dl>
       </Section>
 
       <Section>
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col gap-2">
-            <h2 className="type-title text-[1.75rem]">Work with us</h2>
-            <p className="text-muted-foreground">Tell us about your business and the carriers you need.</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/request-access" className={buttonVariants({ size: "lg" })}>
-              Become a dealer
-            </Link>
-            <Link href="/contact" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              Contact us
-            </Link>
-          </div>
+          <VStack gap={2}>
+            <SectionTitle className="md:text-[1.75rem]">Work with us</SectionTitle>
+            <Text as="p" color="secondary">
+              Tell us about your business and the carriers you need.
+            </Text>
+          </VStack>
+          <HStack gap={3} wrap="wrap">
+            <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
+            <Button href="/contact" variant="secondary" size="lg" label="Contact us" />
+          </HStack>
         </div>
       </Section>
     </>

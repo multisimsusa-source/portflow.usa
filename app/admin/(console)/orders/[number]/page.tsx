@@ -1,8 +1,12 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeftIcon } from "lucide-react"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
+import { BackLink } from "@/components/admin/back-link"
 import { RefundLines, type AdminLine } from "@/components/admin/refund-lines"
 import { Stat } from "@/components/patterns/stat"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
@@ -40,24 +44,23 @@ export default async function AdminOrderPage({ params }: Props) {
   const refundedCents = order.refunded_count * order.unit_price_cents
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4">
-        <Link href="/admin/orders" className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeftIcon className="size-4" aria-hidden />
-          Orders
-        </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="type-page-title num">{orderRef(order.number)}</h1>
+    <VStack gap={8}>
+      <VStack gap={4}>
+        <BackLink href="/admin/orders">Orders</BackLink>
+        <HStack gap={3} align="center" wrap="wrap">
+          <Heading level={1} className="num">
+            {orderRef(order.number)}
+          </Heading>
           <OrderStatusTag status={order.status} />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          <Link href={`/admin/dealers/${order.dealer_id}`} className="font-medium text-foreground hover:text-primary">
+        </HStack>
+        <Text type="supporting" as="p">
+          <Link href={`/admin/dealers/${order.dealer_id}`} color="primary" weight="medium" type="inherit">
             {order.dealer_name}
           </Link>{" "}
           ordered {plural(order.quantity, "number")} of {order.carrier_name} in area code <span className="num">{order.area_code}</span>,{" "}
           {dateTime(order.created_at)}
-        </p>
-      </div>
+        </Text>
+      </VStack>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4">
         <Stat label="Delivered" value={`${order.delivered_count} of ${order.quantity}`} />
@@ -71,6 +74,6 @@ export default async function AdminOrderPage({ params }: Props) {
       </dl>
 
       <RefundLines key={`${order.delivered_count}-${order.refunded_count}`} orderId={order.id} lines={(lines ?? []) as AdminLine[]} unitCents={order.unit_price_cents} />
-    </div>
+    </VStack>
   )
 }

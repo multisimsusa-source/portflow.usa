@@ -1,4 +1,7 @@
 import type { Metadata } from "next"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
 import { AccessForm } from "@/components/site/access-form"
 import { PageIntro } from "@/components/site/page-intro"
@@ -31,7 +34,9 @@ export default async function RequestAccessPage() {
           <AccessForm carriers={carriers.map((c) => c.name)} />
         </div>
         <aside className="lg:col-span-4 lg:col-start-9">
-          <h2 className="type-title text-xl">What happens next</h2>
+          <Heading level={2} className="type-title text-xl">
+            What happens next
+          </Heading>
           <ol className="mt-6 flex flex-col">
             {next.map((step, index) => (
               <li key={step.title} className="relative flex gap-4 pb-7 last:pb-0">
@@ -39,10 +44,14 @@ export default async function RequestAccessPage() {
                 <span className="num grid size-7 shrink-0 place-items-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
                   {index + 1}
                 </span>
-                <div className="flex flex-col gap-1 pt-0.5">
-                  <h3 className="font-semibold">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground">{step.body}</p>
-                </div>
+                <VStack gap={1} className="pt-0.5">
+                  <Heading level={3} className="text-base">
+                    {step.title}
+                  </Heading>
+                  <Text as="p" type="supporting">
+                    {step.body}
+                  </Text>
+                </VStack>
               </li>
             ))}
           </ol>

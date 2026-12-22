@@ -1,0 +1,32 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
+import { TextInput } from "@astryxdesign/core/TextInput"
+import { SearchIcon } from "lucide-react"
+
+/** Find one order by its number; a plain GET form, so the result is a shareable URL. */
+export function OrderSearch({ status, q }: { status?: string; q: string }) {
+  const [value, setValue] = useState(q)
+  return (
+    <form role="search" action="/portal/orders">
+      <HStack gap={2} align="end">
+        {status && <input type="hidden" name="status" value={status} />}
+        <TextInput
+          label="Order number"
+          isLabelHidden
+          htmlName="q"
+          inputMode="numeric"
+          autoComplete="off"
+          enterKeyHint="search"
+          placeholder="Order number, e.g. 1042"
+          value={value}
+          onChange={setValue}
+          containerClassName="num-field w-full lg:w-64"
+        />
+        <Button type="submit" label="Find order" isIconOnly icon={<SearchIcon aria-hidden />} />
+      </HStack>
+    </form>
+  )
+}
