@@ -1,11 +1,15 @@
 import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
-import { HStack } from "@astryxdesign/core/HStack"
+import { Heading } from "@astryxdesign/core/Heading"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { Photo } from "@/components/site/info/photo"
 import { PageIntro } from "@/components/site/page-intro"
 import { Section, SectionTitle } from "@/components/site/section"
+import { ClosingCta } from "@/components/site/closing-cta"
+import { WhatsAppButton } from "@/components/site/whatsapp-button"
+import { getContactDetails } from "@/lib/data/public"
 
 export const metadata: Metadata = {
   title: "About",
@@ -18,79 +22,128 @@ export const metadata: Metadata = {
  * Until then this page states only how the service works, with no claims about scale or history.
  */
 
+const approval = [
+  {
+    title: "You request access",
+    body: "Your business name, contact details and the carriers you need, through the Request access form or WhatsApp.",
+  },
+  {
+    title: "We review it by hand",
+    body: "Every request is read and checked before an account exists. We agree terms with you, including your price per carrier.",
+  },
+  {
+    title: "You set your password",
+    body: "Once approved, you get an email with a link to set your password and sign in to the dealer portal.",
+  },
+]
+
 const commitments = [
   {
-    title: "Dealers only, approved one by one",
-    body: "We sell to wireless dealers, not to the public. Every account is reviewed and approved before it can order.",
+    title: "Your choice of area code",
+    body: "Every order carries the zip code and area code you ask for. Numbers that can't be filled in that area code are refunded, not swapped.",
   },
   {
     title: "You pay for what you receive",
-    body: "Numbers that can't be filled are refunded to your wallet straight away, and every movement is in your wallet history.",
-  },
-  {
-    title: "Your choice of area code",
-    body: "Every order carries the zip code and the area code you ask for. We never substitute a nearby area code.",
+    body: "Anything that can't be delivered goes back to your wallet, and every movement is in your wallet history.",
   },
   {
     title: "Account details stay in the portal",
     body: "Account numbers and PINs are shown only inside your signed-in portal. They are never sent by email.",
   },
+  {
+    title: "Nothing sold on the website",
+    body: "Prices here are for reference. Dealers order and pay from a prepaid wallet in the portal, at their own price.",
+  },
 ]
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const contact = await getContactDetails()
   return (
     <>
       <PageIntro
         title="About Portflow USA"
-        lead="We supply port numbers to US wireless dealers: a working number with its account number and PIN, in the area code the dealer needs, delivered to a dealer portal."
-      />
+        lead="We supply port numbers to US wireless dealers: a working number with its account number and PIN, in the area code you need."
+        aside={<Photo src="/images/dealer.jpg" alt="A phone shop owner serving a customer at the counter" isPriority className="aspect-[4/3] lg:aspect-[5/4]" />}
+      >
+        <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
+        <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to order port numbers." />
+      </PageIntro>
 
       <Section>
-        <div className="grid gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16">
+          <SectionTitle className="lg:col-span-5">Who it&apos;s for</SectionTitle>
           <VStack gap={5} className="lg:col-span-7">
-            <Text as="p" type="large" className="text-lg">
-              Dealers use port numbers to bring customers in on port-in offers. What matters is getting the right carrier and area
-              code, getting the account details right, and getting them quickly enough to use while the number is still valid.
+            <Text as="p" className="max-w-[60ch] text-lg leading-relaxed md:text-xl">
+              Phone shops and wireless dealers in the US who use port numbers to bring customers in on port-in offers, often many at a time.
             </Text>
-            <Text as="p" type="large" color="secondary" className="text-lg">
-              Portflow USA is built around that. Approved dealers order from a portal, pay from a prepaid wallet, and see each number
-              the moment it is filled. Every carrier shows its price, line type, validity and usual delivery time before you order.
+            <Text as="p" color="secondary" className="max-w-[60ch] text-lg leading-relaxed">
+              What matters to them is the right carrier and area code, account details that are correct, and numbers that arrive quickly
+              enough to use while they are still valid. Portflow USA is built around that: a portal where each number appears the moment it
+              is filled, ready to copy or export.
+            </Text>
+            <Text as="p" color="secondary" className="max-w-[60ch] text-lg leading-relaxed">
+              We sell to dealers only, not to the public.
             </Text>
           </VStack>
         </div>
       </Section>
 
-      <Section title="How we work with dealers" band>
-        <dl className="grid gap-x-10 sm:grid-cols-2">
+      <Section band>
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <Photo
+            src="/images/hero-store.jpg"
+            alt="A dealer checking an order on a tablet while a customer holds a phone"
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="aspect-[4/3] lg:col-span-5 lg:aspect-[4/5]"
+          />
+          <VStack gap={8} className="lg:col-span-6 lg:col-start-7">
+            <VStack gap={4}>
+              <SectionTitle>How dealers are approved</SectionTitle>
+              <Text as="p" color="secondary" className="max-w-[52ch] text-lg leading-relaxed">
+                Nobody can order without our approval. It takes three short steps.
+              </Text>
+            </VStack>
+            <ol className="flex flex-col gap-6">
+              {approval.map((item, i) => (
+                <li key={item.title} className="grid grid-cols-[2rem_1fr] gap-x-3">
+                  <Text weight="semibold" color="secondary" className="pt-0.5">
+                    {i + 1}
+                  </Text>
+                  <VStack gap={1}>
+                    <Text weight="semibold" className="text-lg">
+                      {item.title}
+                    </Text>
+                    <Text as="p" color="secondary" className="leading-relaxed">
+                      {item.body}
+                    </Text>
+                  </VStack>
+                </li>
+              ))}
+            </ol>
+          </VStack>
+        </div>
+      </Section>
+
+      <Section title="How we work with dealers">
+        <dl className="grid grid-cols-1 gap-x-16 gap-y-10 md:grid-cols-2">
           {commitments.map((item) => (
-            <VStack key={item.title} gap={2} className="border-t py-6">
+            <VStack key={item.title} gap={2} className="max-w-[46ch]">
               <dt>
-                <Text weight="semibold" className="text-lg">
+                <Heading level={3} className="text-lg font-semibold">
                   {item.title}
-                </Text>
+                </Heading>
               </dt>
               <dd>
-                <Text color="secondary">{item.body}</Text>
+                <Text color="secondary" className="leading-relaxed">
+                  {item.body}
+                </Text>
               </dd>
             </VStack>
           ))}
         </dl>
       </Section>
 
-      <Section>
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <VStack gap={2}>
-            <SectionTitle className="md:text-[1.75rem]">Work with us</SectionTitle>
-            <Text as="p" color="secondary">
-              Tell us about your business and the carriers you need.
-            </Text>
-          </VStack>
-          <HStack gap={3} wrap="wrap">
-            <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
-            <Button href="/contact" variant="secondary" size="lg" label="Contact us" />
-          </HStack>
-        </div>
-      </Section>
+      <ClosingCta title="Work with us" body="Tell us about your business and the carriers you need. We review every dealer and reply by email." />
     </>
   )
 }

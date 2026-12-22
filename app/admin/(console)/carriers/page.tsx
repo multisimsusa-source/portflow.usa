@@ -83,6 +83,7 @@ export default async function CarriersPage() {
                     <HStack as="span" gap={3} align="center">
                       <CarrierMark
                         name={c.name}
+                        slug={c.slug}
                         logoUrl={logoUrl(c.logo_path)}
                         index={i}
                         size="sm"

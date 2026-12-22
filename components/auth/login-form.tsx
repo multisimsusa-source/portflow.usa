@@ -1,5 +1,6 @@
 "use client"
 
+import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { VStack } from "@astryxdesign/core/VStack"
 
@@ -32,11 +33,11 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
         />
         <VStack gap={2}>
           <TextField name="password" label="Password" type="password" autoComplete="current-password" error={errors.password} />
-          <div>
-            <Link href="/forgot-password" size="sm">
+          <HStack hAlign="end">
+            <Link href="/forgot-password" size="sm" color="secondary" className="hover:text-foreground">
               Forgot password?
             </Link>
-          </div>
+          </HStack>
         </VStack>
         <SubmitButton size="lg" width="100%" pendingLabel="Signing in">
           Sign in

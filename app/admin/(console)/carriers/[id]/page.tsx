@@ -57,7 +57,7 @@ export default async function CarrierPage({ params, searchParams }: Props) {
         className="md:flex-row md:items-center md:justify-between"
       >
         <HStack gap={4} align="center">
-          <CarrierMark name={c.name} logoUrl={logo} index={index} size="lg" />
+          <CarrierMark name={c.name} slug={c.slug} logoUrl={logo} index={index} size="lg" />
           <VStack gap={1}>
             <HStack gap={3} align="center" wrap="wrap">
               <Heading level={1}>{c.name}</Heading>

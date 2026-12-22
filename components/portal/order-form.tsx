@@ -88,7 +88,7 @@ export function OrderForm({
             {carriers.map((c, index) => (
               <SelectableCard key={c.id} value={c.id} label={`${c.name}, ${money(c.priceCents)} each`} padding={3}>
                 <HStack gap={3} align="center">
-                  <CarrierMark name={c.name} logoUrl={c.logoUrl} index={index} />
+                  <CarrierMark name={c.name} slug={c.slug} logoUrl={c.logoUrl} index={index} />
                   <VStack gap={0.5} className="min-w-0 flex-1">
                     <Text weight="semibold" maxLines={1}>
                       {c.name}
@@ -207,7 +207,7 @@ export function OrderForm({
             )}
             <Text type="supporting" as="p">
               The total is taken from your wallet when you place the order. See{" "}
-              <Link href="/refund-policy" hasUnderline>
+              <Link href="/refund-policy" weight="medium">
                 refunds
               </Link>
               .

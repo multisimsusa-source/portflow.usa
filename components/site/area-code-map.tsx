@@ -1,70 +1,66 @@
 "use client"
 
+import Link from "next/link"
 import { useId, useState } from "react"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { areaCodesOf, isAreaCode, stateOfAreaCode } from "@/lib/area-codes"
-import { MAP_COLS, MAP_ROWS, stateTiles, type Region } from "@/lib/us-map"
+import { money } from "@/lib/format"
+import { stateTiles } from "@/lib/us-map"
 import { cn } from "@/lib/utils"
 
-const regionField: Record<Region, string> = {
-  1: "bg-map-1 text-map-ink-1",
-  2: "bg-map-2 text-map-ink-2",
-  3: "bg-map-3 text-map-ink-3",
-  4: "bg-map-4 text-map-ink-4",
-  5: "bg-map-5 text-map-ink-5",
-}
+export type LookupCarrier = { slug: string; name: string; logoUrl: string | null; priceCents: number }
+
+/** Column and row placement for the 11 x 8 tile grid; Tailwind can't build these class names from data. */
+const cols = ["col-start-1", "col-start-2", "col-start-3", "col-start-4", "col-start-5", "col-start-6", "col-start-7", "col-start-8", "col-start-9", "col-start-10", "col-start-11"]
+const rows = ["row-start-1", "row-start-2", "row-start-3", "row-start-4", "row-start-5", "row-start-6", "row-start-7", "row-start-8"]
 
 /**
- * The home page's working map: type an area code and its state lights up, with an example
- * of the line a dealer receives for it. Click a state to see its area codes.
+ * The home page's working answer: type an area code, its state turns ink on a quiet tile map,
+ * and the carriers you can request it on are listed with their prices. Click a state to try one of its codes.
  */
-export function AreaCodeMap({ initialCode = "312" }: { initialCode?: string }) {
+export function AreaCodeMap({ carriers, initialCode = "312" }: { carriers: LookupCarrier[]; initialCode?: string }) {
   const [code, setCode] = useState(initialCode)
-  const inputId = useId()
+  const statusId = useId()
   const valid = isAreaCode(code)
   const litState = valid ? stateOfAreaCode[code] : undefined
   const lit = stateTiles.find((t) => t.code === litState)
 
   return (
-    <VStack gap={5}>
+    <VStack gap={6} className="rounded-2xl border bg-card p-5 sm:p-7">
       <HStack gap={4} vAlign="end" wrap="wrap" className="gap-y-2">
         <TextInput
-          label="Try an area code"
+          label="Area code"
           value={code}
           onChange={(v) => setCode(v.replace(/\D/g, "").slice(0, 3))}
           inputMode="numeric"
           autoComplete="off"
-          width="7rem"
-          containerClassName="num-field [&_input]:text-lg [&_input]:font-semibold"
+          width="7.5rem"
+          aria-describedby={statusId}
+          containerClassName="num-field [&_input]:text-xl [&_input]:font-semibold"
         />
-        <Text as="p" type="supporting" id={`${inputId}-status`} aria-live="polite" className="pb-3">
+        <Text as="p" color="secondary" id={statusId} aria-live="polite" className="pb-2.5 text-sm">
           {lit ? (
             <>
-              <Text weight="semibold" color="primary" size="sm" className="num">
-                {code}
-              </Text>{" "}
-              is in {lit.name}.
+              <span className="num font-semibold text-foreground">{code}</span> is in {lit.name}
             </>
           ) : valid ? (
-            <>{code} is not on this map yet. You can still order it.</>
+            <>
+              <span className="num font-semibold text-foreground">{code}</span> isn&apos;t on this map yet. You can still request it.
+            </>
           ) : code.length === 3 ? (
-            <>US area codes start with 2 to 9.</>
+            <>US area codes start with 2 to 9</>
           ) : (
-            <>Three digits, like 212 or 713.</>
+            <>Three digits, like 212 or 713</>
           )}
         </Text>
       </HStack>
 
-      <div
-        role="group"
-        aria-label="US states"
-        className="grid gap-[3px]"
-        style={{ gridTemplateColumns: `repeat(${MAP_COLS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${MAP_ROWS}, auto)` }}
-      >
+      <div role="group" aria-label="US states" className="hidden grid-cols-11 grid-rows-8 gap-1 sm:grid">
         {stateTiles.map((tile) => {
           const active = tile.code === litState
           const codes = areaCodesOf(tile.code)
@@ -75,10 +71,11 @@ export function AreaCodeMap({ initialCode = "312" }: { initialCode?: string }) {
               aria-pressed={active}
               aria-label={`${tile.name}: area codes ${codes.join(", ")}`}
               onClick={() => setCode(codes[0] ?? "")}
-              style={{ gridColumn: tile.col + 1, gridRow: tile.row + 1 }}
               className={cn(
-                "grid aspect-square place-items-center rounded-[4px] text-[0.8125rem] font-bold transition-[background-color,color,transform] duration-200 ease-out-quint focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:text-sm",
-                active ? "scale-[1.06] bg-primary text-primary-foreground" : cn(regionField[tile.region], "hover:brightness-95")
+                cols[tile.col],
+                rows[tile.row],
+                "grid aspect-square place-items-center rounded-md text-[0.625rem] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:text-xs",
+                active ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
               )}
             >
               {tile.code}
@@ -86,48 +83,91 @@ export function AreaCodeMap({ initialCode = "312" }: { initialCode?: string }) {
           )
         })}
       </div>
+      {/* On phones the tiles are too small to tap, so the map is a picture there and the field is the input. */}
+      <div aria-hidden className="order-last grid grid-cols-11 grid-rows-8 gap-0.5 sm:hidden">
+        {stateTiles.map((tile) => (
+          <span
+            key={tile.code}
+            className={cn(
+              cols[tile.col],
+              rows[tile.row],
+              "grid aspect-square place-items-center rounded-sm text-[0.5rem] font-medium transition-colors duration-200",
+              tile.code === litState ? "bg-foreground text-background" : "bg-muted text-muted-foreground"
+            )}
+          >
+            {tile.code}
+          </span>
+        ))}
+      </div>
 
-      {lit && (
-        <Text as="p" type="supporting">
-          <Text weight="semibold" color="primary">
-            {lit.name}:
-          </Text>{" "}
-          <span className="num">{areaCodesOf(lit.code).join("  ")}</span>
+      <VStack gap={3} className="border-t pt-5">
+        <Text as="p" color="secondary" className="text-sm">
+          {valid ? (
+            <>
+              Request <span className="num font-semibold text-foreground">{code}</span> on any of these carriers
+            </>
+          ) : (
+            <>Carriers you can request</>
+          )}
         </Text>
-      )}
-
-      <ExampleLine code={valid ? code : "312"} />
+        {carriers.length ? (
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {carriers.map((carrier, index) => (
+              <li key={carrier.slug}>
+                <Link
+                  href={`/carriers/${carrier.slug}`}
+                  className="flex items-center gap-3 rounded-lg border px-3 py-2 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <CarrierMark name={carrier.name} slug={carrier.slug} logoUrl={carrier.logoUrl} index={index} size="sm" />
+                  <span className="sr-only">{carrier.name}</span>
+                  <Text weight="semibold" className="num ml-auto text-sm">
+                    {money(carrier.priceCents)}
+                  </Text>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Text as="p" color="secondary" className="text-sm">
+            The carrier list is being updated. Message us for today&apos;s carriers.
+          </Text>
+        )}
+      </VStack>
     </VStack>
   )
 }
 
 /** What one delivered line looks like. 555-01xx numbers are reserved for fiction. */
-function ExampleLine({ code }: { code: string }) {
+export function ExampleLine({ code = "312", validDays = 5 }: { code?: string; validDays?: number }) {
   const cells = [
     ["Phone number", `(${code}) 555-0147`],
     ["Account number", "4471 0923"],
     ["PIN", "8215"],
+    ["Valid for", `${validDays} days`],
   ] as const
   return (
-    <figure className="rounded-lg border bg-card">
-      <figcaption className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
-        <Text type="supporting" weight="semibold" className="text-xs">
-          Example of one delivered line
+    <figure className="overflow-hidden rounded-xl border bg-card">
+      <figcaption className="flex items-center justify-between gap-3 border-b bg-canvas px-5 py-3">
+        <Text weight="medium" className="text-sm">
+          One delivered line
         </Text>
-        <Text type="supporting" weight="semibold" className="text-xs">
-          Not a real number
+        <Text color="secondary" className="text-xs">
+          Example, not a real number
         </Text>
       </figcaption>
-      <dl className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {cells.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between gap-3 px-4 py-3 sm:flex-col sm:items-start sm:gap-1">
+      <dl className="grid grid-cols-2 sm:grid-cols-[1.5fr_1.2fr_0.8fr_0.9fr]">
+        {cells.map(([label, value], i) => (
+          <div
+            key={label}
+            className={cn("flex flex-col gap-1.5 px-4 py-4 sm:px-5", i % 2 === 1 && "border-l", i > 1 && "border-t sm:border-t-0", i === 2 && "sm:border-l")}
+          >
             <dt>
-              <Text type="supporting" className="text-xs">
+              <Text color="secondary" className="text-xs">
                 {label}
               </Text>
             </dt>
             <dd>
-              <Text weight="semibold" className="num text-base">
+              <Text weight="semibold" className="num text-base whitespace-nowrap">
                 {value}
               </Text>
             </dd>

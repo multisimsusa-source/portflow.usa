@@ -11,14 +11,15 @@
 
 /*
  * Portflow USA design tokens. The only place colours are written down.
- * World: the area-code map. Flat map tints own regions, cobalt is the one
- * action colour, tangerine ("live") means waiting / arriving and nothing else.
+ * World: minimal white, near-black ink as the one action colour, hairlines and space.
+ * Colour comes from carrier logos and photography; tangerine ("live") means
+ * waiting / arriving and nothing else.
  * Brand colours are provisional until the client's logo arrives: change them here.
  */
 
 @theme inline {
-  --font-sans: var(--font-archivo);
-  --font-heading: var(--font-archivo);
+  --font-sans: var(--font-geist);
+  --font-heading: var(--font-geist);
   --font-mono: var(--font-geist-mono);
 
   /* Readable floor: 13px captions, 14px small, 16px body. */
@@ -83,29 +84,29 @@
   /* Control height: 44px touch targets on the site and dealer portal; the admin shell tightens it. */
   --control-h: 2.75rem;
 
-  --background: oklch(0.985 0.004 255);
-  --canvas: oklch(0.965 0.007 255);
-  --foreground: oklch(0.21 0.025 262);
+  --background: oklch(0.995 0.001 265);
+  --canvas: oklch(0.975 0.002 265);
+  --foreground: oklch(0.2 0.006 265);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
 
-  --primary: oklch(0.52 0.2 263);
-  --primary-foreground: oklch(0.99 0.005 255);
-  --brand-soft: oklch(0.95 0.03 263);
-  --brand-ink: oklch(0.44 0.18 263);
+  --primary: oklch(0.2 0.006 265);
+  --primary-foreground: oklch(0.99 0.001 265);
+  --brand-soft: oklch(0.96 0.002 265);
+  --brand-ink: oklch(0.2 0.006 265);
 
-  --secondary: oklch(0.955 0.008 255);
+  --secondary: oklch(0.965 0.002 265);
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.955 0.008 255);
-  --muted-foreground: oklch(0.47 0.022 262);
-  --accent: oklch(0.95 0.012 255);
+  --muted: oklch(0.965 0.002 265);
+  --muted-foreground: oklch(0.5 0.008 265);
+  --accent: oklch(0.955 0.003 265);
   --accent-foreground: var(--foreground);
 
-  --border: oklch(0.905 0.01 255);
-  --input: oklch(0.65 0.015 258);
-  --ring: var(--primary);
+  --border: oklch(0.92 0.003 265);
+  --input: oklch(0.72 0.005 265);
+  --ring: oklch(0.55 0.16 255);
 
   --live: oklch(0.74 0.16 58);
   --live-soft: oklch(0.96 0.04 70);
@@ -133,24 +134,24 @@
 }
 
 .dark {
-  --background: oklch(0.175 0.018 262);
-  --canvas: oklch(0.155 0.016 262);
-  --foreground: oklch(0.95 0.008 255);
-  --card: oklch(0.21 0.02 262);
-  --popover: oklch(0.23 0.022 262);
+  --background: oklch(0.155 0.004 265);
+  --canvas: oklch(0.135 0.004 265);
+  --foreground: oklch(0.965 0.002 265);
+  --card: oklch(0.19 0.005 265);
+  --popover: oklch(0.215 0.005 265);
 
-  --primary: oklch(0.7 0.15 262);
-  --primary-foreground: oklch(0.17 0.03 262);
-  --brand-soft: oklch(0.3 0.08 263);
-  --brand-ink: oklch(0.85 0.08 262);
+  --primary: oklch(0.965 0.002 265);
+  --primary-foreground: oklch(0.17 0.005 265);
+  --brand-soft: oklch(0.25 0.005 265);
+  --brand-ink: oklch(0.965 0.002 265);
 
-  --secondary: oklch(0.255 0.02 262);
-  --muted: oklch(0.245 0.02 262);
-  --muted-foreground: oklch(0.73 0.02 258);
-  --accent: oklch(0.27 0.022 262);
+  --secondary: oklch(0.235 0.005 265);
+  --muted: oklch(0.225 0.005 265);
+  --muted-foreground: oklch(0.72 0.006 265);
+  --accent: oklch(0.25 0.005 265);
 
-  --border: oklch(0.3 0.02 262);
-  --input: oklch(0.53 0.02 262);
+  --border: oklch(0.28 0.005 265);
+  --input: oklch(0.48 0.006 265);
 
   --live: oklch(0.76 0.15 60);
   --live-soft: oklch(0.3 0.06 55);
@@ -214,24 +215,66 @@
 }
 
 @layer components {
-  /* Display voice: Archivo set wide and heavy, like the labels on a numbering-plan map. */
+  /* Display voice: Geist semibold, tight, ink on white. Size comes from the page; weight and tracking from here. */
   .type-display {
     font-family: var(--font-heading);
-    font-variation-settings: "wdth" 112;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.02;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    text-wrap: balance;
   }
   .type-title {
     font-family: var(--font-heading);
-    font-variation-settings: "wdth" 108;
-    font-weight: 750;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: -0.025em;
     line-height: 1.15;
+    text-wrap: balance;
+  }
+  /* The website's heading scale. Every page uses these four steps and nothing in between. */
+  .heading-page,
+  .heading-section,
+  .heading-block,
+  .heading-item {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .heading-page {
+    font-size: 2.5rem;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+  .heading-section {
+    font-size: 2rem;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .heading-block {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .heading-item {
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  @media (width >= 48rem) {
+    .heading-page {
+      font-size: 3.5rem;
+    }
+    .heading-section {
+      font-size: 2.75rem;
+    }
+    .heading-block {
+      font-size: 1.75rem;
+    }
+    .heading-item {
+      font-size: 1.5rem;
+    }
   }
   .type-page-title {
-    font-variation-settings: "wdth" 104;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1.5rem;
     letter-spacing: -0.015em;
     line-height: 1.2;
@@ -263,6 +306,31 @@
 }
 .animate-line-arrive {
   animation: line-arrive 1.6s var(--ease-out-quint);
+}
+
+/* Website motion, kept small. The first block on a page rises 8px into place on load; sections
+   ease in as they scroll into view where the browser supports scroll-driven animation. Both are
+   skipped entirely for people who ask for reduced motion. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-rise {
+    animation: rise-in 0.7s var(--ease-out-quint) both;
+  }
+  .motion-rise-late {
+    animation: rise-in 0.7s var(--ease-out-quint) 0.12s both;
+  }
+  @supports (animation-timeline: view()) {
+    .motion-reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,7 +11,7 @@ export function MoreLink({ href, children, className }: { href: string; children
       href={href}
       weight="semibold"
       size="sm"
-      className={cn("group min-h-11 underline-offset-4 hover:underline", className)}
+      className={cn("group min-h-11", className)}
     >
       <HStack as="span" gap={1.5} vAlign="center" className="inline-flex">
         {children}

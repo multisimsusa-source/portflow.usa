@@ -12,8 +12,8 @@ export async function SiteFooter() {
   const wa = whatsappLink(contact.whatsapp)
 
   return (
-    <footer className="border-t bg-canvas">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-8">
+    <footer className="border-t">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-8">
         <VStack gap={3}>
           <Wordmark />
           <Text as="p" type="supporting" className="max-w-[32ch]">
@@ -45,10 +45,12 @@ export async function SiteFooter() {
           ))}
         </FooterColumn>
       </div>
-      <div className="mx-auto max-w-6xl border-t px-5 py-6 md:px-8">
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="border-t py-6">
         <Text as="p" type="supporting" className="text-xs">
           © {new Date().getFullYear()} Portflow USA. Not affiliated with any wireless carrier; carrier names belong to their owners.
         </Text>
+        </div>
       </div>
     </footer>
   )

@@ -14,12 +14,12 @@ export function FaqList({ items }: { items: Faq[] }) {
             key={item.q}
             value={item.q}
             trigger={
-              <Text weight="semibold" className="py-2 text-base">
+              <Text weight="semibold" className="py-2 text-base md:text-lg">
                 {item.q}
               </Text>
             }
           >
-            <Text as="p" color="secondary" className="max-w-[65ch] pb-2 text-base leading-relaxed">
+            <Text as="p" color="secondary" className="max-w-[62ch] pb-3 text-base leading-relaxed">
               {item.a}
             </Text>
           </Collapsible>

@@ -1,46 +1,52 @@
+import Image from "next/image"
 import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { AreaCodeMap } from "@/components/site/area-code-map"
+import { AreaCodeMap, ExampleLine } from "@/components/site/area-code-map"
 import { CarrierFields } from "@/components/site/carrier-fields"
+import { ClosingCta } from "@/components/site/closing-cta"
 import { FaqList } from "@/components/site/faq-list"
 import { MoreLink } from "@/components/site/more-link"
 import { Section, SectionTitle } from "@/components/site/section"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
-import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
+import { getContactDetails, getPublicCarriers, logoUrl } from "@/lib/data/public"
 import { faqs } from "@/lib/faq"
 import { site } from "@/lib/site"
 
+const lineParts = [
+  { title: "Phone number", body: "A working US number in the area code you asked for." },
+  { title: "Account number and PIN", body: "What the new carrier asks for at port-in, on the same line." },
+  { title: "Valid-until date", body: "The last day you can port it, so nothing expires unseen." },
+]
+
 const reasons = [
   {
-    title: "Numbers appear as they're filled",
+    title: "Lines appear as they're filled",
     body: "No refreshing and no waiting for the whole order. Each line shows up in your portal the moment it's ready.",
   },
   {
-    title: "Zip code and area code on every order",
-    body: "Ask for the area code you need. If it isn't available, those numbers are refunded to your wallet automatically.",
+    title: "Unavailable codes are refunded",
+    body: "If an area code can't be filled, the money for those numbers goes straight back to your wallet.",
   },
   {
-    title: "Bulk without a ceiling",
-    body: "Order one number or hundreds at once, then copy a whole column or export the order to Excel.",
-  },
-  {
-    title: "Your own prices, one wallet",
-    body: "Approved dealers order at their own price per carrier, paid from a prepaid wallet with a full history.",
+    title: "One number or hundreds",
+    body: "Order in bulk, then copy a whole column or export the order to Excel or CSV.",
   },
 ]
 
 const steps = [
-  { title: "Request access", body: "Send your business details and the carriers you need. We approve dealers one by one." },
+  { title: "Request access", body: "Send your business details and the carriers you need. We review every dealer." },
   { title: "Add funds", body: "Pay us directly, for example by bank transfer, and we add it to your wallet." },
-  { title: "Order and port", body: "Pick a carrier, zip code, area code and quantity. Copy or export the lines as they arrive." },
+  { title: "Order and port", body: "Pick a carrier, zip code, area code and quantity. Copy or export lines as they arrive." },
 ]
 
 export default async function HomePage() {
   const [carriers, contact] = await Promise.all([getPublicCarriers(), getContactDetails()])
+  const lookup = carriers.map((c) => ({ slug: c.slug, name: c.name, logoUrl: logoUrl(c.logo_path), priceCents: c.display_price_cents }))
+  const validDays = carriers[0]?.validity_days ?? 5
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -54,101 +60,129 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section className="border-b">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-16 md:px-8 md:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-20">
-          <VStack gap={6} vAlign="center" className="lg:col-span-6 lg:pr-6">
-            <Heading level={1} textWrap="balance" className="type-display text-[2.375rem] sm:text-[3rem] lg:text-[3rem] xl:text-[3.375rem]">
-              Port numbers in the area code you choose
+
+      <section>
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-8 md:px-8 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-12">
+          <VStack gap={6} className="motion-rise lg:col-span-6">
+            <Heading level={1} textWrap="balance" className="type-display max-w-[15ch] text-[2.75rem] sm:text-[3.5rem] xl:text-[4rem]">
+              Port numbers in your area code
             </Heading>
-            <Text as="p" type="large" color="secondary" className="max-w-[44ch] text-lg">
-              Phone number, account number and PIN for every line, straight into your dealer portal.
+            <Text as="p" color="secondary" className="max-w-[40ch] text-lg leading-relaxed md:text-xl">
+              Phone number, account number and PIN for every line, delivered straight to your dealer portal.
             </Text>
             <HStack gap={3} wrap="wrap">
               <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
               <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to order port numbers." />
             </HStack>
           </VStack>
-          <VStack className="lg:col-span-6">
-            <AreaCodeMap />
-          </VStack>
+          <div className="motion-rise-late lg:col-span-6">
+            <AreaCodeMap carriers={lookup} />
+          </div>
         </div>
       </section>
 
-      <Section
-        id="carriers"
-        title="Carriers and prices"
-        intro="Standard prices per number. Approved dealers order at their own price inside the portal."
-      >
+      <Section id="carriers" title="Carriers and prices" intro="Standard prices per number. Approved dealers see their own price for each carrier in the portal.">
         <CarrierFields carriers={carriers} />
       </Section>
 
       <Section band>
-        <div className="grid gap-10 lg:grid-cols-12">
-          <SectionTitle className="lg:col-span-4">Built for dealers who order in bulk</SectionTitle>
-          <dl className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
-            {reasons.map((reason) => (
-              <VStack key={reason.title} gap={2} className="border-t py-6">
-                <dt>
-                  <Text weight="semibold" className="text-lg">
-                    {reason.title}
-                  </Text>
-                </dt>
-                <dd>
-                  <Text color="secondary">{reason.body}</Text>
-                </dd>
-              </VStack>
-            ))}
-          </dl>
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted lg:col-span-5 lg:aspect-[4/5]">
+            <Image
+              src="/images/hands-phone.jpg"
+              alt="Hands holding a smartphone over a shop counter"
+              fill
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <VStack gap={10} className="lg:col-span-7">
+            <VStack gap={4}>
+              <SectionTitle>Every line arrives ready to port</SectionTitle>
+              <Text as="p" color="secondary" className="max-w-[52ch] text-lg leading-relaxed">
+                Each number comes with everything the new carrier asks for, in one row you can copy.
+              </Text>
+            </VStack>
+            <ExampleLine validDays={validDays} />
+            <dl className="grid gap-8 sm:grid-cols-3">
+              {lineParts.map((part) => (
+                <VStack key={part.title} gap={2}>
+                  <dt>
+                    <Text weight="semibold">{part.title}</Text>
+                  </dt>
+                  <dd>
+                    <Text as="p" color="secondary" className="text-sm leading-relaxed">
+                      {part.body}
+                    </Text>
+                  </dd>
+                </VStack>
+              ))}
+            </dl>
+          </VStack>
         </div>
       </Section>
 
-      <Section title="How it works">
-        <ol className="grid gap-8 md:grid-cols-3 md:gap-0">
-          {steps.map((step, index) => (
-            <VStack as="li" key={step.title} gap={3} className="md:pr-8">
-              <HStack gap={3} vAlign="center">
-                <span className="num grid size-9 shrink-0 place-items-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
-                  {index + 1}
-                </span>
-                {index < steps.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-input md:block" />}
-              </HStack>
-              <Heading level={3} className="text-lg">
-                {step.title}
+      <Section>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <VStack gap={4} className="pb-6 lg:col-span-3 lg:pb-8">
+            <SectionTitle className="max-w-[20ch]">Built for dealers who order in bulk</SectionTitle>
+          </VStack>
+          <div className="relative min-h-72 overflow-hidden rounded-2xl bg-muted lg:row-span-2">
+            <Image src="/images/hero-store.jpg" alt="The counter of a phone store" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+          </div>
+          {reasons.map((reason, i) => (
+            <VStack key={reason.title} gap={3} className={i === 0 ? "rounded-2xl border p-8 lg:col-span-2" : "rounded-2xl border p-8"}>
+              <Heading level={3} className="text-lg font-semibold">
+                {reason.title}
               </Heading>
-              <Text as="p" color="secondary" className="max-w-[34ch]">
-                {step.body}
+              <Text as="p" color="secondary" className="max-w-[48ch] leading-relaxed">
+                {reason.body}
               </Text>
             </VStack>
           ))}
-        </ol>
-        <MoreLink href="/how-it-works" className="mt-8">
-          The full process
-        </MoreLink>
-      </Section>
-
-      <Section title="Common questions" band>
-        <FaqList items={faqs.slice(0, 5)} />
-        <MoreLink href="/faq" className="mt-6">
-          All questions
-        </MoreLink>
-      </Section>
-
-      <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-14 md:flex-row md:items-center md:justify-between md:px-8">
-          <VStack gap={2}>
-            <Heading level={2} color="inherit" className="type-title text-[1.75rem]">
-              Start ordering port numbers
-            </Heading>
-            <Text as="p" color="inherit" className="opacity-90">
-              Request access today. We review every dealer personally.
-            </Text>
-          </VStack>
-          <HStack gap={3} wrap="wrap">
-            <Button href="/request-access" variant="secondary" size="lg" label="Become a dealer" />
-            <WhatsAppButton number={contact.whatsapp} variant="secondary" size="lg" />
-          </HStack>
         </div>
-      </section>
+      </Section>
+
+      <Section band>
+        <div className="grid gap-12 lg:grid-cols-12">
+          <VStack gap={5} className="lg:col-span-4 lg:self-start">
+            <SectionTitle>How it works</SectionTitle>
+            <Text as="p" color="secondary" className="text-lg leading-relaxed">
+              Approval comes first. After that you order whenever you need numbers.
+            </Text>
+            <MoreLink href="/how-it-works">The full process</MoreLink>
+          </VStack>
+          <ol className="divide-y border-y lg:col-span-8">
+            {steps.map((step, index) => (
+              <li key={step.title} className="grid grid-cols-[3rem_1fr] gap-4 py-8 md:grid-cols-[4rem_1fr_1.4fr] md:gap-8">
+                <Text weight="semibold" color="secondary" className="leading-7">
+                  {index + 1}
+                </Text>
+                <Heading level={3} className="heading-item">
+                  {step.title}
+                </Heading>
+                <Text as="p" color="secondary" className="col-start-2 leading-relaxed md:col-start-3">
+                  {step.body}
+                </Text>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Section>
+
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-12">
+          <VStack gap={5} className="lg:col-span-4">
+            <SectionTitle>Common questions</SectionTitle>
+            <MoreLink href="/faq">All questions</MoreLink>
+          </VStack>
+          <div className="lg:col-span-8">
+            <FaqList items={faqs.slice(0, 5)} />
+          </div>
+        </div>
+      </Section>
+
+      <ClosingCta />
     </>
   )
 }

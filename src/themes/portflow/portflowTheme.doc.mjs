@@ -3,6 +3,6 @@ export default {
   type: "theme",
   name: "portflow",
   displayName: "Portflow",
-  description: "The Area Code Map look on Astryx Neutral: cobalt actions, cool neutrals, Archivo and Geist Mono.",
+  description: "Portflow on Astryx Neutral: white ground, ink actions, hairlines, Geist and Geist Mono.",
   maintained: false,
 }

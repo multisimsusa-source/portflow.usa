@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next"
-import { Archivo, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-const archivo = Archivo({
+const geist = Geist({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-geist",
 })
 
 const geistMono = Geist_Mono({
@@ -27,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9fafc" }, // design-check-ignore: browser chrome cannot read CSS variables
-    { media: "(prefers-color-scheme: dark)", color: "#141821" }, // design-check-ignore: browser chrome cannot read CSS variables
+    { media: "(prefers-color-scheme: light)", color: "#fdfdfe" }, // design-check-ignore: browser chrome cannot read CSS variables
+    { media: "(prefers-color-scheme: dark)", color: "#121316" }, // design-check-ignore: browser chrome cannot read CSS variables
   ],
 }
 
@@ -37,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", archivo.variable, geistMono.variable)}
+      className={cn("antialiased", geist.variable, geistMono.variable)}
     >
       <body className="min-h-dvh">
         <ThemeProvider>

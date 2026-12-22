@@ -34,16 +34,21 @@ const ledger: LedgerEntry[] = [
   { id: 1, kind: "funds_added", amount_cents: 50000, balance_after_cents: 50000, reference: "Demo transfer", note: null, created_at: "2026-12-22T09:30:00Z", order_number: null },
 ]
 
-const carriers = ["T-Mobile", "Verizon", "AT&T", "Boost Mobile", "US Cellular"]
+const carriers = [
+  { name: "T-Mobile", slug: "t-mobile" },
+  { name: "Verizon", slug: "verizon" },
+  { name: "AT&T", slug: "att" },
+  { name: "Boost Mobile", slug: "boost-mobile" },
+  { name: "US Cellular", slug: "us-cellular" },
+  { name: "New carrier", slug: "new-carrier" },
+]
 
 const swatches = [
-  { name: "Cobalt: actions, links, focus", className: "bg-primary text-primary-foreground" },
+  { name: "Ink: actions, one per view", className: "bg-primary text-primary-foreground" },
+  { name: "Canvas: quiet bands", className: "border bg-canvas text-foreground" },
+  { name: "Muted: small fills, map tiles", className: "bg-muted text-muted-foreground" },
   { name: "Tangerine: waiting and arriving only", className: "bg-live text-foreground" },
-  { name: "Map 1 to 5: map tiles and carrier identity", className: "bg-map-1 text-map-ink-1" },
-  { name: "", className: "bg-map-2 text-map-ink-2" },
-  { name: "", className: "bg-map-3 text-map-ink-3" },
-  { name: "", className: "bg-map-4 text-map-ink-4" },
-  { name: "", className: "bg-map-5 text-map-ink-5" },
+  { name: "Map 1: initials of a carrier with no logo, nothing else", className: "bg-map-1 text-map-ink-1" },
 ]
 
 /**
@@ -74,6 +79,20 @@ export function FoundationCheck() {
 
       <Card>
         <VStack gap={4}>
+          <Heading level={2}>Website headings</Heading>
+          <Text as="p" className="heading-page">Page title</Text>
+          <Text as="p" className="heading-section">Section title</Text>
+          <Text as="p" className="heading-block">Block title</Text>
+          <Text as="p" className="heading-item">Item title</Text>
+          <Text type="supporting">
+            Four steps, nothing in between. Every website page opens with Become a dealer and WhatsApp and ends with ClosingCta
+            (components/site/closing-cta.tsx). Links have no permanent underline; steps are numbered 1, 2, 3 in plain sans.
+          </Text>
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
           <Heading level={2}>Actions</Heading>
           <HStack gap={2} wrap="wrap">
             <Button variant="primary" label="Place order" />
@@ -96,11 +115,13 @@ export function FoundationCheck() {
           <Heading level={2}>Brand and carriers</Heading>
           <Wordmark />
           <HStack gap={3} wrap="wrap">
-            {carriers.map((name, i) => (
-              <CarrierMark key={name} name={name} logoUrl={null} index={i} />
+            {carriers.map((c, i) => (
+              <CarrierMark key={c.slug} name={c.name} slug={c.slug} logoUrl={null} index={i} />
             ))}
           </HStack>
-          <Text type="supporting">Without a logo, a carrier shows its initials on its map tile. Map hues never colour controls.</Text>
+          <Text type="supporting">
+            Logos come from an upload, else the bundled file in public/carriers, in a landscape frame on white. A carrier with neither shows its initials.
+          </Text>
         </VStack>
       </Card>
 

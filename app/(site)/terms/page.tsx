@@ -7,7 +7,7 @@ import { getContactDetails } from "@/lib/data/public"
 export const metadata: Metadata = { title: "Terms of service", alternates: { canonical: "/terms" } }
 
 const refundPolicy = (
-  <Link href="/refund-policy" type="inherit" hasUnderline>
+  <Link href="/refund-policy" type="inherit" weight="medium">
     refund policy
   </Link>
 )

@@ -21,13 +21,13 @@ export function Section({
   band?: boolean
 }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 py-16 md:py-24", band && "bg-canvas", className)}>
-      <div className="mx-auto max-w-6xl px-5 md:px-8">
+    <section id={id} className={cn("scroll-mt-20 py-20 md:py-28", band && "border-y bg-canvas", className)}>
+      <div className="motion-reveal mx-auto max-w-6xl px-5 md:px-8">
         {title && (
-          <VStack gap={3} className="mb-10 max-w-[65ch]">
+          <VStack gap={4} className="mb-12 max-w-[60ch] md:mb-16">
             <SectionTitle>{title}</SectionTitle>
             {intro && (
-              <Text as="p" color="secondary">
+              <Text as="p" color="secondary" className="text-lg leading-relaxed">
                 {intro}
               </Text>
             )}
@@ -39,10 +39,10 @@ export function Section({
   )
 }
 
-/** The site's h2: Archivo set wide, the size every section title shares. */
+/** The site's h2: Geist semibold, tight, the size every section title shares. */
 export function SectionTitle({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <Heading level={2} id={id} textWrap="balance" className={cn("type-title text-[1.75rem] md:text-[2.125rem]", className)}>
+    <Heading level={2} id={id} textWrap="balance" className={cn("heading-section", className)}>
       {children}
     </Heading>
   )

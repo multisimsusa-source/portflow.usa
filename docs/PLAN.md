@@ -90,37 +90,13 @@ See `docs/RESEARCH.md`. Direction: **the Area Code Map**: flat cartographic colo
 
 ## 6. Design system specification
 
-Tokens live only in `app/globals.css` (light and dark). Screens never use literal colours or Tailwind palette colours; `scripts/check-design.mjs` fails the lint on them.
+Redesigned on 22 Dec 2026 to a minimal white-and-ink look at the client's request. The full, current system is in `DESIGN.md` (written from the shipped code) and live at `/admin/design`; the theme is `src/themes/portflow/portflowTheme.ts`. In short:
 
-**Colour (light; dark mirrors with designed values)**
-
-| Token | Value (approx.) | Use |
-|---|---|---|
-| `background` | cool near-white `oklch(0.985 0.004 255)` | page ground |
-| `card` | white | panels, inputs, tables |
-| `foreground` | blue-black `oklch(0.21 0.025 262)` | text |
-| `muted` / `muted-foreground` | `oklch(0.96 0.008 255)` / `oklch(0.49 0.02 262)` | quiet fills / secondary text (AA) |
-| `border` | `oklch(0.905 0.01 255)` | 1px hairlines only |
-| `primary` (cobalt) | `oklch(0.52 0.2 263)` | primary buttons, links, focus, selection |
-| `live` / `live-soft` / `live-ink` | tangerine | **only** waiting, processing, queue counter, arriving lines |
-| `success` / `danger` (+ soft, ink) | green / red | delivered, completed / refunded, errors |
-| `map-1..5` (+ `-ink`) | blue, mint, rose, sun, sky tints | map tiles, carrier fields, section bands; never on controls |
-
-**Type**: Archivo (variable, width + weight axes) for everything: display at wide width and heavy weight, UI at normal width 400 to 600. Geist Mono for phone numbers, account numbers, PINs, prices, order numbers, always `tabular-nums`. Scale: 13 / 14 / 16 / 18 / 22 / 28 / 40 / 56 px; body 16px, line-height 1.6, measure 65ch; nothing under 13px.
-
-**Spacing**: Tailwind 4px scale. Site sections `py-16 md:py-24`; portal page padding `px-4 md:px-8 py-6 md:py-8`; form fields `gap-2` inside, `gap-5` between.
-
-**Radius**: preset small radius (`--radius: 0.45rem`): controls 6px, cards and panels 8px, map tiles 4px. No pills except status tags.
-
-**Elevation**: flat. Hairline borders separate surfaces; only popovers, menus and dialogs get one soft shadow.
-
-**Layout**: site container `max-w-6xl` (1152px) with `px-5 md:px-8`; reading pages `max-w-[65ch]`; portal content fluid to `max-w-7xl`. Breakpoints: Tailwind defaults (640 / 768 / 1024 / 1280). Mobile first at 375px.
-
-**Components**: shadcn/ui (base-vega preset, Base UI primitives, Lucide icons) customised to the tokens; never shipped in default state. Shared patterns in `components/patterns/` (StatusTag, Money, CopyButton, PageHeader, EmptyState, DataTable shell, Field rows).
-
-**States**: every control has hover, focus-visible (2px cobalt ring), active, disabled, loading (spinner inside the button, label kept), error (inline under the field). Every list has loading (skeleton matching rows), empty, and error states.
-
-**Motion**: CSS only, no animation library. 150ms for state changes, 200 to 250ms for entrances, ease-out `cubic-bezier(0.2, 0, 0, 1)`. Signature: a delivered line arrives with a short tangerine-to-neutral wash. Map tiles cross-fade fill on highlight. Everything collapses under `prefers-reduced-motion`.
+- **Colour**: white ground, near-black ink, 1px hairlines. Ink is the action colour (one ink button per view). Colour comes only from carrier logos (`public/carriers/`) and photos (`public/images/`, credits in `CREDITS.md`). Tangerine `live` is reserved for waiting and arriving; map hues are no longer used on the website.
+- **Type**: Geist for words, Geist Mono with `tabular-nums` for every number a dealer reads. Website headings use four steps: `.heading-page`, `.heading-section`, `.heading-block`, `.heading-item`.
+- **Radius**: controls 8px, containers 12px, large photos 16px.
+- **Consistency rules**: every page top pairs Become a dealer with WhatsApp; every page ends with `ClosingCta`; no permanent link underlines; numbered steps are plain sans 1, 2, 3.
+- **Motion**: page tops rise 8px on load, sections ease in on scroll where supported, hover is a colour change; all of it is off under reduced motion.
 
 ## 7. Technical architecture
 

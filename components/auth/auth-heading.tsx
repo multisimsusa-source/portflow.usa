@@ -4,12 +4,12 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 export function AuthHeading({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <VStack gap={2} className="mb-8">
-      <Heading level={1} className="type-page-title">
+    <VStack gap={3} className="mb-10">
+      <Heading level={1} className="heading-section">
         {title}
       </Heading>
       {children && (
-        <Text as="p" type="supporting">
+        <Text as="p" color="secondary" className="leading-relaxed">
           {children}
         </Text>
       )}

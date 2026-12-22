@@ -22,25 +22,34 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("")
 
-/** A carrier's logo on white, or its initials on its map tile when no logo is uploaded yet. */
+/** Carrier logos shipped in public/carriers, used when the owner hasn't uploaded one. */
+const bundled = new Set(["t-mobile", "verizon", "att", "boost-mobile", "us-cellular", "metro"])
+
+/** A carrier's logo on white (uploaded, else bundled), or its initials on its map tile. */
 export function CarrierMark({
   name,
-  logoUrl,
+  slug,
+  logoUrl: uploaded,
   index,
   size = "md",
   className,
 }: {
   name: string
+  /** The carrier's slug; picks the bundled logo when nothing is uploaded. */
+  slug?: string
   logoUrl: string | null
   index: number
   size?: "sm" | "md" | "lg"
   className?: string
 }) {
+  const logoUrl = uploaded ?? (slug && bundled.has(slug) ? `/carriers/${slug}.svg` : null)
   const box = { sm: "size-8 text-[0.6875rem]", md: "size-11 text-sm", lg: "size-16 text-lg" }[size]
+  // Carrier logos are wide wordmarks; give them a landscape frame so they read at small sizes.
+  const frame = { sm: "h-8 w-14 px-1.5", md: "h-11 w-20 px-2", lg: "h-16 w-28 px-3" }[size]
   if (logoUrl) {
     return (
       // design-check-ignore: carrier logos are drawn for a white ground in both themes
-      <HStack as="span" justify="center" align="center" className={cn("shrink-0 overflow-hidden rounded-md border bg-white p-1", box, className)}>
+      <HStack as="span" justify="center" align="center" className={cn("shrink-0 overflow-hidden rounded-md border bg-white py-1", frame, className)}>
         {/* Logos are small uploaded files of unknown size; a plain img avoids remote-image config. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoUrl} alt={`${name} logo`} className="size-full object-contain" />
@@ -54,7 +63,6 @@ export function CarrierMark({
       justify="center"
       align="center"
       className={cn("shrink-0 rounded-md font-bold tracking-tight", box, mapField(index), className)}
-      style={{ fontVariationSettings: '"wdth" 112' }}
     >
       {initials(name)}
     </HStack>

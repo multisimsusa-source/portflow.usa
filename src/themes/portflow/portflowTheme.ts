@@ -1,8 +1,8 @@
 /**
- * Portflow's Astryx theme: the Area Code Map look on top of Astryx Neutral.
- * Values mirror the tokens in app/globals.css so Astryx parts and the existing
- * screens read as one product. Cobalt is the one action colour; tangerine is
- * not mapped to any Astryx role, because it means "waiting" and nothing else.
+ * Portflow's Astryx theme: minimal white and near-black ink on top of Astryx Neutral.
+ * Values mirror the tokens in app/globals.css so Astryx parts and the app's own
+ * classes read as one product. Ink is the one action colour; tangerine lives only
+ * in the orange role, because it means "waiting" and nothing else.
  *
  * After editing: `bunx astryx theme build src/themes/portflow/portflowTheme.ts`.
  */
@@ -14,16 +14,16 @@ export const portflowTheme = defineTheme({
   extends: neutralTheme,
   typography: {
     scale: { base: 16, ratio: 1.2 },
-    body: { family: "var(--font-archivo)", fallbacks: "ui-sans-serif, system-ui, sans-serif" },
-    heading: { family: "var(--font-archivo)", fallbacks: "ui-sans-serif, system-ui, sans-serif", weight: "bold" },
+    body: { family: "var(--font-geist)", fallbacks: "ui-sans-serif, system-ui, sans-serif" },
+    heading: { family: "var(--font-geist)", fallbacks: "ui-sans-serif, system-ui, sans-serif", weight: "semibold" },
     code: { family: "var(--font-geist-mono)", fallbacks: "ui-monospace, SFMono-Regular, monospace" },
   },
   tokens: {
     // Shape: square-ish, like map tiles. Controls 6px, cards 8px, never pills.
     "--radius-inner": "4px",
-    "--radius-element": "6px",
-    "--radius-container": "8px",
-    "--radius-page": "12px",
+    "--radius-element": "8px",
+    "--radius-container": "12px",
+    "--radius-page": "16px",
     "--radius-chat": "8px",
 
     // Control heights. md is the 44px touch target of the site and dealer
@@ -32,26 +32,26 @@ export const portflowTheme = defineTheme({
     "--size-element-md": "44px",
     "--size-element-lg": "48px",
 
-    "--color-accent": ["oklch(0.52 0.2 263)", "oklch(0.7 0.15 262)"],
-    "--color-on-accent": ["oklch(0.99 0.005 255)", "oklch(0.17 0.03 262)"],
-    "--color-accent-muted": ["oklch(0.95 0.03 263)", "oklch(0.3 0.08 263)"],
-    "--color-text-accent": ["oklch(0.44 0.18 263)", "oklch(0.85 0.08 262)"],
-    "--color-icon-accent": ["oklch(0.52 0.2 263)", "oklch(0.7 0.15 262)"],
-    "--focus-outline-color": "var(--color-accent)",
+    "--color-accent": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
+    "--color-on-accent": ["oklch(0.99 0.001 265)", "oklch(0.17 0.005 265)"],
+    "--color-accent-muted": ["oklch(0.96 0.002 265)", "oklch(0.25 0.005 265)"],
+    "--color-text-accent": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
+    "--color-icon-accent": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
+    "--focus-outline-color": ["oklch(0.55 0.16 255)", "oklch(0.72 0.13 255)"],
 
-    "--color-background-body": ["oklch(0.985 0.004 255)", "oklch(0.175 0.018 262)"],
-    "--color-background-surface": ["oklch(0.985 0.004 255)", "oklch(0.175 0.018 262)"],
-    "--color-background-card": ["oklch(1 0 0)", "oklch(0.21 0.02 262)"],
-    "--color-background-popover": ["oklch(1 0 0)", "oklch(0.23 0.022 262)"],
-    "--color-background-muted": ["oklch(0.955 0.008 255)", "oklch(0.245 0.02 262)"],
+    "--color-background-body": ["oklch(0.995 0.001 265)", "oklch(0.155 0.004 265)"],
+    "--color-background-surface": ["oklch(0.995 0.001 265)", "oklch(0.155 0.004 265)"],
+    "--color-background-card": ["oklch(1 0 0)", "oklch(0.19 0.005 265)"],
+    "--color-background-popover": ["oklch(1 0 0)", "oklch(0.215 0.005 265)"],
+    "--color-background-muted": ["oklch(0.965 0.002 265)", "oklch(0.225 0.005 265)"],
 
-    "--color-text-primary": ["oklch(0.21 0.025 262)", "oklch(0.95 0.008 255)"],
-    "--color-text-secondary": ["oklch(0.47 0.022 262)", "oklch(0.73 0.02 258)"],
-    "--color-icon-primary": ["oklch(0.21 0.025 262)", "oklch(0.95 0.008 255)"],
-    "--color-icon-secondary": ["oklch(0.47 0.022 262)", "oklch(0.73 0.02 258)"],
+    "--color-text-primary": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
+    "--color-text-secondary": ["oklch(0.5 0.008 265)", "oklch(0.72 0.006 265)"],
+    "--color-icon-primary": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
+    "--color-icon-secondary": ["oklch(0.5 0.008 265)", "oklch(0.72 0.006 265)"],
 
-    "--color-border": ["oklch(0.905 0.01 255)", "oklch(0.3 0.02 262)"],
-    "--color-border-control": ["oklch(0.65 0.015 258)", "oklch(0.53 0.02 262)"],
+    "--color-border": ["oklch(0.92 0.003 265)", "oklch(0.28 0.005 265)"],
+    "--color-border-control": ["oklch(0.72 0.005 265)", "oklch(0.48 0.006 265)"],
 
     "--color-success": ["oklch(0.6 0.14 158)", "oklch(0.7 0.13 158)"],
     "--color-success-muted": ["oklch(0.955 0.035 160)", "oklch(0.28 0.05 160)"],
