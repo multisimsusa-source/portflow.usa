@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"carriers": {
                   Row: {
-                    "active": boolean,"created_at": string,"default_price_cents": number,"delivery_time": string,"display_price_cents": number,"fulfilment": Database["public"]['Enums']["fulfilment_mode"],"id": string,"line_type": string,"logo_path": string | null,"name": string,"slug": string,"sort": number,"updated_at": string,"validity_days": number
+                    "active": boolean,"created_at": string,"default_price_cents": number,"delivery_time": string,"display_price_cents": number,"fulfilment": Database["public"]['Enums']["fulfilment_mode"],"id": string,"line_type": string,"logo_path": string | null,"name": string,"pin_max_length": number,"pin_min_length": number,"slug": string,"sort": number,"updated_at": string,"validity_days": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"default_price_cents": number,"delivery_time"?: string,"display_price_cents": number,"fulfilment"?: Database["public"]['Enums']["fulfilment_mode"],"id"?: string,"line_type"?: string,"logo_path"?: string | null,"name": string,"slug": string,"sort"?: number,"updated_at"?: string,"validity_days": number
+                    "active"?: boolean,"created_at"?: string,"default_price_cents": number,"delivery_time"?: string,"display_price_cents": number,"fulfilment"?: Database["public"]['Enums']["fulfilment_mode"],"id"?: string,"line_type"?: string,"logo_path"?: string | null,"name": string,"pin_max_length"?: number,"pin_min_length"?: number,"slug": string,"sort"?: number,"updated_at"?: string,"validity_days": number
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"default_price_cents"?: number,"delivery_time"?: string,"display_price_cents"?: number,"fulfilment"?: Database["public"]['Enums']["fulfilment_mode"],"id"?: string,"line_type"?: string,"logo_path"?: string | null,"name"?: string,"slug"?: string,"sort"?: number,"updated_at"?: string,"validity_days"?: number
+                    "active"?: boolean,"created_at"?: string,"default_price_cents"?: number,"delivery_time"?: string,"display_price_cents"?: number,"fulfilment"?: Database["public"]['Enums']["fulfilment_mode"],"id"?: string,"line_type"?: string,"logo_path"?: string | null,"name"?: string,"pin_max_length"?: number,"pin_min_length"?: number,"slug"?: string,"sort"?: number,"updated_at"?: string,"validity_days"?: number
                   }
                   Relationships: [
                     
@@ -163,14 +163,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "area_code": string,"carrier_id": string,"carrier_name": string,"completed_at": string | null,"created_at": string,"dealer_id": string,"dealer_name": string,"delivered_count": number,"fulfilment": Database["public"]['Enums']["fulfilment_mode"],"id": string,"number": number,"quantity": number,"queued_at": string | null,"refunded_count": number,"status": Database["public"]['Enums']["order_status"],"supplier_deadline_at": string | null,"total_cents": number,"unit_price_cents": number,"validity_days": number,"zip": string
+                    "area_code": string,"carrier_id": string,"carrier_name": string,"completed_at": string | null,"created_at": string,"dealer_id": string,"dealer_name": string,"delivered_count": number,"fulfilment": Database["public"]['Enums']["fulfilment_mode"],"id": string,"number": number,"quantity": number,"queued_at": string | null,"refunded_count": number,"request_id": string | null,"status": Database["public"]['Enums']["order_status"],"supplier_deadline_at": string | null,"total_cents": number,"unit_price_cents": number,"validity_days": number,"zip": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_code": string,"carrier_id": string,"carrier_name": string,"completed_at"?: string | null,"created_at"?: string,"dealer_id": string,"dealer_name": string,"delivered_count"?: number,"fulfilment": Database["public"]['Enums']["fulfilment_mode"],"id"?: string,"number"?: number,"quantity": number,"queued_at"?: string | null,"refunded_count"?: number,"status"?: Database["public"]['Enums']["order_status"],"supplier_deadline_at"?: string | null,"total_cents": number,"unit_price_cents": number,"validity_days": number,"zip": string
+                    "area_code": string,"carrier_id": string,"carrier_name": string,"completed_at"?: string | null,"created_at"?: string,"dealer_id": string,"dealer_name": string,"delivered_count"?: number,"fulfilment": Database["public"]['Enums']["fulfilment_mode"],"id"?: string,"number"?: number,"quantity": number,"queued_at"?: string | null,"refunded_count"?: number,"request_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"supplier_deadline_at"?: string | null,"total_cents": number,"unit_price_cents": number,"validity_days": number,"zip": string
                   }
                   Update: {
-                    "area_code"?: string,"carrier_id"?: string,"carrier_name"?: string,"completed_at"?: string | null,"created_at"?: string,"dealer_id"?: string,"dealer_name"?: string,"delivered_count"?: number,"fulfilment"?: Database["public"]['Enums']["fulfilment_mode"],"id"?: string,"number"?: number,"quantity"?: number,"queued_at"?: string | null,"refunded_count"?: number,"status"?: Database["public"]['Enums']["order_status"],"supplier_deadline_at"?: string | null,"total_cents"?: number,"unit_price_cents"?: number,"validity_days"?: number,"zip"?: string
+                    "area_code"?: string,"carrier_id"?: string,"carrier_name"?: string,"completed_at"?: string | null,"created_at"?: string,"dealer_id"?: string,"dealer_name"?: string,"delivered_count"?: number,"fulfilment"?: Database["public"]['Enums']["fulfilment_mode"],"id"?: string,"number"?: number,"quantity"?: number,"queued_at"?: string | null,"refunded_count"?: number,"request_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"supplier_deadline_at"?: string | null,"total_cents"?: number,"unit_price_cents"?: number,"validity_days"?: number,"zip"?: string
                   }
                   Relationships: [
                     {
@@ -376,8 +376,8 @@ isOneToOne: false
 { Args: { "p_order_id": string }; Returns: boolean
                            },
 "place_order":
-{ Args: { "p_area_code": string,"p_carrier_id": string,"p_quantity": number,"p_zip": string }; Returns: {
-              "fulfilment": Database["public"]['Enums']["fulfilment_mode"],"order_id": string,"order_number": number
+{ Args: { "p_area_code": string,"p_carrier_id": string,"p_quantity": number,"p_request_id": string,"p_zip": string }; Returns: {
+              "fulfilment": Database["public"]['Enums']["fulfilment_mode"],"order_id": string,"order_number": number,"repeated": boolean
             }[]
                            },
 "queue_overdue_orders":

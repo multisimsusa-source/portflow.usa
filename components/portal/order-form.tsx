@@ -41,11 +41,13 @@ const digits = (value: string, max: number) => value.replace(/\D/g, "").slice(0,
 const errorOf = (message?: string) => (message ? ({ type: "error", message } as const) : undefined)
 
 export function OrderForm({
+  requestId,
   carriers,
   balanceCents,
   whatsapp,
   initialCarrier,
 }: {
+  requestId: string
   carriers: OrderCarrier[]
   balanceCents: number
   whatsapp: string
@@ -69,6 +71,7 @@ export function OrderForm({
 
   return (
     <form action={action} noValidate className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+      <input type="hidden" name="request_id" value={requestId} />
       <VStack gap={8} className="lg:col-span-7">
         {state.error && <FormAlert>{state.error}</FormAlert>}
 

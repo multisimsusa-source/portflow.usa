@@ -210,6 +210,18 @@ Each phase ends with `bun run typecheck && bun run lint && bun run build` green,
 - Never committed: `.env*` (except `.env.example`), the client scope document (it contains the price), local Supabase state.
 - Production (client accounts, when access is given): Supabase project (run migrations, set Auth SMTP to Resend, enable MFA TOTP), Vercel project linked to the repo (env vars from `.env.example`, cron for supplier timeouts), Resend domain verification for portflowusa.com, Search Console + sitemap submission.
 
+## Client requirements from the 22 Dec 2026 call
+
+The client's current supplier portal returns wrong PINs and sometimes places an order twice; his dealers are threatening to leave over it. At about 1,500 numbers a month, Portflow must not repeat either problem.
+
+- **An order is created once.** The order form carries a one-time request id; `place_order` locks the dealer's wallet, finds an existing order for that id and returns it instead of charging again (`orders_request_once`). A double click, a resent request or two racing requests all give one order, one wallet payment and one email. Done in `20261223000001_order_once_pin_format.sql`.
+- **Every PIN is checked before it is saved.** PINs are digits only, and each carrier has a shortest and longest PIN length the owner edits on the carrier page. `fill_lines` refuses a paste whose PIN breaks the format and names the line; the table refuses non-digit PINs from any path. The fill screen (Phase 7) and supplier answers both go through `fill_lines`. Defaults are 4 to 8 digits: confirm each carrier's real PIN length with the client.
+- **Prices on the website are display only**, as on portnumbersforsale.com. Nobody pays on the website. Each carrier's prices are edited in the console.
+- **Domain:** portflowusa.com, bought on the client's GoDaddy account; DNS access to follow.
+- **Database:** Supabase. The client will pay for a plan; until then build locally or on a free project.
+- **Design:** the client likes one of his dealers' sites (link and portal login to follow). Take ideas from its look only; it is plain HTML and we stay on Next.js.
+- **Timeline:** about two weeks.
+
 ## Open items from the client
 
 Carrier list with validity days and line types (Q2), supplier API documentation (Q3), WhatsApp number and contact email (Q12), the logo (colours are provisional tokens until it arrives).

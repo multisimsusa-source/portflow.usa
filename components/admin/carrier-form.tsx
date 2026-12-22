@@ -20,6 +20,8 @@ export type CarrierValues = {
   default_price?: string
   display_price?: string
   fulfilment?: string
+  pin_min_length?: string
+  pin_max_length?: string
 }
 
 const supply = [
@@ -85,6 +87,24 @@ export function CarrierForm({
             mono
             defaultValue={v.validity_days ?? "30"}
             error={e.validity_days}
+          />
+          <TextField
+            name="pin_min_length"
+            label="Shortest PIN (digits)"
+            hint="PINs are digits only. A PIN outside this range can't be saved."
+            inputMode="numeric"
+            mono
+            defaultValue={v.pin_min_length ?? "4"}
+            error={e.pin_min_length}
+          />
+          <TextField
+            name="pin_max_length"
+            label="Longest PIN (digits)"
+            hint="Same as the shortest when every PIN has one length."
+            inputMode="numeric"
+            mono
+            defaultValue={v.pin_max_length ?? "8"}
+            error={e.pin_max_length}
           />
           <TextField
             name="default_price"

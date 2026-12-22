@@ -35,8 +35,9 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
   return (
     <VStack gap={8}>
       <PageHeader title="New order" description="One carrier, one zip code and one area code per order." />
+      {/* A fresh request id per visit: the database places one order per id, so a double submit or a resent request can't charge twice. */}
       {carriers.length ? (
-        <OrderForm carriers={carriers} balanceCents={dealer.balanceCents} whatsapp={contact.whatsapp} initialCarrier={carrier} />
+        <OrderForm requestId={crypto.randomUUID()} carriers={carriers} balanceCents={dealer.balanceCents} whatsapp={contact.whatsapp} initialCarrier={carrier} />
       ) : (
         <Card>
           <EmptyState

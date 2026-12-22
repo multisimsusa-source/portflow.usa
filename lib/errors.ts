@@ -11,6 +11,8 @@ const messages: Record<string, string> = {
   too_many_lines: "There are more lines than this order is still waiting for.",
   no_lines: "Paste at least one line.",
   duplicate_number: "A number in this paste was already delivered on another order.",
+  invalid_pin: "A PIN in this paste doesn't match this carrier's PIN format.",
+  missing_request_id: "Reload the page and place the order again.",
   reason_required: "Write a short reason.",
   nothing_to_refund: "There is nothing left to refund on this order.",
   order_not_found: "That order no longer exists.",
@@ -23,6 +25,7 @@ const messages: Record<string, string> = {
 export function errorMessage(error: { message?: string } | null | undefined, fallback = "Something went wrong. Try again.") {
   const raw = error?.message ?? ""
   const [key, detail] = raw.split(":")
+  if (key === "invalid_pin" && detail) return `Line ${detail} has a PIN that doesn't match this carrier's PIN format. Check it and paste again.`
   if (key === "duplicate_number" && detail) return `${detail.replace(/(\d{3})(\d{3})(\d{4})/, "($1) $2-$3")} was already delivered on another order.`
   return messages[key] ?? fallback
 }

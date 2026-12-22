@@ -154,6 +154,8 @@ export default async function CarrierPage({ params, searchParams }: Props) {
               default_price: centsToInput(c.default_price_cents),
               display_price: centsToInput(c.display_price_cents),
               fulfilment: c.fulfilment,
+              pin_min_length: String(c.pin_min_length),
+              pin_max_length: String(c.pin_max_length),
             }}
           />
         </VStack>

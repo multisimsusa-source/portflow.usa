@@ -41,7 +41,10 @@ const carrierSchema = z.object({
   default_price: dollars("dealer price"),
   display_price: dollars("website price"),
   fulfilment: z.enum(["automatic", "manual"]),
-})
+  // Every PIN filled for this carrier must have this many digits; the database refuses others.
+  pin_min_length: z.coerce.number({ error: "Enter the digits as a number." }).int("Enter a whole number.").min(1, "At least 1 digit.").max(20, "At most 20 digits."),
+  pin_max_length: z.coerce.number({ error: "Enter the digits as a number." }).int("Enter a whole number.").min(1, "At least 1 digit.").max(20, "At most 20 digits."),
+}).refine((d) => d.pin_max_length >= d.pin_min_length, { path: ["pin_max_length"], message: "Must be at least the shortest PIN length." })
 
 const typed = (form: FormData) => Object.fromEntries([...form.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")).map(([k, v]) => [k, String(v)]))
 
@@ -71,6 +74,8 @@ export async function saveCarrier(id: string | null, _: ActionState, form: FormD
     default_price_cents: d.default_price,
     display_price_cents: d.display_price,
     fulfilment: d.fulfilment,
+    pin_min_length: d.pin_min_length,
+    pin_max_length: d.pin_max_length,
   }
 
   const supabase = await createClient()
