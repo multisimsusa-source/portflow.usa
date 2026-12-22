@@ -93,3 +93,22 @@ export async function signOut() {
   await supabase.auth.signOut()
   redirect("/login")
 }
+
+/** Change password from inside a portal; the session stays signed in. */
+export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
+  const session = await getSession()
+  if (!session) redirect("/login")
+
+  const parsed = z
+    .object({ password, confirm: z.string() })
+    .refine((v) => v.password === v.confirm, { message: "The two passwords are different.", path: ["confirm"] })
+    .safeParse({ password: form.get("password"), confirm: form.get("confirm") })
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
+  if (error) {
+    return { error: error.code === "same_password" ? "That is your current password. Choose a new one." : "The password could not be saved. Try again." }
+  }
+  return { done: true }
+}
