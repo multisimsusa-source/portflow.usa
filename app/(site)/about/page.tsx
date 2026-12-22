@@ -63,7 +63,7 @@ export default async function AboutPage() {
       <PageIntro
         title="About Portflow USA"
         lead="We supply port numbers to US wireless dealers: a working number with its account number and PIN, in the area code you need."
-        aside={<Photo src="/images/dealer.jpg" alt="A phone shop owner serving a customer at the counter" isPriority className="aspect-[4/3] lg:aspect-[5/4]" />}
+        aside={<Photo src="/images/about.jpg" alt="A phone store display wall with phones and cases on oak shelves" isPriority className="aspect-[4/3] lg:aspect-[5/4]" />}
       >
         <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
         <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to order port numbers." />

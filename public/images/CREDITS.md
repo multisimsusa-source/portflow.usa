@@ -9,5 +9,9 @@ All photos are from Unsplash under the Unsplash License (https://unsplash.com/li
 | sim-card.jpg | 1400x1103 | Brett Jordan | https://unsplash.com/photos/o0kPG3RirHs | Unsplash License |
 | dealer.jpg | 2000x1335 | Clay Banks | https://unsplash.com/photos/Ox6SW103KtM | Unsplash License |
 | desk.jpg | 2000x1333 | Andrew Neel | https://unsplash.com/photos/cckf4TsHAuw | Unsplash License |
+| about.jpg | 2000x1363 | Declan Sun | https://unsplash.com/photos/OILpZDEVHGU | Unsplash License |
+| hero-bg.jpg | 2400x1350 | freestocks | https://unsplash.com/photos/Ve-0V0SZ3SU | Unsplash License |
 
 sim-card.jpg was downloaded at a smaller width so it stays under about 450 KB. The originals are much larger: re-download from the Unsplash page if a bigger version is needed.
+
+about.jpg was downloaded at quality 60 to stay under about 450 KB. hero-bg.jpg is a centre crop of the original to 16:9 (2400x1350).

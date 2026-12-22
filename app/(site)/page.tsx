@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -61,8 +62,18 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <section>
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-8 md:px-8 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-12">
+      <section className="relative isolate overflow-hidden border-b">
+        {/* Background photo under a strong paper wash: texture for the first screen, never competing with the text. */}
+        <Image
+          src="/images/hero-bg.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover object-right opacity-90 dark:opacity-60"
+        />
+        <span aria-hidden className="absolute inset-0 -z-10 bg-background/70 dark:bg-background/85" />
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-16 md:px-8 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-20">
           <VStack gap={6} className="motion-rise lg:col-span-6">
             <Heading level={1} textWrap="balance" className="type-display max-w-[15ch] text-[2.75rem] sm:text-[3.5rem] xl:text-[4rem]">
               Port numbers in your area code

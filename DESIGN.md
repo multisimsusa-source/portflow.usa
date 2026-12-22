@@ -299,9 +299,9 @@ The one way a marketing page ends: a canvas panel with a section heading, one li
 
 ### Photo
 A calm supporting photograph: cropped to fill, 4:3 (5:4 or 4:5 at large widths), panel radius, muted fill while loading, never carrying text. Placement:
-- Home: hands-phone.jpg beside "Every line arrives ready to port"; hero-store.jpg in the "Built for dealers who order in bulk" grid.
+- Home: hands-phone.jpg beside "Every line arrives ready to port"; hero-store.jpg in the "Built for dealers who order in bulk" grid. Behind the hero: hero-bg.jpg full width under a paper wash (70% light, 85% dark), decorative only.
 - How it works: desk.jpg as the PageIntro aside.
-- About: dealer.jpg as the PageIntro aside; hero-store.jpg further down.
+- About: about.jpg (phone store display wall) as the PageIntro aside; hero-store.jpg further down.
 - Request access: dealer.jpg.
 - Sign-in, password and admin sign-in screens: desk.jpg filling the right half from 1024px.
 - Closing panel (home, How it works, FAQ, About): sim-card.jpg.
