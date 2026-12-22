@@ -13,6 +13,7 @@ import { LogOutIcon, PlusIcon } from "lucide-react"
 import { signOut } from "@/lib/actions/auth"
 import { money } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { ThemeToggle } from "@/components/patterns/theme-toggle"
 
 export const portalNav = [
   { href: "/portal", label: "Home" },
@@ -46,6 +47,7 @@ export function PortalNav({ businessName }: { businessName: string }) {
       {drawer && (
         <VStack gap={2} paddingBlockStart={6} paddingInline={3}>
           <Button label="New order" variant="primary" href="/portal/new" icon={<Icon icon={PlusIcon} />} width="100%" />
+          <ThemeToggle width="100%" />
           <form action={signOut}>
             <Button type="submit" label="Sign out" width="100%" />
           </form>
@@ -73,6 +75,7 @@ export function PortalBarEnd({ balanceCents }: { balanceCents: number }) {
       {!bar && (
         <>
           <Button label="New order" variant="primary" href="/portal/new" icon={<Icon icon={PlusIcon} />} />
+          <ThemeToggle />
           <form action={signOut}>
             <Button type="submit" label="Sign out" variant="ghost" isIconOnly tooltip="Sign out" icon={<Icon icon={LogOutIcon} />} />
           </form>

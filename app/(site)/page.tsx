@@ -1,4 +1,3 @@
-import Image from "next/image"
 import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -15,6 +14,7 @@ import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails, getPublicCarriers, logoUrl } from "@/lib/data/public"
 import { faqs } from "@/lib/faq"
 import { site } from "@/lib/site"
+import { Photo } from "@/components/site/info/photo"
 
 const lineParts = [
   { title: "Phone number", body: "A working US number in the area code you asked for." },
@@ -87,15 +87,12 @@ export default async function HomePage() {
 
       <Section band>
         <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted lg:col-span-5 lg:aspect-[4/5]">
-            <Image
-              src="/images/hands-phone.jpg"
-              alt="Hands holding a smartphone over a shop counter"
-              fill
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              className="object-cover"
-            />
-          </div>
+          <Photo
+            src="/images/hands-phone.jpg"
+            alt="Hands holding a smartphone"
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="aspect-[4/3] lg:col-span-5 lg:aspect-[4/5]"
+          />
           <VStack gap={10} className="lg:col-span-7">
             <VStack gap={4}>
               <SectionTitle>Every line arrives ready to port</SectionTitle>
@@ -127,9 +124,12 @@ export default async function HomePage() {
           <VStack gap={4} className="pb-6 lg:col-span-3 lg:pb-8">
             <SectionTitle className="max-w-[20ch]">Built for dealers who order in bulk</SectionTitle>
           </VStack>
-          <div className="relative min-h-72 overflow-hidden rounded-2xl bg-muted lg:row-span-2">
-            <Image src="/images/hero-store.jpg" alt="The counter of a phone store" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
-          </div>
+          <Photo
+            src="/images/hero-store.jpg"
+            alt="A dealer checking an order on a tablet while a customer holds a phone"
+            sizes="(min-width: 1024px) 33vw, 100vw"
+            className="min-h-72 lg:row-span-2"
+          />
           {reasons.map((reason, i) => (
             <VStack key={reason.title} gap={3} className={i === 0 ? "rounded-2xl border p-8 lg:col-span-2" : "rounded-2xl border p-8"}>
               <Heading level={3} className="text-lg font-semibold">

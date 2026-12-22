@@ -13,6 +13,8 @@ import { LogOutIcon } from "lucide-react"
 import { AdminNavItems, type NavCounts } from "@/components/admin/admin-nav"
 import { Wordmark } from "@/components/patterns/wordmark"
 import { signOut } from "@/lib/actions/auth"
+import { ThemeToggle } from "@/components/patterns/theme-toggle"
+import { HStack } from "@astryxdesign/core/HStack"
 
 /** Owner and agent console: dense 36px controls, a side nav on desktop, a drawer on phones. */
 export function AdminShell({
@@ -44,16 +46,19 @@ export function AdminShell({
           description={owner ? "Owner" : "Agent"}
           labelLines={1}
           endContent={
-            <form action={signOut}>
-              <Button
-                type="submit"
-                variant="ghost"
-                icon={<Icon icon={LogOutIcon} />}
-                isIconOnly
-                label="Sign out"
-                tooltip="Sign out"
-              />
-            </form>
+            <HStack gap={1} vAlign="center">
+              <ThemeToggle />
+              <form action={signOut}>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  icon={<Icon icon={LogOutIcon} />}
+                  isIconOnly
+                  label="Sign out"
+                  tooltip="Sign out"
+                />
+              </form>
+            </HStack>
           }
         />
       }

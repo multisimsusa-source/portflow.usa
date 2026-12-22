@@ -5,6 +5,7 @@ import { Link } from "@astryxdesign/core/Link"
 import { Wordmark } from "@/components/patterns/wordmark"
 import { MobileNav } from "@/components/site/mobile-nav"
 import { siteNav } from "@/lib/site"
+import { ThemeToggle } from "@/components/patterns/theme-toggle"
 
 /** Quiet chrome: wordmark, the page links, a text link to the portal and one ink button. */
 export function SiteHeader() {
@@ -32,6 +33,9 @@ export function SiteHeader() {
           </HStack>
         </nav>
         <HStack gap={4} vAlign="center" className="ml-auto shrink-0 lg:ml-0">
+          <span className="hidden lg:contents">
+            <ThemeToggle />
+          </span>
           <Link
             href="/login"
             color="secondary"

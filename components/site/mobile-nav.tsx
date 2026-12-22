@@ -9,6 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { MenuIcon } from "lucide-react"
 
 import { siteNav } from "@/lib/site"
+import { ThemeToggle } from "@/components/patterns/theme-toggle"
 
 export function MobileNav() {
   const [open, setOpen] = useState(false)
@@ -32,6 +33,7 @@ export function MobileNav() {
           <VStack gap={2}>
             <Button href="/request-access" onClick={close} variant="primary" width="100%" label="Become a dealer" />
             <Button href="/login" onClick={close} variant="secondary" width="100%" label="Portal login" />
+            <ThemeToggle width="100%" />
           </VStack>
         </VStack>
       </Drawer>

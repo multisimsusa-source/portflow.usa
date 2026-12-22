@@ -1,10 +1,11 @@
-import Image from "next/image"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { Wordmark } from "@/components/patterns/wordmark"
 import { legalNav } from "@/lib/site"
+import { Photo } from "@/components/site/info/photo"
+import { ThemeToggle } from "@/components/patterns/theme-toggle"
 
 /**
  * Sign-in pages: one task each. From lg up the form sits in a narrow left column and a
@@ -18,9 +19,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" label="Portflow USA home" color="inherit">
             <Wordmark />
           </Link>
-          <Link href="/" color="secondary" size="sm" className="hover:text-foreground">
-            Back to the website
-          </Link>
+          <HStack gap={3} vAlign="center">
+            <Link href="/" color="secondary" size="sm" className="hover:text-foreground">
+              Back to the website
+            </Link>
+            <ThemeToggle />
+          </HStack>
         </HStack>
         <main id="main" className="motion-rise flex flex-1 justify-center pt-10 pb-16 sm:items-center sm:pt-0 sm:pb-20">
           <div className="w-full max-w-sm">{children}</div>
@@ -34,16 +38,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </HStack>
       </VStack>
       <div className="hidden p-4 lg:sticky lg:top-0 lg:block lg:h-dvh">
-        <div className="relative size-full overflow-hidden rounded-2xl bg-muted">
-          <Image
-            src="/images/desk.jpg"
-            alt="A laptop, a phone and a notepad on a desk"
-            fill
-            priority
-            sizes="50vw"
-            className="object-cover"
-          />
-        </div>
+        <Photo src="/images/desk.jpg" alt="A laptop, a phone and a notepad on a desk" isPriority sizes="50vw" className="size-full" />
       </div>
     </div>
   )

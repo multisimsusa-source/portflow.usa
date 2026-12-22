@@ -20,6 +20,7 @@ import { Pager } from "@/components/patterns/pager"
 import { Stat } from "@/components/patterns/stat"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { SubmitButton } from "@/components/patterns/submit-button"
+import { ThemeToggle } from "@/components/patterns/theme-toggle"
 import { Wordmark } from "@/components/patterns/wordmark"
 
 const rows = [
@@ -105,6 +106,7 @@ export function FoundationCheck() {
           <HStack gap={2} wrap="wrap">
             <CopyButton text="3125550147" label="Copy number" />
             <CopyButton text="3125550147" label="Copy number" iconOnly />
+            <ThemeToggle />
           </HStack>
           <Text type="supporting">Secondary is the outline action and stays solid on coloured grounds.</Text>
         </VStack>

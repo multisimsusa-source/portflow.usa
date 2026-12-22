@@ -1,4 +1,3 @@
-import Image from "next/image"
 import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -7,6 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails } from "@/lib/data/public"
+import { Photo } from "@/components/site/info/photo"
 
 /**
  * The one way a website page ends: a quiet panel with a title, one line, Become a dealer and
@@ -35,15 +35,12 @@ export async function ClosingCta({
             <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to order port numbers." />
           </HStack>
         </VStack>
-        <div className="relative min-h-64 bg-muted">
-          <Image
-            src="/images/sim-card.jpg"
-            alt="A SIM card and its tray beside the edge of a phone"
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </div>
+        <Photo
+          src="/images/sim-card.jpg"
+          alt="A SIM card and its tray beside the edge of a phone"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="min-h-64 rounded-none"
+        />
       </div>
     </section>
   )

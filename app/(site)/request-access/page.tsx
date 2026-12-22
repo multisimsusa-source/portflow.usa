@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import { Heading } from "@astryxdesign/core/Heading"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -7,6 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { AccessForm } from "@/components/site/access-form"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
+import { Photo } from "@/components/site/info/photo"
 
 export const metadata: Metadata = {
   title: "Become a dealer",
@@ -80,15 +80,7 @@ export default async function RequestAccessPage() {
           </VStack>
         )}
 
-        <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
-          <Image
-            src="/images/dealer.jpg"
-            alt="A person behind the counter of a phone store"
-            fill
-            sizes="(min-width: 1024px) 26rem, 100vw"
-            className="object-cover"
-          />
-        </span>
+        <Photo src="/images/dealer.jpg" alt="A phone shop owner serving a customer at the counter" sizes="(min-width: 1024px) 26rem, 100vw" className="aspect-[4/3]" />
       </VStack>
     </section>
   )

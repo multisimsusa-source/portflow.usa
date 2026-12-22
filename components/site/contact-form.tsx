@@ -16,6 +16,7 @@ import { SubmitButton } from "@/components/patterns/submit-button"
 import { useResultKey } from "@/components/patterns/use-result-key"
 import { CarrierChoice, FormGroup, Honeypot } from "@/components/site/form-parts"
 import { sendContactMessage, type PublicFormState } from "@/lib/actions/public"
+import { HStack } from "@astryxdesign/core/HStack"
 
 export function ContactForm({ carriers }: { carriers: string[] }) {
   const [state, action] = useActionState<PublicFormState, FormData>(sendContactMessage, {})
@@ -27,9 +28,9 @@ export function ContactForm({ carriers }: { carriers: string[] }) {
     return (
       <Card padding={0}>
         <VStack gap={5} hAlign="start" className="p-6 md:p-10" role="status">
-          <span className="grid size-10 place-items-center rounded-full bg-foreground text-background">
+          <HStack as="span" justify="center" align="center" className="size-10 rounded-full bg-foreground text-background">
             <Icon icon={CheckIcon} size="sm" />
-          </span>
+          </HStack>
           <Heading level={2} className="heading-block">
             Message sent
           </Heading>

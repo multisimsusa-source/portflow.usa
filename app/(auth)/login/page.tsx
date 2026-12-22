@@ -22,14 +22,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <>
       <AuthHeading title="Sign in">For dealers, agents and the Portflow team.</AuthHeading>
       <LoginForm next={next} notice={link ? notices[link] : undefined} />
-      <p className="mt-8 border-t pt-6">
-        <Text type="supporting">
+      <Text as="p" type="supporting" className="mt-8 border-t pt-6">
           No account yet?{" "}
           <Link href="/request-access" type="inherit" weight="medium">
             Request dealer access
           </Link>
         </Text>
-      </p>
+      
     </>
   )
 }
