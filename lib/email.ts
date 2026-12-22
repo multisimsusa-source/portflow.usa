@@ -6,7 +6,7 @@ const from = () => process.env.EMAIL_FROM ?? "Portflow USA <onboarding@resend.de
 
 /**
  * Sends through Resend's HTTP API. Without RESEND_API_KEY (local development) it logs the
- * subject and recipients instead. Never throws: a failed email must not fail the action
+ * subject, recipients and plain text instead. Never throws: a failed email must not fail the action
  * that triggered it.
  */
 export async function sendEmail(email: Email) {
@@ -14,7 +14,8 @@ export async function sendEmail(email: Email) {
   if (!to.length) return
   const key = process.env.RESEND_API_KEY
   if (!key) {
-    console.info(`[email] ${email.subject} -> ${to.join(", ")}`)
+    // Local development: print the plain text so sign-in links can be followed by hand.
+    console.info(`[email] ${email.subject} -> ${to.join(", ")}\n${email.text}\n`)
     return
   }
   try {

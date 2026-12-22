@@ -114,3 +114,27 @@ export function contactMessageEmail(m: { name: string; business_name: string; em
     ]),
   }
 }
+
+/** Sent when the owner approves a dealer or adds an agent. The link sets their password. */
+export function inviteEmail(p: { name: string; role: "dealer" | "agent"; link: string }) {
+  const intro =
+    p.role === "dealer"
+      ? `Hi ${p.name}, your dealer account is ready. Set a password to sign in, add funds and place your first order.`
+      : `Hi ${p.name}, you have been added as a fulfilment agent. Set a password to open the order queue.`
+  return {
+    subject: `Your ${site.name} account is ready`,
+    ...layout("Set your password", [["Link valid for", "1 hour"], ["Expired?", "Ask us to send a new one"]], { href: p.link, label: "Set your password" }, intro),
+  }
+}
+
+export function passwordResetEmail(p: { link: string }) {
+  return {
+    subject: `Reset your ${site.name} password`,
+    ...layout(
+      "Reset your password",
+      [["Link valid for", "1 hour"]],
+      { href: p.link, label: "Choose a new password" },
+      "Someone asked to reset the password for this account. If it was not you, ignore this email: your password stays the same."
+    ),
+  }
+}
