@@ -34,7 +34,12 @@ export default async function PortalHome() {
       <PageHeader
         title={dealer.businessName}
         description={`Signed in as ${session.fullName}`}
-        actions={<Button label="New order" variant="primary" size="lg" href="/portal/new" icon={<Glyph name="plus" />} />}
+        actions={
+          // The bar carries New order from md up; below it this is the one visible way in.
+          <HStack className="md:hidden">
+            <Button label="New order" variant="primary" size="lg" href="/portal/new" icon={<Glyph name="plus" />} />
+          </HStack>
+        }
       />
 
       <dl className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2">

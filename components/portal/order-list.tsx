@@ -29,7 +29,8 @@ export type OrderRow = {
 export function OrderList({ orders, base = "/portal/orders", showDealer = false }: { orders: OrderRow[]; base?: string; showDealer?: boolean }) {
   return (
     <>
-      <Card padding={0} className="md:hidden">
+      {/* With the dealer column the table needs the console's xl width and the portal's lg width; narrower, it reads as rows. */}
+      <Card padding={0} className={showDealer ? "xl:hidden" : "lg:hidden"}>
         <List hasDividers>
           {orders.map((o) => (
             <ListItem
@@ -65,7 +66,7 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
         </List>
       </Card>
 
-      <Card padding={0} className="hidden md:block">
+      <Card padding={0} className={showDealer ? "hidden xl:block" : "hidden lg:block"}>
         <Table hasHover>
           <TableHeader>
             <TableRow isHeaderRow>
@@ -73,7 +74,7 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
               <TableHeaderCell scope="col">Placed</TableHeaderCell>
               {showDealer && <TableHeaderCell scope="col">Dealer</TableHeaderCell>}
               <TableHeaderCell scope="col">Carrier</TableHeaderCell>
-              <TableHeaderCell scope="col" className={showDealer ? "hidden xl:table-cell" : undefined}>
+              <TableHeaderCell scope="col" className={showDealer ? "hidden 2xl:table-cell" : undefined}>
                 Zip
               </TableHeaderCell>
               <TableHeaderCell scope="col">Area code</TableHeaderCell>
@@ -87,13 +88,14 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
           <TableBody>
             {orders.map((o) => (
               <TableRow key={o.number} className="relative">
-                <TableCell>
+                {/* Order, date, total and status never wrap; the numbers column takes the squeeze. */}
+                <TableCell className="whitespace-nowrap">
                   {/* The link covers the whole row, so any cell opens the order. */}
                   <Link href={`${base}/${o.number}`} weight="semibold" className="num after:absolute after:inset-0">
                     {orderRef(o.number)}
                   </Link>
                 </TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
                   <Text color="secondary">{date(o.created_at)}</Text>
                 </TableCell>
                 {showDealer && (
@@ -106,7 +108,7 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
                 <TableCell>
                   <Text weight="medium">{o.carrier_name}</Text>
                 </TableCell>
-                <TableCell className={cn(showDealer && "hidden xl:table-cell")}>
+                <TableCell className={cn(showDealer && "hidden 2xl:table-cell")}>
                   <Text className="num">{o.zip}</Text>
                 </TableCell>
                 <TableCell>
@@ -115,12 +117,12 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
                 <TableCell>
                   <Progress order={o} />
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right whitespace-nowrap">
                   <Text weight="medium" className="num">
                     {money(o.total_cents)}
                   </Text>
                 </TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
                   <OrderStatusTag status={o.status} />
                 </TableCell>
               </TableRow>
@@ -135,13 +137,19 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
 /** "38 of 50 delivered", plus refunds when there are any. */
 function Progress({ order }: { order: OrderRow }) {
   return (
-    <Text size="sm">
-      <Text type="inherit" className="num">{order.delivered_count}</Text> of <Text type="inherit" className="num">{order.quantity}</Text>
-      <Text type="inherit" color="secondary"> delivered</Text>
+    <Text>
+      {/* Each phrase stays whole; a narrow cell breaks only after the comma. */}
+      <Text type="inherit" className="whitespace-nowrap">
+        <Text type="inherit" className="num">{order.delivered_count}</Text> of <Text type="inherit" className="num">{order.quantity}</Text>
+        <Text type="inherit" color="secondary"> delivered</Text>
+      </Text>
       {order.refunded_count > 0 && (
-        <Text type="inherit" color="inherit" className="text-danger-ink">
-          , <Text type="inherit" color="inherit" className="num">{order.refunded_count}</Text> refunded
-        </Text>
+        <>
+          ,{" "}
+          <Text type="inherit" color="inherit" className="whitespace-nowrap text-danger-ink">
+            <Text type="inherit" color="inherit" className="num">{order.refunded_count}</Text> refunded
+          </Text>
+        </>
       )}
     </Text>
   )
