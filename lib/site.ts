@@ -2,7 +2,7 @@ export const site = {
   name: "Portflow USA",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description:
-    "Port numbers for US wireless dealers: phone number, account number and PIN for every line, in the area code you choose, delivered to your dealer portal.",
+    "Port numbers for US wireless dealers. Choose the carrier and area code, and every number comes with its account number and PIN.",
 }
 
 export const siteNav = [

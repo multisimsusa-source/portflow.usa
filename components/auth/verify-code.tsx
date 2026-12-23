@@ -13,7 +13,9 @@ import { CopyButton } from "@/components/patterns/copy-button"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { getBrowserClient } from "@/lib/supabase/browser"
 
-type Setup = { kind: "enrol"; factorId: string; qr: string; secret: string } | { kind: "challenge"; factorId: string }
+type Setup =
+  | { kind: "enrol"; factorId: string; qr: string; secret: string }
+  | { kind: "challenge"; factorId: string }
 
 /**
  * The owner's second step. First time: scan a QR code into an authenticator app and confirm
@@ -32,18 +34,35 @@ export function VerifyCode() {
     ;(async () => {
       const { data, error } = await supabase.auth.mfa.listFactors()
       if (cancelled) return
-      if (error) return setError("Could not load your sign-in settings. Refresh the page to try again.")
+      if (error)
+        return setError(
+          "Could not load your sign-in settings. Refresh the page to try again."
+        )
       const verified = data.totp[0]
-      if (verified) return setSetup({ kind: "challenge", factorId: verified.id })
+      if (verified)
+        return setSetup({ kind: "challenge", factorId: verified.id })
 
       // An unfinished setup from an earlier visit would block a new one.
-      for (const f of data.all.filter((f) => f.factor_type === "totp" && f.status === "unverified")) {
+      for (const f of data.all.filter(
+        (f) => f.factor_type === "totp" && f.status === "unverified"
+      )) {
         await supabase.auth.mfa.unenroll({ factorId: f.id })
       }
-      const enrolled = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Portflow owner" })
+      const enrolled = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "Portflow owner",
+      })
       if (cancelled) return
-      if (enrolled.error) return setError("Could not start the setup. Refresh the page to try again.")
-      setSetup({ kind: "enrol", factorId: enrolled.data.id, qr: enrolled.data.totp.qr_code, secret: enrolled.data.totp.secret })
+      if (enrolled.error)
+        return setError(
+          "Could not start the setup. Refresh the page to try again."
+        )
+      setSetup({
+        kind: "enrol",
+        factorId: enrolled.data.id,
+        qr: enrolled.data.totp.qr_code,
+        secret: enrolled.data.totp.secret,
+      })
     })()
     return () => {
       cancelled = true
@@ -54,10 +73,15 @@ export function VerifyCode() {
     if (!setup || value.length !== 6 || pending) return
     setError(null)
     startTransition(async () => {
-      const { error } = await getBrowserClient().auth.mfa.challengeAndVerify({ factorId: setup.factorId, code: value })
+      const { error } = await getBrowserClient().auth.mfa.challengeAndVerify({
+        factorId: setup.factorId,
+        code: value,
+      })
       if (error) {
         setCode("")
-        setError("That code did not match. Codes change every 30 seconds: use the one showing now.")
+        setError(
+          "That code did not match. Codes change every 30 seconds: use the one showing now."
+        )
         return
       }
       router.replace("/admin")
@@ -90,16 +114,25 @@ export function VerifyCode() {
             <li>
               <VStack gap={3} hAlign="start">
                 <Text as="p" className="text-sm">
-                  <Text weight="semibold">1.</Text> Scan this code with an authenticator app such as Google Authenticator, 1Password
-                  or Authy.
+                  <Text weight="semibold">1.</Text> Scan this code with an
+                  authenticator app such as Google Authenticator, 1Password or
+                  Authy.
                 </Text>
                 {/* design-check-ignore: QR codes need a white quiet zone to scan in dark mode */}
                 <span className="size-44 rounded-md border bg-white p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={setup.qr} alt="QR code for your authenticator app" className="size-full" />
+                  <img
+                    src={setup.qr}
+                    alt="QR code for your authenticator app"
+                    className="size-full"
+                  />
                 </span>
-                <Text as="p" type="supporting" className="flex flex-wrap items-center gap-2">
-                  Cannot scan? Enter this key:
+                <Text
+                  as="p"
+                  type="supporting"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  Can&apos;t scan? Enter this key:
                   <Code className="break-all">{setup.secret}</Code>
                   <CopyButton text={setup.secret} label="Copy key" />
                 </Text>
@@ -107,7 +140,8 @@ export function VerifyCode() {
             </li>
             <li>
               <Text as="p" className="text-sm">
-                <Text weight="semibold">2.</Text> Type the 6-digit code the app shows.
+                <Text weight="semibold">2.</Text> Type the 6-digit code the app
+                shows.
               </Text>
             </li>
           </VStack>
@@ -117,7 +151,11 @@ export function VerifyCode() {
 
         <TextInput
           label="Code from your authenticator app"
-          description={setup.kind === "challenge" ? "Lost your phone? Your developer can reset two-step sign-in for you." : undefined}
+          description={
+            setup.kind === "challenge"
+              ? "Lost your phone? Your developer can reset two-step sign-in for you."
+              : undefined
+          }
           value={code}
           onChange={change}
           inputMode="numeric"
@@ -135,7 +173,13 @@ export function VerifyCode() {
           width="100%"
           isLoading={pending}
           isDisabled={code.length !== 6}
-          label={pending ? "Checking" : setup.kind === "enrol" ? "Turn on and continue" : "Continue"}
+          label={
+            pending
+              ? "Checking"
+              : setup.kind === "enrol"
+                ? "Turn on and continue"
+                : "Continue"
+          }
         />
       </VStack>
     </form>

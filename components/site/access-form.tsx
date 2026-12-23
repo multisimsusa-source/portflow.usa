@@ -16,12 +16,19 @@ import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { useResultKey } from "@/components/patterns/use-result-key"
-import { CarrierChoice, FormGroup, Honeypot } from "@/components/site/form-parts"
+import {
+  CarrierChoice,
+  FormGroup,
+  Honeypot,
+} from "@/components/site/form-parts"
 import { requestAccess, type PublicFormState } from "@/lib/actions/public"
 import { HStack } from "@astryxdesign/core/HStack"
 
 export function AccessForm({ carriers }: { carriers: string[] }) {
-  const [state, action] = useActionState<PublicFormState, FormData>(requestAccess, {})
+  const [state, action] = useActionState<PublicFormState, FormData>(
+    requestAccess,
+    {}
+  )
   const key = useResultKey(state)
   const e = state.fieldErrors ?? {}
   const v = state.values ?? {}
@@ -30,20 +37,30 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
     return (
       <Card padding={0}>
         <VStack gap={6} hAlign="start" className="p-6 md:p-10" role="status">
-          <HStack as="span" justify="center" align="center" className="size-10 rounded-full bg-primary text-primary-foreground">
+          <HStack
+            as="span"
+            justify="center"
+            align="center"
+            className="size-10 rounded-full bg-primary text-primary-foreground"
+          >
             <Icon icon={CheckIcon} size="sm" />
           </HStack>
           <VStack gap={3}>
             <Heading level={2} className="heading-block">
               Request received
             </Heading>
-            <Text as="p" color="secondary" className="max-w-[46ch] text-lg leading-relaxed">
-              We review every dealer personally and reply by email or WhatsApp.
+            <Text
+              as="p"
+              color="secondary"
+              className="max-w-measure-lead text-lg leading-relaxed"
+            >
+              We&apos;ll review it and reply by email or WhatsApp.
             </Text>
           </VStack>
           <Divider />
-          <Text as="p" type="supporting" className="max-w-[46ch]">
-            Once you are approved, you get an email with a link to set your password. Already approved?{" "}
+          <Text as="p" type="supporting" className="max-w-measure-lead">
+            Once you&apos;re approved, we email you a link to set your password.
+            Already approved?{" "}
             <Link href="/login" type="inherit" weight="medium">
               Sign in
             </Link>
@@ -62,13 +79,34 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
           {state.error && <FormAlert>{state.error}</FormAlert>}
           <Honeypot />
           <FormGroup legend="Your business">
-            <TextField name="business_name" label="Business name" autoComplete="organization" defaultValue={v.business_name} error={e.business_name} />
+            <TextField
+              name="business_name"
+              label="Business name"
+              autoComplete="organization"
+              defaultValue={v.business_name}
+              error={e.business_name}
+            />
           </FormGroup>
           <Divider />
           <FormGroup legend="How to reach you">
             <Grid columns={{ minWidth: 200, max: 2 }} gap={5}>
-              <TextField name="name" label="Your name" autoComplete="name" defaultValue={v.name} error={e.name} />
-              <TextField name="phone" label="Phone or WhatsApp" type="tel" inputMode="tel" autoComplete="tel" mono defaultValue={v.phone} error={e.phone} />
+              <TextField
+                name="name"
+                label="Your name"
+                autoComplete="name"
+                defaultValue={v.name}
+                error={e.name}
+              />
+              <TextField
+                name="phone"
+                label="Phone or WhatsApp"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                mono
+                defaultValue={v.phone}
+                error={e.phone}
+              />
             </Grid>
             <TextField
               name="email"
@@ -76,7 +114,7 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
               type="email"
               inputMode="email"
               autoComplete="email"
-              hint="Your sign-in link goes here."
+              hint="We send your sign-in link here."
               defaultValue={v.email}
               error={e.email}
             />
@@ -84,8 +122,16 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
           {carriers.length > 0 && (
             <>
               <Divider />
-              <FormGroup legend="Carriers you need" note="Optional. Pick any you plan to order.">
-                <CarrierChoice legend="Carriers you need" isLabelHidden carriers={carriers} selected={v.carriers} />
+              <FormGroup
+                legend="Carriers you need"
+                note="Optional. Select the carriers you plan to order."
+              >
+                <CarrierChoice
+                  legend="Carriers you need"
+                  isLabelHidden
+                  carriers={carriers}
+                  selected={v.carriers}
+                />
               </FormGroup>
             </>
           )}
@@ -97,7 +143,7 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
               optional
               multiline
               rows={4}
-              hint="For example where you are based and how many numbers you order in a typical week."
+              hint="For example, where you're based and how many numbers you order per week."
               defaultValue={v.message}
               error={e.message}
             />

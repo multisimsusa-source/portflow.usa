@@ -29,7 +29,7 @@ export function Wordmark({ className, compact = false }: { className?: string; c
   return (
     <HStack as="span" gap={2} align="center" className={cn("inline-flex text-foreground", className)}>
       <BrandMark />
-      <Text color="inherit" className="type-title text-[1.125rem] leading-none">
+      <Text color="inherit" className="type-title text-lg leading-none">
         PortFlow
         {!compact && (
           <Text color="inherit" weight="normal" className="text-logo">

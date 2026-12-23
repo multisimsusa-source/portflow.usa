@@ -60,9 +60,11 @@ export function PortalNav({ businessName }: { businessName: string }) {
 /** Balance always in view; New order and Sign out in the bar from tablet width up. */
 export function PortalBarEnd({ balanceCents }: { balanceCents: number }) {
   const bar = useTopNavRenderMode() === "mobile-bar"
+  // On the order form the page's own Place order is the one emerald action.
+  const onOrderForm = usePathname() === "/portal/new"
   return (
     <HStack gap={3} align="center">
-      <Link href="/portal/wallet" color="inherit" label={`Balance ${money(balanceCents)}, wallet`} className="rounded-md px-2 py-1 hover:bg-muted">
+      <Link href="/portal/wallet" color="inherit" label={`Balance ${money(balanceCents)}, open wallet`} className="rounded-md px-2 py-1 hover:bg-muted">
         <VStack gap={0} hAlign="end">
           <Text type="supporting" size="xsm">
             Balance
@@ -74,7 +76,7 @@ export function PortalBarEnd({ balanceCents }: { balanceCents: number }) {
       </Link>
       {!bar && (
         <>
-          <Button label="New order" variant="primary" href="/portal/new" icon={<Icon icon={PlusIcon} />} />
+          {!onOrderForm && <Button label="New order" variant="primary" href="/portal/new" icon={<Icon icon={PlusIcon} />} />}
           <ThemeToggle />
           <form action={signOut}>
             <Button type="submit" label="Sign out" variant="ghost" isIconOnly tooltip="Sign out" icon={<Icon icon={LogOutIcon} />} />

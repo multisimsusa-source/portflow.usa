@@ -32,8 +32,8 @@ export function LogoForm({
         {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
         <FileInput
           label="Logo file"
-          description="PNG, JPG, WebP or SVG under 1 MB. Shown on a white square, so a transparent or white background works best."
-          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          description="PNG, JPG or WebP, up to 1 MB. A transparent or white background works best."
+          accept="image/png,image/jpeg,image/webp"
           maxSize={1024 * 1024}
           value={file}
           onChange={(f) => setFile(Array.isArray(f) ? (f[0] ?? null) : f)}

@@ -123,7 +123,7 @@ export default async function OverviewPage() {
             <Card>
               <EmptyState
                 title="No orders yet"
-                description="Dealers place orders from their portal once you approve them and add funds. Each new order shows here and emails you."
+                description="Dealer orders appear here. You also get an email for each new order."
                 headingLevel={3}
               />
             </Card>

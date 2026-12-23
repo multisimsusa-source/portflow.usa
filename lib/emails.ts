@@ -5,30 +5,42 @@ import { site } from "@/lib/site"
 
 /**
  * Email templates. Account numbers and PINs never appear in any email: links lead to the
- * portal instead. Colours are literal because email clients cannot read CSS variables.
+ * portal instead. Colours are literal because email clients cannot read CSS variables; they are
+ * the logo's navy (ink), its emerald (action) and the cool neutrals of the app theme.
  */
 
+const ink = "#1b242b"
+const secondary = "#5d666d"
+const emerald = "#087b61"
+const logoGreen = "#10856a"
+const hairline = "#e0e5e9"
+const canvas = "#f3f5f7"
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+const host = site.url.replace(/^https?:\/\//, "").replace(/\/$/, "")
 
 function layout(title: string, rows: [string, string][], cta?: { href: string; label: string }, intro?: string) {
   const table = rows
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:6px 16px 6px 0;color:#5b6475;font-size:14px;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;color:#141a2b;font-size:14px">${esc(v)}</td></tr>`
+        `<tr><td style="padding:6px 16px 6px 0;color:${secondary};font-size:14px;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;color:${ink};font-size:14px">${esc(v)}</td></tr>`
     )
     .join("")
   const button = cta
-    ? `<p style="margin:24px 0 0"><a href="${cta.href}" style="display:inline-block;background:#2a55c9;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 18px;border-radius:6px">${esc(cta.label)}</a></p>`
+    ? `<p style="margin:24px 0 0"><a href="${cta.href}" style="display:inline-block;background:${emerald};color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px">${esc(cta.label)}</a></p>`
     : ""
-  const html = `<!doctype html><html><body style="margin:0;background:#f6f7fa;font-family:Arial,Helvetica,sans-serif">
+  const [brand, suffix] = site.name.split(" ")
+  const html = `<!doctype html><html><body style="margin:0;background:${canvas};font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border:1px solid #e2e5ec;border-radius:8px"><tr><td style="padding:28px">
-<p style="margin:0 0 20px;font-weight:800;font-size:15px;color:#2a55c9">${esc(site.name)}</p>
-<h1 style="margin:0 0 12px;font-size:20px;color:#141a2b">${esc(title)}</h1>
-${intro ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#141a2b">${esc(intro)}</p>` : ""}
+<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border:1px solid ${hairline};border-radius:12px"><tr><td style="padding:28px">
+<p style="margin:0 0 24px;font-weight:700;font-size:16px;color:${ink}">${esc(brand ?? site.name)}${suffix ? `<span style="color:${logoGreen}">${esc(suffix)}</span>` : ""}</p>
+<h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;color:${ink}">${esc(title)}</h1>
+${intro ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:${ink}">${esc(intro)}</p>` : ""}
 <table role="presentation" cellpadding="0" cellspacing="0">${table}</table>${button}
-</td></tr></table></td></tr></table></body></html>`
-  const text = [title, intro, ...rows.map(([k, v]) => `${k}: ${v}`), cta ? `${cta.label}: ${cta.href}` : ""]
+</td></tr></table>
+<p style="margin:16px 0 0;font-size:12px;color:${secondary}">${esc(site.name)}, ${esc(host)}</p>
+</td></tr></table></body></html>`
+  const text = [title, intro, ...rows.map(([k, v]) => `${k}: ${v}`), cta ? `${cta.label}: ${cta.href}` : "", `${site.name}, ${host}`]
     .filter(Boolean)
     .join("\n")
   return { html, text }
@@ -47,10 +59,10 @@ const orderRows = (o: OrderSummary): [string, string][] => [
 
 export function newOrderEmail(o: OrderSummary & { total_cents: number }) {
   return {
-    subject: `New order ${orderRef(o.number)}: ${o.quantity} ${o.carrier_name}`,
+    subject: `New order ${orderRef(o.number)}: ${o.carrier_name}, ${plural(o.quantity, "number")}`,
     ...layout(`New order ${orderRef(o.number)}`, [...orderRows(o), ["Total", money(o.total_cents)]], {
       href: `${site.url}/admin/orders/${o.number}`,
-      label: "Open the order",
+      label: "View order",
     }),
   }
 }
@@ -59,33 +71,35 @@ export function fillNeededEmail(o: OrderSummary, reason: "manual" | "supplier") 
   const intro =
     reason === "manual"
       ? "This carrier is filled by hand. The order is waiting in the queue."
-      : "The supplier could not deliver every number in time, so the rest of the order is waiting in the queue."
+      : "The supplier did not deliver every number in time. The remaining numbers are waiting in the queue."
   return {
-    subject: `Fill by hand: ${orderRef(o.number)}, ${o.quantity} ${o.carrier_name}`,
-    ...layout(`Order ${orderRef(o.number)} needs filling`, orderRows(o), { href: `${site.url}/admin/queue/${o.number}`, label: "Open in the queue" }, intro),
+    subject: `Order ${orderRef(o.number)} needs filling: ${o.carrier_name}, ${plural(o.quantity, "number")}`,
+    ...layout(`Order ${orderRef(o.number)} needs filling`, orderRows(o), { href: `${site.url}/admin/queue/${o.number}`, label: "Open in queue" }, intro),
   }
 }
 
+/** Sent to the dealer when no line is left waiting. The title uses the order status name. */
 export function orderCompletedEmail(o: OrderSummary & { delivered: number; refunded: number }) {
   const none = o.delivered === 0
   const intro = none
-    ? `None of the numbers could be delivered. The full amount is back in your wallet, so you can order again with another area code.`
+    ? "No numbers could be delivered for this order. The full amount has been refunded to your wallet."
     : o.refunded > 0
-      ? `${plural(o.delivered, "number")} delivered. ${plural(o.refunded, "number")} could not be delivered and the money for them is back in your wallet.`
-      : `All ${plural(o.delivered, "number")} are ready in your portal.`
-  const title = none ? `Order ${orderRef(o.number)} was refunded` : `Order ${orderRef(o.number)} is ready`
+      ? `${plural(o.delivered, "number")} delivered. ${plural(o.refunded, "number")} could not be delivered and ${o.refunded === 1 ? "was" : "were"} refunded to your wallet.`
+      : `All ${plural(o.delivered, "number")} delivered.`
+  const ref = orderRef(o.number)
+  const title = none ? `Order ${ref} refunded` : o.refunded > 0 ? `Order ${ref} partly completed` : `Order ${ref} completed`
   return {
     subject: title,
-    ...layout(title, orderRows(o).filter(([k]) => k !== "Dealer"), { href: `${site.url}/portal/orders/${o.number}`, label: none ? "Open the order" : "See your numbers" }, intro),
+    ...layout(title, orderRows(o).filter(([k]) => k !== "Dealer"), { href: `${site.url}/portal/orders/${o.number}`, label: none ? "View order" : "View numbers" }, intro),
   }
 }
 
 export function fundsAddedEmail(amount_cents: number, balance_cents: number, reference: string | null) {
-  const rows: [string, string][] = [["Added", money(amount_cents)], ["New balance", money(balance_cents)]]
+  const rows: [string, string][] = [["Amount", money(amount_cents)], ["Balance", money(balance_cents)]]
   if (reference) rows.push(["Reference", reference])
   return {
-    subject: `${money(amount_cents)} added to your Portflow wallet`,
-    ...layout("Funds added to your wallet", rows, { href: `${site.url}/portal/wallet`, label: "Open your wallet" }),
+    subject: `${money(amount_cents)} added to your wallet`,
+    ...layout("Funds added", rows, { href: `${site.url}/portal/wallet`, label: "View wallet" }),
   }
 }
 
@@ -93,17 +107,17 @@ export function accessRequestEmail(r: { name: string; business_name: string; ema
   return {
     subject: `Access request: ${r.business_name}`,
     ...layout(
-      "New dealer access request",
+      "New access request",
       [["Name", r.name], ["Business", r.business_name], ["Email", r.email], ["Phone or WhatsApp", r.phone], ["Carriers", r.carriers || "Not given"], ["Message", r.message || "None"]],
-      { href: `${site.url}/admin/requests`, label: "Review the request" }
+      { href: `${site.url}/admin/requests`, label: "Review request" }
     ),
   }
 }
 
 export function contactMessageEmail(m: { name: string; business_name: string; email: string; phone: string; carriers: string; quantity: string; message: string }) {
   return {
-    subject: `Website message from ${m.name}`,
-    ...layout("New message from the website", [
+    subject: `Contact message from ${m.name}`,
+    ...layout("New contact message", [
       ["Name", m.name],
       ["Business", m.business_name || "Not given"],
       ["Email", m.email],
@@ -119,11 +133,11 @@ export function contactMessageEmail(m: { name: string; business_name: string; em
 export function inviteEmail(p: { name: string; role: "dealer" | "agent"; link: string }) {
   const intro =
     p.role === "dealer"
-      ? `Hi ${p.name}, your dealer account is ready. Set a password to sign in, add funds and place your first order.`
-      : `Hi ${p.name}, you have been added as a fulfilment agent. Set a password to open the order queue.`
+      ? `Hi ${p.name}, your dealer account is approved. Set a password to sign in to the portal.`
+      : `Hi ${p.name}, you have been added as an agent. Set a password to sign in to the order queue.`
   return {
-    subject: `Your ${site.name} account is ready`,
-    ...layout("Set your password", [["Link valid for", "1 hour"], ["Expired?", "Ask us to send a new one"]], { href: p.link, label: "Set your password" }, intro),
+    subject: `Your ${site.name} account`,
+    ...layout("Set your password", [["Link expires", "In 1 hour"], ["Expired link", "Contact us for a new one"]], { href: p.link, label: "Set password" }, intro),
   }
 }
 
@@ -132,9 +146,9 @@ export function passwordResetEmail(p: { link: string }) {
     subject: `Reset your ${site.name} password`,
     ...layout(
       "Reset your password",
-      [["Link valid for", "1 hour"]],
-      { href: p.link, label: "Choose a new password" },
-      "Someone asked to reset the password for this account. If it was not you, ignore this email: your password stays the same."
+      [["Link expires", "In 1 hour"]],
+      { href: p.link, label: "Reset password" },
+      "We received a request to reset the password for this account. If you did not make it, ignore this email. Your password will not change."
     ),
   }
 }

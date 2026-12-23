@@ -27,7 +27,7 @@ import { ActionButton } from "@/components/patterns/action-button"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { LedgerTable } from "@/components/patterns/ledger-table"
 import { Pager, pageOf } from "@/components/patterns/pager"
-import { StatusTag } from "@/components/patterns/status-tag"
+import { ActiveTag } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
 import {
   addFunds,
@@ -83,13 +83,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
       <PageHeader
         back={{ href: "/admin/dealers", label: "Dealers" }}
         title={dealer.business_name}
-        status={
-          p.active ? (
-            <StatusTag tone="success">Active</StatusTag>
-          ) : (
-            <StatusTag tone="neutral">Switched off</StatusTag>
-          )
-        }
+        status={<ActiveTag isActive={p.active} />}
         description={
           <>
             {p.full_name}, {p.email}
@@ -101,7 +95,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
                 </Text>
               </>
             )}
-            . Dealer since {date(dealer.created_at)}.
+            . Added {date(dealer.created_at)}.
           </>
         }
         actions={
@@ -116,7 +110,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
 
       {sp.created && (
         <FormAlert tone="success">
-          Dealer created. A set-password email is on its way to {p.email}.
+          Dealer created. A set-password link was sent to {p.email}.
         </FormAlert>
       )}
 
@@ -160,7 +154,8 @@ export default async function DealerPage({ params, searchParams }: Props) {
                   <Text weight="medium" color="primary">
                     {p.email}
                   </Text>
-                  . To change it, switch this account off and create a new one.
+                  . It cannot be changed. To use another email, switch this
+                  account off and add a new dealer.
                 </Text>
               </Text>
               <HStack gap={2} wrap="wrap">
@@ -169,25 +164,25 @@ export default async function DealerPage({ params, searchParams }: Props) {
                   action={sendSignInLink.bind(null, id)}
                   confirm={{
                     title: "Send a set-password link?",
-                    description: `${p.email} gets a link, valid for one hour, to set a new password.`,
+                    description: `${p.email} receives a link to set a new password. The link expires in 1 hour.`,
                     action: "Send link",
                   }}
                 />
                 {p.active ? (
                   <ActionButton
-                    label="Switch off account"
+                    label="Switch off"
                     action={setAccountActive.bind(null, id, false)}
                     confirm={{
                       title: `Switch off ${dealer.business_name}?`,
                       description:
-                        "They can no longer sign in or place orders. Their orders and wallet stay as they are, and you can switch them back on.",
+                        "The dealer is signed out and cannot sign in or place orders. Orders and wallet history are kept. You can switch the account back on at any time.",
                       action: "Switch off",
                       destructive: true,
                     }}
                   />
                 ) : (
                   <ActionButton
-                    label="Switch account back on"
+                    label="Switch on"
                     action={setAccountActive.bind(null, id, true)}
                   />
                 )}
@@ -213,8 +208,9 @@ async function FundsTab({ id }: { id: string }) {
   return (
     <VStack gap={8}>
       <Grid columns={{ minWidth: 340, max: 2 }} gap={4} align="start">
-        <FundsForm action={addFunds.bind(null, id)} kind="add" />
-        <FundsForm action={removeFunds.bind(null, id)} kind="remove" />
+        {/* A fresh request id per render: a double submit adds or removes the money once. */}
+        <FundsForm action={addFunds.bind(null, id)} kind="add" requestId={crypto.randomUUID()} />
+        <FundsForm action={removeFunds.bind(null, id)} kind="remove" requestId={crypto.randomUUID()} />
       </Grid>
       <section aria-labelledby="dealer-orders">
         <VStack gap={3}>
@@ -228,7 +224,7 @@ async function FundsTab({ id }: { id: string }) {
               <EmptyState
                 title="No orders yet"
                 headingLevel={3}
-                description="Their orders show here once they have funds and place one from the portal. Add funds above after they pay you."
+                description="This dealer has not placed an order."
               />
             </Card>
           )}
@@ -257,17 +253,19 @@ async function PricesTab({ id }: { id: string }) {
   return (
     <VStack gap={3}>
       <Text type="supporting" as="p">
-        Leave a price empty to use the carrier&apos;s default. Changes apply to
-        new orders only.
+        Leave a price empty to use the carrier&apos;s default price. Changes
+        apply to new orders only.
       </Text>
       <Card padding={0}>
         <Table>
           <TableHeader>
             <TableRow isHeaderRow>
               <TableHeaderCell className="pl-4">Carrier</TableHeaderCell>
-              <TableHeaderCell className="text-right">Default</TableHeaderCell>
+              <TableHeaderCell className="text-right">
+                Default price
+              </TableHeaderCell>
               <TableHeaderCell className="pr-4">
-                This dealer pays
+                Price for this dealer
               </TableHeaderCell>
             </TableRow>
           </TableHeader>
@@ -277,13 +275,9 @@ async function PricesTab({ id }: { id: string }) {
                 <TableCell className="pl-4 font-medium">
                   {c.name}
                   {!c.active && (
-                    <Text
-                      type="inherit"
-                      weight="normal"
-                      color="secondary"
-                      className="ml-2 text-xs"
-                    >
-                      (off)
+                    <Text type="supporting" weight="normal">
+                      {" "}
+                      Inactive
                     </Text>
                   )}
                 </TableCell>
@@ -305,7 +299,7 @@ async function PricesTab({ id }: { id: string }) {
       </Card>
       <HStack>
         <MoreLink href="/admin/carriers">
-          Change default prices on Carriers
+          Edit default prices
         </MoreLink>
       </HStack>
     </VStack>
@@ -333,8 +327,12 @@ async function WalletTab({
       />
     </VStack>
   ) : (
-    <Text type="supporting" as="p">
-      No wallet activity yet.
-    </Text>
+    <Card>
+      <EmptyState
+        title="No wallet activity yet"
+        headingLevel={2}
+        description="Funds added, order charges and refunds appear here."
+      />
+    </Card>
   )
 }

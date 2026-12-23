@@ -27,6 +27,11 @@
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.375rem;
 
+  /* Reading measures for website copy (max-w-*): headline, lead, body. */
+  --container-measure-title: 18ch;
+  --container-measure-lead: 46ch;
+  --container-measure-body: 60ch;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -252,6 +257,7 @@ html:not(.dark) .surface-navy {
     text-wrap: balance;
   }
   /* The website's heading scale. Every page uses these four steps and nothing in between. */
+  .heading-display,
   .heading-page,
   .heading-section,
   .heading-block,
@@ -259,6 +265,12 @@ html:not(.dark) .surface-navy {
     font-family: var(--font-heading);
     font-weight: 600;
     text-wrap: balance;
+  }
+  /* The home page h1 only. */
+  .heading-display {
+    font-size: 2.75rem;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
   }
   .heading-page {
     font-size: 2.5rem;
@@ -279,6 +291,16 @@ html:not(.dark) .surface-navy {
     font-size: 1.25rem;
     letter-spacing: -0.015em;
     line-height: 1.25;
+  }
+  @media (width >= 40rem) {
+    .heading-display {
+      font-size: 3.5rem;
+    }
+  }
+  @media (width >= 80rem) {
+    .heading-display {
+      font-size: 4rem;
+    }
   }
   @media (width >= 48rem) {
     .heading-page {
@@ -443,5 +465,13 @@ html:not(.dark) .surface-navy {
   /* The hint inside such a field is words, so it keeps the sans face. */
   .num-field :where(input, textarea)::placeholder {
     font-family: var(--font-sans);
+  }
+  /* A stepper's count (quantity on the order form) reads centred between its buttons. */
+  .num-center :where(input) {
+    text-align: center;
+  }
+  /* Example lines in a paste box are numbers too, so they keep the mono face. */
+  .num-example :where(textarea)::placeholder {
+    font-family: var(--font-mono);
   }
 }

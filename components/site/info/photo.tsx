@@ -24,8 +24,21 @@ export function Photo({
   className?: string
 }) {
   return (
-    <div className={cn("relative overflow-hidden rounded-2xl bg-muted", isCut && "cut", className)}>
-      <Image src={src} alt={alt} fill sizes={sizes} priority={isPriority} className="object-cover" />
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-2xl bg-muted",
+        isCut && "cut",
+        className
+      )}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        priority={isPriority}
+        className="object-cover"
+      />
     </div>
   )
 }

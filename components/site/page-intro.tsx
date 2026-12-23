@@ -3,6 +3,7 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { Container } from "@/components/site/layout"
 import { cn } from "@/lib/utils"
 
 /** The top of an inner website page: one h1, a lead, optional actions, and an optional visual on the right. */
@@ -22,18 +23,26 @@ export function PageIntro({
 }) {
   return (
     <section className={cn("border-b", className)}>
-      <div
+      <Container
         className={cn(
-          "mx-auto grid max-w-6xl gap-10 px-5 pt-14 pb-14 md:px-8 md:pt-20 md:pb-20",
-          aside && "lg:grid-cols-12 lg:items-center lg:gap-12",
+          "grid gap-10 py-14 md:py-20",
+          aside && "lg:grid-cols-12 lg:items-center lg:gap-12"
         )}
       >
         <VStack gap={6} className={cn("motion-rise", aside && "lg:col-span-6")}>
-          <Heading level={1} textWrap="balance" className="heading-page max-w-[18ch]">
+          <Heading
+            level={1}
+            textWrap="balance"
+            className="heading-page max-w-measure-title"
+          >
             {title}
           </Heading>
           {lead && (
-            <Text as="p" color="secondary" className="max-w-[52ch] text-lg leading-relaxed md:text-xl">
+            <Text
+              as="p"
+              color="secondary"
+              className="max-w-measure-lead text-lg leading-relaxed md:text-xl"
+            >
               {lead}
             </Text>
           )}
@@ -43,8 +52,10 @@ export function PageIntro({
             </HStack>
           )}
         </VStack>
-        {aside && <div className="motion-rise-late lg:col-span-6">{aside}</div>}
-      </div>
+        {aside && (
+          <VStack className="motion-rise-late lg:col-span-6">{aside}</VStack>
+        )}
+      </Container>
     </section>
   )
 }

@@ -21,6 +21,7 @@ export function CopyButton({
   size = "sm",
   variant = "outline",
   iconOnly = false,
+  isDisabled = false,
 }: {
   text: string | (() => string)
   label: string
@@ -28,6 +29,7 @@ export function CopyButton({
   size?: Size
   variant?: Variant
   iconOnly?: boolean
+  isDisabled?: boolean
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -46,6 +48,7 @@ export function CopyButton({
         variant={variantOf(variant)}
         isIconOnly={iconOnly}
         icon={<Icon icon={copied ? CheckIcon : CopyIcon} size="sm" className={copied ? "text-success-ink" : undefined} />}
+        isDisabled={isDisabled}
         onClick={copy}
       />
       <VisuallyHidden aria-live="polite">{copied ? copiedLabel : ""}</VisuallyHidden>

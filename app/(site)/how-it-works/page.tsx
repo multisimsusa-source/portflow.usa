@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
+import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -7,6 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { StepNumber } from "@/components/patterns/step-number"
 import { Photo } from "@/components/site/info/photo"
+import { Split } from "@/components/site/layout"
 import { PageIntro } from "@/components/site/page-intro"
 import { Section, SectionTitle } from "@/components/site/section"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
@@ -16,39 +18,39 @@ import { ClosingCta } from "@/components/site/closing-cta"
 export const metadata: Metadata = {
   title: "How it works",
   description:
-    "From your access request to numbers in your portal: how Portflow USA dealers join, add funds, order port numbers by zip code and area code, and get refunds.",
+    "How Portflow USA dealers get approved, add funds, order port numbers by zip code and area code, and get refunds.",
   alternates: { canonical: "/how-it-works" },
 }
 
 const steps = [
   {
     title: "Request access",
-    body: "Fill in the Request access form with your business details and the carriers you need, or message us on WhatsApp.",
+    body: "Send your business details and the carriers you need on the Become a dealer page, or message us on WhatsApp.",
   },
   {
     title: "Get approved",
-    body: "We review every request by hand and agree terms with you, including your price per carrier. Once approved, you get an email to set your password.",
+    body: "We review each request and agree your price for each carrier. Once you're approved, we email you a link to set your password.",
   },
   {
     title: "Add funds",
-    body: "Pay us directly, for example by bank transfer. We add the amount to your wallet and you get an email. There is no card payment on the website.",
+    body: "Pay us directly, for example by bank transfer. We add the amount to your wallet and email you. The website doesn't take payments.",
   },
   {
     title: "Order",
-    body: "Choose the carrier, zip code, area code and quantity. The total and your balance after it show before you submit, and the total comes from your wallet.",
+    body: "Choose the carrier, zip code, area code and quantity. You see the total and your balance after it before you submit.",
   },
   {
-    title: "Copy or export the lines",
-    body: "Each number appears in your portal the moment it is filled, with its account number, PIN and valid-until date. Copy a line, a column or the whole order, or export it to Excel or CSV.",
+    title: "Copy or export the numbers",
+    body: "Each number appears in your portal as soon as it's filled, with its account number, PIN and valid-until date. Copy a line, a column or the whole order, or export it to Excel or CSV.",
   },
   {
     title: "Port before the valid-until date",
-    body: "Enter the number, account number and PIN at the new carrier. Every line shows the last day it can be ported.",
+    body: "Enter the phone number, account number and PIN at the new carrier before the date shown on the line.",
   },
 ]
 
 const statuses = [
-  { label: "Processing", tone: "live", body: "Paid from your wallet and waiting for some or all of its numbers." },
+  { label: "Processing", tone: "live", body: "Paid and waiting for some or all of its numbers." },
   { label: "Completed", tone: "success", body: "Every number delivered." },
   { label: "Partly completed", tone: "brand", body: "Some numbers delivered, the rest refunded to your wallet." },
   { label: "Refunded", tone: "danger", body: "No numbers could be delivered. The full amount is back in your wallet." },
@@ -61,7 +63,7 @@ export default async function HowItWorksPage() {
     <>
       <PageIntro
         title="How it works"
-        lead="Request access, add funds to your wallet, order by area code, and paste the lines into the new carrier."
+        lead="Get approved, add funds to your wallet, order by area code, and port the numbers into the new carrier."
         aside={
           <Photo
             src="/images/desk.jpg"
@@ -76,11 +78,11 @@ export default async function HowItWorksPage() {
       </PageIntro>
 
       <Section>
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+        <Split>
           <VStack gap={4} className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
             <SectionTitle>From request to port</SectionTitle>
-            <Text as="p" color="secondary" className="max-w-[40ch] text-lg leading-relaxed">
-              What happens between your first message and a number ported into the new carrier, in order.
+            <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
+              Steps 1 and 2 happen once. After that, add funds and order whenever you need numbers.
             </Text>
           </VStack>
 
@@ -93,38 +95,36 @@ export default async function HowItWorksPage() {
                   <Heading level={3} className="heading-item">
                     {step.title}
                   </Heading>
-                  <Text as="p" color="secondary" className="max-w-[56ch] leading-relaxed md:text-lg">
+                  <Text as="p" color="secondary" className="max-w-measure-body leading-relaxed md:text-lg">
                     {step.body}
                   </Text>
                 </VStack>
               </li>
             ))}
           </ol>
-        </div>
+        </Split>
       </Section>
 
       <Section band>
-        <VStack gap={4} className="mb-12 max-w-[60ch] md:mb-16">
+        <VStack gap={4} className="mb-12 max-w-measure-body md:mb-16">
           <SectionTitle>You pay for the numbers you receive</SectionTitle>
           <Text as="p" color="secondary" className="text-lg leading-relaxed">
-            Refunds go back to your wallet, not to your bank, so you can order again straight away. Every refund is a line in your wallet
-            history.
+            Refunds go to your wallet, not your bank account, so you can reorder right away. Each refund appears in your wallet history.
           </Text>
         </VStack>
 
-        <div className="grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-3">
+        <Grid columns={{ minWidth: 240, max: 3 }} gap={10}>
           <RefundCase title="Area code not available">
-            If some or all of the numbers can&apos;t be filled, for example because the area code isn&apos;t available, their price goes back to
-            your wallet automatically. Those lines show as Refunded and you can order again with another area code.
+            If we can&apos;t fill some or all of the numbers, their cost goes back to your wallet automatically. Those lines show as Refunded, and
+            you can order again with another area code.
           </RefundCase>
           <RefundCase title="A delivered number doesn't work">
-            Tell us with the order number before its valid-until date. We check it, and if it is faulty we refund that number to your wallet.
+            Send us the order number before its valid-until date. We check the number and refund it to your wallet if it&apos;s faulty.
           </RefundCase>
           <RefundCase title="After the valid-until date">
-            A number that was delivered and worked is not refunded once its valid-until date has passed, used or not. Port each line inside its
-            window.
+            Numbers that were delivered and worked aren&apos;t refunded after their valid-until date, whether you used them or not.
           </RefundCase>
-        </div>
+        </Grid>
 
         <VStack gap={5} className="mt-16 border-t pt-10 md:mt-20">
           <Heading level={3} className="heading-item">
@@ -132,20 +132,20 @@ export default async function HowItWorksPage() {
           </Heading>
           <dl className="grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
             {statuses.map((status) => (
-              <div key={status.label} className="flex flex-col items-start gap-2 sm:flex-row sm:gap-4">
+              <VStack key={status.label} gap={2} hAlign="start" className="sm:flex-row sm:gap-4">
                 <dt className="shrink-0 sm:w-36">
                   <StatusTag tone={status.tone}>{status.label}</StatusTag>
                 </dt>
                 <dd>
                   <Text color="secondary">{status.body}</Text>
                 </dd>
-              </div>
+              </VStack>
             ))}
           </dl>
         </VStack>
       </Section>
 
-      <ClosingCta title="Ready to order?" body="Request access and we will be in touch about approval and funds." />
+      <ClosingCta title="Open a dealer account" body="Send your details and we'll contact you about approval and funds." />
     </>
   )
 }

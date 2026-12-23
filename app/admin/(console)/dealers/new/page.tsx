@@ -15,7 +15,7 @@ export default async function NewDealerPage() {
       <PageHeader
         back={{ href: "/admin/dealers", label: "Dealers" }}
         title="New dealer"
-        description="Creates the account and emails a link to set a password. Add funds and special prices after."
+        description="Creates the dealer account and emails a set-password link. Add funds and prices afterwards."
       />
       <DealerForm
         action={createDealer}

@@ -57,7 +57,7 @@ export default async function AdminOrderPage({ params }: Props) {
             <Button
               href={`/admin/queue/${order.number}`}
               variant="secondary"
-              label="Fill in the queue"
+              label="Open in queue"
             />
           )
         }
@@ -102,7 +102,7 @@ export default async function AdminOrderPage({ params }: Props) {
             value={order.refunded_count}
             sub={
               order.refunded_count
-                ? `${money(refundedCents)} to the wallet`
+                ? `${money(refundedCents)} refunded`
                 : undefined
             }
           />
@@ -115,13 +115,13 @@ export default async function AdminOrderPage({ params }: Props) {
         <FactList
           facts={[
             {
-              label: "Supplied by",
+              label: "Fulfilment",
               value:
                 order.fulfilment === "automatic"
                   ? order.queued_at
-                    ? "Your team, after the supplier"
-                    : "Supplier"
-                  : "Your team",
+                    ? "Automatic, then by hand"
+                    : "Automatic"
+                  : "By hand",
             },
             {
               label: "Valid for",

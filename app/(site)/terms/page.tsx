@@ -23,7 +23,7 @@ export default async function TermsPage() {
       <LegalList
         items={[
           "Only businesses we approve can open a dealer account. We may decline a request without giving a reason.",
-          "You are responsible for everything done with your account. Keep your password private and tell us at once if you think someone else has used it.",
+          "You are responsible for everything done with your account. Keep your password private and tell us immediately if you think someone else has used it.",
           <>We may suspend or close an account that breaks these terms or is used unlawfully. Any unused wallet balance is handled under our {refundPolicy}.</>,
         ]}
       />

@@ -8,6 +8,7 @@ import { Card } from "@astryxdesign/core/Card"
 import { FileInput } from "@astryxdesign/core/FileInput"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
+import { Kbd } from "@astryxdesign/core/Kbd"
 import { List, ListItem } from "@astryxdesign/core/List"
 import { Text } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
@@ -66,6 +67,7 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
     }
   }
 
+  const canSave = ready > 0 && !blocked && !pending && !reading
   const save = () =>
     start(async () => {
       setError(undefined)
@@ -79,12 +81,21 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
 
   return (
     <Card padding={5}>
-      <VStack gap={5}>
+      {/* Cmd or Ctrl + Enter delivers from the paste box, so a paste-and-send needs no mouse. */}
+      <VStack
+        gap={5}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canSave) {
+            e.preventDefault()
+            save()
+          }
+        }}
+      >
         <VStack gap={1}>
           <Heading level={2}>Add numbers</Heading>
           <Text type="supporting" as="p">
-            One line per number: phone number, account number, PIN. Tabs, commas or spaces between them. PINs for this carrier have {pinRule}. You can save
-            part of the order now and the rest later.
+            One line per number: phone number, account number and PIN, separated by tabs, commas or spaces. PINs for this carrier are {pinRule}. Lines you
+            don&apos;t deliver now stay in the queue.
           </Text>
         </VStack>
 
@@ -99,17 +110,18 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
             setError(undefined)
           }}
           rows={8}
+          hasAutoFocus
           placeholder={"2125550147\t88401234\t5521\n2125550148\t88401235\t0193"}
           hasSpellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
           hasAutoCorrect={false}
-          controlClassName="[&_textarea]:font-mono [&_textarea]:tabular-nums"
+          containerClassName="num-field num-example"
         />
 
         <FileInput
-          label="Or upload a spreadsheet"
-          description="Excel (.xlsx) or CSV, columns in the same order. The first sheet is read and shown above to check."
+          label="Or upload a file"
+          description="Excel (.xlsx) or CSV with the same columns. The first sheet is loaded above for review."
           value={file}
           onChange={upload}
           accept=".xlsx,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -124,7 +136,7 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
               <Banner
                 status="error"
                 title={`${plural(parsed.problems.length, "line needs", "lines need")} fixing before you can save`}
-                description="Fix them above, or delete them and save the rest."
+                description="Correct or remove these lines."
                 collapsible={false}
               >
                 <List hasDividers>
@@ -152,7 +164,7 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
             {parsed.overBy > 0 && (
               <Banner
                 status="warning"
-                title={`This order is waiting for ${plural(waiting, "number")}. Remove ${parsed.overBy} before saving.`}
+                title={`This order is waiting for ${plural(waiting, "number")}. Remove ${plural(parsed.overBy, "line")}.`}
                 collapsible={false}
               />
             )}
@@ -173,13 +185,18 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
               `${plural(waiting, "number")} waiting`
             )}
           </Text>
-          <Button
-            variant="primary"
-            label={ready ? `Deliver ${plural(ready, "number")}` : "Deliver numbers"}
-            onClick={save}
-            isDisabled={!ready || blocked || pending || reading}
-            isLoading={pending}
-          />
+          <HStack gap={3} align="center">
+            <Text type="supporting" className="hidden sm:inline">
+              <Kbd keys="mod+enter" />
+            </Text>
+            <Button
+              variant="primary"
+              label={ready ? `Deliver ${plural(ready, "number")}` : "Deliver numbers"}
+              onClick={save}
+              isDisabled={!canSave}
+              isLoading={pending}
+            />
+          </HStack>
         </HStack>
       </VStack>
     </Card>

@@ -15,7 +15,7 @@ export default async function NewCarrierPage() {
       <PageHeader
         back={{ href: "/admin/carriers", label: "Carriers" }}
         title="New carrier"
-        description="It stays switched off until you switch it on. You can add the logo after saving."
+        description="New carriers stay hidden from dealers and the website until you switch them on. Add the logo after saving."
       />
       <CarrierForm
         action={saveCarrier.bind(null, null)}

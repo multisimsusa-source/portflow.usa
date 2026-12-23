@@ -1,4 +1,5 @@
 import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
 
 import { Glyph } from "@/components/patterns/glyph"
 import { whatsappLink } from "@/lib/site"
@@ -6,7 +7,11 @@ import { whatsappLink } from "@/lib/site"
 type Variant = "primary" | "secondary" | "ghost"
 type Size = "sm" | "md" | "lg"
 // Older call sites still pass the shadcn names; map them onto Astryx's.
-const variants: Record<string, Variant> = { default: "primary", outline: "secondary", secondary: "secondary" }
+const variants: Record<string, Variant> = {
+  default: "primary",
+  outline: "secondary",
+  secondary: "secondary",
+}
 const sizes: Record<string, Size> = { default: "md" }
 
 /** Opens a WhatsApp chat with the owner; falls back to the contact page until a number is set. */
@@ -31,9 +36,29 @@ export function WhatsAppButton({
   const s = sizes[size] ?? (size as Size)
   const icon = <Glyph name="whatsapp" size="sm" />
   const button = href ? (
-    <Button href={href} target="_blank" rel="noopener noreferrer" variant={v} size={s} icon={icon} label={label} />
+    <Button
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      variant={v}
+      size={s}
+      icon={icon}
+      label={label}
+    />
   ) : (
-    <Button href="/contact" variant={v} size={s} icon={icon} label="Contact us" />
+    <Button
+      href="/contact"
+      variant={v}
+      size={s}
+      icon={icon}
+      label="Contact us"
+    />
   )
-  return className ? <span className={className}>{button}</span> : button
+  return className ? (
+    <HStack as="span" className={className}>
+      {button}
+    </HStack>
+  ) : (
+    button
+  )
 }

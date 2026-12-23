@@ -32,3 +32,8 @@ export function LineStatusTag({ status }: { status: keyof typeof lineStatus }) {
   const s = lineStatus[status]
   return <StatusTag tone={s.tone}>{s.label}</StatusTag>
 }
+
+/** Accounts (dealers, agents) and carriers: one pair of words everywhere, matching Activate / Deactivate. */
+export function ActiveTag({ isActive }: { isActive: boolean }) {
+  return isActive ? <StatusTag tone="success">Active</StatusTag> : <StatusTag tone="neutral">Inactive</StatusTag>
+}

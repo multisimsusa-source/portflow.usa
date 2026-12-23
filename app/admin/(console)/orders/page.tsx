@@ -72,7 +72,7 @@ export default async function OrdersPage({ searchParams }: Props) {
     <VStack gap={6}>
       <PageHeader
         title="Orders"
-        description="Every dealer order, newest first."
+        description="All dealer orders, newest first."
       />
       <VStack gap={4}>
         <LinkTabs
@@ -110,14 +110,14 @@ export default async function OrdersPage({ searchParams }: Props) {
             description={
               filtered
                 ? undefined
-                : "Dealers place orders from their portal once you approve them and add funds to their wallet."
+                : "Orders appear here when dealers place them."
             }
             actions={
               filtered ? (
                 <Button
                   href="/admin/orders"
                   variant="secondary"
-                  label="Clear the search and filter"
+                  label="Clear filters"
                 />
               ) : undefined
             }

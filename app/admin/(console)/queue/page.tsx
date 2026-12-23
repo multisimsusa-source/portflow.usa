@@ -30,19 +30,19 @@ export default async function QueuePage() {
   const waiting = orders.reduce((n, o) => n + o.waiting, 0)
   const now = renderedAt()
 
-  const source = (o: (typeof orders)[number]) => (o.fulfilment === "automatic" ? "After supplier" : "By hand")
+  const source = (o: (typeof orders)[number]) => (o.fulfilment === "automatic" ? "Supplier timeout" : "By hand")
 
   return (
     <VStack gap={6}>
       <PageHeader
         title="Queue"
-        description={orders.length ? `${plural(waiting, "number")} waiting in ${plural(orders.length, "order")}. Oldest first.` : "Orders to fill by hand appear here the moment they are placed."}
+        description={orders.length ? `${plural(waiting, "number")} waiting in ${plural(orders.length, "order")}. Oldest first.` : "Orders that need filling by hand appear here."}
         actions={<QueueSoundSwitch />}
       />
 
       {orders.length === 0 ? (
         <Card>
-          <EmptyState title="Nothing waiting" description="New by-hand orders, and supplier orders that need help, show up here without a refresh." />
+          <EmptyState title="Nothing waiting" description="New orders appear here as they arrive. The page updates by itself." />
         </Card>
       ) : (
         <>
@@ -93,17 +93,17 @@ export default async function QueuePage() {
               <TableHeader>
                 <TableRow isHeaderRow>
                   <TableHeaderCell scope="col">Order</TableHeaderCell>
-                  <TableHeaderCell scope="col">Waiting for</TableHeaderCell>
+                  <TableHeaderCell scope="col">In queue</TableHeaderCell>
                   <TableHeaderCell scope="col">Carrier</TableHeaderCell>
                   <TableHeaderCell scope="col">Area code</TableHeaderCell>
                   <TableHeaderCell scope="col">Zip</TableHeaderCell>
                   <TableHeaderCell scope="col" className="text-right">
-                    Ordered
+                    Quantity
                   </TableHeaderCell>
                   <TableHeaderCell scope="col" className="text-right">
-                    Still waiting
+                    Waiting
                   </TableHeaderCell>
-                  <TableHeaderCell scope="col">Source</TableHeaderCell>
+                  <TableHeaderCell scope="col">Fulfilment</TableHeaderCell>
                   {owner && <TableHeaderCell scope="col">Dealer</TableHeaderCell>}
                 </TableRow>
               </TableHeader>

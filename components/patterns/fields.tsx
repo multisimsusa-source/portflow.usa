@@ -132,6 +132,7 @@ export function ChoiceCards({
   defaultValue,
   multiple,
   optional,
+  columns,
   onValueChange,
 }: {
   name: string
@@ -139,6 +140,8 @@ export function ChoiceCards({
   hint?: string
   error?: string
   choices: Choice[]
+  /** Lay the cards out in equal columns from 640px (stacked on phones). */
+  columns?: 2 | 3
   defaultValue?: string | string[]
   multiple?: boolean
   optional?: boolean
@@ -158,12 +161,14 @@ export function ChoiceCards({
       )}
     </SelectableCard>
   ))
+  const controlClassName = columns ? (columns === 2 ? "grid gap-2 sm:grid-cols-2" : "grid gap-2 sm:grid-cols-3") : undefined
   const group = multiple ? (
     <SelectableCardGroup
       type="multiple"
       label={label}
       description={description}
       htmlName={name}
+      controlClassName={controlClassName}
       value={many}
       onChange={(v: string[]) => {
         setMany(v)
@@ -178,6 +183,7 @@ export function ChoiceCards({
       label={label}
       description={description}
       htmlName={name}
+      controlClassName={controlClassName}
       value={single}
       onChange={(v: string) => {
         setSingle(v)

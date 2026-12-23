@@ -7,13 +7,13 @@ import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { BackLink } from "@/components/patterns/back-link"
 import { CarrierForm } from "@/components/admin/carrier-form"
 import { LogoForm } from "@/components/admin/logo-form"
 import { ActionButton } from "@/components/patterns/action-button"
-import { CarrierMark } from "@/components/patterns/carrier-mark"
+import { CarrierMark, hasBundledLogo } from "@/components/patterns/carrier-mark"
 import { FormAlert } from "@/components/patterns/form-alert"
-import { StatusTag } from "@/components/patterns/status-tag"
+import { PageHeader } from "@/components/patterns/page-header"
+import { ActiveTag } from "@/components/patterns/status-tag"
 import {
   removeLogo,
   saveCarrier,
@@ -50,13 +50,10 @@ export default async function CarrierPage({ params, searchParams }: Props) {
 
   return (
     <VStack gap={8}>
-      <BackLink href="/admin/carriers">Carriers</BackLink>
-
-      <VStack
-        gap={4}
-        className="md:flex-row md:items-center md:justify-between"
-      >
-        <HStack gap={4} align="center">
+      <PageHeader
+        back={{ href: "/admin/carriers", label: "Carriers" }}
+        title={c.name}
+        media={
           <CarrierMark
             name={c.name}
             slug={c.slug}
@@ -64,36 +61,31 @@ export default async function CarrierPage({ params, searchParams }: Props) {
             index={index}
             size="lg"
           />
-          <VStack gap={1}>
-            <HStack gap={3} align="center" wrap="wrap">
-              <Heading level={1}>{c.name}</Heading>
-              {c.active ? (
-                <StatusTag tone="success">On</StatusTag>
-              ) : (
-                <StatusTag tone="neutral">Off</StatusTag>
-              )}
-            </HStack>
-            {c.active && (
-              <Link
-                href={`/carriers/${c.slug}`}
-                isExternalLink
-                color="secondary"
-                type="supporting"
-              >
-                See it on the website
-              </Link>
-            )}
-          </VStack>
-        </HStack>
-        <HStack>
-          {c.active ? (
+        }
+        status={<ActiveTag isActive={c.active} />}
+        description={
+          c.active ? (
+            <Link
+              href={`/carriers/${c.slug}`}
+              isExternalLink
+              color="secondary"
+              type="inherit"
+            >
+              View on website
+            </Link>
+          ) : (
+            "Hidden from dealers and the website"
+          )
+        }
+        actions={
+          c.active ? (
             <ActionButton
               label="Switch off"
               action={setCarrierActive.bind(null, id, false)}
               confirm={{
                 title: `Switch off ${c.name}?`,
                 description:
-                  "Dealers can no longer order it and the website stops listing it. Orders already placed carry on.",
+                  "Dealers can no longer order this carrier and the website stops listing it. Orders already placed are not affected.",
                 action: "Switch off",
                 destructive: true,
               }}
@@ -103,13 +95,13 @@ export default async function CarrierPage({ params, searchParams }: Props) {
               label="Switch on"
               action={setCarrierActive.bind(null, id, true)}
             />
-          )}
-        </HStack>
-      </VStack>
+          )
+        }
+      />
 
       {sp.created && (
         <FormAlert tone="success">
-          Carrier saved. Add a logo below, then switch it on when it is ready.
+          Carrier created. Add a logo, then switch it on to list it.
         </FormAlert>
       )}
 
@@ -130,8 +122,9 @@ export default async function CarrierPage({ params, searchParams }: Props) {
             </HStack>
             {!logo && (
               <Text type="supporting" as="p">
-                No logo yet: dealers and visitors see the initials on a coloured
-                tile.
+                {hasBundledLogo(c.slug)
+                  ? "Using the built-in logo. Upload a file to replace it."
+                  : "No logo. Dealers and visitors see the carrier's initials."}
               </Text>
             )}
             <LogoForm
@@ -167,9 +160,9 @@ export default async function CarrierPage({ params, searchParams }: Props) {
         </VStack>
       </section>
       <Text type="supporting" as="p">
-        Prices for one dealer are set on that dealer&apos;s page, under{" "}
+        Set a different price for one dealer on the Prices tab of their{" "}
         <Link href="/admin/dealers" type="inherit">
-          Dealers
+          dealer page
         </Link>
         .
       </Text>

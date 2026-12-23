@@ -66,16 +66,17 @@ export default async function PortalHome() {
           value={money(dealer.balanceCents)}
           tone={dealer.balanceCents <= 0 ? "danger" : undefined}
           href="/portal/wallet"
-          sub="Pay us and send the reference to add funds."
+          sub="View wallet history"
         />
         <Stat
-          label="Numbers on the way"
+          label="Numbers waiting"
           value={onTheWay}
           tone={onTheWay > 0 ? "live" : undefined}
+          href={onTheWay > 0 ? "/portal/orders?status=processing" : undefined}
           sub={
             onTheWay
-              ? `Across ${plural(open?.length ?? 0, "open order")}. They appear in the order as they are filled.`
-              : "Nothing waiting right now."
+              ? `In ${plural(open?.length ?? 0, "processing order")}`
+              : "No orders processing"
           }
         />
       </StatGrid>
@@ -98,13 +99,13 @@ export default async function PortalHome() {
               headingLevel={3}
               description={
                 dealer.balanceCents > 0
-                  ? "Pick a carrier, zip code, area code and quantity. Numbers appear in the order as they are filled."
-                  : "Add funds first: pay us, for example by bank transfer, and send us the reference. We add it to your wallet."
+                  ? "Choose a carrier, zip code, area code and quantity. Numbers appear on the order as they are delivered."
+                  : "Your wallet is empty. Send us a payment and its reference, and we add the funds to your wallet."
               }
               actions={
                 dealer.balanceCents > 0 ? (
                   <Button
-                    label="Place your first order"
+                    label="New order"
                     variant="primary"
                     href="/portal/new"
                   />

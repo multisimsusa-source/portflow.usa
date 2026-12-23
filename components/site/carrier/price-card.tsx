@@ -42,11 +42,12 @@ export function PriceCard({
         <VStack gap={1}>
           <Text type="supporting">Standard price</Text>
           <HStack gap={2} vAlign="end">
-            <Text className="num text-5xl leading-none font-semibold">{money(priceCents)}</Text>
+            <Text className="num text-5xl leading-none font-semibold">
+              {money(priceCents)}
+            </Text>
             <Text color="secondary">per number</Text>
           </HStack>
         </VStack>
-
       </VStack>
 
       <Divider />
@@ -54,14 +55,18 @@ export function PriceCard({
       <VStack gap={5} className="p-5 sm:p-7">
         <VStack gap={1}>
           <Text weight="semibold">Estimate an order</Text>
-          <Text type="supporting">At the standard price. Approved dealers order and pay from their wallet in the portal.</Text>
+          <Text type="supporting">
+            At the standard price. Dealers order and pay in the portal.
+          </Text>
         </VStack>
 
         <HStack gap={3} vAlign="start">
           <TextInput
             label="Area code"
             value={areaCode}
-            onChange={(value) => setAreaCode(value.replace(/\D/g, "").slice(0, 3))}
+            onChange={(value) =>
+              setAreaCode(value.replace(/\D/g, "").slice(0, 3))
+            }
             inputMode="numeric"
             autoComplete="off"
             placeholder="212"
@@ -80,16 +85,30 @@ export function PriceCard({
           />
         </HStack>
 
-        <HStack gap={4} justify="between" vAlign="end" className="rounded-lg bg-muted px-4 py-3" aria-live="polite">
+        <HStack
+          gap={4}
+          justify="between"
+          vAlign="end"
+          className="rounded-lg bg-muted px-4 py-3"
+          aria-live="polite"
+        >
           <Text type="supporting" className="num">
             {qty.toLocaleString("en-US")} × {money(priceCents)}
             {hasAreaCode ? `, area code ${areaCode}` : ""}
           </Text>
-          <Text className="num text-2xl font-semibold">{money(qty * priceCents)}</Text>
+          <Text className="num text-2xl font-semibold">
+            {money(qty * priceCents)}
+          </Text>
         </HStack>
 
         <VStack gap={3}>
-          <Button href="/request-access" variant="primary" size="lg" width="100%" label="Become a dealer" />
+          <Button
+            href="/request-access"
+            variant="primary"
+            size="lg"
+            width="100%"
+            label="Become a dealer"
+          />
           <Button
             href={chat ?? "/contact"}
             target={chat ? "_blank" : undefined}

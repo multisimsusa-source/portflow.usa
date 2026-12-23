@@ -12,20 +12,28 @@ import { useActionState } from "react"
 import { useResultKey } from "@/components/patterns/use-result-key"
 
 export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
-  const [state, action] = useActionState<FormState, FormData>(requestPasswordReset, {})
+  const [state, action] = useActionState<FormState, FormData>(
+    requestPasswordReset,
+    {}
+  )
   const key = useResultKey(state)
 
   if (state.done) {
     return (
       <VStack gap={6}>
         <FormAlert tone="success">
-          If <Text type="inherit" color="inherit" weight="semibold">
+          If{" "}
+          <Text type="inherit" color="inherit" weight="semibold">
             {state.values?.email}
-          </Text> has an account, a reset link is on its way. It works for
-          one hour.
+          </Text>{" "}
+          has an account, a reset link is on its way. It works for one hour.
         </FormAlert>
         <Text as="p" type="supporting">
-          Nothing after a few minutes? Check spam, then <Link href="/contact" type="inherit">contact us</Link>.
+          Nothing after a few minutes? Check spam, then{" "}
+          <Link href="/contact" type="inherit">
+            contact us
+          </Link>
+          .
         </Text>
       </VStack>
     )
@@ -34,7 +42,12 @@ export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
   return (
     <form action={action} noValidate>
       <VStack gap={6} key={key}>
-        {expired && <FormAlert>That reset link has expired or was already used. Ask for a new one below.</FormAlert>}
+        {expired && (
+          <FormAlert>
+            That reset link has expired or was already used. Ask for a new one
+            below.
+          </FormAlert>
+        )}
         <TextField
           name="email"
           label="Email"

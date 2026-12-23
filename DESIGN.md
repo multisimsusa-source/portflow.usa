@@ -226,7 +226,7 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 **Character:** One neutral grotesque carries everything, semibold and tightly tracked at heading sizes, regular at body sizes. Geist Mono is not decoration; it marks the values a dealer types, compares or reads out.
 
 ### Hierarchy
-- **Display** (600, 2.75rem phone / 3.5rem / 4rem wide, line-height 1.04, -0.035em): the home page h1 only.
+- **Display** (`.heading-display`; 600, 2.75rem phone / 3.5rem from 640px / 4rem from 1280px, line-height 1.04, -0.035em): the home page h1 only.
 - **Page heading** (600, 2.5rem phone / 3.5rem from 768px, 1.04, -0.035em): the h1 of every other page (PageIntro, legal pages, carrier pages, contact, 404).
 - **Section heading** (600, 2rem / 2.75rem, 1.1, -0.03em): every h2 that names a section, including the closing panel.
 - **Block heading** (600, 1.5rem / 1.75rem, 1.2, -0.02em): sub-areas such as "Other carriers".
@@ -246,7 +246,7 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 
 ## Layout
 
-A single centred container of 72rem with 20px gutters on phones and 32px from 768px. Sections breathe at 80px vertical padding, 112px from 768px; a section title block sits 48px (64px) above its content and caps at 60ch. Alternate sections may be banded: canvas ground between top and bottom hairlines. Inner pages open with PageIntro: h1, lead, the button pair, and an optional aside (a photo or a small live element) on the right half from 1024px, below on phones. Layouts use a 12-column grid at large widths (text 6 + visual 6, or title 4 + content 8). The sticky header is 64px tall on a translucent paper ground with a backdrop blur and a hairline bottom edge. Controls are 44px touch targets on the site and dealer portal, 48px for large actions, 36px in the owner console. Design mobile first at 375px, then desktop, in light and dark.
+A single centred container of 72rem with 20px gutters on phones and 32px from 768px (`Container` in `components/site/layout.tsx`; the 12-column split is `Split` in the same file, because Astryx Grid has no asymmetric spans). Text measures are three tokens, not per-page `ch` values: `max-w-measure-title` (18ch, headings), `max-w-measure-lead` (46ch, leads and short paragraphs), `max-w-measure-body` (60ch, section intros and long text). Sections breathe at 80px vertical padding, 112px from 768px; a section title block sits 48px (64px) above its content and caps at 60ch. Alternate sections may be banded: canvas ground between top and bottom hairlines. Inner pages open with PageIntro: h1, lead, the button pair, and an optional aside (a photo or a small live element) on the right half from 1024px, below on phones. Layouts use a 12-column grid at large widths (text 6 + visual 6, or title 4 + content 8). The sticky header is 64px tall on a translucent paper ground with a backdrop blur and a hairline bottom edge. Controls are 44px touch targets on the site and dealer portal, 48px for large actions, 36px in the owner console. Design mobile first at 375px, then desktop, in light and dark.
 
 ## Elevation & Depth
 
@@ -283,7 +283,7 @@ Quiet and solid. 14px semibold Geist.
 - **Primary:** emerald fill, white text (navy text in dark mode). Used once per view.
 - **Secondary (outline):** white card fill with an inset 1px control-edge line, ink text. Holds up on canvas and on photographs.
 - **WhatsApp:** the secondary button with a message-circle glyph, labelled "Chat on WhatsApp"; falls back to "Contact us" pointing at the contact page when no number is set.
-- **Pairing:** "Become a dealer" (primary) then WhatsApp (secondary), in that order, in the hero, every PageIntro, the closing panel and the price card. The 404 page pairs "Back to the home page" with an outline "See carriers and prices".
+- **Pairing:** "Become a dealer" (primary) then WhatsApp (secondary), in that order, in the hero, every PageIntro, the closing panel and the price card. The 404 page pairs "Go to the home page" with an outline "See carriers and prices".
 - **Destructive:** danger-soft fill with danger-ink text.
 
 ### Links
@@ -326,7 +326,7 @@ Auth screens (sign in, forgot and set password, admin verify) put the form in th
 
 ### Photo
 A calm supporting photograph: cropped to fill, 4:3 (5:4, 4:5 or 5:6 at large widths), panel radius with the cut at the bottom right, muted fill while loading, never carrying text. Placement:
-- Home: hands-phone.jpg beside "Every line arrives ready to port"; hero-store.jpg to the right of "Built for dealers who order in bulk" (three reasons as a hairline list, not cards). Behind the hero: hero-bg.jpg full width under a paper wash (70% light, 85% dark), decorative only.
+- Home: hero-phones.jpg (a dealer checking a stock list on a tablet in front of a wall of phones) in the hero under the headline and buttons, fully visible with the cut, filling the left column down to the foot of the area-code map card (16:10 on phones, between the buttons and the map); hands-phone.jpg beside "What you get with each number"; hero-store.jpg to the right of "Built for dealers who order in bulk" (three reasons as a hairline list, not cards). No photo sits behind text, and none is washed out.
 - How it works: desk.jpg as the PageIntro aside.
 - About: about.jpg (phone store display wall) as the PageIntro aside; hero-store.jpg further down.
 - Request access: dealer.jpg under the next steps.
@@ -356,7 +356,7 @@ The portal and the console are Operate surfaces: the same tokens, quieter. No ph
 - **Selected:** the current destination in both shells is lit with the emerald tint (accent-muted) and ink text, set in the theme (`side-nav-item`, `top-nav-item`).
 
 ### Page Header (components/patterns/page-header.tsx)
-Every portal and console page opens with PageHeader: an optional way back ("Orders", arrow left, secondary 13px), one h1 at the console heading size, the status tag beside it, one line of context in secondary text (numbers in it mono), and actions on the end (stacked under the line on phones). Order pages set `isTitleMono` so "PF-1042" is mono.
+Every portal and console page opens with PageHeader: an optional way back ("Orders", arrow left, secondary 13px), optional `media` before the title block (the carrier page puts the large CarrierMark there), one h1 at the console heading size, the status tag beside it, one line of context in secondary text (numbers in it mono), and actions on the end (stacked under the line on phones). Order pages set `isTitleMono` so "PF-1042" is mono. No page builds its own header.
 
 ### Figures: StatGrid, Stat, FactList (components/patterns/stat.tsx)
 - **StatGrid** is one bordered strip split by hairlines, 2 columns on phones and 4 from 1024px (or 2 or 3).
@@ -373,10 +373,22 @@ Used on portal home (balance, numbers on the way), wallet, both order pages, the
 - **Pager:** "21-40 of 132" in mono with previous and next icon buttons.
 
 ### Empty states
-Astryx EmptyState in a Card. The title says what is missing; the description says how it gets filled (who does what, where), and an action is offered when the viewer can do it ("Place your first order", "New carrier", "Open access requests", "Show all orders" after a search).
+Astryx EmptyState in a Card. The title says what is missing; the description says how it gets filled (who does what, where), and an action is offered when the viewer can do it ("New order", "New carrier", "Open access requests", "Show all orders" or "Clear filters" after a search).
 
 ### Status
-Order: Processing (tangerine, live), Completed (success), Partly completed (navy info tint), Refunded (danger). Line: Waiting (tangerine), Delivered, Refunded. Info is the logo's navy, never a stray blue.
+Order: Processing (tangerine, live), Completed (success), Partly completed (navy info tint), Refunded (danger). Line: Waiting (tangerine), Delivered, Refunded. Accounts (dealers, agents) and carriers: Active (success) and Inactive (neutral), always through `ActiveTag`; their actions are "Switch on" and "Switch off". Access requests: Pending, then Approved or Declined. Info is the logo's navy, never a stray blue.
+
+### Forms and keyboard
+- The order form: carrier cards (one radio group, arrow keys move), zip code, area code (the hint names the state as soon as the code is valid), then the quantity stepper (a visible "Quantity" over the minus, the mono count centred with `.num-center`, and plus), then the summary's Place order. The bar hides its own New order button on this page so Place order is the only emerald action.
+- The fill screen focuses the paste box on arrival; Cmd or Ctrl + Enter delivers (shown as an Astryx `Kbd` beside Deliver from 640px). Example lines in the paste box keep the mono face (`.num-example`).
+- Field hints in a two-column form are one short line each, and every field in a row has one, so inputs line up. ChoiceCards takes `columns={2}` to sit side by side from 640px.
+- Copy buttons are disabled while there is nothing to copy (`CopyButton isDisabled`).
+
+### Words
+One term per concept, the same in the portal, the console, the emails and the public site: order (PF-1042), line, number, wallet, balance, funds added, order charge, refund, valid for / valid until, delivered, waiting, refunded. Fulfilment is "By hand" or "Automatic" ("Automatic, then by hand" when the supplier timed out; "Supplier timeout" in the queue). Money leaves the wallet as "charged", comes back as "refunded". Sentence case, no exclamation marks, no "simply", "just" or "straight away"; helper text says what happens, in one line where it can.
+
+### Emails (lib/emails.ts)
+One table layout on the canvas ground: the wordmark ("Portflow" in navy ink, "USA" in logo green), a 20px heading, an optional one-paragraph intro, label and value rows, one emerald button (#087b61, the theme's primary), and a footer line with the site name and domain. Literal colours are the theme's, converted to hex. Subjects and titles are transactional ("Order PF-1042 completed", "Funds added"); the completion email's title uses the order status name (completed, partly completed, refunded). Account numbers and PINs never appear.
 
 ## Do's and Don'ts
 

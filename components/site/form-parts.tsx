@@ -14,7 +14,15 @@ import { VStack } from "@astryxdesign/core/VStack"
 export { TextField } from "@/components/patterns/fields"
 
 /** One named group of fields in a website form: a fieldset with a quiet legend and optional note. */
-export function FormGroup({ legend, note, children }: { legend: string; note?: string; children: React.ReactNode }) {
+export function FormGroup({
+  legend,
+  note,
+  children,
+}: {
+  legend: string
+  note?: string
+  children: React.ReactNode
+}) {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-5 w-full">
@@ -47,7 +55,9 @@ export function CarrierChoice({
   legend: string
   isLabelHidden?: boolean
 }) {
-  const [picked, setPicked] = useState<string[]>(() => (selected ?? "").split(", ").filter(Boolean))
+  const [picked, setPicked] = useState<string[]>(() =>
+    (selected ?? "").split(", ").filter(Boolean)
+  )
   if (!carriers.length) return null
   return (
     <SelectableCardGroup
@@ -60,7 +70,12 @@ export function CarrierChoice({
       onChange={(v: string[]) => setPicked(v)}
     >
       {carriers.map((carrier) => (
-        <SelectableCard key={carrier} value={carrier} label={carrier} padding={3}>
+        <SelectableCard
+          key={carrier}
+          value={carrier}
+          label={carrier}
+          padding={3}
+        >
           <Text weight="medium">{carrier}</Text>
         </SelectableCard>
       ))}
@@ -71,7 +86,10 @@ export function CarrierChoice({
 /** Hidden from people and assistive tech; bots that fill it are dropped quietly. */
 export function Honeypot() {
   return (
-    <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+    <div
+      aria-hidden
+      className="absolute -left-[9999px] h-px w-px overflow-hidden"
+    >
       <label>
         Website
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />

@@ -8,7 +8,12 @@ import type { Faq } from "@/lib/faq"
 export function FaqList({ items }: { items: Faq[] }) {
   return (
     <Section variant="transparent" padding={0} dividers={["top"]}>
-      <CollapsibleGroup type="multiple" defaultValue={[]} hasDividers density="spacious">
+      <CollapsibleGroup
+        type="multiple"
+        defaultValue={[]}
+        hasDividers
+        density="spacious"
+      >
         {items.map((item) => (
           <Collapsible
             key={item.q}
@@ -19,7 +24,11 @@ export function FaqList({ items }: { items: Faq[] }) {
               </Text>
             }
           >
-            <Text as="p" color="secondary" className="max-w-[62ch] pb-3 text-base leading-relaxed">
+            <Text
+              as="p"
+              color="secondary"
+              className="max-w-measure-body pb-3 text-base leading-relaxed"
+            >
               {item.a}
             </Text>
           </Collapsible>

@@ -25,6 +25,9 @@ const initials = (name: string) =>
 /** Carrier logos shipped in public/carriers, used when the owner hasn't uploaded one. */
 const bundled = new Set(["t-mobile", "verizon", "att", "boost-mobile", "us-cellular", "metro"])
 
+/** True when the carrier has a logo shipped with the site (shown until one is uploaded). */
+export const hasBundledLogo = (slug: string) => bundled.has(slug)
+
 /** A carrier's logo on white (uploaded, else bundled), or its initials on its map tile. */
 export function CarrierMark({
   name,

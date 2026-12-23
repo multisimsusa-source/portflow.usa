@@ -8,6 +8,7 @@ import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Icon } from "@astryxdesign/core/Icon"
 import { List, ListItem } from "@astryxdesign/core/List"
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
@@ -100,7 +101,7 @@ export function OrderLines({
   const columnHead = (label: string, i: number, copyLabel: string) => (
     <HStack gap={1} align="center">
       {label}
-      <CopyButton text={column(i)} label={copyLabel} iconOnly variant="ghost" size="icon-xs" />
+      <CopyButton text={column(i)} label={copyLabel} iconOnly variant="ghost" size="icon-xs" isDisabled={!rows.length} />
     </HStack>
   )
 
@@ -111,7 +112,7 @@ export function OrderLines({
           Numbers
         </Heading>
         <HStack gap={2} wrap="wrap">
-          <CopyButton text={() => toTsv([[...LINE_HEADER], ...rows])} label="Copy all" size="md" />
+          <CopyButton text={() => toTsv([[...LINE_HEADER], ...rows])} label="Copy all" size="md" isDisabled={!rows.length} />
           <Button
             label="Excel"
             icon={<Icon icon={DownloadIcon} />}
@@ -146,34 +147,22 @@ export function OrderLines({
               description={
                 l.status === "delivered" ? (
                   <VStack gap={3} paddingBlockStart={2}>
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                      <dt>
-                        <Text color="secondary">Phone</Text>
-                      </dt>
-                      <dd>
+                    <MetadataList label={{ width: "8.5rem" }}>
+                      <MetadataListItem label="Phone number">
                         <Text weight="semibold" className="num">
                           {phone(l.phone!)}
                         </Text>
-                      </dd>
-                      <dt>
-                        <Text color="secondary">Account</Text>
-                      </dt>
-                      <dd>
+                      </MetadataListItem>
+                      <MetadataListItem label="Account number">
                         <Text className="num">{l.account_number}</Text>
-                      </dd>
-                      <dt>
-                        <Text color="secondary">PIN</Text>
-                      </dt>
-                      <dd>
+                      </MetadataListItem>
+                      <MetadataListItem label="PIN">
                         <Text className="num">{l.pin}</Text>
-                      </dd>
-                      <dt>
-                        <Text color="secondary">Valid until</Text>
-                      </dt>
-                      <dd>
+                      </MetadataListItem>
+                      <MetadataListItem label="Valid until">
                         <Text>{validUntil(l)}</Text>
-                      </dd>
-                    </dl>
+                      </MetadataListItem>
+                    </MetadataList>
                     <CopyButton text={lineText(l)} label="Copy line" variant="secondary" size="md" />
                   </VStack>
                 ) : l.status === "refunded" ? (
@@ -250,7 +239,7 @@ export function OrderLines({
         </Table>
       </Card>
       <Text type="supporting" as="p">
-        Copies are tab-separated, so they paste into separate cells in Excel or Google Sheets.
+        Copied lines are tab-separated and paste into separate spreadsheet columns.
       </Text>
     </VStack>
   )

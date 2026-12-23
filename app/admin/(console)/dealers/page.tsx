@@ -17,7 +17,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { SearchForm } from "@/components/admin/search-form"
 import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
-import { StatusTag } from "@/components/patterns/status-tag"
+import { ActiveTag } from "@/components/patterns/status-tag"
 import { requireAdmin } from "@/lib/auth"
 import { date, money } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
@@ -87,7 +87,7 @@ export default async function DealersPage({
                 </TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
                 <TableHeaderCell className="hidden pr-4 lg:table-cell">
-                  Since
+                  Added
                 </TableHeaderCell>
               </TableRow>
             </TableHeader>
@@ -117,11 +117,7 @@ export default async function DealersPage({
                     {money(balanceOf.get(d.profile_id) ?? 0)}
                   </TableCell>
                   <TableCell>
-                    {d.profiles.active ? (
-                      <StatusTag tone="success">Active</StatusTag>
-                    ) : (
-                      <StatusTag tone="neutral">Switched off</StatusTag>
-                    )}
+                    <ActiveTag isActive={d.profiles.active} />
                   </TableCell>
                   <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
                     {date(d.created_at)}
@@ -134,11 +130,11 @@ export default async function DealersPage({
       ) : (
         <Card>
           <EmptyState
-            title={q ? `No dealer matches "${q}"` : "No dealers yet"}
+            title={q ? `No dealers match "${q}"` : "No dealers yet"}
             description={
               q
-                ? "Search looks at business, contact name, email and phone. Try part of one."
-                : "Approve an access request, or create a dealer yourself. They get an email to set a password."
+                ? "Search covers business name, contact name, email and phone."
+                : "Approve an access request or add a dealer. Each new dealer gets an email to set a password."
             }
             actions={
               q ? (

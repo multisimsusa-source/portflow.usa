@@ -7,7 +7,9 @@ import { Divider } from "@astryxdesign/core/Divider"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Icon } from "@astryxdesign/core/Icon"
+import { Grid } from "@astryxdesign/core/Grid"
 import { Link } from "@astryxdesign/core/Link"
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { SelectableCard } from "@astryxdesign/core/SelectableCard"
 import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup"
 import { Text } from "@astryxdesign/core/Text"
@@ -77,7 +79,7 @@ export function OrderForm({
     ? stateName[areaState]
     : areaCode.length === 3
       ? "Not a US area code"
-      : "The numbers you want"
+      : "3-digit US area code"
   const ready =
     !!carrier && zip.length === 5 && isAreaCode(areaCode) && qty >= 1 && !short
   const e = state.fieldErrors ?? {}
@@ -121,7 +123,7 @@ export function OrderForm({
                       {c.name}
                     </Text>
                     <Text type="supporting">
-                      {plural(c.validityDays, "day")} valid,{" "}
+                      Valid for {plural(c.validityDays, "day")},{" "}
                       {c.deliveryTime.toLowerCase()}
                     </Text>
                   </VStack>
@@ -145,13 +147,12 @@ export function OrderForm({
           )}
         </VStack>
 
-        <div className="grid gap-6 sm:grid-cols-3 sm:items-start">
+        <Grid columns={{ minWidth: 160, max: 3 }} gap={6} align="start">
           <TextInput
             label="Zip code"
             htmlName="zip"
             inputMode="numeric"
             autoComplete="postal-code"
-            placeholder="60614"
             value={zip}
             onChange={(v) => setZip(digits(v, 5))}
             status={errorOf(e.zip)}
@@ -163,7 +164,6 @@ export function OrderForm({
               htmlName="area_code"
               inputMode="numeric"
               autoComplete="off"
-              placeholder="312"
               value={areaCode}
               onChange={(v) => setAreaCode(digits(v, 3))}
               status={errorOf(e.area_code)}
@@ -173,26 +173,32 @@ export function OrderForm({
               {areaHint}
             </Text>
           </VStack>
-          <VStack gap={1}>
-            <HStack gap={0} align="end">
+          <VStack gap={1.5}>
+            {/* The input keeps the accessible label; this one sits over the whole stepper. */}
+            <Text weight="semibold" size="sm" aria-hidden>
+              Quantity
+            </Text>
+            <HStack gap={1} align="center">
               <Button
-                label="One less"
+                label="Remove one"
                 isIconOnly
                 icon={<Icon icon={MinusIcon} />}
+                isDisabled={qty <= 1}
                 onClick={() => setQuantity(String(Math.max(1, qty - 1)))}
               />
               <TextInput
                 label="Quantity"
+                isLabelHidden
                 htmlName="quantity"
                 inputMode="numeric"
                 autoComplete="off"
                 value={quantity}
                 onChange={(v) => setQuantity(digits(v, 6))}
                 status={e.quantity ? { type: "error" } : undefined}
-                containerClassName="num-field min-w-0 flex-1 px-1 text-center [&_input]:text-center"
+                containerClassName="num-field num-center min-w-0 flex-1"
               />
               <Button
-                label="One more"
+                label="Add one"
                 isIconOnly
                 icon={<Icon icon={PlusIcon} />}
                 onClick={() => setQuantity(String(qty + 1))}
@@ -210,20 +216,20 @@ export function OrderForm({
               </Text>
             )}
           </VStack>
-        </div>
+        </Grid>
         <Text type="supporting" as="p">
-          If the area code isn&apos;t available, those numbers are refunded to
-          your wallet straight away.
+          Numbers that can&apos;t be delivered in this area code are refunded to
+          your wallet.
         </Text>
       </VStack>
 
-      <aside className="lg:col-span-5">
+      <VStack as="aside" className="lg:col-span-5">
         <Card className="lg:sticky lg:top-24">
           <VStack gap={5}>
             <Heading level={2}>Summary</Heading>
-            <dl className="flex flex-col gap-2.5">
+            <MetadataList label={{ width: "9rem" }}>
               <Row label="Carrier">
-                {carrier?.name ?? <Text color="secondary">Not picked</Text>}
+                {carrier?.name ?? <Text color="secondary">Not selected</Text>}
               </Row>
               <Row label="Price per number" mono>
                 {carrier ? money(carrier.priceCents) : "-"}
@@ -231,7 +237,9 @@ export function OrderForm({
               <Row label="Quantity" mono>
                 {qty || "-"}
               </Row>
-              <Divider />
+            </MetadataList>
+            <Divider />
+            <MetadataList label={{ width: "9rem" }}>
               <Row label="Total" mono strong>
                 {money(total)}
               </Row>
@@ -241,13 +249,13 @@ export function OrderForm({
               <Row label="Balance after" mono danger={short}>
                 {money(after)}
               </Row>
-            </dl>
+            </MetadataList>
 
             {short ? (
               <VStack gap={3} hAlign="start">
                 <FormAlert>
                   Your balance is {money(-after)} short for this order. Lower
-                  the quantity, or contact us to add funds.
+                  the quantity or add funds.
                 </FormAlert>
                 <WhatsAppButton
                   number={whatsapp}
@@ -267,15 +275,14 @@ export function OrderForm({
               </SubmitButton>
             )}
             <Text type="supporting" as="p">
-              The total is taken from your wallet when you place the order. See{" "}
+              The total is charged to your wallet when you place the order.{" "}
               <Link href="/refund-policy" weight="medium" type="inherit">
-                refunds
+                Refund policy
               </Link>
-              .
             </Text>
           </VStack>
         </Card>
-      </aside>
+      </VStack>
     </form>
   )
 }
@@ -294,25 +301,16 @@ function Row({
   danger?: boolean
 }) {
   return (
-    <HStack gap={4} justify="between" className="items-baseline">
-      <dt>
-        <Text
-          color={strong ? "primary" : "secondary"}
-          weight={strong ? "semibold" : undefined}
-        >
-          {label}
-        </Text>
-      </dt>
-      <dd>
-        <Text
-          weight={strong ? "semibold" : "medium"}
-          size={strong ? "lg" : undefined}
-          color={danger ? "inherit" : "primary"}
-          className={cn(mono && "num", danger && "text-danger-ink")}
-        >
-          {children}
-        </Text>
-      </dd>
-    </HStack>
+    <MetadataListItem label={label}>
+      <Text
+        display="block"
+        weight={strong ? "semibold" : "medium"}
+        size={strong ? "lg" : undefined}
+        color={danger ? "inherit" : "primary"}
+        className={cn("text-right", mono && "num", danger && "text-danger-ink")}
+      >
+        {children}
+      </Text>
+    </MetadataListItem>
   )
 }

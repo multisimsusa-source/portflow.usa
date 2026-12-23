@@ -43,6 +43,24 @@ export default async function FillOrderPage({ params }: Props) {
     p_number: Number(number),
   })
   const order = data?.[0]
+  // Agents open only orders waiting in the queue (their lines carry PINs). One they just
+  // finished drops out of reach, so they see that it is done rather than a missing page.
+  if (!order && !owner)
+    return (
+      <VStack gap={8}>
+        <PageHeader
+          back={{ href: "/admin/queue", label: "Queue" }}
+          title={orderRef(Number(number))}
+          isTitleMono
+        />
+        <Banner
+          status="success"
+          title="Nothing left to fill"
+          description="This order is no longer in the queue. Its lines are delivered or refunded, or the supplier is still filling it."
+          collapsible={false}
+        />
+      </VStack>
+    )
   if (!order) notFound()
   const { data: lines } = await supabase
     .from("order_lines")
@@ -53,10 +71,6 @@ export default async function FillOrderPage({ params }: Props) {
   const waiting = order.quantity - order.delivered_count - order.refunded_count
   const open = order.status === "processing"
   const inQueue = open && order.queued_at
-  const pinRule =
-    order.pin_min_length === order.pin_max_length
-      ? `${order.pin_min_length} digits`
-      : `${order.pin_min_length} to ${order.pin_max_length} digits`
   const now = renderedAt()
 
   return (
@@ -71,7 +85,7 @@ export default async function FillOrderPage({ params }: Props) {
             <Button
               href={`/admin/orders/${order.number}`}
               variant="secondary"
-              label="Open the full order"
+              label="View order"
             />
           )
         }
@@ -103,9 +117,9 @@ export default async function FillOrderPage({ params }: Props) {
           value={order.delivered_count}
           of={order.quantity}
         />
-        <Stat label="Unavailable" value={order.refunded_count} />
+        <Stat label="Refunded" value={order.refunded_count} />
         <Stat
-          label="In the queue for"
+          label="In queue"
           value={
             inQueue ? (
               <Elapsed since={order.queued_at!} now={now} />
@@ -114,7 +128,6 @@ export default async function FillOrderPage({ params }: Props) {
             )
           }
           tone={inQueue ? "live" : undefined}
-          sub={`PINs: ${pinRule}`}
         />
       </StatGrid>
 
@@ -135,15 +148,15 @@ export default async function FillOrderPage({ params }: Props) {
       ) : open ? (
         <Banner
           status="info"
-          title="This order is with the supplier"
-          description="It comes to the queue by itself if the supplier can't fill it in time."
+          title="The supplier is filling this order"
+          description="It moves to the queue if the supplier does not deliver before the timeout."
           collapsible={false}
         />
       ) : (
         <Banner
           status="success"
           title="Nothing left to fill"
-          description="Every line on this order is delivered or refunded. The dealer has been emailed."
+          description="All lines are delivered or refunded. The dealer has been emailed."
           collapsible={false}
         />
       )}

@@ -58,7 +58,7 @@ export function DealerForm({
               name="email"
               label="Email"
               type="email"
-              hint="The set-password link goes here; it is their sign-in."
+              hint="Used to sign in. The set-password link is sent here."
               defaultValue={v.email}
               error={e.email}
             />
@@ -78,7 +78,7 @@ export function DealerForm({
           label="Private note"
           optional
           multiline
-          hint="Only you see this."
+          hint="Visible only to you."
           defaultValue={v.note}
           error={e.note}
         />

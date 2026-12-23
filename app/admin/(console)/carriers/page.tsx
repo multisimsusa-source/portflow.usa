@@ -20,7 +20,7 @@ import { ActionButton } from "@/components/patterns/action-button"
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
-import { StatusTag } from "@/components/patterns/status-tag"
+import { ActiveTag } from "@/components/patterns/status-tag"
 import { moveCarrier } from "@/lib/actions/carriers"
 import { requireAdmin } from "@/lib/auth"
 import { logoUrl } from "@/lib/data/public"
@@ -45,7 +45,7 @@ export default async function CarriersPage() {
     <VStack gap={6}>
       <PageHeader
         title="Carriers"
-        description="The order here is the order dealers and website visitors see."
+        description="Dealers and website visitors see carriers in this order."
         actions={
           <Button
             href="/admin/carriers/new"
@@ -62,13 +62,13 @@ export default async function CarriersPage() {
               <TableRow isHeaderRow>
                 <TableHeaderCell className="pl-4">Carrier</TableHeaderCell>
                 <TableHeaderCell className="text-right">
-                  Dealer price
+                  Default price
                 </TableHeaderCell>
                 <TableHeaderCell className="hidden text-right md:table-cell">
                   Website price
                 </TableHeaderCell>
                 <TableHeaderCell className="hidden lg:table-cell">
-                  Supplied by
+                  Fulfilment
                 </TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
                 <TableHeaderCell className="pr-4 text-right">
@@ -105,14 +105,10 @@ export default async function CarriersPage() {
                     {money(c.display_price_cents)}
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground lg:table-cell">
-                    {c.fulfilment === "automatic" ? "Supplier" : "Your team"}
+                    {c.fulfilment === "automatic" ? "Automatic" : "By hand"}
                   </TableCell>
                   <TableCell>
-                    {c.active ? (
-                      <StatusTag tone="success">On</StatusTag>
-                    ) : (
-                      <StatusTag tone="neutral">Off</StatusTag>
-                    )}
+                    <ActiveTag isActive={c.active} />
                   </TableCell>
                   <TableCell className="pr-4">
                     <HStack hAlign="end">
@@ -149,7 +145,7 @@ export default async function CarriersPage() {
         <Card>
           <EmptyState
             title="No carriers yet"
-            description="Add the first carrier with its price and how numbers are supplied. It stays hidden from dealers and the website until you switch it on."
+            description="Add a carrier with its prices and fulfilment. New carriers stay hidden until you switch them on."
             actions={
               <Button
                 href="/admin/carriers/new"

@@ -92,26 +92,24 @@ export default async function OrdersPage({
           <EmptyState
             title={
               q
-                ? `No order ${q}`
-                : status || page > 1
-                  ? "No orders here"
-                  : "No orders yet"
+                ? `No order PF-${q}`
+                : status
+                  ? `No ${orderStatus[status].label.toLowerCase()} orders`
+                  : page > 1
+                    ? "No orders on this page"
+                    : "No orders yet"
             }
             headingLevel={2}
             description={
               q || status
-                ? "Try another order number or status, or show every order."
-                : "Pick a carrier, zip code, area code and quantity. Your orders and their numbers are kept here."
+                ? "Check the order number or choose another status."
+                : "Orders you place appear here with their numbers."
             }
             actions={
               q || status ? (
                 <Button label="Show all orders" href="/portal/orders" />
               ) : (
-                <Button
-                  label="Place your first order"
-                  variant="primary"
-                  href="/portal/new"
-                />
+                <Button label="New order" variant="primary" href="/portal/new" />
               )
             }
           />

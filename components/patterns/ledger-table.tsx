@@ -20,7 +20,7 @@ export type LedgerEntry = {
   order_number: number | null
 }
 
-const kindLabel = { funds_added: "Funds added", funds_removed: "Funds removed", order_payment: "Order", refund: "Refund" } as const
+const kindLabel = { funds_added: "Funds added", funds_removed: "Funds removed", order_payment: "Order charge", refund: "Refund" } as const
 const credit = (k: LedgerEntry["kind"]) => k === "funds_added" || k === "refund"
 
 /** Wallet history: what happened, the signed amount and the balance after it. Shared by the portal and admin. */
@@ -75,7 +75,7 @@ export function LedgerTable({ entries, orderBase }: { entries: LedgerEntry[]; or
           <TableHeader>
             <TableRow isHeaderRow>
               <TableHeaderCell scope="col">Date</TableHeaderCell>
-              <TableHeaderCell scope="col">What</TableHeaderCell>
+              <TableHeaderCell scope="col">Description</TableHeaderCell>
               <TableHeaderCell scope="col" className="text-right">
                 Amount
               </TableHeaderCell>

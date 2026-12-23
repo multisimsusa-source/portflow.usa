@@ -27,14 +27,13 @@ export type CarrierValues = {
 const supply = [
   {
     value: "manual",
-    label: "By your team",
-    description: "Orders go to the fulfilment queue.",
+    label: "By hand",
+    description: "Orders go straight to the queue.",
   },
   {
     value: "automatic",
-    label: "From a supplier",
-    description:
-      "Requested from the supplier first; the queue takes over if it is slow.",
+    label: "Automatic",
+    description: "Sent to the supplier first. Moves to the queue after the supplier timeout.",
   },
 ]
 
@@ -61,6 +60,7 @@ export function CarrierForm({
           <TextField
             name="name"
             label="Carrier name"
+            hint="As dealers and visitors see it"
             defaultValue={v.name}
             error={e.name}
           />
@@ -68,7 +68,7 @@ export function CarrierForm({
             name="slug"
             label="Web address"
             optional
-            hint="portflowusa.com/carriers/… Made from the name if empty."
+            hint="Made from the name if empty"
             defaultValue={v.slug}
             error={e.slug}
             spellCheck={false}
@@ -76,13 +76,14 @@ export function CarrierForm({
           <TextField
             name="line_type"
             label="Line type"
-            hint="For example: Prepaid mobile line"
+            hint="For example, Prepaid mobile line"
             defaultValue={v.line_type ?? "Mobile line"}
             error={e.line_type}
           />
           <TextField
             name="validity_days"
             label="Valid for (days)"
+            hint="Counted from delivery"
             inputMode="numeric"
             mono
             defaultValue={v.validity_days ?? "30"}
@@ -91,7 +92,7 @@ export function CarrierForm({
           <TextField
             name="pin_min_length"
             label="Shortest PIN (digits)"
-            hint="PINs are digits only. A PIN outside this range can't be saved."
+            hint="Shorter PINs are rejected"
             inputMode="numeric"
             mono
             defaultValue={v.pin_min_length ?? "4"}
@@ -100,7 +101,7 @@ export function CarrierForm({
           <TextField
             name="pin_max_length"
             label="Longest PIN (digits)"
-            hint="Same as the shortest when every PIN has one length."
+            hint="Same as shortest for a fixed length"
             inputMode="numeric"
             mono
             defaultValue={v.pin_max_length ?? "8"}
@@ -108,8 +109,8 @@ export function CarrierForm({
           />
           <TextField
             name="default_price"
-            label="Dealer price ($)"
-            hint="What dealers pay unless they have their own price."
+            label="Default price ($)"
+            hint="Applies unless a dealer has their own price"
             inputMode="decimal"
             mono
             defaultValue={v.default_price}
@@ -118,7 +119,7 @@ export function CarrierForm({
           <TextField
             name="display_price"
             label="Website price ($)"
-            hint="Shown on the public site as “from”."
+            hint="Shown on the website as the starting price"
             inputMode="decimal"
             mono
             defaultValue={v.display_price}
@@ -127,7 +128,7 @@ export function CarrierForm({
           <TextField
             name="delivery_time"
             label="Delivery time"
-            hint="Shown to dealers and on the website."
+            hint="Shown to dealers and on the website"
             defaultValue={v.delivery_time ?? "Usually within minutes"}
             error={e.delivery_time}
           />
@@ -135,7 +136,8 @@ export function CarrierForm({
 
         <ChoiceCards
           name="fulfilment"
-          label="How numbers are supplied"
+          label="Fulfilment"
+          columns={2}
           choices={supply}
           defaultValue={v.fulfilment ?? "manual"}
           error={e.fulfilment}

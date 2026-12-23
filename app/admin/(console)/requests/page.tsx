@@ -5,6 +5,7 @@ import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
@@ -42,13 +43,14 @@ export default async function RequestsPage({
     <VStack gap={6}>
       <PageHeader
         title="Access requests"
-        description="Dealers who asked for an account on the website. Approving creates the account and emails a set-password link."
+        description="Requests from the website. Approving one creates the dealer account and emails a set-password link."
       />
       <LinkTabs
         label="Show"
-        value={decided ? "decided" : "waiting"}
+        value={decided ? "decided" : "pending"}
+        hasDivider
         tabs={[
-          { value: "waiting", label: "Waiting", href: "/admin/requests" },
+          { value: "pending", label: "Pending", href: "/admin/requests" },
           {
             value: "decided",
             label: "Decided",
@@ -83,61 +85,44 @@ export default async function RequestsPage({
                           </StatusTag>
                         )}
                       </HStack>
-                      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                        <dt>
-                          <Text type="inherit" color="secondary">
-                            Contact
-                          </Text>
-                        </dt>
-                        <dd>{r.name}</dd>
-                        <dt>
-                          <Text type="inherit" color="secondary">
-                            Email
-                          </Text>
-                        </dt>
-                        <dd className="break-all">
-                          <Link href={`mailto:${r.email}`} type="inherit">
-                            {r.email}
-                          </Link>
-                        </dd>
-                        <dt>
-                          <Text type="inherit" color="secondary">
-                            Phone
-                          </Text>
-                        </dt>
-                        <dd className="num">
-                          {wa ? (
-                            <Link
-                              href={wa}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              type="inherit"
-                            >
-                              {r.phone}
+                      <MetadataList label={{ width: "6rem" }}>
+                        <MetadataListItem label="Contact">
+                          <Text>{r.name}</Text>
+                        </MetadataListItem>
+                        <MetadataListItem label="Email">
+                          <Text wordBreak="break-all">
+                            <Link href={`mailto:${r.email}`} type="inherit">
+                              {r.email}
                             </Link>
-                          ) : (
-                            r.phone
-                          )}
-                        </dd>
-                        <dt>
-                          <Text type="inherit" color="secondary">
-                            Carriers
                           </Text>
-                        </dt>
-                        <dd>{r.carriers || "Not given"}</dd>
+                        </MetadataListItem>
+                        <MetadataListItem label="Phone">
+                          <Text className="num">
+                            {wa ? (
+                              <Link
+                                href={wa}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                type="inherit"
+                              >
+                                {r.phone}
+                              </Link>
+                            ) : (
+                              r.phone
+                            )}
+                          </Text>
+                        </MetadataListItem>
+                        <MetadataListItem label="Carriers">
+                          <Text>{r.carriers || "Not given"}</Text>
+                        </MetadataListItem>
                         {r.message && (
-                          <>
-                            <dt>
-                              <Text type="inherit" color="secondary">
-                                Message
-                              </Text>
-                            </dt>
-                            <dd className="whitespace-pre-line">{r.message}</dd>
-                          </>
+                          <MetadataListItem label="Message">
+                            <Text className="whitespace-pre-line">{r.message}</Text>
+                          </MetadataListItem>
                         )}
-                      </dl>
+                      </MetadataList>
                       <Text type="supporting" size="sm" as="p">
-                        Sent {dateTime(r.created_at)}
+                        Received {dateTime(r.created_at)}
                         {r.decided_at && `, decided ${dateTime(r.decided_at)}`}
                       </Text>
                     </VStack>
@@ -149,7 +134,7 @@ export default async function RequestsPage({
                           action={approveRequest.bind(null, r.id)}
                           confirm={{
                             title: `Approve ${r.business_name}?`,
-                            description: `This creates a dealer account for ${r.email} and emails a link to set a password. Set any special prices on the dealer page afterwards.`,
+                            description: `This creates a dealer account for ${r.email} and emails a set-password link. Set dealer prices afterwards on the dealer page.`,
                             action: "Approve and send invite",
                           }}
                         />
@@ -183,11 +168,11 @@ export default async function RequestsPage({
       ) : (
         <Card>
           <EmptyState
-            title={decided ? "No decided requests" : "No requests waiting"}
+            title={decided ? "No decided requests" : "No pending requests"}
             description={
               decided
-                ? "Requests you approve or decline move here, so you can look back at who asked and when."
-                : "Dealers ask for an account on the website's Request access page. Each request lands here and in your email."
+                ? "Approved and declined requests appear here."
+                : "Requests from the website's Request access page appear here. You also get an email for each one."
             }
           />
         </Card>

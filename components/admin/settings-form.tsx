@@ -32,65 +32,64 @@ export function SettingsForm({ values }: { values: Values }) {
         {state.error && <FormAlert>{state.error}</FormAlert>}
         {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
 
-        <fieldset>
-          <legend className="mb-1">
-            <Heading level={2}>Contact details</Heading>
-          </legend>
-          <VStack gap={4}>
+        <VStack as="section" aria-labelledby="contact-heading" gap={4}>
+          <VStack gap={1}>
+            <Heading level={2} id="contact-heading">
+              Contact details
+            </Heading>
             <Text type="supporting" as="p">
-              Shown on the website and in the dealer portal. Empty hides them.
+              Shown on the website and in the dealer portal. Leave a field empty
+              to hide it.
             </Text>
-            <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
-              <TextField
-                name="whatsapp_number"
-                label="WhatsApp number"
-                optional
-                type="tel"
-                mono
-                hint="With country code, for example +1 312 555 0182."
-                defaultValue={v.whatsapp_number}
-                error={e.whatsapp_number}
-              />
-              <TextField
-                name="contact_email"
-                label="Contact email"
-                optional
-                type="email"
-                defaultValue={v.contact_email}
-                error={e.contact_email}
-              />
-            </Grid>
           </VStack>
-        </fieldset>
+          <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
+            <TextField
+              name="whatsapp_number"
+              label="WhatsApp number"
+              optional
+              type="tel"
+              mono
+              hint="With country code, for example +1 312 555 0182"
+              defaultValue={v.whatsapp_number}
+              error={e.whatsapp_number}
+            />
+            <TextField
+              name="contact_email"
+              label="Contact email"
+              optional
+              type="email"
+              defaultValue={v.contact_email}
+              error={e.contact_email}
+            />
+          </Grid>
+        </VStack>
 
-        <fieldset>
-          <legend className="mb-4">
-            <Heading level={2}>Orders</Heading>
-          </legend>
-          <VStack gap={4}>
-            <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
-              <TextField
-                name="max_order_quantity"
-                label="Most numbers in one order"
-                optional
-                inputMode="numeric"
-                mono
-                hint="Empty means no limit."
-                defaultValue={v.max_order_quantity}
-                error={e.max_order_quantity}
-              />
-              <TextField
-                name="supplier_timeout_minutes"
-                label="Supplier wait (minutes)"
-                inputMode="numeric"
-                mono
-                hint="How long a supplier order may run before it moves to your team's queue."
-                defaultValue={v.supplier_timeout_minutes}
-                error={e.supplier_timeout_minutes}
-              />
-            </Grid>
-          </VStack>
-        </fieldset>
+        <VStack as="section" aria-labelledby="orders-heading" gap={4}>
+          <Heading level={2} id="orders-heading">
+            Orders
+          </Heading>
+          <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
+            <TextField
+              name="max_order_quantity"
+              label="Maximum quantity per order"
+              optional
+              inputMode="numeric"
+              mono
+              hint="Leave empty for no limit"
+              defaultValue={v.max_order_quantity}
+              error={e.max_order_quantity}
+            />
+            <TextField
+              name="supplier_timeout_minutes"
+              label="Supplier timeout (minutes)"
+              inputMode="numeric"
+              mono
+              hint="Time before an automatic order moves to the queue"
+              defaultValue={v.supplier_timeout_minutes}
+              error={e.supplier_timeout_minutes}
+            />
+          </Grid>
+        </VStack>
 
         <HStack>
           <SubmitButton pendingLabel="Saving">Save settings</SubmitButton>

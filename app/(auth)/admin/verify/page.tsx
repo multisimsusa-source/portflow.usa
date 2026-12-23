@@ -17,7 +17,7 @@ export default async function VerifyPage() {
   return (
     <>
       <AuthHeading title="Two-step sign-in">
-        The owner account moves money and sets prices, so it needs a code from your phone as well as your password.
+        The owner account needs a code from your authenticator app as well as your password.
       </AuthHeading>
       <VerifyCode />
       <form action={signOut} className="mt-8">

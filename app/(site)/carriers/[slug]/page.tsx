@@ -13,6 +13,7 @@ import { ClosingCta } from "@/components/site/closing-cta"
 import { ExampleLine } from "@/components/site/carrier/example-line"
 import { PriceCard } from "@/components/site/carrier/price-card"
 import { FaqList } from "@/components/site/faq-list"
+import { Container, Split } from "@/components/site/layout"
 import { MoreLink } from "@/components/site/more-link"
 import { SectionTitle } from "@/components/site/section"
 import { getContactDetails, getPublicCarrier, getPublicCarriers, logoUrl } from "@/lib/data/public"
@@ -52,15 +53,15 @@ export default async function CarrierPage({ params }: Props) {
     },
     {
       title: "Copy the line",
-      body: "Each number appears as soon as it is filled, with its account number and PIN. Copy one line, a column or the whole order, or export it.",
+      body: "Each number appears as soon as it's filled, with its account number and PIN. Copy a line, a column or the whole order, or export it.",
     },
     {
       title: "Enter it at the new carrier",
-      body: "When the customer brings a number, enter the phone number, account number and PIN exactly as delivered.",
+      body: "Enter the phone number, account number and PIN exactly as delivered.",
     },
     {
       title: "Port before the valid-until date",
-      body: `Each line is valid for ${days} from delivery. Start the port inside that window.`,
+      body: `Each line is valid for ${days} from delivery.`,
     },
   ]
 
@@ -71,15 +72,15 @@ export default async function CarrierPage({ params }: Props) {
     },
     {
       q: `How long is a ${carrier.name} port number valid?`,
-      a: `${days} from delivery. Each delivered line shows its valid-until date, the last day the number can be ported.`,
+      a: `${days} from delivery. Each delivered line shows its valid-until date, the last day it can be ported.`,
     },
     {
       q: `Can I choose the area code for ${carrier.name} numbers?`,
-      a: "Yes. Every order has a zip code and an area code. If that area code isn't available, the numbers that can't be filled are refunded to your wallet automatically, and you can order again with another one.",
+      a: "Yes. Every order includes a zip code and area code. If that area code isn't available, the unfilled numbers are refunded to your wallet automatically and you can order again with a different one.",
     },
     {
       q: `How fast do ${carrier.name} numbers arrive?`,
-      a: `Usual delivery time: ${carrier.delivery_time}. Numbers appear in your portal as they are filled, so you can start porting before the whole order is done.`,
+      a: `Usual delivery time: ${carrier.delivery_time}. Numbers appear in your portal as they're filled, so you can start porting before the whole order is done.`,
     },
   ]
 
@@ -102,20 +103,20 @@ export default async function CarrierPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <div className="mx-auto max-w-6xl px-5 pt-8 pb-20 md:px-8 md:pt-10 md:pb-28">
+      <Container className="pt-8 pb-20 md:pt-10 md:pb-28">
         <Breadcrumbs variant="supporting">
           <BreadcrumbItem href="/">Home</BreadcrumbItem>
           <BreadcrumbItem href="/#carriers">Carriers</BreadcrumbItem>
           <BreadcrumbItem isCurrent>{carrier.name}</BreadcrumbItem>
         </Breadcrumbs>
 
-        <div className="motion-rise mt-10 grid grid-cols-1 gap-12 md:mt-14 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-0">
+        <Split className="motion-rise mt-10 md:mt-14 lg:gap-y-0">
           <VStack gap={6} className="lg:col-span-7">
             <CarrierMark name={carrier.name} slug={carrier.slug} logoUrl={logoUrl(carrier.logo_path)} index={index} size="lg" />
-            <Heading level={1} textWrap="balance" className="heading-page max-w-[16ch]">
+            <Heading level={1} textWrap="balance" className="heading-page max-w-measure-title">
               {carrier.name} port numbers
             </Heading>
-            <Text as="p" color="secondary" className="max-w-[46ch] text-lg leading-relaxed md:text-xl">
+            <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed md:text-xl">
               A working {carrier.name} number with its account number and PIN, in the zip code and area code you choose.
             </Text>
             <HStack as="dl" gap={8} wrap="wrap" className="pt-2">
@@ -141,8 +142,8 @@ export default async function CarrierPage({ params }: Props) {
                 <SectionTitle id="receive-title">
                   What you receive
                 </SectionTitle>
-                <Text as="p" color="secondary" className="max-w-[56ch] text-lg leading-relaxed">
-                  Every number arrives in your portal as one line like this, ready to copy into the new carrier.
+                <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
+                  Each number arrives in your portal as one line like this.
                 </Text>
               </VStack>
               <ExampleLine carrierName={carrier.name} validityDays={carrier.validity_days} />
@@ -180,12 +181,12 @@ export default async function CarrierPage({ params }: Props) {
               </MoreLink>
             </section>
           </VStack>
-        </div>
-      </div>
+        </Split>
+      </Container>
 
       {others.length > 0 && (
         <section aria-labelledby="others-title" data-band className="border-t bg-canvas py-16 md:py-20">
-          <div className="mx-auto max-w-6xl px-5 md:px-8">
+          <Container>
             <Heading level={2} id="others-title" className="heading-block mb-8">
               Other carriers
             </Heading>
@@ -210,13 +211,13 @@ export default async function CarrierPage({ params }: Props) {
                 </li>
               ))}
             </ul>
-          </div>
+          </Container>
         </section>
       )}
 
       <ClosingCta
         title={`Order ${carrier.name} numbers in the portal`}
-        body="Request access today. We review every dealer and reply by email."
+        body="Apply for a dealer account. We reply by email or WhatsApp."
       />
     </>
   )

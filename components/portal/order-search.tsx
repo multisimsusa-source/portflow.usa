@@ -21,7 +21,7 @@ export function OrderSearch({ status, q }: { status?: string; q: string }) {
           inputMode="numeric"
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="Order number, e.g. 1042"
+          placeholder="Order number"
           value={value}
           onChange={setValue}
           containerClassName="num-field min-w-0 flex-1"
@@ -29,7 +29,7 @@ export function OrderSearch({ status, q }: { status?: string; q: string }) {
         <Button
           type="submit"
           variant="secondary"
-          label="Find order"
+          label="Search"
           isIconOnly
           icon={<Icon icon={SearchIcon} size="sm" />}
         />

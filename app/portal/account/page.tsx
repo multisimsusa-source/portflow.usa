@@ -35,9 +35,9 @@ export default async function AccountPage() {
             Details
           </Heading>
           <Text type="supporting" as="p">
-            Need to change these?{" "}
+            To change these details,{" "}
             <Link href="/contact" type="inherit" weight="medium">
-              Contact us
+              contact us
             </Link>
             .
           </Text>
@@ -70,7 +70,8 @@ export default async function AccountPage() {
             Password
           </Heading>
           <Text type="supporting" as="p">
-            Forgotten it? Sign out and use Forgot password on the sign-in page.
+            Forgot your password? Sign out and choose Forgot password on the
+            sign-in page.
           </Text>
         </VStack>
         <VStack className="lg:col-span-8">

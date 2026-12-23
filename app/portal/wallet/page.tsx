@@ -41,12 +41,12 @@ export default async function WalletPage({
           label="Balance"
           value={money(dealer.balanceCents)}
           tone={dealer.balanceCents <= 0 ? "danger" : undefined}
-          sub="Orders are paid from here, and refunds come back here."
+          sub="Orders are paid from this balance"
         />
         <VStack gap={3} hAlign="start" className="bg-card px-4 py-3.5">
           <Text type="supporting" as="p">
-            To add funds, pay us directly, for example by bank transfer, and
-            send us the reference. We add it here and email you.
+            To add funds, pay by bank transfer and send us the payment
+            reference. We email you when the funds are added.
           </Text>
           <WhatsAppButton
             number={contact.whatsapp}
@@ -77,7 +77,7 @@ export default async function WalletPage({
             <EmptyState
               title="No wallet activity yet"
               headingLevel={3}
-              description="Funds we add, order payments and refunds appear here, each with the balance after it. Your first line appears when we add funds."
+              description="Funds added, order charges and refunds appear here with the balance after each one."
             />
           </Card>
         )}

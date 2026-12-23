@@ -6,6 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 import { ClosingCta } from "@/components/site/closing-cta"
 import { ContactForm } from "@/components/site/contact-form"
+import { Container, Split } from "@/components/site/layout"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
 
@@ -20,14 +21,15 @@ export default async function ContactPage() {
 
   return (
     <>
-    <section className="motion-rise mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-20 md:px-8 md:pt-20 md:pb-28 lg:grid-cols-12 lg:gap-16">
+    <Container className="motion-rise pt-12 pb-20 md:pt-20 md:pb-28">
+    <Split>
       <VStack gap={10} className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         <VStack gap={5}>
           <Heading level={1} textWrap="balance" className="heading-page">
             Contact us
           </Heading>
-          <Text as="p" color="secondary" className="max-w-[44ch] text-lg leading-relaxed">
-            Questions about carriers, prices or a bulk order? Send a message, or chat with us on WhatsApp for the fastest answer.
+          <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
+            Ask about carriers, prices or bulk orders. Send a message below or chat with us on WhatsApp.
           </Text>
         </VStack>
 
@@ -51,7 +53,7 @@ export default async function ContactPage() {
             <Text as="p" type="supporting">
               Orders are placed in the dealer portal.{" "}
               <Link href="/request-access" type="inherit" weight="medium">
-                Request dealer access
+                Become a dealer
               </Link>{" "}
               or{" "}
               <Link href="/login" type="inherit" weight="medium">
@@ -66,7 +68,8 @@ export default async function ContactPage() {
       <VStack className="lg:col-span-7">
         <ContactForm carriers={carriers.map((c) => c.name)} />
       </VStack>
-    </section>
+    </Split>
+    </Container>
     <ClosingCta />
     </>
   )
@@ -75,13 +78,13 @@ export default async function ContactPage() {
 /** One direct channel: a quiet label on the left, what to do on the right; stacks on small screens. */
 function ChannelRow({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-2 border-b py-6 sm:grid-cols-[7rem_1fr] sm:gap-6">
+    <VStack gap={2} className="border-b py-6 sm:grid sm:grid-cols-[7rem_1fr] sm:gap-6">
       <dt>
         <Text weight="semibold">{title}</Text>
       </dt>
       <VStack as="dd" gap={3} hAlign="start">
         {children}
       </VStack>
-    </div>
+    </VStack>
   )
 }

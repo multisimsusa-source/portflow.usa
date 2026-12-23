@@ -4,6 +4,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { Wordmark } from "@/components/patterns/wordmark"
+import { Container } from "@/components/site/layout"
 import { getContactDetails } from "@/lib/data/public"
 import { legalNav, siteNav, whatsappLink } from "@/lib/site"
 
@@ -13,11 +14,12 @@ export async function SiteFooter() {
 
   return (
     <footer className="border-t">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-8">
+      <Container className="grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <VStack gap={3}>
           <Wordmark />
           <Text as="p" type="supporting" className="max-w-[32ch]">
-            Port numbers for US wireless dealers, delivered to your dealer portal.
+            Port numbers for US wireless dealers, delivered to your dealer
+            portal.
           </Text>
         </VStack>
         <FooterColumn title="Site">
@@ -35,7 +37,11 @@ export async function SiteFooter() {
               WhatsApp
             </FooterLink>
           )}
-          {contact.email && <FooterLink href={`mailto:${contact.email}`}>{contact.email}</FooterLink>}
+          {contact.email && (
+            <FooterLink href={`mailto:${contact.email}`}>
+              {contact.email}
+            </FooterLink>
+          )}
         </FooterColumn>
         <FooterColumn title="Legal">
           {legalNav.map((item) => (
@@ -44,19 +50,26 @@ export async function SiteFooter() {
             </FooterLink>
           ))}
         </FooterColumn>
-      </div>
-      <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <div className="border-t py-6">
-        <Text as="p" type="supporting" className="text-xs">
-          © {new Date().getFullYear()} Portflow USA. Not affiliated with any wireless carrier; carrier names belong to their owners.
-        </Text>
-        </div>
-      </div>
+      </Container>
+      <Container>
+        <VStack className="border-t py-6">
+          <Text as="p" type="supporting" className="text-xs">
+            © {new Date().getFullYear()} Portflow USA. Not affiliated with any
+            wireless carrier; carrier names belong to their owners.
+          </Text>
+        </VStack>
+      </Container>
     </footer>
   )
 }
 
-function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+function FooterColumn({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
   return (
     <VStack hAlign="start" className="gap-2.5">
       <Heading level={2} className="text-sm">
@@ -67,7 +80,15 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
   )
 }
 
-function FooterLink({ href, external, children }: { href: string; external?: boolean; children: string }) {
+function FooterLink({
+  href,
+  external,
+  children,
+}: {
+  href: string
+  external?: boolean
+  children: string
+}) {
   return (
     <Link
       href={href}

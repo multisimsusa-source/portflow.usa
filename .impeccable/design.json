@@ -485,7 +485,7 @@
       {
         "file": "/images/hands-phone.jpg",
         "used": [
-          "Home: Every line arrives ready to port"
+          "Home: What you get with each number"
         ]
       },
       {
@@ -520,9 +520,9 @@
         ]
       },
       {
-        "file": "/images/hero-bg.jpg",
+        "file": "/images/hero-phones.jpg",
         "used": [
-          "Home hero background under a paper wash"
+          "Home hero, left column under the headline, fully visible with the cut"
         ]
       }
     ]
@@ -556,7 +556,7 @@
       "name": "Status tag (live)",
       "kind": "chip",
       "refersTo": "status-live",
-      "description": "Status words on soft tints; tangerine only for waiting or arriving.",
+      "description": "Status words on soft tints; tangerine only for waiting or arriving. Accounts and carriers use Active (success) and Inactive (neutral) through ActiveTag.",
       "html": "<span class=\"ds-tag ds-tag-live\">Processing</span> <span class=\"ds-tag ds-tag-ok\">Delivered</span>",
       "css": ".ds-tag { font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 600; } .ds-tag-live { background: var(--live-soft, oklch(0.96 0.04 70)); color: var(--live-ink, oklch(0.47 0.13 50)); } .ds-tag-ok { background: var(--success-soft, oklch(0.955 0.035 160)); color: var(--success-ink, oklch(0.42 0.1 160)); }"
     },
@@ -612,7 +612,7 @@
       "name": "Page header",
       "kind": "header",
       "refersTo": "page-header",
-      "description": "Opens every portal and console page: way back, h1 (mono for order numbers), status tag, one line of context, actions on the end.",
+      "description": "Opens every portal and console page: way back, optional media (a carrier logo), h1 (mono for order numbers), status tag, one line of context, actions on the end.",
       "html": "<header class=\"ds-ph\"><a href=\"#\">&larr; Orders</a><div><h1>PF-1042</h1><span class=\"ds-tag\">Processing</span></div><p>12 numbers of Verizon in area code <span class=\"ds-num\">312</span>. Demo order.</p></header>",
       "css": ".ds-ph { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; } .ds-ph a { font-size: 13px; color: var(--muted-foreground, oklch(0.5 0.014 242)); text-decoration: none; } .ds-ph div { display: flex; align-items: center; gap: 12px; } .ds-ph h1 { margin: 0; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 28px; font-weight: 600; color: var(--foreground, oklch(0.255 0.018 242)); } .ds-ph p { margin: 0; font-size: 13px; color: var(--muted-foreground, oklch(0.5 0.014 242)); } .ds-num { font-family: var(--font-geist-mono), ui-monospace, monospace; } .ds-tag { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--live-soft, oklch(0.96 0.04 70)); color: var(--live-ink, oklch(0.47 0.13 50)); }"
     },

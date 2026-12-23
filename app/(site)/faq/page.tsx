@@ -7,6 +7,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { FaqList } from "@/components/site/faq-list"
+import { Container, Split } from "@/components/site/layout"
 import { PageIntro } from "@/components/site/page-intro"
 import { type Faq, faqs } from "@/lib/faq"
 import { ClosingCta } from "@/components/site/closing-cta"
@@ -14,9 +15,9 @@ import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails } from "@/lib/data/public"
 
 export const metadata: Metadata = {
-  title: "Questions about port numbers",
+  title: "Port number questions",
   description:
-    "What a port number is, what you receive, how fast numbers arrive, how long they are valid, how to become a dealer and how the wallet works.",
+    "What a port number is, what you receive, how fast numbers arrive, how long they're valid, how to become a dealer and how the wallet works.",
   alternates: { canonical: "/faq" },
 }
 
@@ -67,12 +68,13 @@ export default async function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <PageIntro title="Questions dealers ask" lead="Port numbers, ordering, funds and refunds, answered plainly. Something missing? Ask us directly.">
+      <PageIntro title="Frequently asked questions" lead="Port numbers, ordering, funds and refunds. If your question isn't here, message us.">
         <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
         <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I have a question about port numbers." />
       </PageIntro>
 
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-12 lg:gap-16">
+      <Container className="py-14 md:py-20">
+      <Split className="gap-10">
         <nav aria-label="Topics" className="lg:sticky lg:top-24 lg:col-span-3 lg:self-start">
           <Text type="supporting" className="mb-3 hidden lg:block">
             Topics
@@ -106,9 +108,10 @@ export default async function FaqPage() {
             </section>
           ))}
         </VStack>
-      </div>
+      </Split>
+      </Container>
 
-      <ClosingCta title="Still have a question?" body="Message us on WhatsApp and tell us which carrier and area code you need." />
+      <ClosingCta title="Ask us directly" body="Message us on WhatsApp with the carrier and area code you need." />
     </>
   )
 }

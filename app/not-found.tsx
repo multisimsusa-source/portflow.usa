@@ -14,9 +14,23 @@ export default function NotFound() {
     <VStack minHeight="100dvh">
       <SiteHeader />
       <main id="main" className="flex-1">
-        <PageIntro className="border-b-0" title="We couldn't find that page" lead="The link may be old or mistyped. Carriers, prices and everything else are one click away.">
-          <Button href="/" variant="primary" size="lg" label="Back to the home page" />
-          <Button href="/#carriers" variant="secondary" size="lg" label="See carriers and prices" />
+        <PageIntro
+          className="border-b-0"
+          title="We couldn't find that page"
+          lead="The link may be broken, or the page may have moved."
+        >
+          <Button
+            href="/"
+            variant="primary"
+            size="lg"
+            label="Go to the home page"
+          />
+          <Button
+            href="/#carriers"
+            variant="secondary"
+            size="lg"
+            label="See carriers and prices"
+          />
         </PageIntro>
       </main>
       <SiteFooter />

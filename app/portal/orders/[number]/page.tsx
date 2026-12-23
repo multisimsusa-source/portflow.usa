@@ -71,9 +71,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
 
       {placed && order.status === "processing" && (
         <FormAlert tone="success">
-          Order placed. {money(order.total_cents)} was taken from your wallet.
-          Numbers appear below as they are filled; you can leave this page and
-          come back.
+          Order placed. {money(order.total_cents)} was charged to your wallet.
+          Numbers appear below as they are delivered.
         </FormAlert>
       )}
 
@@ -93,7 +92,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           value={order.refunded_count}
           sub={
             order.refunded_count
-              ? `${money(refundedCents)} back in your wallet`
+              ? `${money(refundedCents)} refunded to your wallet`
               : undefined
           }
         />

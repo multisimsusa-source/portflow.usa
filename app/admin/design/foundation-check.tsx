@@ -26,7 +26,7 @@ import {
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager } from "@/components/patterns/pager"
 import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
-import { StatusTag } from "@/components/patterns/status-tag"
+import { ActiveTag, StatusTag } from "@/components/patterns/status-tag"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
 import { StepNumber } from "@/components/patterns/step-number"
@@ -237,11 +237,20 @@ export function FoundationCheck() {
             <StepNumber n={1} />
             <StepNumber n={2} />
             <StepNumber n={3} size="lg" />
-            <span className="cut-xs grid size-6 place-items-center rounded-sm bg-primary text-xs font-medium text-primary-foreground">
+            <HStack
+              as="span"
+              justify="center"
+              align="center"
+              className="cut-xs size-6 rounded-sm bg-primary text-xs font-medium text-primary-foreground"
+            >
               IL
-            </span>
+            </HStack>
           </HStack>
-          <div className="surface-navy cut flex flex-col items-start gap-4 rounded-2xl p-8">
+          <VStack
+            gap={4}
+            hAlign="start"
+            className="surface-navy cut rounded-2xl p-8"
+          >
             <BrandMark className="h-12" />
             <Text as="p" className="heading-block">
               Start ordering port numbers
@@ -250,7 +259,7 @@ export function FoundationCheck() {
               <Button variant="primary" label="Become a dealer" />
               <Button variant="secondary" label="Chat on WhatsApp" />
             </HStack>
-          </div>
+          </VStack>
         </VStack>
       </Card>
 
@@ -269,7 +278,7 @@ export function FoundationCheck() {
               label="Waiting"
               value={3}
               tone="live"
-              sub="Across 1 open order"
+              sub="In 1 processing order"
             />
             <Stat label="Delivered" value={5} of={8} />
             <Stat
@@ -285,7 +294,7 @@ export function FoundationCheck() {
           </Text>
           <FactList
             facts={[
-              { label: "Supplied by", value: "Your team" },
+              { label: "Fulfilment", value: "By hand" },
               { label: "Valid for", value: "5 days from delivery" },
               { label: "Area code", value: "312", isMono: true },
             ]}
@@ -313,7 +322,8 @@ export function FoundationCheck() {
             <StatusTag tone="success">Delivered</StatusTag>
             <StatusTag tone="brand">Partly completed</StatusTag>
             <StatusTag tone="danger">Refunded</StatusTag>
-            <StatusTag tone="neutral">Switched off</StatusTag>
+            <ActiveTag isActive />
+            <ActiveTag isActive={false} />
           </HStack>
           <HStack gap={4} wrap="wrap">
             <Text>
@@ -339,7 +349,7 @@ export function FoundationCheck() {
             tangerine only while the work is still waiting. Demo times.
           </Text>
           <FormAlert tone="success">
-            Order placed. $36.00 was taken from your wallet.
+            Order placed. $36.00 was charged to your wallet.
           </FormAlert>
           <FormAlert>Your balance is $12.00 short for this order.</FormAlert>
         </VStack>
@@ -371,36 +381,37 @@ export function FoundationCheck() {
                 name="note"
                 label="Private note"
                 optional
-                hint="Only you see this."
+                hint="Visible only to you."
               />
             </Grid>
             <ChoiceCards
               name="fulfilment"
-              label="How numbers are supplied"
+              label="Fulfilment"
               defaultValue="manual"
+              columns={2}
               choices={[
                 {
                   value: "manual",
-                  label: "By your team",
-                  description: "Orders go to the fulfilment queue.",
+                  label: "By hand",
+                  description: "Orders go straight to the queue.",
                 },
                 {
                   value: "automatic",
-                  label: "From a supplier",
-                  description: "The queue takes over if it is slow.",
+                  label: "Automatic",
+                  description: "Sent to the supplier first.",
                 },
               ]}
             />
             <CheckField
               name="active"
-              label="Switched on"
+              label="Active"
               hint="Dealers can order it and the website lists it."
             />
             <HStack gap={2}>
               <SubmitButton>Save</SubmitButton>
               <ActionButton
                 label="Switch off"
-                action={async () => ({ done: "Switched off (demo)." })}
+                action={async () => ({ done: "Carrier switched off (demo)." })}
                 confirm={{
                   title: "Switch off this carrier?",
                   description: "Demo confirmation.",
@@ -423,7 +434,7 @@ export function FoundationCheck() {
               {
                 key: "order",
                 header: "Order",
-                renderCell: (r) => <span className="num">{r.order}</span>,
+                renderCell: (r) => <Text className="num">{r.order}</Text>,
               },
               { key: "dealer", header: "Dealer" },
               { key: "carrier", header: "Carrier" },
@@ -431,7 +442,7 @@ export function FoundationCheck() {
                 key: "total",
                 header: "Total",
                 align: "end",
-                renderCell: (r) => <span className="num">{r.total}</span>,
+                renderCell: (r) => <Text className="num">{r.total}</Text>,
               },
             ]}
           />

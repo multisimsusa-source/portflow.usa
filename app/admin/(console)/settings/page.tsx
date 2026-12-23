@@ -38,7 +38,7 @@ export default async function SettingsPage() {
       <section aria-labelledby="password-heading" className="max-w-2xl">
         <VStack gap={4}>
           <Heading level={2} id="password-heading">
-            Your password
+            Password
           </Heading>
           <ChangePasswordForm email={session.email} />
         </VStack>

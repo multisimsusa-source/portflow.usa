@@ -27,7 +27,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </HStack>
         </HStack>
         <main id="main" className="motion-rise flex flex-1 justify-center pt-10 pb-16 sm:items-center sm:pt-0 sm:pb-20">
-          <div className="w-full max-w-sm">{children}</div>
+          <VStack width="100%" maxWidth="24rem">
+            {children}
+          </VStack>
         </main>
         <HStack as="footer" gap={5} wrap="wrap" className="pb-6">
           {legalNav.map((item) => (
@@ -38,14 +40,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </HStack>
       </VStack>
       {/* The brand's own ground: the logo's navy, cut like its bars, with the mark large and one line. */}
-      <div className="hidden p-4 lg:sticky lg:top-0 lg:block lg:h-dvh">
+      <VStack className="hidden p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <VStack hAlign="start" className="surface-navy cut size-full justify-between rounded-2xl p-12 xl:p-16">
           <BrandMark className="motion-rise h-auto w-40 xl:w-48" />
-          <Text as="p" className="type-title max-w-[18ch] text-[2rem] xl:text-[2.5rem]">
+          <Text as="p" className="heading-section max-w-measure-title">
             Port numbers by area code, delivered to your portal.
           </Text>
         </VStack>
-      </div>
+      </VStack>
     </div>
   )
 }

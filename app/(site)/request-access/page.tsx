@@ -4,6 +4,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { AccessForm } from "@/components/site/access-form"
+import { Container, Split } from "@/components/site/layout"
 import { ClosingCta } from "@/components/site/closing-cta"
 import { getPublicCarriers } from "@/lib/data/public"
 import { Photo } from "@/components/site/info/photo"
@@ -11,19 +12,19 @@ import { StepNumber } from "@/components/patterns/step-number"
 
 export const metadata: Metadata = {
   title: "Become a dealer",
-  description: "Request a Portflow USA dealer account to order port numbers by carrier, zip code and area code.",
+  description: "Apply for a Portflow USA dealer account to order port numbers by carrier, zip code and area code.",
   alternates: { canonical: "/request-access" },
 }
 
 const next = [
-  { title: "We review your request", body: "We get your details by email and may message you to agree terms." },
+  { title: "We review your request", body: "We may contact you by email or WhatsApp to agree terms." },
   {
     title: "We approve you and set your prices",
-    body: "You get an email with a link to set your password. Your price for each carrier shows in your portal.",
+    body: "We email you a link to set your password. Your price for each carrier shows in your portal.",
   },
   {
     title: "You add funds and order",
-    body: "Pay us directly, for example by bank transfer, and we add it to your wallet. Then pick a carrier, zip code, area code and quantity.",
+    body: "Pay us directly, for example by bank transfer, and we add the amount to your wallet. Then choose a carrier, zip code, area code and quantity.",
   },
 ]
 
@@ -32,13 +33,14 @@ export default async function RequestAccessPage() {
 
   return (
     <>
-    <section className="motion-rise mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-20 md:px-8 md:pt-20 md:pb-28 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-14">
+    <Container className="motion-rise pt-12 pb-20 md:pt-20 md:pb-28">
+    <Split className="lg:grid-rows-[auto_1fr] lg:gap-y-14">
       <VStack gap={5} className="lg:col-span-5">
         <Heading level={1} textWrap="balance" className="heading-page">
           Become a dealer
         </Heading>
-        <Text as="p" color="secondary" className="max-w-[44ch] text-lg leading-relaxed">
-          Dealer accounts are approved one by one. Tell us about your business and the carriers you need.
+        <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
+          Tell us about your business and the carriers you need. We review every request before opening an account.
         </Text>
       </VStack>
 
@@ -56,9 +58,9 @@ export default async function RequestAccessPage() {
               <li key={step.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4">
                 <StepNumber n={index + 1} />
                 <VStack gap={1} className="pt-1.5">
-                  <Heading level={3} className="text-base font-semibold">
+                  <Text as="h3" weight="semibold">
                     {step.title}
-                  </Heading>
+                  </Text>
                   <Text as="p" type="supporting" className="leading-relaxed">
                     {step.body}
                   </Text>
@@ -70,10 +72,11 @@ export default async function RequestAccessPage() {
 
         <Photo src="/images/dealer.jpg" alt="A dealer checks a phone over a wooden counter, a second phone under his other hand" sizes="(min-width: 1024px) 26rem, 100vw" className="aspect-[4/3]" />
       </VStack>
-    </section>
+    </Split>
+    </Container>
     <ClosingCta
-      title="Prefer to talk first?"
-      body="Ask us anything before you apply: carriers, area codes, prices or how funds work."
+      title="Questions before you apply?"
+      body="Ask about carriers, area codes, prices or how funds work."
       action={{ href: "/contact", label: "Send a message" }}
     />
     </>

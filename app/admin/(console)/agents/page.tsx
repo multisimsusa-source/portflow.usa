@@ -11,7 +11,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { AgentForm } from "@/components/admin/agent-form"
 import { ActionButton } from "@/components/patterns/action-button"
 import { PageHeader } from "@/components/patterns/page-header"
-import { StatusTag } from "@/components/patterns/status-tag"
+import { ActiveTag } from "@/components/patterns/status-tag"
 import { sendSignInLink, setAccountActive } from "@/lib/actions/admin"
 import { requireAdmin } from "@/lib/auth"
 import { date } from "@/lib/format"
@@ -36,10 +36,7 @@ export default async function AgentsPage() {
         description="Agents fill orders from the queue. They can't see dealers, wallets, prices or settings."
       />
 
-      <VStack as="section" aria-labelledby="team-heading" gap={4}>
-        <Heading level={2} id="team-heading">
-          Your agents
-        </Heading>
+      <VStack as="section" aria-label="Agent accounts" gap={4}>
         {agents.length ? (
           <Card padding={0}>
             <VStack as="ul" className="divide-y">
@@ -58,11 +55,7 @@ export default async function AgentsPage() {
                         <Text type="inherit" weight="semibold">
                           {a.full_name}
                         </Text>
-                        {a.active ? (
-                          <StatusTag tone="success">Active</StatusTag>
-                        ) : (
-                          <StatusTag tone="neutral">Switched off</StatusTag>
-                        )}
+                        <ActiveTag isActive={a.active} />
                       </HStack>
                     }
                     description={`${a.email}, added ${date(a.created_at)}`}
@@ -70,7 +63,7 @@ export default async function AgentsPage() {
                   />
                   <HStack gap={2} wrap="wrap">
                     <ActionButton
-                      label="Send sign-in link"
+                      label="Send set-password link"
                       action={sendSignInLink.bind(null, a.id)}
                     />
                     {a.active ? (
@@ -80,7 +73,7 @@ export default async function AgentsPage() {
                         confirm={{
                           title: `Switch off ${a.full_name}?`,
                           description:
-                            "They are signed out and can no longer open the queue. You can switch them back on at any time.",
+                            "The agent is signed out and cannot open the queue. You can switch the account back on at any time.",
                           action: "Switch off",
                           destructive: true,
                         }}
@@ -100,8 +93,8 @@ export default async function AgentsPage() {
           <Card>
             <EmptyState
               title="No agents yet"
-              description="Invite one below: they get an email to set a password, then see only the queue. Until then, the queue is yours to fill."
-              headingLevel={3}
+              description="Invited agents get an email to set a password. They see only the queue."
+              headingLevel={2}
             />
           </Card>
         )}

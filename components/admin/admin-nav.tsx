@@ -65,7 +65,7 @@ const items: Item[] = [
 
 export type NavCounts = { queue: number; queueOrders: number; requests: number }
 
-/** The console's destinations. Waiting numbers count in tangerine, access requests in cobalt. */
+/** The console's destinations. Waiting numbers count in tangerine, access requests in the navy info tint. */
 export function AdminNavItems({
   owner,
   counts,
