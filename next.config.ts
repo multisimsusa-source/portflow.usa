@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/opengraph-image": ["./assets/fonts/*.woff"] },
   // The development badge sat on the console's account footer (bottom left); it is dev-only.
   devIndicators: { position: "bottom-right" },
+  // Development logs every server action with its arguments; the fill action carries account
+  // numbers and PINs, which never go in logs.
+  logging: { serverFunctions: false },
 }
 
 export default nextConfig

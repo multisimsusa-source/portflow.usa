@@ -18,11 +18,13 @@ import {
   ChoiceCards,
   TextField,
 } from "@/components/patterns/fields"
+import { ExportButtons } from "@/components/patterns/export-buttons"
 import { FormAlert } from "@/components/patterns/form-alert"
 import {
   LedgerTable,
   type LedgerEntry,
 } from "@/components/patterns/ledger-table"
+import { OrderFilters } from "@/components/patterns/order-filters"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager } from "@/components/patterns/pager"
 import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
@@ -422,6 +424,27 @@ export function FoundationCheck() {
             </HStack>
           </VStack>
         </form>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Order filters and export</Heading>
+          <OrderFilters
+            action="/admin/design"
+            values={{ q: "" }}
+            carriers={[
+              { value: "t-mobile", label: "T-Mobile" },
+              { value: "verizon", label: "Verizon" },
+            ]}
+            dealers={[{ value: "northside", label: "Northside Wireless" }]}
+            searchPlaceholder="Order number or dealer"
+          />
+          <ExportButtons href="/admin/design" isDisabled />
+          <Text type="supporting">
+            Lists filter through a GET form, so a filtered view is a link and its export uses the
+            same filters. Dealers see the same form without the dealer picker.
+          </Text>
+        </VStack>
       </Card>
 
       <Card>

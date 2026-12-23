@@ -187,3 +187,52 @@ export async function expectNoHorizontalOverflow(page: Page) {
 }
 
 export const run = Date.now().toString(36)
+
+// Realtime -------------------------------------------------------------------------------------
+
+/** Reads a key from .env.local (the dev server's environment); Playwright does not load it. */
+function localEnv(key: string): string | undefined {
+  const file = path.join(path.dirname(AUTH_DIR), "..", "..", ".env.local")
+  if (!fs.existsSync(file)) return process.env[key]
+  const line = fs.readFileSync(file, "utf8").split("\n").find((l) => l.startsWith(`${key}=`))
+  return line?.slice(key.length + 1).trim().replace(/^["']|["']$/g, "") ?? process.env[key]
+}
+
+/**
+ * Waits until Realtime accepts a postgres_changes subscription as a signed-in dealer. Right after
+ * `supabase db reset` the Realtime service restarts and the first live-update test would
+ * otherwise subscribe before it is ready.
+ */
+export async function waitForRealtime(timeoutMs = 90_000) {
+  const url = localEnv("NEXT_PUBLIC_SUPABASE_URL")
+  const anon = localEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+  if (!url || !anon) return
+  const { createClient } = await import("@supabase/supabase-js")
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    const client = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } })
+    try {
+      const { data } = await client.auth.signInWithPassword({ email: emails.dealer, password: PASSWORD })
+      if (data.session) await client.realtime.setAuth(data.session.access_token)
+      const status = await new Promise<string>((resolve) => {
+        const timer = setTimeout(() => resolve("TIMED_OUT"), 10_000)
+        client
+          .channel(`e2e-ready-${Date.now()}`)
+          .on("postgres_changes", { event: "*", schema: "public", table: "order_lines" }, () => {})
+          .subscribe((s) => {
+            if (s === "SUBSCRIBED" || s === "CHANNEL_ERROR" || s === "TIMED_OUT") {
+              clearTimeout(timer)
+              resolve(s)
+            }
+          })
+      })
+      if (status === "SUBSCRIBED") return
+    } catch {
+      // Realtime or Auth still starting: try again.
+    } finally {
+      await client.removeAllChannels()
+    }
+    await new Promise((r) => setTimeout(r, 2_000))
+  }
+  throw new Error("Realtime did not accept a subscription in time")
+}

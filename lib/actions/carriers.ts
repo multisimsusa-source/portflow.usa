@@ -108,6 +108,14 @@ const dropLogoFile = (path: string) => createAdminClient().storage.from("carrier
 // No SVG: an SVG can carry script, and the bucket is public.
 const LOGO_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }
 
+/** The browser's file type comes from the name; the first bytes say what the file really is. */
+function isImageFile(head: Uint8Array, ext: string) {
+  const at = (offset: number, bytes: number[]) => bytes.every((b, i) => head[offset + i] === b)
+  if (ext === "png") return at(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  if (ext === "jpg") return at(0, [0xff, 0xd8, 0xff])
+  return at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50])
+}
+
 export async function uploadLogo(id: string, _: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin()
   if (!validId(id)) return badId
@@ -116,6 +124,8 @@ export async function uploadLogo(id: string, _: ActionState, form: FormData): Pr
   const ext = LOGO_TYPES[file.type]
   if (!ext) return { error: "Use a PNG, JPG or WebP image." }
   if (file.size > 1024 * 1024) return { error: "Use an image under 1 MB." }
+  if (!isImageFile(new Uint8Array(await file.slice(0, 12).arrayBuffer()), ext))
+    return { error: "That file is not a PNG, JPG or WebP image. Export it again as PNG." }
 
   const supabase = await createClient()
   const { data: carrier } = await supabase.from("carriers").select("logo_path").eq("id", id).single()

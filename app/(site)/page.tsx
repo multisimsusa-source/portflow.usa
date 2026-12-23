@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -17,6 +18,9 @@ import { faqs } from "@/lib/faq"
 import { site } from "@/lib/site"
 import { Photo } from "@/components/site/info/photo"
 import { StepNumber } from "@/components/patterns/step-number"
+
+// Title and description come from the root layout; only the canonical URL is set here.
+export const metadata: Metadata = { alternates: { canonical: "/" } }
 
 const lineParts = [
   { title: "Phone number", body: "A working US number in the area code you ordered." },

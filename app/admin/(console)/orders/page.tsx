@@ -5,12 +5,20 @@ import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { LinkTabs } from "@/components/patterns/link-tabs"
-import { SearchForm } from "@/components/admin/search-form"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { orderStatus } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
 import { requireAdmin } from "@/lib/auth"
+import { ExportButtons } from "@/components/patterns/export-buttons"
+import { OrderFilters } from "@/components/patterns/order-filters"
+import {
+  applyOrderFilters,
+  filterQuery,
+  hasFilters,
+  parseOrderFilters,
+  type OrderFilterParams,
+} from "@/lib/order-filters"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Orders" }
@@ -26,20 +34,17 @@ const filters: { id: Status | "all"; label: string }[] = [
 ]
 
 type Props = {
-  searchParams: Promise<{ q?: string; status?: string; page?: string }>
+  searchParams: Promise<OrderFilterParams & { page?: string }>
 }
 
 export default async function OrdersPage({ searchParams }: Props) {
   await requireAdmin()
   const sp = await searchParams
-  const q = (sp.q ?? "").trim().slice(0, 80)
-  const status = filters.some((f) => f.id === sp.status)
-    ? (sp.status as Status | "all")
-    : "all"
+  const f = parseOrderFilters(sp)
   const page = pageOf(sp.page)
 
   const supabase = await createClient()
-  let query = supabase
+  const query = supabase
     .from("orders")
     .select(
       "number, dealer_name, carrier_name, zip, area_code, quantity, delivered_count, refunded_count, total_cents, status, created_at",
@@ -47,49 +52,49 @@ export default async function OrdersPage({ searchParams }: Props) {
     )
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
-  if (status !== "all") query = query.eq("status", status)
-  const orderNumber = /^(pf-?)?(\d{1,12})$/i.exec(q)?.[2]
-  if (orderNumber) query = query.eq("number", Number(orderNumber))
-  else if (q)
-    query = query.ilike(
-      "dealer_name",
-      `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
-    )
-  const { data: orders, count } = await query
+  const [{ data: orders, count }, { data: carriers }, { data: dealers }] =
+    await Promise.all([
+      applyOrderFilters(query, f, true),
+      supabase.from("carriers").select("id, name").order("sort").order("name"),
+      supabase.from("dealers").select("profile_id, business_name").order("business_name"),
+    ])
 
-  const href = (next: { status?: string; page?: number }) => {
-    const params = new URLSearchParams()
-    if (q) params.set("q", q)
-    const s = next.status ?? status
-    if (s !== "all") params.set("status", s)
-    if (next.page && next.page > 1) params.set("page", String(next.page))
-    const qs = params.toString()
-    return `/admin/orders${qs ? `?${qs}` : ""}`
-  }
-
-  const filtered = q || status !== "all"
+  const href = (next: Parameters<typeof filterQuery>[1]) =>
+    `/admin/orders${filterQuery(f, next)}`
+  const filtered = hasFilters(f)
   return (
     <VStack gap={6}>
       <PageHeader
         title="Orders"
         description="All dealer orders, newest first."
+        actions={
+          <ExportButtons
+            href={`/api/export/orders${filterQuery(f)}`}
+            isDisabled={!count}
+          />
+        }
       />
       <VStack gap={4}>
         <LinkTabs
           label="Filter by status"
-          value={status}
+          value={f.status ?? "all"}
           hasDivider
-          tabs={filters.map((f) => ({
-            value: f.id,
-            label: f.label,
-            href: href({ status: f.id }),
+          tabs={filters.map((t) => ({
+            value: t.id,
+            label: t.label,
+            href: href({ status: t.id === "all" ? undefined : t.id }),
           }))}
         />
-        <SearchForm
-          label="Search orders"
-          placeholder="Order number or dealer"
-          defaultValue={q}
-          keep={status !== "all" ? { status } : {}}
+        <OrderFilters
+          key={JSON.stringify(f)}
+          action="/admin/orders"
+          values={f}
+          carriers={(carriers ?? []).map((c) => ({ value: c.id, label: c.name }))}
+          dealers={(dealers ?? []).map((d) => ({
+            value: d.profile_id,
+            label: d.business_name,
+          }))}
+          searchPlaceholder="Order number or dealer"
         />
       </VStack>
 

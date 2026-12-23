@@ -14,7 +14,7 @@ export function BackLink({
 }) {
   return (
     <Text type="inherit" display="block">
-      <Link href={href} color="secondary" type="supporting">
+      <Link href={href} color="secondary" type="supporting" className="-my-2 inline-block py-2">
         <HStack as="span" gap={1.5} align="center" className="inline-flex">
           <Glyph name="arrowLeft" size="sm" />
           {children}

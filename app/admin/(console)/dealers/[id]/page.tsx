@@ -42,7 +42,6 @@ import { getLedgerPage } from "@/lib/data/ledger"
 import { date, money, phone } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
-export const metadata: Metadata = { title: "Dealer" }
 
 const tabs = [
   { id: "funds", label: "Funds and orders" },
@@ -55,6 +54,14 @@ type Tab = (typeof tabs)[number]["id"]
 type Props = {
   params: Promise<{ id: string }>
   searchParams: Promise<{ tab?: string; page?: string; created?: string }>
+}
+
+/** The dealer's name in the tab, so several open dealers can be told apart. RLS returns nothing to non-admins. */
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const { id } = await params
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { title: "Dealer" }
+  const { data } = await (await createClient()).from("dealers").select("business_name").eq("profile_id", id).maybeSingle()
+  return { title: data?.business_name ?? "Dealer" }
 }
 
 export default async function DealerPage({ params, searchParams }: Props) {

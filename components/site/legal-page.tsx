@@ -77,7 +77,7 @@ export function LegalPage({
                         href={`#${anchorFor(section)}`}
                         color="secondary"
                         size="sm"
-                        className="hover:text-foreground"
+                        className="-my-1 inline-block py-1 hover:text-foreground"
                       >
                         {section}
                       </Link>

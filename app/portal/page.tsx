@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
@@ -16,6 +17,9 @@ import { getContactDetails } from "@/lib/data/public"
 import { getDealer, ORDER_COLUMNS } from "@/lib/data/portal"
 import { money, plural } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
+
+// A layout's title template skips the page in its own segment, so this title is written in full.
+export const metadata: Metadata = { title: { absolute: "Home | Portflow portal" } }
 
 export default async function PortalHome() {
   const session = await requireDealer()

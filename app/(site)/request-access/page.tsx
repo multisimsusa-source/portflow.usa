@@ -70,7 +70,7 @@ export default async function RequestAccessPage() {
           </VStack>
         </VStack>
 
-        <Photo src="/images/dealer.jpg" alt="A dealer checks a phone over a wooden counter, a second phone under his other hand" sizes="(min-width: 1024px) 26rem, 100vw" className="aspect-[4/3]" />
+        <Photo isPriority src="/images/dealer.jpg" alt="A dealer checks a phone over a wooden counter, a second phone under his other hand" sizes="(min-width: 1024px) 26rem, 100vw" className="aspect-[4/3]" />
       </VStack>
     </Split>
     </Container>

@@ -94,7 +94,7 @@ function FooterLink({
       href={href}
       color="secondary"
       size="sm"
-      className="transition-colors hover:text-foreground"
+      className="-my-1.5 inline-block py-1.5 transition-colors hover:text-foreground"
       {...(external && { target: "_blank", rel: "noopener noreferrer" })}
     >
       {children}

@@ -58,3 +58,9 @@ export function startOfToday(now = new Date()) {
 
 /** The current time in ms; for a Server Component to stamp its render (see components/patterns/elapsed.tsx). */
 export const renderedAt = () => Date.now()
+
+/** The instant a calendar day (YYYY-MM-DD) starts in the business time zone, as an ISO string. */
+export const startOfDay = (ymd: string) => startOfToday(new Date(`${ymd}T12:00:00Z`))
+
+/** The calendar day after YYYY-MM-DD. */
+export const nextDay = (ymd: string) => new Date(Date.parse(`${ymd}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)

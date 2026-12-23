@@ -1,10 +1,12 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ExportButtons } from "@/components/patterns/export-buttons"
 import { PageHeader } from "@/components/patterns/page-header"
 import { RefundLines, type AdminLine } from "@/components/admin/refund-lines"
 import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
@@ -52,14 +54,19 @@ export default async function AdminOrderPage({ params }: Props) {
         isTitleMono
         status={<OrderStatusTag status={order.status} />}
         actions={
-          order.status === "processing" &&
-          order.queued_at && (
-            <Button
-              href={`/admin/queue/${order.number}`}
-              variant="secondary"
-              label="Open in queue"
+          <HStack gap={2} wrap="wrap">
+            {order.status === "processing" && order.queued_at && (
+              <Button
+                href={`/admin/queue/${order.number}`}
+                variant="secondary"
+                label="Open in queue"
+              />
+            )}
+            <ExportButtons
+              href={`/api/export/${order.number}`}
+              isDisabled={order.delivered_count === 0}
             />
-          )
+          </HStack>
         }
         description={
           <>

@@ -14,6 +14,7 @@ import {
   sql,
   statePath,
   type Role,
+  waitForRealtime,
 } from "./helpers"
 
 /**
@@ -23,7 +24,8 @@ import {
  * - restores the seed carriers (on/off) and removes test-made dealer prices,
  * - funds dealer@, empties dealer2@,
  * - removes the owner's two-step factor and enrols a new one through the verify screen,
- *   keeping its secret so tests can generate codes.
+ *   keeping its secret so tests can generate codes,
+ * - waits for Realtime to accept a subscription (it restarts after a database reset).
  */
 export default async function globalSetup(config: FullConfig) {
   const baseURL = config.projects[0]!.use.baseURL!
@@ -36,6 +38,7 @@ delete from auth.mfa_factors where user_id = '${ids.owner}';`)
   ensureBalance(ids.dealer, 30_000)
   emptyWallet(ids.dealer2)
   fs.rmSync(SECRET_FILE, { force: true })
+  await waitForRealtime()
 
   const browser = await chromium.launch()
   try {

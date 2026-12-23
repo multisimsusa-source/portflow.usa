@@ -15,7 +15,8 @@ import { requireAdmin } from "@/lib/auth"
 import { money, plural, startOfToday } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
-export const metadata: Metadata = { title: "Overview" }
+// A layout's title template skips the page in its own segment, so this title is written in full.
+export const metadata: Metadata = { title: { absolute: "Overview | Portflow console" } }
 
 export default async function OverviewPage() {
   await requireAdmin()

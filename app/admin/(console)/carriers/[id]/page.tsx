@@ -25,11 +25,17 @@ import { logoUrl } from "@/lib/data/public"
 import { centsToInput } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
-export const metadata: Metadata = { title: "Carrier" }
 
 type Props = {
   params: Promise<{ id: string }>
   searchParams: Promise<{ created?: string }>
+}
+
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const { id } = await params
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { title: "Carrier" }
+  const { data } = await (await createClient()).from("carriers").select("name").eq("id", id).maybeSingle()
+  return { title: data?.name ?? "Carrier" }
 }
 
 export default async function CarrierPage({ params, searchParams }: Props) {

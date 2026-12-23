@@ -9,9 +9,17 @@ import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { orderStatus } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
-import { OrderSearch } from "@/components/portal/order-search"
+import { OrderFilters } from "@/components/patterns/order-filters"
 import { requireDealer } from "@/lib/auth"
 import { ORDER_COLUMNS } from "@/lib/data/portal"
+import {
+  applyOrderFilters,
+  filterQuery,
+  hasFilters,
+  orderNumberIn,
+  parseOrderFilters,
+  type OrderFilterParams,
+} from "@/lib/order-filters"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Orders" }
@@ -22,36 +30,30 @@ type Status = keyof typeof orderStatus
 export default async function OrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; q?: string; page?: string }>
+  searchParams: Promise<OrderFilterParams & { page?: string }>
 }) {
   await requireDealer()
   const params = await searchParams
-  const status =
-    params.status && params.status in orderStatus
-      ? (params.status as Status)
-      : undefined
-  const q = (params.q ?? "").replace(/\D/g, "")
+  const f = parseOrderFilters(params)
   const page = pageOf(params.page)
 
   const supabase = await createClient()
-  let query = supabase
+  const query = supabase
     .from("orders")
     .select(ORDER_COLUMNS, { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
-  if (status) query = query.eq("status", status)
-  if (q) query = query.eq("number", Number(q))
-  const { data: orders, count } = await query
+  // The carriers this dealer has ordered, for the filter (dealers cannot list carriers directly).
+  const [{ data: orders, count }, { data: ordered }] = await Promise.all([
+    applyOrderFilters(query, f),
+    supabase.from("orders").select("carrier_id, carrier_name").order("created_at", { ascending: false }).limit(1000),
+  ])
+  const carriers = [...new Map((ordered ?? []).map((o) => [o.carrier_id, o.carrier_name])).entries()]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label))
 
-  const href = (next: { status?: string; page?: number }) => {
-    const sp = new URLSearchParams()
-    const s = "status" in next ? next.status : status
-    if (s) sp.set("status", s)
-    if (q) sp.set("q", q)
-    if (next.page && next.page > 1) sp.set("page", String(next.page))
-    const str = sp.toString()
-    return `/portal/orders${str ? `?${str}` : ""}`
-  }
+  const href = (next: Parameters<typeof filterQuery>[1]) => `/portal/orders${filterQuery(f, next)}`
+  const filtered = hasFilters({ ...f, status: undefined })
   const filters: { value?: Status; label: string }[] = [
     { label: "All" },
     ...(Object.keys(orderStatus) as Status[]).map((value) => ({
@@ -59,6 +61,7 @@ export default async function OrdersPage({
       label: orderStatus[value].label,
     })),
   ]
+  const number = orderNumberIn(f.q)
 
   return (
     <VStack gap={6}>
@@ -66,15 +69,21 @@ export default async function OrdersPage({
       <VStack gap={4}>
         <LinkTabs
           label="Filter by status"
-          value={status ?? "all"}
+          value={f.status ?? "all"}
           hasDivider
-          tabs={filters.map((f) => ({
-            value: f.value ?? "all",
-            label: f.label,
-            href: href({ status: f.value }),
+          tabs={filters.map((t) => ({
+            value: t.value ?? "all",
+            label: t.label,
+            href: href({ status: t.value }),
           }))}
         />
-        <OrderSearch key={q} status={status} q={q} />
+        <OrderFilters
+          key={JSON.stringify(f)}
+          action="/portal/orders"
+          values={f}
+          carriers={carriers}
+          searchPlaceholder="Order number"
+        />
       </VStack>
 
       {orders?.length ? (
@@ -91,22 +100,24 @@ export default async function OrdersPage({
         <Card>
           <EmptyState
             title={
-              q
-                ? `No order PF-${q}`
-                : status
-                  ? `No ${orderStatus[status].label.toLowerCase()} orders`
-                  : page > 1
-                    ? "No orders on this page"
-                    : "No orders yet"
+              number && !filtered
+                ? `No order PF-${number}`
+                : filtered
+                  ? "No orders match these filters"
+                  : f.status
+                    ? `No ${orderStatus[f.status].label.toLowerCase()} orders`
+                    : page > 1
+                      ? "No orders on this page"
+                      : "No orders yet"
             }
             headingLevel={2}
             description={
-              q || status
-                ? "Check the order number or choose another status."
+              filtered || f.status
+                ? "Check the order number, dates or carrier, or choose another status."
                 : "Orders you place appear here with their numbers."
             }
             actions={
-              q || status ? (
+              filtered || f.status ? (
                 <Button label="Show all orders" href="/portal/orders" />
               ) : (
                 <Button label="New order" variant="primary" href="/portal/new" />

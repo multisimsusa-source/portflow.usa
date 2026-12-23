@@ -85,7 +85,9 @@ export function orderCompletedEmail(o: OrderSummary & { delivered: number; refun
     ? "No numbers could be delivered for this order. The full amount has been refunded to your wallet."
     : o.refunded > 0
       ? `${plural(o.delivered, "number")} delivered. ${plural(o.refunded, "number")} could not be delivered and ${o.refunded === 1 ? "was" : "were"} refunded to your wallet.`
-      : `All ${plural(o.delivered, "number")} delivered.`
+      : o.delivered === 1
+        ? "Your number has been delivered."
+        : `All ${plural(o.delivered, "number")} delivered.`
   const ref = orderRef(o.number)
   const title = none ? `Order ${ref} refunded` : o.refunded > 0 ? `Order ${ref} partly completed` : `Order ${ref} completed`
   return {
