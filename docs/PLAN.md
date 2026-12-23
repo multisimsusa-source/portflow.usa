@@ -92,7 +92,7 @@ See `docs/RESEARCH.md`. Direction: **the Area Code Map**: flat cartographic colo
 
 Redesigned on 22 Dec 2026 to a minimal white-and-ink look at the client's request. The full, current system is in `DESIGN.md` (written from the shipped code) and live at `/admin/design`; the theme is `src/themes/portflow/portflowTheme.ts`. In short:
 
-- **Colour**: white ground, near-black ink, 1px hairlines. Ink is the action colour (one ink button per view). Colour comes only from carrier logos (`public/carriers/`) and photos (`public/images/`, credits in `CREDITS.md`). Tangerine `live` is reserved for waiting and arriving; map hues are no longer used on the website.
+- **Colour**: from the client's logo. White ground, navy ink (#1B242B), 1px hairlines; emerald (#10856A family) is the action colour (one emerald button per view). Colour comes only from carrier logos (`public/carriers/`) and photos (`public/images/`, credits in `CREDITS.md`). Tangerine `live` is reserved for waiting and arriving; map hues are no longer used on the website.
 - **Type**: Geist for words, Geist Mono with `tabular-nums` for every number a dealer reads. Website headings use four steps: `.heading-page`, `.heading-section`, `.heading-block`, `.heading-item`.
 - **Radius**: controls 8px, containers 12px, large photos 16px.
 - **Consistency rules**: every page top pairs Become a dealer with WhatsApp; every page ends with `ClosingCta`; no permanent link underlines; numbered steps are plain sans 1, 2, 3.
@@ -200,4 +200,4 @@ The client's current supplier portal returns wrong PINs and sometimes places an 
 
 ## Open items from the client
 
-Carrier list with validity days and line types (Q2), supplier API documentation (Q3), WhatsApp number and contact email (Q12), the logo (colours are provisional tokens until it arrives).
+Carrier list with validity days and line types (Q2), supplier API documentation (Q3), WhatsApp number and contact email (Q12), the logo arrived 23 Dec 2026 and is traced in `components/patterns/wordmark.tsx` and `public/brand/portflow-mark.svg`; a vector original from the client would still be better.

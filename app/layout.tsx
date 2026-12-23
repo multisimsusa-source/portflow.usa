@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfdfe" }, // design-check-ignore: browser chrome cannot read CSS variables
-    { media: "(prefers-color-scheme: dark)", color: "#121316" }, // design-check-ignore: browser chrome cannot read CSS variables
+    { media: "(prefers-color-scheme: light)", color: "#fcfeff" }, // design-check-ignore: browser chrome cannot read CSS variables
+    { media: "(prefers-color-scheme: dark)", color: "#0b1116" }, // design-check-ignore: browser chrome cannot read CSS variables
   ],
 }
 

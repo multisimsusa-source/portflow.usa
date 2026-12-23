@@ -45,7 +45,9 @@ const carriers = [
 ]
 
 const swatches = [
-  { name: "Ink: actions, one per view", className: "bg-primary text-primary-foreground" },
+  { name: "Ink: the logo's navy, for words", className: "bg-foreground text-background" },
+  { name: "Emerald: actions, one per view", className: "bg-primary text-primary-foreground" },
+  { name: "Logo green: the logo only", className: "bg-logo text-primary-foreground" },
   { name: "Canvas: quiet bands", className: "border bg-canvas text-foreground" },
   { name: "Muted: small fills, map tiles", className: "bg-muted text-muted-foreground" },
   { name: "Tangerine: waiting and arriving only", className: "bg-live text-foreground" },

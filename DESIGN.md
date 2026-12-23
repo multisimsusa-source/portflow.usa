@@ -1,6 +1,6 @@
 ---
 name: Portflow USA
-description: Port numbers by area code for US wireless dealers, on a quiet white page with near-black ink.
+description: Port numbers by area code for US wireless dealers, on a quiet white page with the logo's navy ink and emerald actions.
 colors:
   ink: "oklch(0.2 0.006 265)"
   on-ink: "oklch(0.99 0.001 265)"
@@ -159,7 +159,7 @@ components:
 
 **Creative North Star: "The Quiet Rate Card"**
 
-A white page, near-black ink, 1px hairlines and a lot of space. The site answers one question (can I get numbers in this area code, on this carrier, at what price) and gets out of the way. The interface itself is colourless: the only colour on a page comes from carrier logos and the photographs. Ink is the single action colour. Tangerine exists only to say that something is waiting or arriving.
+A white page, the logo's navy as ink, 1px hairlines and a lot of space. The site answers one question (can I get numbers in this area code, on this carrier, at what price) and gets out of the way. The palette comes from the client's PF logo: navy (#1B242B) for words, with every neutral tinted toward it, and emerald (#10856A) as the single action colour (primary buttons, the lit area code, the selected state, the focus ring). Other colour comes only from carrier logos and photographs. Tangerine exists only to say that something is waiting or arriving.
 
 Density is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Geist, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Geist Mono with tabular figures. Motion is small and short: things rise 8px into place and settle.
 
@@ -178,7 +178,9 @@ The system was built as a full redesign away from an earlier look (Archivo headi
 A cool, nearly achromatic grey ramp (hue 265, chroma under 0.01) with no brand hue of its own; status colours appear only as soft tints behind words.
 
 ### Primary
-- **Ink** (ink): text, the primary button fill, the lit state on the area-code map, the wordmark. In dark mode ink and paper swap: the primary becomes near-white with near-black text.
+- **Ink** (ink): the logo's navy, oklch(0.255 0.018 242). Text and the navy parts of the logo; in dark mode it turns near-white.
+- **Emerald** (primary): oklch(0.52 0.1 171), a shade darker than the logo green so white text on it passes 5:1. The primary button fill, the lit state on the area-code map, success marks in forms, selected cards and the focus ring. In dark mode it lightens to oklch(0.72 0.12 171) with navy text.
+- **Logo green** (logo): the logo's exact #10856A, used only by the logo (mark and "USA").
 - **On Ink** (on-ink): text on ink buttons.
 
 ### Neutral
@@ -247,7 +249,7 @@ Flat. There are no box shadows on the website or portals. Depth comes from three
 ## Shapes
 
 Soft, small corners, square-leaning like map tiles; never pills on controls. Values as built (Tailwind radii derive from a 0.45rem base; Astryx parts use their own tokens):
-- **Tile** (about 6px): map tiles, carrier logo tiles, the wordmark squares.
+- **Tile** (about 6px): map tiles, carrier logo tiles.
 - **Control** (8px): Astryx buttons, inputs, selects; the area-code carrier chips sit close at about 7px.
 - **Card** (about 10px): the rate card, the example line, the price card.
 - **Container** (12px): Astryx cards and sections.
@@ -283,7 +285,7 @@ Quiet and solid. 14px semibold Geist.
 - **Numbers:** inputs for area codes, quantities, PINs and account numbers use Geist Mono tabular figures.
 
 ### Navigation
-Header: wordmark left, five centred text links (Carriers, How it works, FAQ, About, Contact) from 1024px, "Portal login" as a text link and one ink "Become a dealer" on the right; a menu sheet below 1024px.
+Header: wordmark left, five centred text links (Carriers, How it works, FAQ, About, Contact) from 1024px, "Portal login" as a text link and an outline "Become a dealer" on the right (the emerald button belongs to the page); a menu sheet below 1024px.
 
 ### Carrier Mark
 The carrier's logo on a white landscape tile with a hairline edge (bundled logos in `public/carriers`, uploaded ones override). With no logo, the carrier's initials on its map tint. Logos stay on white in dark mode.

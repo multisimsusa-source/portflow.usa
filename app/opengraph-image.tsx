@@ -6,13 +6,15 @@ import { ImageResponse } from "next/og"
 import { site } from "@/lib/site"
 
 // Literal colours: ImageResponse cannot read CSS variables. Values match app/globals.css (light).
-const c = { bg: "#fdfdfe", ink: "#17181c", muted: "#686b74", tile: "#f1f2f4", tileInk: "#686b74" }
+const c = { bg: "#fcfeff", ink: "#1B242B", logo: "#10856A", primary: "#087b61", muted: "#5d646b", tile: "#f0f3f5", tileInk: "#5d646b" }
+const navy = ["0,0 36,0 43,7 36,14 34,12 12,12", "12,15 12,38 23,38 12,49 12,63 0,75 0,27", "53,18 53,33 36,50 14,50 26,38 33,38"]
+const green = ["53,0 86,0 74,12 56,12 35,33 35,18", "61,29 80,29 68,41 53,41 53,63 41,75 41,48"]
 
 export const alt = `${site.name}: port numbers in the area code you choose`
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
-/** The site's first screen in one card: the promise on the left, quiet area-code tiles with 312 in ink. */
+/** The site's first screen in one card: the promise on the left, quiet area-code tiles with 312 in emerald. */
 export default async function OpengraphImage() {
   const font = (w: number) => readFile(join(process.cwd(), `assets/fonts/geist-latin-${w}-normal.woff`))
   const [regular, semibold] = await Promise.all([font(400), font(600)])
@@ -22,12 +24,17 @@ export default async function OpengraphImage() {
       <div style={{ display: "flex", width: "100%", height: "100%", background: c.bg, padding: 72, gap: 56, fontFamily: "Geist" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", width: 40, height: 40, gap: 2, borderRadius: 6, overflow: "hidden" }}>
-              {[c.ink, "#c5c6ca", "#c5c6ca", c.ink].map((bg, i) => (
-                <div key={i} style={{ width: 19, height: 19, background: bg }} />
+            <svg width="55" height="48" viewBox="0 0 86 75">
+              {navy.map((p) => (
+                <polygon key={p} points={p} fill={c.ink} />
               ))}
+              {green.map((p) => (
+                <polygon key={p} points={p} fill={c.logo} />
+              ))}
+            </svg>
+            <div style={{ display: "flex", fontSize: 36, fontWeight: 600, color: c.ink, letterSpacing: -1 }}>
+              PortFlow<span style={{ fontWeight: 400, color: c.logo }}>USA</span>
             </div>
-            <div style={{ fontSize: 34, fontWeight: 600, color: c.ink, letterSpacing: -1 }}>Portflow USA</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
             <div style={{ fontSize: 72, fontWeight: 600, color: c.ink, lineHeight: 1.04, letterSpacing: -2.5 }}>Port numbers in your area code</div>
@@ -45,7 +52,7 @@ export default async function OpengraphImage() {
                 width: 120,
                 height: 120,
                 borderRadius: 12,
-                background: code === "312" ? c.ink : c.tile,
+                background: code === "312" ? c.primary : c.tile,
                 color: code === "312" ? "#ffffff" : c.tileInk,
                 fontSize: 34,
                 fontWeight: 600,

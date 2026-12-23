@@ -1,8 +1,9 @@
 /**
- * Portflow's Astryx theme: minimal white and near-black ink on top of Astryx Neutral.
- * Values mirror the tokens in app/globals.css so Astryx parts and the app's own
- * classes read as one product. Ink is the one action colour; tangerine lives only
- * in the orange role, because it means "waiting" and nothing else.
+ * Portflow's Astryx theme, taken from the client's logo: navy ink (#1B242B) for words
+ * and neutrals tinted toward it, emerald (#10856A) as the one action colour. Values
+ * mirror the tokens in app/globals.css so Astryx parts and the app's own classes read
+ * as one product. Tangerine lives only in the orange role, because it means
+ * "waiting" and nothing else.
  *
  * After editing: `bunx astryx theme build src/themes/portflow/portflowTheme.ts`.
  */
@@ -32,26 +33,26 @@ export const portflowTheme = defineTheme({
     "--size-element-md": "44px",
     "--size-element-lg": "48px",
 
-    "--color-accent": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
-    "--color-on-accent": ["oklch(0.99 0.001 265)", "oklch(0.17 0.005 265)"],
-    "--color-accent-muted": ["oklch(0.96 0.002 265)", "oklch(0.25 0.005 265)"],
-    "--color-text-accent": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
-    "--color-icon-accent": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
-    "--focus-outline-color": ["oklch(0.55 0.16 255)", "oklch(0.72 0.13 255)"],
+    "--color-accent": ["oklch(0.52 0.1 171)", "oklch(0.72 0.12 171)"],
+    "--color-on-accent": ["oklch(0.995 0.002 242)", "oklch(0.2 0.018 242)"],
+    "--color-accent-muted": ["oklch(0.955 0.03 171)", "oklch(0.29 0.045 171)"],
+    "--color-text-accent": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
+    "--color-icon-accent": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
+    "--focus-outline-color": ["oklch(0.55 0.1 171)", "oklch(0.72 0.12 171)"],
 
-    "--color-background-body": ["oklch(0.995 0.001 265)", "oklch(0.155 0.004 265)"],
-    "--color-background-surface": ["oklch(0.995 0.001 265)", "oklch(0.155 0.004 265)"],
-    "--color-background-card": ["oklch(1 0 0)", "oklch(0.19 0.005 265)"],
-    "--color-background-popover": ["oklch(1 0 0)", "oklch(0.215 0.005 265)"],
-    "--color-background-muted": ["oklch(0.965 0.002 265)", "oklch(0.225 0.005 265)"],
+    "--color-background-body": ["oklch(0.995 0.002 242)", "oklch(0.175 0.014 242)"],
+    "--color-background-surface": ["oklch(0.995 0.002 242)", "oklch(0.175 0.014 242)"],
+    "--color-background-card": ["oklch(1 0 0)", "oklch(0.205 0.016 242)"],
+    "--color-background-popover": ["oklch(1 0 0)", "oklch(0.23 0.016 242)"],
+    "--color-background-muted": ["oklch(0.962 0.004 242)", "oklch(0.24 0.015 242)"],
 
-    "--color-text-primary": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
-    "--color-text-secondary": ["oklch(0.5 0.008 265)", "oklch(0.72 0.006 265)"],
-    "--color-icon-primary": ["oklch(0.2 0.006 265)", "oklch(0.965 0.002 265)"],
-    "--color-icon-secondary": ["oklch(0.5 0.008 265)", "oklch(0.72 0.006 265)"],
+    "--color-text-primary": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
+    "--color-text-secondary": ["oklch(0.5 0.014 242)", "oklch(0.73 0.012 242)"],
+    "--color-icon-primary": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
+    "--color-icon-secondary": ["oklch(0.5 0.014 242)", "oklch(0.73 0.012 242)"],
 
-    "--color-border": ["oklch(0.92 0.003 265)", "oklch(0.28 0.005 265)"],
-    "--color-border-control": ["oklch(0.72 0.005 265)", "oklch(0.48 0.006 265)"],
+    "--color-border": ["oklch(0.915 0.006 242)", "oklch(0.3 0.016 242)"],
+    "--color-border-control": ["oklch(0.72 0.01 242)", "oklch(0.5 0.016 242)"],
 
     "--color-success": ["oklch(0.6 0.14 158)", "oklch(0.7 0.13 158)"],
     "--color-success-muted": ["oklch(0.955 0.035 160)", "oklch(0.28 0.05 160)"],
@@ -75,7 +76,7 @@ export const portflowTheme = defineTheme({
     button: {
       base: { fontSize: "0.875rem", fontWeight: "600" },
       // Secondary reads as Portflow's outline button: an opaque card fill with a
-      // control edge, so it holds up on coloured grounds (the cobalt band, map tiles).
+      // control edge, so it holds up on photos and tinted grounds.
       "variant:secondary": {
         backgroundColor: "var(--color-background-card)",
         boxShadow: "inset 0 0 0 1px var(--color-border-control)",
@@ -92,7 +93,7 @@ export const portflowTheme = defineTheme({
     // Fields sit on white (the card colour), so they read as places to type.
     "text-input": { base: { backgroundColor: "var(--color-background-card)" } },
     "table-cell": { base: { fontSize: "0.875rem" } },
-    // A chosen card is tinted cobalt, not grey, so the choice reads at a glance.
+    // A chosen card is tinted emerald, not grey, so the choice reads at a glance.
     "selectable-card": { "selected:true": { backgroundColor: "var(--color-accent-muted)" } },
     // Bars line up with page content (16px gutters on phones).
     "app-shell-header": { base: { paddingInline: "var(--spacing-2)" } },

@@ -75,7 +75,7 @@ export function AreaCodeMap({ carriers, initialCode = "312" }: { carriers: Looku
                 cols[tile.col],
                 rows[tile.row],
                 "grid aspect-square place-items-center rounded-md text-[0.625rem] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:text-xs",
-                active ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
+                active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
               )}
             >
               {tile.code}
@@ -92,7 +92,7 @@ export function AreaCodeMap({ carriers, initialCode = "312" }: { carriers: Looku
               cols[tile.col],
               rows[tile.row],
               "grid aspect-square place-items-center rounded-sm text-[0.5rem] font-medium transition-colors duration-200",
-              tile.code === litState ? "bg-foreground text-background" : "bg-muted text-muted-foreground"
+              tile.code === litState ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
             )}
           >
             {tile.code}

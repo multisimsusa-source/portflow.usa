@@ -4,22 +4,35 @@ import { Text } from "@astryxdesign/core/Text"
 import { cn } from "@/lib/utils"
 
 /**
- * Provisional Portflow USA wordmark until the client's logo arrives: four ink tiles, one lit,
- * and the name. Swap this one file for the real logo.
+ * The client's PF mark, traced from their logo onto a 86 x 75 grid of 45 degree cuts
+ * (the same shapes as public/brand/portflow-mark.svg). Navy parts take the ink colour,
+ * so they turn light in dark mode; the emerald parts keep the logo's exact green.
  */
+const navy = ["0,0 36,0 43,7 36,14 34,12 12,12", "12,15 12,38 23,38 12,49 12,63 0,75 0,27", "53,18 53,33 36,50 14,50 26,38 33,38"]
+const green = ["53,0 86,0 74,12 56,12 35,33 35,18", "61,29 80,29 68,41 53,41 53,63 41,75 41,48"]
+
+export function BrandMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 86 75" aria-hidden focusable="false" className={cn("h-7 w-auto shrink-0", className)}>
+      {navy.map((points) => (
+        <polygon key={points} points={points} className="fill-foreground" />
+      ))}
+      {green.map((points) => (
+        <polygon key={points} points={points} className="fill-logo" />
+      ))}
+    </svg>
+  )
+}
+
+/** The logo lockup: the mark, then "PortFlow" in ink and "USA" in the logo's emerald, as in the client's logo. */
 export function Wordmark({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <HStack as="span" gap={2} align="center" className={cn("inline-flex text-foreground", className)}>
-      <span aria-hidden className="grid size-5 grid-cols-2 gap-px overflow-hidden rounded-sm">
-        <span className="bg-foreground" />
-        <span className="bg-foreground/25" />
-        <span className="bg-foreground/25" />
-        <span className="bg-foreground" />
-      </span>
-      <Text color="inherit" className="type-title text-[1.0625rem] leading-none">
-        Portflow
+      <BrandMark />
+      <Text color="inherit" className="type-title text-[1.125rem] leading-none">
+        PortFlow
         {!compact && (
-          <Text weight="semibold" color="inherit" className="ml-1 font-mono text-[0.6875rem] tracking-normal text-muted-foreground">
+          <Text color="inherit" weight="normal" className="text-logo">
             USA
           </Text>
         )}

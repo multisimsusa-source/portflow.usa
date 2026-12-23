@@ -44,7 +44,7 @@ A dedicated port-numbers wholesaler with its own portal: per-dealer pricing, a p
 ## Brand Commitments
 
 - Name: Portflow USA. Domain portflowusa.com.
-- The client has a Portflow USA logo but it is not available yet. Colours and fonts are to be chosen from it; until it arrives the brand is provisional and every brand colour lives in tokens so the logo palette can replace it.
+- The client's logo (a navy and emerald PF mark with the "PortFlowUSA" wordmark) arrived 23 Dec 2026 as a photo; it was traced to clean vectors. Brand colours come from it: navy ink, emerald action.
 - Client asked for: colourful, clean and modern, easy on a phone. The website is the more colourful part; the portal is simple and quick but still looks good. Inspired by bright carrier cards (price, validity, delivery time, area code choice) and an information site with a Portal Login button, but an original design that copies no competitor or the NexStar portal.
 
 ## Evidence on Hand

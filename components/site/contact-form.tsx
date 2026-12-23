@@ -28,7 +28,7 @@ export function ContactForm({ carriers }: { carriers: string[] }) {
     return (
       <Card padding={0}>
         <VStack gap={5} hAlign="start" className="p-6 md:p-10" role="status">
-          <HStack as="span" justify="center" align="center" className="size-10 rounded-full bg-foreground text-background">
+          <HStack as="span" justify="center" align="center" className="size-10 rounded-full bg-primary text-primary-foreground">
             <Icon icon={CheckIcon} size="sm" />
           </HStack>
           <Heading level={2} className="heading-block">

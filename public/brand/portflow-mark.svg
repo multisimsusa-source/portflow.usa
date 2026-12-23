@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 75" role="img" aria-label="Portflow USA">
+  <g fill="#1B242B">
+    <polygon points="0,0 36,0 43,7 36,14 34,12 12,12"/>
+    <polygon points="12,15 12,38 23,38 12,49 12,63 0,75 0,27"/>
+    <polygon points="53,18 53,33 36,50 14,50 26,38 33,38"/>
+  </g>
+  <g fill="#10856A">
+    <polygon points="53,0 86,0 74,12 56,12 35,33 35,18"/>
+    <polygon points="61,29 80,29 68,41 53,41 53,63 41,75 41,48"/>
+  </g>
+</svg>
