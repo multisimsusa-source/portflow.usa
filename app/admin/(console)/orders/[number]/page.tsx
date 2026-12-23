@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
@@ -49,12 +50,17 @@ export default async function AdminOrderPage({ params }: Props) {
     <VStack gap={8}>
       <VStack gap={4}>
         <BackLink href="/admin/orders">Orders</BackLink>
-        <HStack gap={3} align="center" wrap="wrap">
-          <Heading level={1} className="num">
-            {orderRef(order.number)}
-          </Heading>
-          <OrderStatusTag status={order.status} />
-        </HStack>
+        <VStack gap={3} className="sm:flex-row sm:items-center sm:justify-between">
+          <HStack gap={3} align="center" wrap="wrap">
+            <Heading level={1} className="num">
+              {orderRef(order.number)}
+            </Heading>
+            <OrderStatusTag status={order.status} />
+          </HStack>
+          {order.status === "processing" && order.queued_at && (
+            <Button href={`/admin/queue/${order.number}`} variant="secondary" label="Fill in the queue" />
+          )}
+        </VStack>
         <Text type="supporting" as="p">
           <Link
             href={`/admin/dealers/${order.dealer_id}`}

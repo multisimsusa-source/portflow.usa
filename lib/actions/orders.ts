@@ -8,6 +8,7 @@ import { z } from "zod"
 import { requireDealer } from "@/lib/auth"
 import { errorMessage } from "@/lib/errors"
 import { notifyOrderPlaced } from "@/lib/notify"
+import { sendToSupplier } from "@/lib/suppliers"
 import { createClient } from "@/lib/supabase/server"
 
 export type OrderFormState = { error?: string; fieldErrors?: Record<string, string> }
@@ -42,7 +43,12 @@ export async function placeOrder(_: OrderFormState, form: FormData): Promise<Ord
   if (error || !order) return { error: errorMessage(error, "The order could not be placed. Nothing was taken from your wallet.") }
 
   // A repeated request returns the order it already placed: no second charge and no second email.
-  if (!order.repeated) after(() => notifyOrderPlaced(order.order_id))
+  if (!order.repeated)
+    after(async () => {
+      await notifyOrderPlaced(order.order_id)
+      // Automatic carriers ask their supplier first; anything it cannot deliver goes to the queue.
+      if (order.fulfilment === "automatic") await sendToSupplier(order.order_id)
+    })
   revalidatePath("/portal", "layout")
   redirect(`/portal/orders/${order.order_number}?placed=1`)
 }

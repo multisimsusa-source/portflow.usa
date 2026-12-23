@@ -396,7 +396,7 @@ isOneToOne: false
                            },
 "staff_order":
 { Args: { "p_number": number }; Returns: {
-              "area_code": string,"carrier_name": string,"created_at": string,"dealer_name": string,"delivered_count": number,"fulfilment": Database["public"]['Enums']["fulfilment_mode"],"id": string,"number": number,"quantity": number,"queued_at": string,"refunded_count": number,"status": Database["public"]['Enums']["order_status"],"zip": string
+              "area_code": string,"carrier_name": string,"created_at": string,"dealer_name": string,"delivered_count": number,"fulfilment": Database["public"]['Enums']["fulfilment_mode"],"id": string,"number": number,"pin_max_length": number,"pin_min_length": number,"quantity": number,"queued_at": string,"refunded_count": number,"status": Database["public"]['Enums']["order_status"],"zip": string
             }[]
                            },
 "staff_queue":

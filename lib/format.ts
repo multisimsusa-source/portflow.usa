@@ -55,3 +55,6 @@ export function startOfToday(now = new Date()) {
   local.setHours(0, 0, 0, 0)
   return new Date(local.getTime() + offsetMs).toISOString()
 }
+
+/** The current time in ms; for a Server Component to stamp its render (see components/patterns/elapsed.tsx). */
+export const renderedAt = () => Date.now()

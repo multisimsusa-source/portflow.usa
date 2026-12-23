@@ -35,7 +35,7 @@ export default async function ConsoleLayout({
     <AdminShell
       owner={owner}
       name={session.fullName}
-      counts={{ queue: waiting, requests: requests?.count ?? 0 }}
+      counts={{ queue: waiting, queueOrders: queue?.length ?? 0, requests: requests?.count ?? 0 }}
     >
       {children}
     </AdminShell>

@@ -11,6 +11,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { LogOutIcon } from "lucide-react"
 
 import { AdminNavItems, type NavCounts } from "@/components/admin/admin-nav"
+import { QueueWatch } from "@/components/admin/queue-watch"
 import { Wordmark } from "@/components/patterns/wordmark"
 import { signOut } from "@/lib/actions/auth"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
@@ -69,6 +70,7 @@ export function AdminShell({
 
   return (
     <SizeProvider value="sm">
+      <QueueWatch />
       <AppShell
         sideNav={nav}
         variant="section"

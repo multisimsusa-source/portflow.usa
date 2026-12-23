@@ -59,7 +59,7 @@ export function fillNeededEmail(o: OrderSummary, reason: "manual" | "supplier") 
   const intro =
     reason === "manual"
       ? "This carrier is filled by hand. The order is waiting in the queue."
-      : "The supplier did not deliver every number in time. The rest of the order is waiting in the queue."
+      : "The supplier could not deliver every number in time, so the rest of the order is waiting in the queue."
   return {
     subject: `Fill by hand: ${orderRef(o.number)}, ${o.quantity} ${o.carrier_name}`,
     ...layout(`Order ${orderRef(o.number)} needs filling`, orderRows(o), { href: `${site.url}/admin/queue/${o.number}`, label: "Open in the queue" }, intro),

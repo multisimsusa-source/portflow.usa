@@ -63,7 +63,7 @@ const items: Item[] = [
   },
 ]
 
-export type NavCounts = { queue: number; requests: number }
+export type NavCounts = { queue: number; queueOrders: number; requests: number }
 
 /** The console's destinations. Waiting numbers count in tangerine, access requests in cobalt. */
 export function AdminNavItems({
@@ -102,7 +102,7 @@ export function AdminNavItems({
                           {count}
                           <VisuallyHidden>
                             {item.count === "queue"
-                              ? " numbers waiting"
+                              ? ` numbers waiting in ${counts.queueOrders} ${counts.queueOrders === 1 ? "order" : "orders"}`
                               : " pending"}
                           </VisuallyHidden>
                         </>

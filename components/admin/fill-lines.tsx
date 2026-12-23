@@ -1,0 +1,187 @@
+"use client"
+
+import { useMemo, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
+import { Banner } from "@astryxdesign/core/Banner"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { FileInput } from "@astryxdesign/core/FileInput"
+import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
+import { List, ListItem } from "@astryxdesign/core/List"
+import { Text } from "@astryxdesign/core/Text"
+import { TextArea } from "@astryxdesign/core/TextArea"
+import { VStack } from "@astryxdesign/core/VStack"
+
+import { FormAlert } from "@/components/patterns/form-alert"
+import { useNotify } from "@/components/patterns/notify"
+import { fillOrder } from "@/lib/actions/queue"
+import { plural } from "@/lib/format"
+import { parsePaste, rowsToPaste } from "@/lib/lines"
+
+/** Rows listed under the paste before the rest is summarised, so a bad file stays readable. */
+const SHOWN_PROBLEMS = 50
+
+async function readUpload(file: File): Promise<string> {
+  if (/\.xlsx$/i.test(file.name)) {
+    const { readSheet } = await import("read-excel-file/browser")
+    return rowsToPaste(await readSheet(file))
+  }
+  return file.text()
+}
+
+/**
+ * Paste or upload numbers for one order. Every row is checked in the browser as it is typed:
+ * 10-digit US phone, account number, PIN digits and this carrier's PIN length, repeats, and
+ * no more lines than are waiting. Nothing can be saved until every row is right. Saving any
+ * number up to what is waiting is fine; the rest stays in the queue.
+ */
+export function FillLines({ number, waiting, pinMin, pinMax }: { number: number; waiting: number; pinMin: number; pinMax: number }) {
+  const router = useRouter()
+  const notify = useNotify()
+  const [text, setText] = useState("")
+  const [file, setFile] = useState<File | null>(null)
+  const [fileError, setFileError] = useState<string>()
+  const [reading, setReading] = useState(false)
+  const [error, setError] = useState<string>()
+  const [pending, start] = useTransition()
+
+  const parsed = useMemo(() => parsePaste(text, { pinMin, pinMax, waiting }), [text, pinMin, pinMax, waiting])
+  const ready = parsed.lines.length
+  const blocked = parsed.problems.length > 0 || parsed.overBy > 0
+  const pinRule = pinMin === pinMax ? `${pinMin} digits` : `${pinMin} to ${pinMax} digits`
+
+  const upload = async (picked: File | File[] | null) => {
+    const one = Array.isArray(picked) ? (picked[0] ?? null) : picked
+    setFile(one)
+    setFileError(undefined)
+    if (!one) return
+    setReading(true)
+    try {
+      setText(await readUpload(one))
+    } catch {
+      setFileError("This file could not be read. Save it as .xlsx or .csv and try again.")
+    } finally {
+      setReading(false)
+    }
+  }
+
+  const save = () =>
+    start(async () => {
+      setError(undefined)
+      const result = await fillOrder(number, parsed.lines)
+      if (result.error) return setError(result.error)
+      notify.success(result.done)
+      setText("")
+      setFile(null)
+      router.refresh()
+    })
+
+  return (
+    <Card padding={5}>
+      <VStack gap={5}>
+        <VStack gap={1}>
+          <Heading level={2}>Add numbers</Heading>
+          <Text type="supporting" as="p">
+            One line per number: phone number, account number, PIN. Tabs, commas or spaces between them. PINs for this carrier have {pinRule}. You can save
+            part of the order now and the rest later.
+          </Text>
+        </VStack>
+
+        {error && <FormAlert>{error}</FormAlert>}
+
+        <TextArea
+          label="Paste lines"
+          isLabelHidden
+          value={text}
+          onChange={(v) => {
+            setText(v)
+            setError(undefined)
+          }}
+          rows={8}
+          placeholder={"2125550147\t88401234\t5521\n2125550148\t88401235\t0193"}
+          hasSpellCheck={false}
+          autoComplete="off"
+          autoCapitalize="off"
+          hasAutoCorrect={false}
+          controlClassName="[&_textarea]:font-mono [&_textarea]:tabular-nums"
+        />
+
+        <FileInput
+          label="Or upload a spreadsheet"
+          description="Excel (.xlsx) or CSV, columns in the same order. The first sheet is read and shown above to check."
+          value={file}
+          onChange={upload}
+          accept=".xlsx,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          maxSize={5 * 1024 * 1024}
+          isLoading={reading}
+          status={fileError ? { type: "error", message: fileError } : undefined}
+        />
+
+        {text.trim() && (
+          <VStack gap={3} aria-live="polite">
+            {parsed.problems.length > 0 && (
+              <Banner
+                status="error"
+                title={`${plural(parsed.problems.length, "line needs", "lines need")} fixing before you can save`}
+                description="Fix them above, or delete them and save the rest."
+                collapsible={false}
+              >
+                <List hasDividers>
+                  {parsed.problems.slice(0, SHOWN_PROBLEMS).map((p) => (
+                    <ListItem
+                      key={p.row}
+                      label={
+                        <Text>
+                          <Text type="inherit" weight="semibold">
+                            Line <Text type="inherit" className="num">{p.row}</Text>
+                          </Text>
+                          <Text type="inherit" color="secondary">
+                            : {p.text}
+                          </Text>
+                        </Text>
+                      }
+                    />
+                  ))}
+                  {parsed.problems.length > SHOWN_PROBLEMS && (
+                    <ListItem label={<Text type="supporting">And {plural(parsed.problems.length - SHOWN_PROBLEMS, "more line")}.</Text>} />
+                  )}
+                </List>
+              </Banner>
+            )}
+            {parsed.overBy > 0 && (
+              <Banner
+                status="warning"
+                title={`This order is waiting for ${plural(waiting, "number")}. Remove ${parsed.overBy} before saving.`}
+                collapsible={false}
+              />
+            )}
+          </VStack>
+        )}
+
+        <HStack gap={3} align="center" justify="between" wrap="wrap">
+          <Text type="supporting">
+            {ready > 0 ? (
+              <>
+                <Text type="inherit" weight="semibold" color="primary" className="num">
+                  {ready}
+                </Text>{" "}
+                of <Text type="inherit" className="num">{waiting}</Text> ready
+                {ready < waiting && !blocked ? `, ${plural(waiting - ready, "number")} will stay in the queue` : ""}
+              </>
+            ) : (
+              `${plural(waiting, "number")} waiting`
+            )}
+          </Text>
+          <Button
+            variant="primary"
+            label={ready ? `Deliver ${plural(ready, "number")}` : "Deliver numbers"}
+            onClick={save}
+            isDisabled={!ready || blocked || pending || reading}
+            isLoading={pending}
+          />
+        </HStack>
+      </VStack>
+    </Card>
+  )
+}

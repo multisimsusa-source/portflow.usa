@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 
-import { normalizePhone, parsePaste, rowsToPaste } from "@/lib/lines"
+import { normalizePhone, parsePaste, pinProblem, rowsToPaste } from "@/lib/lines"
 
 describe("normalizePhone", () => {
   test("accepts common US formats", () => {
@@ -44,4 +44,36 @@ describe("parsePaste", () => {
 
 test("rowsToPaste keeps three columns and drops empty rows", () => {
   expect(rowsToPaste([["2125550147", 123, "44", "extra"], [null, "", ""]])).toBe("2125550147\t123\t44")
+})
+
+describe("carrier rules", () => {
+  test("checks PIN digits and the carrier's PIN length", () => {
+    const { lines, problems } = parsePaste(
+      ["2125550147\tA1\t1234", "3125550101\tA2\t12", "4155550123\tA3\t12345", "6175550100\tA4\t12a4"].join("\n"),
+      { pinMin: 4, pinMax: 4 }
+    )
+    expect(lines.map((l) => l.pin)).toEqual(["1234"])
+    expect(problems).toEqual([
+      { row: 2, text: "PIN has 2 digits, this carrier uses 4" },
+      { row: 3, text: "PIN has 5 digits, this carrier uses 4" },
+      { row: 4, text: "PIN must be digits only" },
+    ])
+  })
+
+  test("a repeat names the line it repeats", () => {
+    const { problems } = parsePaste("2125550147,A,1234\n(212) 555-0147,B,5678", { pinMin: 4, pinMax: 8 })
+    expect(problems).toEqual([{ row: 2, text: "repeats the number on line 1" }])
+  })
+
+  test("counts good lines over what the order still waits for", () => {
+    const text = ["2125550147,A,1234", "3125550101,B,1234", "4155550123,C,1234"].join("\n")
+    expect(parsePaste(text, { waiting: 2 }).overBy).toBe(1)
+    expect(parsePaste(text, { waiting: 3 }).overBy).toBe(0)
+    expect(parsePaste(text).overBy).toBe(0)
+  })
+
+  test("pinProblem accepts a range", () => {
+    expect(pinProblem("0042", 4, 8)).toBeNull()
+    expect(pinProblem("123", 4, 8)).toBe("PIN has 3 digits, this carrier uses 4 to 8")
+  })
 })
