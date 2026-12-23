@@ -1,12 +1,11 @@
 "use server"
 
-import { headers } from "next/headers"
 import { z } from "zod"
 
 import { sendEmail } from "@/lib/email"
 import { accessRequestEmail, contactMessageEmail } from "@/lib/emails"
 import { adminEmails } from "@/lib/notify"
-import { allow } from "@/lib/rate-limit"
+import { allow, clientIp } from "@/lib/rate-limit"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 /**
@@ -52,11 +51,6 @@ function issues(error: z.ZodError) {
   return out
 }
 
-async function clientKey() {
-  const h = await headers()
-  return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim()
-}
-
 const busy = "We have had a lot of messages from your connection. Wait an hour, or message us on WhatsApp."
 const failed = "Your message could not be sent. Try again, or message us on WhatsApp."
 
@@ -66,7 +60,7 @@ export async function sendContactMessage(_: PublicFormState, form: FormData): Pr
   if (form.get("website")) return { done: true }
   const parsed = contactSchema.safeParse(values)
   if (!parsed.success) return { fieldErrors: issues(parsed.error), values }
-  if (!(await allow(`contact:${await clientKey()}`, 5, 3600))) return { error: busy, values }
+  if (!(await allow(`contact:${await clientIp()}`, 5, 3600))) return { error: busy, values }
 
   const { error } = await createAdminClient().from("contact_messages").insert(parsed.data)
   if (error) {
@@ -82,7 +76,7 @@ export async function requestAccess(_: PublicFormState, form: FormData): Promise
   if (form.get("website")) return { done: true }
   const parsed = accessSchema.safeParse(values)
   if (!parsed.success) return { fieldErrors: issues(parsed.error), values }
-  if (!(await allow(`access:${await clientKey()}`, 3, 3600))) return { error: busy, values }
+  if (!(await allow(`access:${await clientIp()}`, 3, 3600))) return { error: busy, values }
 
   const supabase = createAdminClient()
   // A second request from the same address while one is pending is the same request.

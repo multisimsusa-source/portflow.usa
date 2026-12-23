@@ -7,8 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin"
 /**
  * Backstop for Automatic orders: any order still with its supplier past the time limit in
  * Settings (default 5 minutes) moves to the queue, and admins and agents are emailed.
- * Vercel Cron calls this with `Authorization: Bearer $CRON_SECRET` (see vercel.json; Hobby
- * plans run it at most every 5 minutes, Pro can run it every minute).
+ * Vercel Cron calls this with `Authorization: Bearer $CRON_SECRET`. vercel.json runs it once a
+ * day, the most the Hobby plan allows; on Pro set the schedule to every 5 minutes (README).
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET

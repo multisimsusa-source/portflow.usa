@@ -63,7 +63,7 @@ test.describe("sign-in and access", () => {
     const refused = sql(`begin;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-000000000001","role":"authenticated","aal":"aal1"}', true);
 do $$ begin
-  perform public.add_funds('00000000-0000-4000-a000-000000000004', 100, 'E2E', 'should fail');
+  perform public.add_funds(gen_random_uuid(), '00000000-0000-4000-a000-000000000004', 100, 'E2E', 'should fail');
   raise exception 'add_funds was allowed';
 exception when insufficient_privilege then null;
 end $$;

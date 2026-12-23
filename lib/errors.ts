@@ -1,7 +1,7 @@
 /** Sentences for the short error keys the database functions raise. */
 const messages: Record<string, string> = {
   not_allowed: "You don't have access to do that.",
-  insufficient_funds: "Your balance is not enough for this order. Contact us to add funds.",
+  insufficient_funds: "Your balance is too low for this order. Contact us to add funds.",
   carrier_unavailable: "This carrier is not available right now. Pick another one.",
   invalid_zip: "Enter a 5-digit zip code.",
   invalid_area_code: "Enter a 3-digit US area code.",
@@ -13,6 +13,8 @@ const messages: Record<string, string> = {
   duplicate_number: "A number in this paste was already delivered on another order.",
   invalid_pin: "A PIN in this paste doesn't match this carrier's PIN format.",
   missing_request_id: "Reload the page and place the order again.",
+  request_reused: "Reload the page and place the order again.",
+  lines_changed: "Some of these lines were just filled or refunded by someone else. Nothing was refunded. Check the order and try again.",
   reason_required: "Write a short reason.",
   nothing_to_refund: "There is nothing left to refund on this order.",
   order_not_found: "That order no longer exists.",

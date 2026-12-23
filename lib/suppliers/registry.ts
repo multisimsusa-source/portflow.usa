@@ -13,6 +13,11 @@ import type { Supplier } from "@/lib/suppliers/types"
  * 3. On the carrier page in the console, set fulfilment to Automatic.
  * Answers are saved through `fill_lines` like a paste, so PIN format, counts and
  * repeated numbers are checked the same way. Anything missing goes to the queue.
+ *
+ * TODO for whoever adds the first real adapter: when `fill_lines` refuses a supplier answer
+ * (bad PIN, duplicate number), the answer is dropped and the order goes to the queue. Keep a
+ * record of the refused answer (without account numbers or PINs in logs) so the owner can
+ * raise it with the supplier.
  */
 const suppliers: Record<string, Supplier> = {}
 

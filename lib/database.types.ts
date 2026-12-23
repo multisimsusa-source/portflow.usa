@@ -237,14 +237,14 @@ isOneToOne: false
                   ]
                 },"wallet_ledger": {
                   Row: {
-                    "amount_cents": number,"created_at": string,"created_by": string | null,"dealer_id": string,"id": number,"kind": Database["public"]['Enums']["ledger_kind"],"note": string | null,"order_id": string | null,"reference": string | null
+                    "amount_cents": number,"created_at": string,"created_by": string | null,"dealer_id": string,"id": number,"kind": Database["public"]['Enums']["ledger_kind"],"note": string | null,"order_id": string | null,"reference": string | null,"request_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"created_at"?: string,"created_by"?: string | null,"dealer_id": string,"id"?: never,"kind": Database["public"]['Enums']["ledger_kind"],"note"?: string | null,"order_id"?: string | null,"reference"?: string | null
+                    "amount_cents": number,"created_at"?: string,"created_by"?: string | null,"dealer_id": string,"id"?: never,"kind": Database["public"]['Enums']["ledger_kind"],"note"?: string | null,"order_id"?: string | null,"reference"?: string | null,"request_id"?: string | null
                   }
                   Update: {
-                    "amount_cents"?: number,"created_at"?: string,"created_by"?: string | null,"dealer_id"?: string,"id"?: never,"kind"?: Database["public"]['Enums']["ledger_kind"],"note"?: string | null,"order_id"?: string | null,"reference"?: string | null
+                    "amount_cents"?: number,"created_at"?: string,"created_by"?: string | null,"dealer_id"?: string,"id"?: never,"kind"?: Database["public"]['Enums']["ledger_kind"],"note"?: string | null,"order_id"?: string | null,"reference"?: string | null,"request_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -342,7 +342,9 @@ isOneToOne: false
           }
           Functions: {
             "add_funds":
-{ Args: { "p_amount_cents": number,"p_dealer_id": string,"p_note"?: string,"p_reference": string }; Returns: number
+{ Args: { "p_amount_cents": number,"p_dealer_id": string,"p_note"?: string,"p_reference": string,"p_request_id": string }; Returns: {
+              "balance_cents": number,"repeated": boolean
+            }[]
                            },
 "current_role_is":
 { Args: { "p_role": Database["public"]['Enums']["user_role"] }; Returns: boolean
@@ -375,6 +377,9 @@ isOneToOne: false
 "move_to_queue":
 { Args: { "p_order_id": string }; Returns: boolean
                            },
+"order_in_queue":
+{ Args: { "p_order_id": string }; Returns: boolean
+                           },
 "place_order":
 { Args: { "p_area_code": string,"p_carrier_id": string,"p_quantity": number,"p_request_id": string,"p_zip": string }; Returns: {
               "fulfilment": Database["public"]['Enums']["fulfilment_mode"],"order_id": string,"order_number": number,"repeated": boolean
@@ -387,12 +392,14 @@ isOneToOne: false
 { Args: { "p_order_id": string }; Returns: Database["public"]['Enums']["order_status"]
                            },
 "refund_lines":
-{ Args: { "p_line_ids"?: (number)[],"p_order_id": string,"p_reason"?: string }; Returns: {
+{ Args: { "p_line_ids"?: (number)[],"p_order_id": string,"p_reason"?: string,"p_waiting_only"?: boolean }; Returns: {
               "amount_cents": number,"refunded": number,"status": Database["public"]['Enums']["order_status"]
             }[]
                            },
 "remove_funds":
-{ Args: { "p_amount_cents": number,"p_dealer_id": string,"p_reason": string,"p_reference"?: string }; Returns: number
+{ Args: { "p_amount_cents": number,"p_dealer_id": string,"p_reason": string,"p_reference"?: string,"p_request_id": string }; Returns: {
+              "balance_cents": number,"repeated": boolean
+            }[]
                            },
 "staff_order":
 { Args: { "p_number": number }; Returns: {

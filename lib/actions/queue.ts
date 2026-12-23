@@ -109,6 +109,8 @@ export async function markUnavailable(number: number, count: number, reason: str
     p_order_id: order.id,
     p_line_ids: waiting.map((l) => l.id),
     p_reason: parsed.data.reason,
+    // Only lines still waiting: if one was filled since we read them, nothing is refunded.
+    p_waiting_only: true,
   })
   if (error) return { error: errorMessage(error) }
   const result = data?.[0]

@@ -7,7 +7,7 @@ import { getSession, homeFor, roleHome } from "@/lib/auth"
 import { createAuthLink, safeNext } from "@/lib/auth-links"
 import { sendEmail } from "@/lib/email"
 import { passwordResetEmail } from "@/lib/emails"
-import { allow } from "@/lib/rate-limit"
+import { allow, clientIp, isLimited } from "@/lib/rate-limit"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
@@ -30,13 +30,19 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const values = { email: String(form.get("email") ?? "") }
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values }
 
-  if (!(await allow(`login:${parsed.data.email}`, 10, 15 * 60))) {
+  // Only failed attempts count, per email and connection: someone else guessing at an email
+  // from their own connection cannot lock its owner out.
+  const limitKey = `login:${parsed.data.email}:${await clientIp()}`
+  if (await isLimited(limitKey, 10, 15 * 60)) {
     return { error: "Too many attempts. Wait 15 minutes, or reset your password.", values }
   }
 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data)
-  if (error || !data.user) return { error: "That email and password do not match an account.", values }
+  if (error || !data.user) {
+    await allow(limitKey, 10, 15 * 60)
+    return { error: "That email and password do not match an account.", values }
+  }
 
   const { data: profile } = await supabase.from("profiles").select("role, active").eq("id", data.user.id).maybeSingle()
   if (!profile?.active) {

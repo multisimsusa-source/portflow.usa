@@ -92,7 +92,7 @@ test.describe("dealer orders", () => {
 
       // Even a forced submit is refused by the database and nothing is charged.
       await page.evaluate(() => document.querySelector<HTMLInputElement>("input[name=request_id]")!.form!.requestSubmit())
-      await expect(page.getByText("Your balance is not enough for this order. Contact us to add funds.")).toBeVisible()
+      await expect(page.getByText("Your balance is too low for this order. Contact us to add funds.")).toBeVisible()
       await expect(page).toHaveURL(/\/portal\/new/)
       expect(sql(`select count(*) from public.orders where dealer_id = '${ids.dealer2}'`)).toBe(ordersBefore)
       expect(balance(ids.dealer2)).toBe(0)

@@ -52,7 +52,7 @@ export function MarkUnavailable({ number, waiting }: { number: number; waiting: 
     <Card padding={5}>
       <VStack gap={4}>
         <VStack gap={1}>
-          <Heading level={2}>Can&apos;t find them?</Heading>
+          <Heading level={2}>Mark lines unavailable</Heading>
           <Text type="supporting" as="p">
             Mark waiting lines unavailable and the dealer gets their money back for each one. The last lines are marked first.
           </Text>
@@ -93,7 +93,7 @@ export function MarkUnavailable({ number, waiting }: { number: number; waiting: 
         isOpen={confirming}
         onOpenChange={setConfirming}
         title={`Mark ${plural(n, "line")} unavailable?`}
-        description={`The dealer is refunded for ${n === 1 ? "it" : "them"} straight away and ${n === 1 ? "it leaves" : "they leave"} the queue. This cannot be undone.`}
+        description={`The dealer is refunded and ${n === 1 ? "the line leaves" : "the lines leave"} the queue. This cannot be undone.`}
         actionLabel="Mark unavailable"
         actionVariant="destructive"
         isActionLoading={pending}

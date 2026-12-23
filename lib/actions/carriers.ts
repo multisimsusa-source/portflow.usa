@@ -46,6 +46,10 @@ const carrierSchema = z.object({
   pin_max_length: z.coerce.number({ error: "Enter the digits as a number." }).int("Enter a whole number.").min(1, "At least 1 digit.").max(20, "At most 20 digits."),
 }).refine((d) => d.pin_max_length >= d.pin_min_length, { path: ["pin_max_length"], message: "Must be at least the shortest PIN length." })
 
+/** Ids bound into actions come from the page, but a Server Action is a public endpoint: check the shape first. */
+const validId = (value: unknown) => z.uuid().safeParse(value).success
+const badId: ActionState = { error: "That carrier no longer exists. Reload the page." }
+
 const typed = (form: FormData) => Object.fromEntries([...form.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")).map(([k, v]) => [k, String(v)]))
 
 function done(path?: string) {
@@ -56,6 +60,7 @@ function done(path?: string) {
 
 export async function saveCarrier(id: string | null, _: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin()
+  if (id !== null && !validId(id)) return badId
   const parsed = carrierSchema.safeParse(Object.fromEntries(form))
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {}
@@ -83,7 +88,7 @@ export async function saveCarrier(id: string | null, _: ActionState, form: FormD
     const { error } = await supabase.from("carriers").update(row).eq("id", id)
     if (error) return { error: error.code === "23505" ? "Another carrier already uses this web address." : errorMessage(error), values: typed(form) }
     done(`/admin/carriers/${id}`)
-    return { done: "Carrier saved. The website shows the change now." }
+    return { done: "Carrier saved." }
   }
 
   const { data: last } = await supabase.from("carriers").select("sort").order("sort", { ascending: false }).limit(1).maybeSingle()
@@ -100,14 +105,16 @@ export async function saveCarrier(id: string | null, _: ActionState, form: FormD
 /** Storage deletes need read access the owner's session does not have; callers have already checked the owner. */
 const dropLogoFile = (path: string) => createAdminClient().storage.from("carrier-logos").remove([path])
 
-const LOGO_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg" }
+// No SVG: an SVG can carry script, and the bucket is public.
+const LOGO_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }
 
 export async function uploadLogo(id: string, _: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(id)) return badId
   const file = form.get("logo")
   if (!(file instanceof File) || file.size === 0) return { error: "Choose an image file." }
   const ext = LOGO_TYPES[file.type]
-  if (!ext) return { error: "Use a PNG, JPG, WebP or SVG image." }
+  if (!ext) return { error: "Use a PNG, JPG or WebP image." }
   if (file.size > 1024 * 1024) return { error: "Use an image under 1 MB." }
 
   const supabase = await createClient()
@@ -123,6 +130,7 @@ export async function uploadLogo(id: string, _: ActionState, form: FormData): Pr
 
 export async function removeLogo(id: string): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(id)) return badId
   const supabase = await createClient()
   const { data: carrier } = await supabase.from("carriers").select("logo_path").eq("id", id).single()
   if (!carrier?.logo_path) return { done: "No logo to remove." }
@@ -134,6 +142,7 @@ export async function removeLogo(id: string): Promise<ActionState> {
 
 export async function setCarrierActive(id: string, active: boolean): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(id) || typeof active !== "boolean") return badId
   const supabase = await createClient()
   const { error } = await supabase.from("carriers").update({ active }).eq("id", id)
   if (error) return { error: errorMessage(error) }
@@ -144,6 +153,7 @@ export async function setCarrierActive(id: string, active: boolean): Promise<Act
 /** Moves a carrier one place up or down in the order dealers and the website see. */
 export async function moveCarrier(id: string, direction: -1 | 1): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(id) || (direction !== -1 && direction !== 1)) return badId
   const supabase = await createClient()
   const { data } = await supabase.from("carriers").select("id").order("sort").order("name")
   const ids = (data ?? []).map((c) => c.id)

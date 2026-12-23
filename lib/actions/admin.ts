@@ -30,6 +30,11 @@ const issues = (error: z.ZodError) => {
   for (const i of error.issues) out[String(i.path[0])] ??= i.message
   return out
 }
+/** Ids bound into actions come from the page, but a Server Action is a public endpoint: check the shape first. */
+const id = z.uuid()
+const validId = (value: unknown) => id.safeParse(value).success
+const badId: ActionState = { error: "That record no longer exists. Reload the page." }
+
 const text = (max: number, required?: string) =>
   required ? z.string().trim().min(1, required).max(max, `Keep this under ${max} characters.`) : z.string().trim().max(max, `Keep this under ${max} characters.`)
 const email = z.string().trim().toLowerCase().min(1, "Enter an email address.").email("Enter a valid email address.").max(254)
@@ -93,6 +98,7 @@ export async function createDealer(_: ActionState, form: FormData): Promise<Acti
 
 export async function approveRequest(id: string): Promise<ActionState> {
   const session = await requireAdmin()
+  if (!validId(id)) return badId
   const supabase = await createClient()
   const { data: request } = await supabase.from("access_requests").select("*").eq("id", id).eq("status", "pending").maybeSingle()
   if (!request) return { error: "This request was already decided." }
@@ -110,11 +116,12 @@ export async function approveRequest(id: string): Promise<ActionState> {
     .update({ status: "approved", decided_by: session.id, decided_at: new Date().toISOString(), dealer_id: result.userId })
     .eq("id", id)
   revalidatePath("/admin", "layout")
-  return { done: `${request.business_name} approved. A set-password email is on its way to ${request.email}.` }
+  return { done: `${request.business_name} approved. A set-password link was sent to ${request.email}.` }
 }
 
 export async function declineRequest(id: string): Promise<ActionState> {
   const session = await requireAdmin()
+  if (!validId(id)) return badId
   const supabase = await createClient()
   const { error } = await supabase
     .from("access_requests")
@@ -129,6 +136,7 @@ export async function declineRequest(id: string): Promise<ActionState> {
 /** A fresh set-password link: for an invite that expired or a dealer who forgot their password. */
 export async function sendSignInLink(profileId: string): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(profileId)) return badId
   const admin = createAdminClient()
   const { data: profile } = await admin.from("profiles").select("email, full_name, role").eq("id", profileId).maybeSingle()
   if (!profile || profile.role === "admin") return { error: "That account no longer exists." }
@@ -144,10 +152,19 @@ export async function sendSignInLink(profileId: string): Promise<ActionState> {
 
 export async function setAccountActive(profileId: string, active: boolean): Promise<ActionState> {
   const session = await requireAdmin()
+  if (!validId(profileId) || typeof active !== "boolean") return badId
   if (profileId === session.id) return { error: "You can't switch off your own account." }
   const supabase = await createClient()
-  const { error } = await supabase.from("profiles").update({ active }).eq("id", profileId).neq("role", "admin")
+  const { data: updated, error } = await supabase.from("profiles").update({ active }).eq("id", profileId).neq("role", "admin").select("id")
   if (error) return { error: errorMessage(error) }
+  if (!updated?.length) return badId
+  // Switching off also ends their sessions: a banned user's refresh fails, so they are signed
+  // out within the hour their access token still lives, and cannot sign in again.
+  const { error: banError } = await createAdminClient().auth.admin.updateUserById(profileId, { ban_duration: active ? "none" : "876000h" })
+  if (banError) {
+    console.error("[admin] ban", banError.message)
+    return { error: "The account was switched, but signing them out failed. Try again." }
+  }
   revalidatePath("/admin", "layout")
   return { done: active ? "Account switched on." : "Account switched off. They can no longer sign in or order." }
 }
@@ -156,6 +173,7 @@ export async function setAccountActive(profileId: string, active: boolean): Prom
 
 export async function updateDealer(profileId: string, _: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(profileId)) return badId
   const parsed = dealerSchema.omit({ email: true }).safeParse(Object.fromEntries(form))
   if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
   const supabase = await createClient()
@@ -169,43 +187,60 @@ export async function updateDealer(profileId: string, _: ActionState, form: Form
   return { done: "Details saved." }
 }
 
-const fundsSchema = z.object({ amount: money("an amount"), reference: text(120), note: text(500) })
+const fundsSchema = z.object({
+  request_id: z.uuid("Reload the page and try again."),
+  amount: money("an amount"),
+  reference: text(120),
+  note: text(500),
+})
+
+/** A form sent twice (double click, retry) adds or removes the money once; other reuse is refused. */
+const fundsError = (error: { message?: string }) =>
+  error.message === "request_reused" ? "Reload the page and try again." : errorMessage(error)
 
 export async function addFunds(dealerId: string, _: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(dealerId)) return badId
   const parsed = fundsSchema
     .refine((v) => v.reference.length > 0, { message: "Enter the payment reference.", path: ["reference"] })
     .safeParse(Object.fromEntries(form))
   if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
   const supabase = await createClient()
-  const { data: balance, error } = await supabase.rpc("add_funds", {
+  const { data, error } = await supabase.rpc("add_funds", {
+    p_request_id: parsed.data.request_id,
     p_dealer_id: dealerId,
     p_amount_cents: parsed.data.amount,
     p_reference: parsed.data.reference,
     p_note: parsed.data.note || undefined,
   })
-  if (error) return { error: errorMessage(error), values: typed(form) }
+  const result = data?.[0]
+  if (error || !result) return { error: fundsError(error ?? {}), values: typed(form) }
 
-  const { data: profile } = await supabase.from("profiles").select("email").eq("id", dealerId).single()
-  if (profile) await sendEmail({ to: profile.email, ...fundsAddedEmail(parsed.data.amount, Number(balance), parsed.data.reference) })
+  // The dealer is emailed once, when the money is actually added.
+  if (!result.repeated) {
+    const { data: profile } = await supabase.from("profiles").select("email").eq("id", dealerId).single()
+    if (profile) await sendEmail({ to: profile.email, ...fundsAddedEmail(parsed.data.amount, Number(result.balance_cents), parsed.data.reference) })
+  }
   revalidatePath(`/admin/dealers/${dealerId}`)
   return { done: "Funds added and the dealer has been emailed." }
 }
 
 export async function removeFunds(dealerId: string, _: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(dealerId)) return badId
   const parsed = fundsSchema
     .refine((v) => v.note.length > 0, { message: "Write why the funds are removed.", path: ["note"] })
     .safeParse(Object.fromEntries(form))
   if (!parsed.success) return { fieldErrors: issues(parsed.error), values: typed(form) }
   const supabase = await createClient()
   const { error } = await supabase.rpc("remove_funds", {
+    p_request_id: parsed.data.request_id,
     p_dealer_id: dealerId,
     p_amount_cents: parsed.data.amount,
     p_reason: parsed.data.note,
     p_reference: parsed.data.reference || undefined,
   })
-  if (error) return { error: errorMessage(error), values: typed(form) }
+  if (error) return { error: fundsError(error), values: typed(form) }
   revalidatePath(`/admin/dealers/${dealerId}`)
   return { done: "Funds removed." }
 }
@@ -213,6 +248,7 @@ export async function removeFunds(dealerId: string, _: ActionState, form: FormDa
 /** Sets a dealer's own price for one carrier, or clears it to fall back to the default. */
 export async function setDealerPrice(dealerId: string, carrierId: string, _: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin()
+  if (!validId(dealerId) || !validId(carrierId)) return badId
   const raw = String(form.get("price") ?? "").trim()
   const supabase = await createClient()
   if (!raw) {
@@ -240,7 +276,7 @@ export async function inviteAgent(_: ActionState, form: FormData): Promise<Actio
   const result = await createAccount({ ...parsed.data, role: "agent" })
   if (result.error) return { error: result.error, values: typed(form) }
   revalidatePath("/admin/agents")
-  return { done: `Invite sent to ${parsed.data.email}. The link works for 1 hour; send a new one from the list if it runs out.` }
+  return { done: `Invite sent to ${parsed.data.email}. The link expires in 1 hour.` }
 }
 
 // Settings ----------------------------------------------------------------------------------
@@ -277,5 +313,5 @@ export async function saveSettings(_: ActionState, form: FormData): Promise<Acti
   updateTag(CATALOG_TAG)
   revalidatePath("/admin/settings")
   revalidatePath("/portal", "layout")
-  return { done: "Settings saved. The website shows the new contact details now." }
+  return { done: "Settings saved." }
 }

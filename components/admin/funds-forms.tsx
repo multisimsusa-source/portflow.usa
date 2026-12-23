@@ -18,9 +18,11 @@ type Action = (state: ActionState, form: FormData) => Promise<ActionState>
 export function FundsForm({
   action,
   kind,
+  requestId,
 }: {
   action: Action
   kind: "add" | "remove"
+  requestId: string
 }) {
   const [state, formAction] = useActionState(action, {})
   const key = useResultKey(state)
@@ -31,6 +33,7 @@ export function FundsForm({
   return (
     <Card padding={4}>
       <form action={formAction} noValidate>
+        <input type="hidden" name="request_id" value={requestId} />
         <VStack gap={4}>
           <Heading level={3}>{add ? "Add funds" : "Remove funds"}</Heading>
           {state.error && <FormAlert>{state.error}</FormAlert>}
@@ -50,7 +53,7 @@ export function FundsForm({
               optional={!add}
               hint={
                 add
-                  ? "For example the bank transfer reference. The dealer sees it."
+                  ? "Bank transfer reference. Visible to the dealer."
                   : undefined
               }
               defaultValue={v.reference}

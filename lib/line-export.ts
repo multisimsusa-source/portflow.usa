@@ -9,5 +9,10 @@ export const deliveredRows = (lines: ExportLine[]) =>
 
 export const toTsv = (rows: string[][]) => rows.map((r) => r.join("\t")).join("\n")
 
-const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+// A cell starting with = + - @ (or a tab or carriage return) would run as a formula in a
+// spreadsheet: a leading single quote keeps it plain text.
+const csvCell = (raw: string) => {
+  const v = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
+  return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}
 export const toCsv = (rows: string[][]) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n")

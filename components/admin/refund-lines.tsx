@@ -82,10 +82,13 @@ export function RefundLines({
 
   const run = () =>
     start(async () => {
+      // Lines that were all waiting when picked are refunded only if they still are: a line
+      // filled meanwhile is never refunded as if it were a delivered complaint.
       const result = await refundLines(
         orderId,
         picked.map((l) => l.id),
-        reason
+        reason,
+        pickedDelivered === 0
       )
       setConfirming(false)
       if (result.error) return setError(result.error)
@@ -212,7 +215,7 @@ export function RefundLines({
           isOpen={confirming}
           onOpenChange={setConfirming}
           title={`Refund ${plural(picked.length, "line")} for ${money(picked.length * unitCents)}?`}
-          description={`The money goes straight back to the dealer's wallet. This cannot be undone.${
+          description={`The amount is refunded to the dealer's wallet. This cannot be undone.${
             pickedDelivered > 0
               ? ` ${plural(pickedDelivered, "delivered line")} will be marked refunded and stop counting as delivered.`
               : ""
