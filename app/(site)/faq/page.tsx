@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
@@ -9,6 +10,8 @@ import { FaqList } from "@/components/site/faq-list"
 import { PageIntro } from "@/components/site/page-intro"
 import { type Faq, faqs } from "@/lib/faq"
 import { ClosingCta } from "@/components/site/closing-cta"
+import { WhatsAppButton } from "@/components/site/whatsapp-button"
+import { getContactDetails } from "@/lib/data/public"
 
 export const metadata: Metadata = {
   title: "Questions about port numbers",
@@ -54,6 +57,7 @@ function groupFaqs(items: Faq[]) {
 
 export default async function FaqPage() {
   const groups = groupFaqs(faqs)
+  const contact = await getContactDetails()
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -63,7 +67,10 @@ export default async function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <PageIntro title="Questions dealers ask" lead="Port numbers, ordering, funds and refunds, answered plainly. Something missing? Ask us directly." />
+      <PageIntro title="Questions dealers ask" lead="Port numbers, ordering, funds and refunds, answered plainly. Something missing? Ask us directly.">
+        <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
+        <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I have a question about port numbers." />
+      </PageIntro>
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-12 lg:gap-16">
         <nav aria-label="Topics" className="lg:sticky lg:top-24 lg:col-span-3 lg:self-start">

@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { Photo } from "@/components/site/info/photo"
+import { StepNumber } from "@/components/patterns/step-number"
 import { PageIntro } from "@/components/site/page-intro"
 import { Section, SectionTitle } from "@/components/site/section"
 import { ClosingCta } from "@/components/site/closing-cta"
@@ -105,14 +106,12 @@ export default async function AboutPage() {
             </VStack>
             <ol className="flex flex-col gap-6">
               {approval.map((item, i) => (
-                <li key={item.title} className="grid grid-cols-[2rem_1fr] gap-x-3">
-                  <Text weight="semibold" color="secondary" className="pt-0.5">
-                    {i + 1}
-                  </Text>
-                  <VStack gap={1}>
-                    <Text weight="semibold" className="text-lg">
+                <li key={item.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4">
+                  <StepNumber n={i + 1} />
+                  <VStack gap={1} className="pt-1">
+                    <Heading level={3} className="heading-item">
                       {item.title}
-                    </Text>
+                    </Heading>
                     <Text as="p" color="secondary" className="leading-relaxed">
                       {item.body}
                     </Text>
@@ -129,7 +128,7 @@ export default async function AboutPage() {
           {commitments.map((item) => (
             <VStack key={item.title} gap={2} className="max-w-[46ch]">
               <dt>
-                <Heading level={3} className="text-lg font-semibold">
+                <Heading level={3} className="heading-item">
                   {item.title}
                 </Heading>
               </dt>

@@ -20,7 +20,7 @@ const cols = ["col-start-1", "col-start-2", "col-start-3", "col-start-4", "col-s
 const rows = ["row-start-1", "row-start-2", "row-start-3", "row-start-4", "row-start-5", "row-start-6", "row-start-7", "row-start-8"]
 
 /**
- * The home page's working answer: type an area code, its state turns ink on a quiet tile map,
+ * The home page's working answer: type an area code, its state lights emerald (with the logo's cut corner) on a quiet tile map,
  * and the carriers you can request it on are listed with their prices. Click a state to try one of its codes.
  */
 export function AreaCodeMap({ carriers, initialCode = "312" }: { carriers: LookupCarrier[]; initialCode?: string }) {
@@ -75,7 +75,7 @@ export function AreaCodeMap({ carriers, initialCode = "312" }: { carriers: Looku
                 cols[tile.col],
                 rows[tile.row],
                 "grid aspect-square place-items-center rounded-md text-[0.625rem] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:text-xs",
-                active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
+                active ? "cut-sm bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
               )}
             >
               {tile.code}
@@ -92,7 +92,7 @@ export function AreaCodeMap({ carriers, initialCode = "312" }: { carriers: Looku
               cols[tile.col],
               rows[tile.row],
               "grid aspect-square place-items-center rounded-sm text-[0.5rem] font-medium transition-colors duration-200",
-              tile.code === litState ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+              tile.code === litState ? "cut-xs bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
             )}
           >
             {tile.code}

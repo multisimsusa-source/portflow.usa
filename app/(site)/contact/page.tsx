@@ -4,6 +4,7 @@ import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ClosingCta } from "@/components/site/closing-cta"
 import { ContactForm } from "@/components/site/contact-form"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
@@ -18,6 +19,7 @@ export default async function ContactPage() {
   const [carriers, contact] = await Promise.all([getPublicCarriers(), getContactDetails()])
 
   return (
+    <>
     <section className="motion-rise mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-20 md:px-8 md:pt-20 md:pb-28 lg:grid-cols-12 lg:gap-16">
       <VStack gap={10} className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         <VStack gap={5}>
@@ -65,6 +67,8 @@ export default async function ContactPage() {
         <ContactForm carriers={carriers.map((c) => c.name)} />
       </VStack>
     </section>
+    <ClosingCta />
+    </>
   )
 }
 

@@ -12,6 +12,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { ActionButton } from "@/components/patterns/action-button"
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { CopyButton } from "@/components/patterns/copy-button"
+import { Elapsed } from "@/components/patterns/elapsed"
 import { CheckField, ChoiceCards, TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { LedgerTable, type LedgerEntry } from "@/components/patterns/ledger-table"
@@ -21,7 +22,8 @@ import { Stat } from "@/components/patterns/stat"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
-import { Wordmark } from "@/components/patterns/wordmark"
+import { StepNumber } from "@/components/patterns/step-number"
+import { BrandMark, Wordmark } from "@/components/patterns/wordmark"
 
 const rows = [
   { order: "PF-1003", dealer: "Northside Wireless", carrier: "Verizon", total: "$56.00" },
@@ -89,7 +91,7 @@ export function FoundationCheck() {
           <Text as="p" className="heading-item">Item title</Text>
           <Text type="supporting">
             Four steps, nothing in between. Every website page opens with Become a dealer and WhatsApp and ends with ClosingCta
-            (components/site/closing-cta.tsx). Links have no permanent underline; steps are numbered 1, 2, 3 in plain sans.
+            (components/site/closing-cta.tsx). Links have no permanent underline; steps are numbered 1, 2, 3 on StepNumber tiles.
           </Text>
         </VStack>
       </Card>
@@ -131,6 +133,33 @@ export function FoundationCheck() {
 
       <Card>
         <VStack gap={4}>
+          <Heading level={2}>The cut and the navy ground</Heading>
+          <Text type="supporting">
+            Every bar of the PF mark ends in a 45 degree cut at the bottom right. Filled shapes take the same cut (.cut, .cut-sm,
+            .cut-xs): photos, the navy panel, step numbers, the lit map tile. Bordered shapes never do. .surface-navy is the logo&apos;s
+            navy as a ground with light text and Astryx parts re-pointed to suit; it is the closing panel and the sign-in panel.
+          </Text>
+          <HStack gap={3} vAlign="center" wrap="wrap">
+            <StepNumber n={1} />
+            <StepNumber n={2} />
+            <StepNumber n={3} size="lg" />
+            <span className="cut-xs grid size-6 place-items-center rounded-sm bg-primary text-xs font-medium text-primary-foreground">IL</span>
+          </HStack>
+          <div className="surface-navy cut flex flex-col items-start gap-4 rounded-2xl p-8">
+            <BrandMark className="h-12" />
+            <Text as="p" className="heading-block">
+              Start ordering port numbers
+            </Text>
+            <HStack gap={3} wrap="wrap">
+              <Button variant="primary" label="Become a dealer" />
+              <Button variant="secondary" label="Chat on WhatsApp" />
+            </HStack>
+          </div>
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
           <Heading level={2}>Figures</Heading>
           {/* The hairline figure grid used on order pages: a description list, so it stays a <dl>. */}
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3">
@@ -151,6 +180,15 @@ export function FoundationCheck() {
             <StatusTag tone="danger">Refunded</StatusTag>
             <StatusTag tone="neutral">Switched off</StatusTag>
           </HStack>
+          <HStack gap={4} wrap="wrap">
+            <Text>
+              In the queue for <Elapsed since="2026-12-22T14:02:00Z" now={Date.parse("2026-12-22T14:14:00Z")} isFrozen tone="live" />
+            </Text>
+            <Text color="secondary">
+              Waited <Elapsed since="2026-12-22T09:30:00Z" now={Date.parse("2026-12-22T14:14:00Z")} isFrozen />
+            </Text>
+          </HStack>
+          <Text type="supporting">Elapsed (components/patterns/elapsed.tsx) ticks every 30 seconds; tangerine only while the work is still waiting. Demo times.</Text>
           <FormAlert tone="success">Order placed. $36.00 was taken from your wallet.</FormAlert>
           <FormAlert>Your balance is $12.00 short for this order.</FormAlert>
         </VStack>

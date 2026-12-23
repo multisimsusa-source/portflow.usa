@@ -8,6 +8,8 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { CarrierMark } from "@/components/patterns/carrier-mark"
+import { StepNumber } from "@/components/patterns/step-number"
+import { ClosingCta } from "@/components/site/closing-cta"
 import { ExampleLine } from "@/components/site/carrier/example-line"
 import { PriceCard } from "@/components/site/carrier/price-card"
 import { FaqList } from "@/components/site/faq-list"
@@ -148,18 +150,17 @@ export default async function CarrierPage({ params }: Props) {
 
             <section aria-labelledby="port-title" className="pt-20 md:pt-28">
               <SectionTitle id="port-title" className="mb-8">
-                How to port a {carrier.name} number
+                {/* A non-breaking hyphen keeps names like T-Mobile on one line. */}
+                How to port a {carrier.name.replace(/-/g, "\u2011")} number
               </SectionTitle>
               <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
                 {portSteps.map((step, i) => (
                   <li key={step.title}>
-                    <VStack gap={2}>
-                      <Text weight="semibold" color="secondary">
-                        {i + 1}
-                      </Text>
-                      <Text weight="semibold" className="text-lg">
+                    <VStack gap={3}>
+                      <StepNumber n={i + 1} />
+                      <Heading level={3} className="heading-item">
                         {step.title}
-                      </Text>
+                      </Heading>
                       <Text as="p" color="secondary" className="leading-relaxed">
                         {step.body}
                       </Text>
@@ -183,7 +184,7 @@ export default async function CarrierPage({ params }: Props) {
       </div>
 
       {others.length > 0 && (
-        <section aria-labelledby="others-title" className="border-t bg-canvas py-16 md:py-20">
+        <section aria-labelledby="others-title" data-band className="border-t bg-canvas py-16 md:py-20">
           <div className="mx-auto max-w-6xl px-5 md:px-8">
             <Heading level={2} id="others-title" className="heading-block mb-8">
               Other carriers
@@ -212,6 +213,11 @@ export default async function CarrierPage({ params }: Props) {
           </div>
         </section>
       )}
+
+      <ClosingCta
+        title={`Order ${carrier.name} numbers in the portal`}
+        body="Request access today. We review every dealer and reply by email."
+      />
     </>
   )
 }

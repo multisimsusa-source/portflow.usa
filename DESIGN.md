@@ -1,18 +1,22 @@
 ---
 name: Portflow USA
-description: Port numbers by area code for US wireless dealers, on a quiet white page with the logo's navy ink and emerald actions.
+description: Port numbers by area code for US wireless dealers, drawn from the PF logo, with navy ink, emerald actions and the mark's 45 degree cut.
 colors:
-  ink: "oklch(0.2 0.006 265)"
-  on-ink: "oklch(0.99 0.001 265)"
-  paper: "oklch(0.995 0.001 265)"
+  ink: "oklch(0.255 0.018 242)"
+  navy: "oklch(0.255 0.018 242)"
+  emerald: "oklch(0.52 0.1 171)"
+  on-emerald: "oklch(0.995 0.002 242)"
+  logo-green: "oklch(0.551 0.104 171.4)"
+  brand-soft: "oklch(0.955 0.03 171)"
+  brand-ink: "oklch(0.45 0.09 171)"
+  paper: "oklch(0.995 0.002 242)"
   card-white: "oklch(1 0 0)"
-  canvas: "oklch(0.975 0.002 265)"
-  muted-fill: "oklch(0.965 0.002 265)"
-  ink-soft: "oklch(0.96 0.002 265)"
-  secondary-text: "oklch(0.5 0.008 265)"
-  hairline: "oklch(0.92 0.003 265)"
-  control-edge: "oklch(0.72 0.005 265)"
-  focus-ring: "oklch(0.55 0.16 255)"
+  canvas: "oklch(0.972 0.004 242)"
+  muted-fill: "oklch(0.962 0.004 242)"
+  secondary-text: "oklch(0.5 0.014 242)"
+  hairline: "oklch(0.915 0.006 242)"
+  control-edge: "oklch(0.72 0.01 242)"
+  focus-ring: "oklch(0.55 0.1 171)"
   live: "oklch(0.74 0.16 58)"
   live-soft: "oklch(0.96 0.04 70)"
   live-ink: "oklch(0.47 0.13 50)"
@@ -107,14 +111,14 @@ spacing:
   control-height-dense: "36px"
 components:
   button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.on-ink}"
+    backgroundColor: "{colors.emerald}"
+    textColor: "{colors.on-emerald}"
     typography: "{typography.action}"
     rounded: "{rounded.control}"
     height: "{spacing.control-height}"
   button-primary-lg:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.on-ink}"
+    backgroundColor: "{colors.emerald}"
+    textColor: "{colors.on-emerald}"
     typography: "{typography.action}"
     rounded: "{rounded.control}"
     height: "{spacing.control-height-lg}"
@@ -134,9 +138,15 @@ components:
     rounded: "{rounded.card}"
     padding: "20px 24px"
   closing-panel:
-    backgroundColor: "{colors.canvas}"
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.paper}"
     rounded: "{rounded.panel}"
     padding: "48px"
+  step-number:
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.tile}"
+    size: "36px"
   photo:
     backgroundColor: "{colors.muted-fill}"
     rounded: "{rounded.panel}"
@@ -145,8 +155,8 @@ components:
     textColor: "{colors.secondary-text}"
     rounded: "{rounded.tile}"
   map-tile-active:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.emerald}"
+    textColor: "{colors.on-emerald}"
     rounded: "{rounded.tile}"
   status-live:
     backgroundColor: "{colors.live-soft}"
@@ -157,42 +167,40 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Quiet Rate Card"**
+**Creative North Star: "The Cut Rate Card"**
 
-A white page, the logo's navy as ink, 1px hairlines and a lot of space. The site answers one question (can I get numbers in this area code, on this carrier, at what price) and gets out of the way. The palette comes from the client's PF logo: navy (#1B242B) for words, with every neutral tinted toward it, and emerald (#10856A) as the single action colour (primary buttons, the lit area code, the selected state, the focus ring). Other colour comes only from carrier logos and photographs. Tangerine exists only to say that something is waiting or arriving.
+The page is drawn from the client's PF logo. Its navy (#1B242B) carries every word and tints every neutral; its emerald (#10856A) is the one action colour (primary buttons, the lit area code, the selected state, the focus ring). The mark is built from bars that each end in a 45 degree cut at the bottom right, and that cut is the website's one motif: photographs, the navy closing panel, the sign-in panel, step numbers and the lit map tile all end the same way. Navy also appears once per page as a ground, in the closing panel, so the logo's two colours read as a pair: navy panel, emerald button. Everything else stays a white page with 1px hairlines and a lot of space, answering one question (can I get numbers in this area code, on this carrier, at what price). Other colour comes only from carrier logos and photographs; tangerine says only that something is waiting or arriving.
 
 Density is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Geist, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Geist Mono with tabular figures. Motion is small and short: things rise 8px into place and settle.
 
-The system was built as a full redesign away from an earlier look (Archivo headings, a blue primary, map-coloured carrier fields). None of that survives; the map hues remain only as carrier identity fallbacks and map tints.
-
 **Key Characteristics:**
-- White ground, ink text, hairline borders, no shadows.
-- One ink button per view, always paired with the outline WhatsApp button.
-- Colour only from carrier logos and photographs; tangerine only for live state.
+- White ground, navy text, hairline borders, no shadows.
+- One emerald button per view, always paired with the outline WhatsApp button.
+- One shape from the logo: the 45 degree cut at the bottom right, on filled shapes only.
+- One navy panel per page: the closing panel (and the sign-in panel on auth screens).
 - Geist for words, Geist Mono for numbers dealers read.
 - Four heading steps, nothing in between.
-- One closing panel per page, the same everywhere.
 
 ## Colors
 
-A cool, nearly achromatic grey ramp (hue 265, chroma under 0.01) with no brand hue of its own; status colours appear only as soft tints behind words.
+Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 242, low chroma); status colours appear only as soft tints behind words.
 
 ### Primary
-- **Ink** (ink): the logo's navy, oklch(0.255 0.018 242). Text and the navy parts of the logo; in dark mode it turns near-white.
-- **Emerald** (primary): oklch(0.52 0.1 171), a shade darker than the logo green so white text on it passes 5:1. The primary button fill, the lit state on the area-code map, success marks in forms, selected cards and the focus ring. In dark mode it lightens to oklch(0.72 0.12 171) with navy text.
+- **Ink** (foreground): the logo's navy, oklch(0.255 0.018 242). Text and the navy parts of the logo; in dark mode it turns near-white.
+- **Navy** (navy, `.surface-navy`): the same navy used as a ground: the closing panel, the sign-in panel and step-number tiles. `.surface-navy` switches its contents to the dark token set (and re-points Astryx's text, accent, card and border tokens), so headings, secondary text, buttons and the mark read light on it in both themes. In dark mode the navy sits at oklch(0.255 0.024 242), a step above the page.
+- **Emerald** (primary): oklch(0.52 0.1 171), a shade darker than the logo green so white text on it passes 5:1. The primary button fill, the lit state on the area-code map, success marks in forms, selected cards and the focus ring. In dark mode it lightens to oklch(0.72 0.12 171) with navy text; inside the navy panel in the light theme it stays the page's own emerald.
 - **Logo green** (logo): the logo's exact #10856A, used only by the logo (mark and "USA").
-- **On Ink** (on-ink): text on ink buttons.
+- **Brand soft / brand ink**: emerald tints for text selection and selected cards.
 
 ### Neutral
 - **Paper** (paper): the page ground.
 - **Card White** (card-white): Astryx cards, inputs, the secondary button fill, the area-code map card. Fields sit on pure white so they read as places to type.
-- **Canvas** (canvas): banded sections, the closing panel, table and rate-card header rows, row hover.
+- **Canvas** (canvas): banded sections, table and rate-card header rows, row hover.
 - **Muted Fill** (muted-fill): idle map tiles, photo placeholders, the estimate total strip.
-- **Ink Soft** (ink-soft): text selection and selected cards.
-- **Secondary Text** (secondary-text): leads, body copy under headings, captions, step numerals, nav links at rest.
+- **Secondary Text** (secondary-text): leads, body copy under headings, captions, nav links at rest.
 - **Hairline** (hairline): every border and divider.
 - **Control Edge** (control-edge): input and outline-button edges, scrollbar thumb.
-- **Focus Ring** (focus-ring): the only blue in the system, and only on keyboard focus.
+- **Focus Ring** (focus-ring): emerald, on keyboard focus.
 
 ### Status (soft tint plus ink, never solid fills)
 - **Live / Tangerine** (live, live-soft, live-ink): waiting, processing, a line arriving. The `live` status tag and the 1.6s arrival wash on a newly delivered line.
@@ -202,9 +210,9 @@ A cool, nearly achromatic grey ramp (hue 265, chroma under 0.01) with no brand h
 - **Map 1 to 5** (map-1 to map-5), each with a matching dark ink in `app/globals.css`: the initials tile a carrier gets when it has no logo, cycled by position. Never on controls, never as section colour.
 
 ### Named Rules
-**The Borrowed Colour Rule.** The interface adds no colour of its own. Colour on a page comes from carrier logos (shown on a white tile, even in dark mode) and from photographs. A coloured band, gradient or tinted headline is off-system.
+**The Two Colours Rule.** The interface's own colour is the logo's: navy for words and the one navy panel, emerald for the one action and the lit or selected thing. Everything else comes from carrier logos (on a white tile, even in dark mode) and photographs. Gradients, tinted headlines and coloured section bands other than the navy panel are off-system.
 
-**The One Ink Rule.** One solid ink button per view. It is always "Become a dealer" (or the page's single main action) and it sits beside the outline WhatsApp button, never beside a second ink button. The header repeats "Become a dealer" as an outline button, so the page's own ink button stays the only one in view.
+**The One Emerald Rule.** One solid emerald button per view. It is "Become a dealer" (or the page's single main action) and it sits beside the outline WhatsApp button, never beside a second emerald button. The header repeats "Become a dealer" as an outline button, so the page's own emerald button stays the only one in view.
 
 **The Tangerine Means Waiting Rule.** Tangerine marks waiting, processing or arriving and nothing else: not emphasis, not a highlight, not a badge count.
 
@@ -233,7 +241,7 @@ A cool, nearly achromatic grey ramp (hue 265, chroma under 0.01) with no brand h
 
 **The Mono Means Data Rule.** Geist Mono with tabular figures for every number a dealer reads or copies; never for words, headings or step numerals.
 
-**The Plain Numeral Rule.** Steps are numbered 1, 2, 3 in plain Geist, semibold, secondary colour. No "01", no mono, no badges. The How it works timeline is the one variant: the same numeral sits in a hairline ring because the ring carries the connecting line.
+**The Step Tile Rule.** Every numbered sequence on the website (home How it works, the How it works timeline, About approval, Request access next steps, carrier port steps) numbers its steps 1, 2, 3 in semibold Geist on a StepNumber tile: navy, small radius, the logo's cut at the bottom right. No "01", no mono, no other badge shape.
 
 ## Layout
 
@@ -241,7 +249,7 @@ A single centred container of 72rem with 20px gutters on phones and 32px from 76
 
 ## Elevation & Depth
 
-Flat. There are no box shadows on the website or portals. Depth comes from three things only: hairline borders, the canvas tint on banded sections and panels, and the translucent blurred header over scrolling content. The outline button's edge is an inset 1px control-edge line, not a shadow.
+Flat. There are no box shadows on the website or portals. Depth comes from four things only: hairline borders, the canvas tint on banded sections, the navy panel, and the translucent blurred header over scrolling content. The outline button's edge is an inset 1px control-edge line, not a shadow.
 
 ### Named Rules
 **The Hairline Rule.** Separate with a 1px hairline or a change to canvas, never with a shadow.
@@ -249,19 +257,29 @@ Flat. There are no box shadows on the website or portals. Depth comes from three
 ## Shapes
 
 Soft, small corners, square-leaning like map tiles; never pills on controls. Values as built (Tailwind radii derive from a 0.45rem base; Astryx parts use their own tokens):
-- **Tile** (about 6px): map tiles, carrier logo tiles.
+- **Tile** (about 6px): map tiles, carrier logo tiles, step-number tiles.
 - **Control** (8px): Astryx buttons, inputs, selects; the area-code carrier chips sit close at about 7px.
 - **Card** (about 10px): the rate card, the example line, the price card.
 - **Container** (12px): Astryx cards and sections.
-- **Panel** (about 13px): photographs, the closing panel, the area-code map card, the home reason cards.
-- **Round** (full): the How it works step rings and the small success marks on forms only.
+- **Panel** (about 13px): photographs, the closing panel, the sign-in panel, the area-code map card.
+- **Round** (full): the small success marks on forms only.
+
+### The Cut
+The PF mark's bars each end in a 45 degree cut at the bottom right. Filled shapes take the same cut, from `app/globals.css`:
+- `.cut` (24px, 36px from 768px): photographs (Photo, on by default), the closing panel, the sign-in panel.
+- `.cut-sm` (8px): StepNumber tiles and the lit area-code tile.
+- `.cut-xs` (4px): the lit tile on the small phone map.
+Bordered shapes (cards, inputs, the rate card, the map card) never take the cut, because a clip would break their hairline. A photo inside a cut panel turns its own cut off (`isCut={false}`).
+
+### Named Rules
+**The One Cut Rule.** There is one shape from the logo and it is always the same corner: bottom right, 45 degrees. Never a different corner, never two corners, never on a bordered shape.
 
 ## Components
 
 ### Buttons
 Quiet and solid. 14px semibold Geist.
 - **Shape:** control radius (8px), 44px tall, 48px for page-level actions.
-- **Primary:** ink fill, on-ink text. Used once per view.
+- **Primary:** emerald fill, white text (navy text in dark mode). Used once per view.
 - **Secondary (outline):** white card fill with an inset 1px control-edge line, ink text. Holds up on canvas and on photographs.
 - **WhatsApp:** the secondary button with a message-circle glyph, labelled "Chat on WhatsApp"; falls back to "Contact us" pointing at the contact page when no number is set.
 - **Pairing:** "Become a dealer" (primary) then WhatsApp (secondary), in that order, in the hero, every PageIntro, the closing panel and the price card. The 404 page pairs "Back to the home page" with an outline "See carriers and prices".
@@ -285,7 +303,7 @@ Quiet and solid. 14px semibold Geist.
 - **Numbers:** inputs for area codes, quantities, PINs and account numbers use Geist Mono tabular figures.
 
 ### Navigation
-Header: wordmark left, five centred text links (Carriers, How it works, FAQ, About, Contact) from 1024px, "Portal login" as a text link and an outline "Become a dealer" on the right (the emerald button belongs to the page); a menu sheet below 1024px.
+Header: wordmark left, five centred text links (Carriers, How it works, FAQ, About, Contact) from 1024px, the theme toggle, "Portal login" as a text link and an outline "Become a dealer" on the right (the emerald button belongs to the page); a menu sheet below 1024px. Gaps tighten below 640px so the bar fits 375px.
 
 ### Carrier Mark
 The carrier's logo on a white landscape tile with a hairline edge (bundled logos in `public/carriers`, uploaded ones override). With no logo, the carrier's initials on its map tint. Logos stay on white in dark mode.
@@ -294,20 +312,25 @@ The carrier's logo on a white landscape tile with a hairline edge (bundled logos
 One bordered card, a canvas header row (Carrier, Line, Valid for, Delivery, Price), one divided row per carrier: logo and name, terms in secondary text, the price in mono semibold on the right, and a trailing arrow that turns ink on hover. Each row opens the carrier page. On phones rows stack with the price top right.
 
 ### Area Code Map and Example Line
-The home hero's working answer: a mono area-code input over an 11 by 8 grid of state tiles in muted fill; the matching state turns solid ink. Below a hairline, carrier chips show logo and mono price. On phones the grid becomes a picture and the field is the input. The Example Line shows one delivered line (phone, account number, PIN, valid for) in mono, labelled as an example with a 555-01xx number.
+The home hero's working answer: a mono area-code input over an 11 by 8 grid of state tiles in muted fill; the matching state lights emerald with the logo's cut. Below a hairline, carrier chips show logo and mono price. On phones the grid becomes a picture and the field is the input. The Example Line shows one delivered line (phone, account number, PIN, valid for) in mono, labelled as an example with a 555-01xx number.
+
+### Step Number (components/patterns/step-number.tsx)
+The numeral of a step on a navy tile with the cut: 36px (`md`) in lists, 44 to 48px (`lg`) on the How it works timeline, where a 1px hairline runs between tiles. Headings beside it are item headings.
 
 ### Closing Panel (ClosingCta)
-The one way a marketing page ends: a canvas panel with a section heading, one line, the button pair, and the SIM card photograph filling the right half. Identical everywhere; at most one per page.
+The one way a website page ends: a navy `.surface-navy` panel with the cut, a section heading, one line, the emerald action and the outline WhatsApp button, and the SIM card photograph filling the right 5 of 12 columns (below the text on phones). Every public page ends with it: home, How it works, FAQ, About, Contact, Request access, carrier pages and the three legal pages. Request access swaps its action for "Send a message" (to /contact), since the page itself is the dealer form. After a banded section it takes its own top padding (`[data-band] + .closing-cta`). At most one per page.
+
+### Sign-in Panel
+Auth screens (sign in, forgot and set password, admin verify) put the form in the left half and, from 1024px, a navy panel with the cut on the right: the PF mark large (its navy parts turn light on navy) and one line, "Port numbers by area code, delivered to your portal."
 
 ### Photo
-A calm supporting photograph: cropped to fill, 4:3 (5:4 or 4:5 at large widths), panel radius, muted fill while loading, never carrying text. Placement:
-- Home: hands-phone.jpg beside "Every line arrives ready to port"; hero-store.jpg in the "Built for dealers who order in bulk" grid. Behind the hero: hero-bg.jpg full width under a paper wash (70% light, 85% dark), decorative only.
+A calm supporting photograph: cropped to fill, 4:3 (5:4, 4:5 or 5:6 at large widths), panel radius with the cut at the bottom right, muted fill while loading, never carrying text. Placement:
+- Home: hands-phone.jpg beside "Every line arrives ready to port"; hero-store.jpg to the right of "Built for dealers who order in bulk" (three reasons as a hairline list, not cards). Behind the hero: hero-bg.jpg full width under a paper wash (70% light, 85% dark), decorative only.
 - How it works: desk.jpg as the PageIntro aside.
 - About: about.jpg (phone store display wall) as the PageIntro aside; hero-store.jpg further down.
-- Request access: dealer.jpg.
-- Sign-in, password and admin sign-in screens: desk.jpg filling the right half from 1024px.
-- Closing panel (home, How it works, FAQ, About): sim-card.jpg.
-- Carrier pages, Contact, legal pages and 404 carry no photograph (FAQ has only the closing panel's); carrier pages let the logo carry colour.
+- Request access: dealer.jpg under the next steps.
+- Closing panel (every public page): sim-card.jpg.
+- Carrier pages, Contact, FAQ, legal pages and 404 carry no photograph of their own; carrier pages let the logo carry colour.
 
 ### Status Tag
 Status words on soft tints (success, danger, info, live); the live tone is the only tangerine in the product.
@@ -325,13 +348,14 @@ A divided accordion, all closed to start, any number open; questions semibold 16
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put exactly one ink button in a view and pair it with the outline WhatsApp button, primary first.
+- **Do** put exactly one emerald button in a view and pair it with the outline WhatsApp button, primary first.
+- **Do** open every inner page with PageIntro (h1, lead, the button pair) and end it with ClosingCta; form pages (Contact, Request access) open with their form instead of the pair.
 - **Do** set phone numbers, area codes, account numbers, PINs, prices, totals and order numbers in Geist Mono with tabular figures.
 - **Do** take every heading size from the four-step scale (page, section, block, item).
-- **Do** number steps 1, 2, 3 in plain semibold Geist in secondary colour.
-- **Do** end each marketing page with the one closing panel and nothing after it but the footer.
+- **Do** number steps on StepNumber tiles.
+- **Do** give filled shapes (photos, navy panels, step tiles, the lit tile) the bottom-right cut, and nothing else.
 - **Do** separate with hairlines and the canvas band; keep surfaces flat.
-- **Do** let carrier logos and photographs bring the colour; show logos on white tiles in both themes.
+- **Do** let carrier logos and photographs bring other colour; show logos on white tiles in both themes.
 - **Do** use controls at 8px radius and 44px height, data cards at about 10px, photos and feature panels at about 13px.
 - **Do** wrap entrance motion in the motion classes so reduced-motion users get none.
 
@@ -339,9 +363,10 @@ A divided accordion, all closed to start, any number open; questions semibold 16
 - **Don't** put a permanent underline on a link; links in sentences are medium weight and underline only on hover.
 - **Don't** use tangerine for anything but waiting, processing or arriving.
 - **Don't** use map tints on controls, sections or text emphasis; they are for map tiles and carrier initials only.
-- **Don't** add shadows, gradients, coloured section bands or literal colours outside `app/globals.css` and the theme.
-- **Don't** set step numbers as "01", in mono, or in filled badges.
-- **Don't** put two ink buttons side by side, or a second closing panel on one page.
+- **Don't** add shadows, gradients, coloured bands other than the one navy panel, or literal colours outside `app/globals.css` and the theme.
+- **Don't** cut a bordered shape, cut a different corner, or cut two corners.
+- **Don't** set step numbers as "01", in mono, or on any badge other than StepNumber.
+- **Don't** put two emerald buttons side by side, or a second closing panel on one page.
 - **Don't** put text on photographs or use a photo the page's content doesn't describe.
 - **Don't** invent statistics, reviews or delivery claims; demo values read as demo (555-01xx).
 - **Don't** use em or en dashes or emoji in interface copy.

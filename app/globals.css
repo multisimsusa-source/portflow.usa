@@ -49,6 +49,7 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-ink: var(--brand-ink);
   --color-logo: var(--logo);
+  --color-navy: var(--navy);
   --color-live: var(--live);
   --color-live-soft: var(--live-soft);
   --color-live-ink: var(--live-ink);
@@ -110,6 +111,9 @@
 
   /* The logo's emerald, exact (#10856A). Only the logo uses it; actions use --primary. */
   --logo: oklch(0.551 0.104 171.4);
+  /* The logo's navy (#1B242B) as a ground: the closing panel, the sign-in panel, step numbers.
+     Light text sits on it in both themes (see .surface-navy). */
+  --navy: oklch(0.255 0.018 242);
 
   --live: oklch(0.74 0.16 58);
   --live-soft: oklch(0.96 0.04 70);
@@ -137,6 +141,13 @@
 }
 
 .dark {
+  --navy: oklch(0.255 0.024 242);
+}
+
+/* .surface-navy: a navy ground inside a light page. It takes the dark tokens (and Astryx's dark
+   colour scheme), so text, buttons and the mark inside read light on navy in either theme. */
+.dark,
+.surface-navy {
   --background: oklch(0.175 0.014 242);
   --canvas: oklch(0.155 0.013 242);
   --foreground: oklch(0.965 0.004 242);
@@ -177,6 +188,12 @@
   --map-ink-3: oklch(0.93 0.04 10);
   --map-ink-4: oklch(0.95 0.06 95);
   --map-ink-5: oklch(0.93 0.04 225);
+}
+
+/* In the light theme the navy panel keeps the page's own emerald button, as in the logo. */
+html:not(.dark) .surface-navy {
+  --primary: oklch(0.52 0.1 171);
+  --primary-foreground: oklch(0.995 0.002 242);
 }
 
 @layer base {
@@ -288,6 +305,16 @@
     font-weight: 600;
     color: var(--muted-foreground);
   }
+  /* The closing panel after a banded section needs its own air; after a plain section the
+     section's bottom padding already gives it. */
+  [data-band] + .closing-cta {
+    padding-top: 5rem;
+  }
+  @media (width >= 48rem) {
+    [data-band] + .closing-cta {
+      padding-top: 7rem;
+    }
+  }
   /* Numbers people compare or read out: phone, account, PIN, money, order numbers. */
   .num {
     font-family: var(--font-mono);
@@ -297,6 +324,45 @@
 }
 
 @layer utilities {
+  .surface-navy {
+    color-scheme: dark;
+    background-color: var(--navy);
+    color: var(--foreground);
+    /* Astryx resolves its light-dark() tokens where they are declared, so hand it the dark set here. */
+    --color-text-primary: var(--foreground);
+    --color-text-secondary: var(--muted-foreground);
+    --color-text-accent: var(--foreground);
+    --color-icon-primary: var(--foreground);
+    --color-icon-secondary: var(--muted-foreground);
+    --color-icon-accent: var(--foreground);
+    --color-accent: var(--primary);
+    --color-on-accent: var(--primary-foreground);
+    --color-background-card: var(--card);
+    --color-background-muted: var(--muted);
+    --color-border: var(--border);
+    --color-border-control: var(--input);
+    --focus-outline-color: var(--ring);
+  }
+  /* The logo's one shape: every bar of the PF mark ends in a 45 degree cut at the bottom right.
+     Filled shapes (photos, the navy panel, step numbers, the lit map tile) take the same cut.
+     Bordered shapes never do; a clip would break their hairline. */
+  .cut {
+    --cut: 1.5rem;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  }
+  .cut-sm,
+  .cut-xs {
+    --cut: 0.5rem;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  }
+  .cut-xs {
+    --cut: 0.25rem;
+  }
+  @media (width >= 48rem) {
+    .cut {
+      --cut: 2.25rem;
+    }
+  }
   .admin-density {
     --control-h: 2.25rem;
   }

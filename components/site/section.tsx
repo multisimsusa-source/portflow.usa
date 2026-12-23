@@ -21,7 +21,7 @@ export function Section({
   band?: boolean
 }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 py-20 md:py-28", band && "border-y bg-canvas", className)}>
+    <section id={id} data-band={band || undefined} className={cn("scroll-mt-20 py-20 md:py-28", band && "border-y bg-canvas", className)}>
       <div className="motion-reveal mx-auto max-w-6xl px-5 md:px-8">
         {title && (
           <VStack gap={4} className="mb-12 max-w-[60ch] md:mb-16">

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T18:56:57.836261+00:00",
+  "generatedAt": "2026-12-23T15:59:27.701784+00:00",
   "title": "Design System: Portflow USA",
   "extensions": {
     "colorMeta": {
       "ink": {
         "role": "primary",
         "displayName": "Ink",
-        "canonical": "oklch(0.2 0.006 265)",
+        "canonical": "oklch(0.255 0.018 242)",
         "tonalRamp": [
           "oklch(0.15 0.003 265)",
           "oklch(0.27 0.004 265)",
@@ -19,25 +19,10 @@
           "oklch(0.95 0.003 265)"
         ]
       },
-      "on-ink": {
-        "role": "primary",
-        "displayName": "On Ink",
-        "canonical": "oklch(0.99 0.001 265)",
-        "tonalRamp": [
-          "oklch(0.15 0.000 265)",
-          "oklch(0.27 0.001 265)",
-          "oklch(0.39 0.001 265)",
-          "oklch(0.51 0.001 265)",
-          "oklch(0.63 0.001 265)",
-          "oklch(0.75 0.001 265)",
-          "oklch(0.86 0.001 265)",
-          "oklch(0.95 0.000 265)"
-        ]
-      },
       "paper": {
         "role": "neutral",
         "displayName": "Paper",
-        "canonical": "oklch(0.995 0.001 265)",
+        "canonical": "oklch(0.995 0.002 242)",
         "tonalRamp": [
           "oklch(0.15 0.000 265)",
           "oklch(0.27 0.001 265)",
@@ -67,7 +52,7 @@
       "canvas": {
         "role": "neutral",
         "displayName": "Canvas",
-        "canonical": "oklch(0.975 0.002 265)",
+        "canonical": "oklch(0.972 0.004 242)",
         "tonalRamp": [
           "oklch(0.15 0.001 265)",
           "oklch(0.27 0.001 265)",
@@ -82,22 +67,7 @@
       "muted-fill": {
         "role": "neutral",
         "displayName": "Muted Fill",
-        "canonical": "oklch(0.965 0.002 265)",
-        "tonalRamp": [
-          "oklch(0.15 0.001 265)",
-          "oklch(0.27 0.001 265)",
-          "oklch(0.39 0.002 265)",
-          "oklch(0.51 0.002 265)",
-          "oklch(0.63 0.002 265)",
-          "oklch(0.75 0.001 265)",
-          "oklch(0.86 0.001 265)",
-          "oklch(0.95 0.001 265)"
-        ]
-      },
-      "ink-soft": {
-        "role": "neutral",
-        "displayName": "Ink Soft",
-        "canonical": "oklch(0.96 0.002 265)",
+        "canonical": "oklch(0.962 0.004 242)",
         "tonalRamp": [
           "oklch(0.15 0.001 265)",
           "oklch(0.27 0.001 265)",
@@ -112,7 +82,7 @@
       "secondary-text": {
         "role": "neutral",
         "displayName": "Secondary Text",
-        "canonical": "oklch(0.5 0.008 265)",
+        "canonical": "oklch(0.5 0.014 242)",
         "tonalRamp": [
           "oklch(0.15 0.004 265)",
           "oklch(0.27 0.005 265)",
@@ -127,7 +97,7 @@
       "hairline": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "oklch(0.92 0.003 265)",
+        "canonical": "oklch(0.915 0.006 242)",
         "tonalRamp": [
           "oklch(0.15 0.001 265)",
           "oklch(0.27 0.002 265)",
@@ -142,7 +112,7 @@
       "control-edge": {
         "role": "neutral",
         "displayName": "Control Edge",
-        "canonical": "oklch(0.72 0.005 265)",
+        "canonical": "oklch(0.72 0.01 242)",
         "tonalRamp": [
           "oklch(0.15 0.002 265)",
           "oklch(0.27 0.003 265)",
@@ -157,7 +127,7 @@
       "focus-ring": {
         "role": "neutral",
         "displayName": "Focus Ring",
-        "canonical": "oklch(0.55 0.16 255)",
+        "canonical": "oklch(0.55 0.1 171)",
         "tonalRamp": [
           "oklch(0.15 0.079 255)",
           "oklch(0.27 0.103 255)",
@@ -378,6 +348,36 @@
           "oklch(0.86 0.030 225)",
           "oklch(0.95 0.025 225)"
         ]
+      },
+      "navy": {
+        "role": "primary",
+        "displayName": "Navy",
+        "canonical": "oklch(0.255 0.018 242)"
+      },
+      "emerald": {
+        "role": "primary",
+        "displayName": "Emerald",
+        "canonical": "oklch(0.52 0.1 171)"
+      },
+      "on-emerald": {
+        "role": "primary",
+        "displayName": "On Emerald",
+        "canonical": "oklch(0.995 0.002 242)"
+      },
+      "logo-green": {
+        "role": "primary",
+        "displayName": "Logo Green",
+        "canonical": "oklch(0.551 0.104 171.4)"
+      },
+      "brand-soft": {
+        "role": "primary",
+        "displayName": "Brand Soft",
+        "canonical": "oklch(0.955 0.03 171)"
+      },
+      "brand-ink": {
+        "role": "primary",
+        "displayName": "Brand Ink",
+        "canonical": "oklch(0.45 0.09 171)"
       }
     },
     "colorMetaDark": {
@@ -492,27 +492,37 @@
         "file": "/images/hero-store.jpg",
         "used": [
           "Home: Built for dealers who order in bulk",
-          "About: lower section"
+          "About: How dealers are approved"
         ]
       },
       {
         "file": "/images/desk.jpg",
         "used": [
-          "How it works: PageIntro aside",
-          "Auth screens: right half from 1024px"
+          "How it works: PageIntro aside"
+        ]
+      },
+      {
+        "file": "/images/about.jpg",
+        "used": [
+          "About: PageIntro aside"
         ]
       },
       {
         "file": "/images/dealer.jpg",
         "used": [
-          "About: PageIntro aside",
           "Request access"
         ]
       },
       {
         "file": "/images/sim-card.jpg",
         "used": [
-          "ClosingCta on Home, How it works, FAQ, About"
+          "ClosingCta on every public page"
+        ]
+      },
+      {
+        "file": "/images/hero-bg.jpg",
+        "used": [
+          "Home hero background under a paper wash"
         ]
       }
     ]
@@ -522,7 +532,7 @@
       "name": "Button pair",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one ink action beside the outline WhatsApp button; used in the hero, every PageIntro, the closing panel and the price card.",
+      "description": "The one emerald action beside the outline WhatsApp button; used in the hero, every PageIntro, the closing panel and the price card.",
       "html": "<div class=\"ds-pair\"><a class=\"ds-btn-primary\" href=\"#\">Become a dealer</a><a class=\"ds-btn-secondary\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></svg>Chat on WhatsApp</a></div>",
       "css": ".ds-pair { display: flex; gap: 12px; flex-wrap: wrap; } .ds-btn-primary, .ds-btn-secondary { font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 600; height: 44px; padding: 0 16px; border-radius: 8px; border: 0; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background-color 200ms cubic-bezier(0.2,0,0,1), color 200ms; text-decoration: none; height: 48px; padding: 0 18px; } .ds-btn-primary { background: var(--primary, oklch(0.2 0.006 265)); color: var(--primary-foreground, oklch(0.99 0.001 265)); } .ds-btn-primary:hover { background: oklch(0.3 0.006 265); } .ds-btn-secondary { background: var(--card, #fff); color: var(--foreground, oklch(0.2 0.006 265)); box-shadow: inset 0 0 0 1px var(--input, oklch(0.72 0.005 265)); } .ds-btn-secondary:hover { background: var(--canvas, oklch(0.975 0.002 265)); } .ds-btn-primary:focus-visible, .ds-btn-secondary:focus-visible { outline: 2px solid var(--ring, oklch(0.55 0.16 255)); outline-offset: 2px; }"
     },
@@ -562,7 +572,7 @@
       "name": "Area code map tiles",
       "kind": "custom",
       "refersTo": "map-tile",
-      "description": "Muted state tiles; the matching state turns solid ink.",
+      "description": "11 by 8 state tiles in muted fill; the matching state lights emerald with the logo's cut (.cut-sm).",
       "html": "<div class=\"ds-map\"><button class=\"ds-tile\">WI</button><button class=\"ds-tile ds-tile-on\" aria-pressed=\"true\">IL</button><button class=\"ds-tile\">MI</button><button class=\"ds-tile\">IN</button><button class=\"ds-tile\">OH</button></div>",
       "css": ".ds-map { display: grid; grid-template-columns: repeat(5, 40px); gap: 4px; font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; } .ds-tile { aspect-ratio: 1; border: 0; border-radius: 6px; font-size: 12px; font-weight: 500; background: var(--muted, oklch(0.965 0.002 265)); color: var(--muted-foreground, oklch(0.5 0.008 265)); cursor: pointer; transition: background-color 200ms, color 200ms; } .ds-tile:hover { background: var(--border, oklch(0.92 0.003 265)); color: var(--foreground, oklch(0.2 0.006 265)); } .ds-tile-on, .ds-tile-on:hover { background: var(--foreground, oklch(0.2 0.006 265)); color: var(--background, oklch(0.995 0.001 265)); } .ds-tile:focus-visible { outline: 2px solid var(--ring, oklch(0.55 0.16 255)); outline-offset: 2px; }"
     },
@@ -578,31 +588,39 @@
       "name": "Closing panel",
       "kind": "card",
       "refersTo": "closing-panel",
-      "description": "The one closing panel per page: canvas ground, section heading, one line, the button pair, the SIM photo on the right.",
+      "description": "The navy panel every public page ends with: .surface-navy with the logo's bottom-right cut, a section heading, one line, the emerald action and outline WhatsApp, the SIM photo on the right.",
       "html": "<section class=\"ds-close\"><div class=\"ds-close-text\"><h2>Start ordering port numbers</h2><p>Request access today. We review every dealer and reply by email.</p><div class=\"ds-close-actions\"><a class=\"ds-close-primary\" href=\"#\">Become a dealer</a><a class=\"ds-close-secondary\" href=\"#\">Chat on WhatsApp</a></div></div><div class=\"ds-close-photo\" role=\"img\" aria-label=\"SIM card photo placeholder\"></div></section>",
-      "css": ".ds-close { font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border, oklch(0.92 0.003 265)); border-radius: 13px; overflow: hidden; background: var(--canvas, oklch(0.975 0.002 265)); } .ds-close-text { padding: 48px; display: flex; flex-direction: column; gap: 24px; } .ds-close h2 { margin: 0; font-size: 2.75rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; max-width: 16ch; } .ds-close p { margin: 0; font-size: 18px; line-height: 1.625; color: var(--muted-foreground, oklch(0.5 0.008 265)); } .ds-close-actions { display: flex; gap: 12px; } .ds-close-primary, .ds-close-secondary { font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 600; height: 44px; padding: 0 16px; border-radius: 8px; border: 0; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background-color 200ms cubic-bezier(0.2,0,0,1), color 200ms; height: 48px; text-decoration: none; } .ds-close-primary { background: var(--primary, oklch(0.2 0.006 265)); color: var(--primary-foreground, oklch(0.99 0.001 265)); } .ds-close-secondary { background: var(--card, #fff); color: var(--foreground, oklch(0.2 0.006 265)); box-shadow: inset 0 0 0 1px var(--input, oklch(0.72 0.005 265)); } .ds-close-photo { min-height: 256px; background: var(--muted, oklch(0.965 0.002 265)); }"
+      "css": ".ds-close { font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border, oklch(0.92 0.003 265)); border-radius: 13px; overflow: hidden; background: var(--navy, oklch(0.975 0.002 265)); } .ds-close-text { padding: 48px; display: flex; flex-direction: column; gap: 24px; } .ds-close h2 { margin: 0; font-size: 2.75rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; max-width: 16ch; } .ds-close p { margin: 0; font-size: 18px; line-height: 1.625; color: var(--muted-foreground, oklch(0.5 0.008 265)); } .ds-close-actions { display: flex; gap: 12px; } .ds-close-primary, .ds-close-secondary { font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 600; height: 44px; padding: 0 16px; border-radius: 8px; border: 0; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background-color 200ms cubic-bezier(0.2,0,0,1), color 200ms; height: 48px; text-decoration: none; } .ds-close-primary { background: var(--primary, oklch(0.2 0.006 265)); color: var(--primary-foreground, oklch(0.99 0.001 265)); } .ds-close-secondary { background: var(--card, #fff); color: var(--foreground, oklch(0.2 0.006 265)); box-shadow: inset 0 0 0 1px var(--input, oklch(0.72 0.005 265)); } .ds-close-photo { min-height: 256px; background: var(--muted, oklch(0.965 0.002 265)); }"
+    },
+    {
+      "name": "Step number",
+      "kind": "badge",
+      "refersTo": "step-number",
+      "description": "A step's numeral on a 36px navy tile with the logo's bottom-right cut (components/patterns/step-number.tsx). Every numbered sequence on the website.",
+      "html": "<span class=\"ds-step\">1</span>",
+      "css": ".ds-step { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 4px; background: var(--navy, oklch(0.255 0.018 242)); color: oklch(0.965 0.004 242); font: 600 14px var(--font-geist), ui-sans-serif, system-ui, sans-serif; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }"
     }
   ],
   "narrative": {
-    "northStar": "The Quiet Rate Card",
-    "overview": "A white page, the logo's navy as ink, 1px hairlines and a lot of space. The site answers one question (can I get numbers in this area code, on this carrier, at what price) and gets out of the way. The palette comes from the client's PF logo: navy (#1B242B) for words, with every neutral tinted toward it, and emerald (#10856A) as the single action colour (primary buttons, the lit area code, the selected state, the focus ring). Other colour comes only from carrier logos and photographs. Tangerine exists only to say that something is waiting or arriving.\n\nDensity is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Geist, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Geist Mono with tabular figures. Motion is small and short: things rise 8px into place and settle.\n\nThe system was built as a full redesign away from an earlier look (Archivo headings, a blue primary, map-coloured carrier fields). None of that survives; the map hues remain only as carrier identity fallbacks and map tints.",
+    "northStar": "The Cut Rate Card",
+    "overview": "The page is drawn from the client's PF logo. Its navy (#1B242B) carries every word and tints every neutral; its emerald (#10856A) is the one action colour (primary buttons, the lit area code, the selected state, the focus ring). The mark is built from bars that each end in a 45 degree cut at the bottom right, and that cut is the website's one motif: photographs, the navy closing panel, the sign-in panel, step numbers and the lit map tile all end the same way. Navy also appears once per page as a ground, in the closing panel, so the logo's two colours read as a pair: navy panel, emerald button. Everything else stays a white page with 1px hairlines and a lot of space, answering one question (can I get numbers in this area code, on this carrier, at what price). Other colour comes only from carrier logos and photographs; tangerine says only that something is waiting or arriving.\n\nDensity is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Geist, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Geist Mono with tabular figures. Motion is small and short: things rise 8px into place and settle.",
     "keyCharacteristics": [
-      "White ground, ink text, hairline borders, no shadows.",
-      "One ink button per view, always paired with the outline WhatsApp button.",
-      "Colour only from carrier logos and photographs; tangerine only for live state.",
+      "White ground, navy text, hairline borders, no shadows.",
+      "One emerald button per view, always paired with the outline WhatsApp button.",
+      "One shape from the logo: the 45 degree cut at the bottom right, on filled shapes only.",
+      "One navy panel per page: the closing panel (and the sign-in panel on auth screens).",
       "Geist for words, Geist Mono for numbers dealers read.",
-      "Four heading steps, nothing in between.",
-      "One closing panel per page, the same everywhere."
+      "Four heading steps, nothing in between."
     ],
     "rules": [
       {
-        "name": "The Borrowed Colour Rule",
-        "body": "The interface adds no colour of its own. Colour on a page comes from carrier logos (shown on a white tile, even in dark mode) and from photographs. A coloured band, gradient or tinted headline is off-system.",
+        "name": "The Two Colours Rule",
+        "body": "The interface's own colour is the logo's: navy for words and the one navy panel, emerald for the one action and the lit or selected thing. Everything else comes from carrier logos (on a white tile, even in dark mode) and photographs. Gradients, tinted headlines and coloured section bands other than the navy panel are off-system.",
         "section": "colors"
       },
       {
-        "name": "The One Ink Rule",
-        "body": "One solid ink button per view. It is always \"Become a dealer\" (or the page's single main action) and it sits beside the outline WhatsApp button, never beside a second ink button. The header repeats \"Become a dealer\" as an outline button, so the page's own ink button stays the only one in view.",
+        "name": "The One Emerald Rule",
+        "body": "One solid emerald button per view. It is \"Become a dealer\" (or the page's single main action) and it sits beside the outline WhatsApp button, never beside a second emerald button. The header repeats \"Become a dealer\" as an outline button, so the page's own emerald button stays the only one in view.",
         "section": "colors"
       },
       {
@@ -621,24 +639,30 @@
         "section": "typography"
       },
       {
-        "name": "The Plain Numeral Rule",
-        "body": "Steps are numbered 1, 2, 3 in plain Geist, semibold, secondary colour. No \"01\", no mono, no badges. The How it works timeline is the one variant: the same numeral sits in a hairline ring because the ring carries the connecting line.",
+        "name": "The Step Tile Rule",
+        "body": "Every numbered sequence on the website (home How it works, the How it works timeline, About approval, Request access next steps, carrier port steps) numbers its steps 1, 2, 3 in semibold Geist on a StepNumber tile: navy, small radius, the logo's cut at the bottom right. No \"01\", no mono, no other badge shape.",
         "section": "typography"
       },
       {
         "name": "The Hairline Rule",
         "body": "Separate with a 1px hairline or a change to canvas, never with a shadow.",
         "section": "elevation"
+      },
+      {
+        "name": "The One Cut Rule",
+        "body": "There is one shape from the logo and it is always the same corner: bottom right, 45 degrees. Never a different corner, never two corners, never on a bordered shape.",
+        "section": "shapes"
       }
     ],
     "dos": [
-      "**Do** put exactly one ink button in a view and pair it with the outline WhatsApp button, primary first.",
+      "**Do** put exactly one emerald button in a view and pair it with the outline WhatsApp button, primary first.",
+      "**Do** open every inner page with PageIntro (h1, lead, the button pair) and end it with ClosingCta; form pages (Contact, Request access) open with their form instead of the pair.",
       "**Do** set phone numbers, area codes, account numbers, PINs, prices, totals and order numbers in Geist Mono with tabular figures.",
       "**Do** take every heading size from the four-step scale (page, section, block, item).",
-      "**Do** number steps 1, 2, 3 in plain semibold Geist in secondary colour.",
-      "**Do** end each marketing page with the one closing panel and nothing after it but the footer.",
+      "**Do** number steps on StepNumber tiles.",
+      "**Do** give filled shapes (photos, navy panels, step tiles, the lit tile) the bottom-right cut, and nothing else.",
       "**Do** separate with hairlines and the canvas band; keep surfaces flat.",
-      "**Do** let carrier logos and photographs bring the colour; show logos on white tiles in both themes.",
+      "**Do** let carrier logos and photographs bring other colour; show logos on white tiles in both themes.",
       "**Do** use controls at 8px radius and 44px height, data cards at about 10px, photos and feature panels at about 13px.",
       "**Do** wrap entrance motion in the motion classes so reduced-motion users get none."
     ],
@@ -646,9 +670,10 @@
       "**Don't** put a permanent underline on a link; links in sentences are medium weight and underline only on hover.",
       "**Don't** use tangerine for anything but waiting, processing or arriving.",
       "**Don't** use map tints on controls, sections or text emphasis; they are for map tiles and carrier initials only.",
-      "**Don't** add shadows, gradients, coloured section bands or literal colours outside `app/globals.css` and the theme.",
-      "**Don't** set step numbers as \"01\", in mono, or in filled badges.",
-      "**Don't** put two ink buttons side by side, or a second closing panel on one page.",
+      "**Don't** add shadows, gradients, coloured bands other than the one navy panel, or literal colours outside `app/globals.css` and the theme.",
+      "**Don't** cut a bordered shape, cut a different corner, or cut two corners.",
+      "**Don't** set step numbers as \"01\", in mono, or on any badge other than StepNumber.",
+      "**Don't** put two emerald buttons side by side, or a second closing panel on one page.",
       "**Don't** put text on photographs or use a photo the page's content doesn't describe.",
       "**Don't** invent statistics, reviews or delivery claims; demo values read as demo (555-01xx).",
       "**Don't** use em or en dashes or emoji in interface copy."

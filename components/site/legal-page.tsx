@@ -4,6 +4,8 @@ import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ClosingCta } from "@/components/site/closing-cta"
+
 /** "3. Prices and the wallet" becomes "prices-and-the-wallet", the anchor for that section. */
 function anchorFor(title: string) {
   return title
@@ -62,6 +64,7 @@ export function LegalPage({ title, updated, lead, children }: { title: string; u
           </VStack>
         </article>
       </div>
+      <ClosingCta title="Questions about these terms?" body="Message us on WhatsApp or request dealer access. We reply to every message." />
     </>
   )
 }

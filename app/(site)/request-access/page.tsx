@@ -4,9 +4,10 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { AccessForm } from "@/components/site/access-form"
-import { WhatsAppButton } from "@/components/site/whatsapp-button"
-import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
+import { ClosingCta } from "@/components/site/closing-cta"
+import { getPublicCarriers } from "@/lib/data/public"
 import { Photo } from "@/components/site/info/photo"
+import { StepNumber } from "@/components/patterns/step-number"
 
 export const metadata: Metadata = {
   title: "Become a dealer",
@@ -27,9 +28,10 @@ const next = [
 ]
 
 export default async function RequestAccessPage() {
-  const [carriers, contact] = await Promise.all([getPublicCarriers(), getContactDetails()])
+  const carriers = await getPublicCarriers()
 
   return (
+    <>
     <section className="motion-rise mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-20 md:px-8 md:pt-20 md:pb-28 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-14">
       <VStack gap={5} className="lg:col-span-5">
         <Heading level={1} textWrap="balance" className="heading-page">
@@ -51,11 +53,9 @@ export default async function RequestAccessPage() {
           </Heading>
           <VStack as="ol" gap={6}>
             {next.map((step, index) => (
-              <li key={step.title} className="grid grid-cols-[2rem_1fr] gap-x-3">
-                <Text weight="semibold" color="secondary" className="pt-px">
-                  {index + 1}
-                </Text>
-                <VStack gap={1}>
+              <li key={step.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4">
+                <StepNumber n={index + 1} />
+                <VStack gap={1} className="pt-1.5">
                   <Heading level={3} className="text-base font-semibold">
                     {step.title}
                   </Heading>
@@ -68,20 +68,14 @@ export default async function RequestAccessPage() {
           </VStack>
         </VStack>
 
-        {contact.whatsapp && (
-          <VStack gap={3} hAlign="start" className="border-t pt-8">
-            <Heading level={2} className="text-base font-semibold">
-              Prefer to talk first
-            </Heading>
-            <Text as="p" type="supporting" className="max-w-[40ch]">
-              Message us on WhatsApp with your questions before you apply.
-            </Text>
-            <WhatsAppButton number={contact.whatsapp} message="Hi, I would like to become a Portflow USA dealer." />
-          </VStack>
-        )}
-
         <Photo src="/images/dealer.jpg" alt="A dealer checks a phone over a wooden counter, a second phone under his other hand" sizes="(min-width: 1024px) 26rem, 100vw" className="aspect-[4/3]" />
       </VStack>
     </section>
+    <ClosingCta
+      title="Prefer to talk first?"
+      body="Ask us anything before you apply: carriers, area codes, prices or how funds work."
+      action={{ href: "/contact", label: "Send a message" }}
+    />
+    </>
   )
 }

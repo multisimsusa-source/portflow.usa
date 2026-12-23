@@ -16,7 +16,7 @@ Portals (dealer, admin, agent) are Operate mode and inherit this world at lower 
 
 THESIS: A dealer's only question is "can I get numbers in this area code, on this carrier, at what price", so the page answers it with one three-digit input on a quiet white page. Refuses the category default: dark neon hero, gradient headline, invented stats and a row of equal carrier cards.
 
-OWN-WORLD: White ground, near-black ink, 1px hairlines, generous space; colour comes only from carrier logos and real photography. Ink is the action colour (solid ink buttons, white text); tangerine stays reserved for live state. Geist for words, Geist Mono for every number a dealer reads (area codes, prices, PINs). 8px controls, 12px containers, no shadows beyond a faint lift.
+OWN-WORLD (revised 23 Dec 2026 from the client's logo): White ground, the logo's navy for words and the one navy closing panel, its emerald for the one action and the lit area code; the mark's 45 degree bottom-right cut on every filled shape (photos, navy panels, step tiles, the lit tile). 1px hairlines, generous space; other colour comes only from carrier logos and real photography. Tangerine stays reserved for live state. Geist for words, Geist Mono for every number a dealer reads (area codes, prices, PINs). 8px controls, 12px containers, no shadows.
 
 STORY: The dealer types an area code and sees where it is and which carriers deliver there with prices, sees exactly what one line contains, recognises the carriers by logo, and requests access or messages on WhatsApp.
 

@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/patterns/theme-toggle"
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
-      <HStack gap={6} vAlign="center" className="mx-auto h-16 max-w-6xl px-5 md:px-8">
+      <HStack gap={3} vAlign="center" className="mx-auto h-16 max-w-6xl px-5 sm:gap-6 md:px-8">
         <Link href="/" label="Portflow USA home" color="inherit">
           <Wordmark />
         </Link>
@@ -32,7 +32,7 @@ export function SiteHeader() {
             ))}
           </HStack>
         </nav>
-        <HStack gap={4} vAlign="center" className="ml-auto shrink-0 lg:ml-0">
+        <HStack gap={2} vAlign="center" className="ml-auto shrink-0 sm:gap-4 lg:ml-0">
           <span className="hidden lg:contents">
             <ThemeToggle />
           </span>

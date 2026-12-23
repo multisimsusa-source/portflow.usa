@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { StatusTag } from "@/components/patterns/status-tag"
+import { StepNumber } from "@/components/patterns/step-number"
 import { Photo } from "@/components/site/info/photo"
 import { PageIntro } from "@/components/site/page-intro"
 import { Section, SectionTitle } from "@/components/site/section"
@@ -85,15 +86,10 @@ export default async function HowItWorksPage() {
 
           <ol className="relative lg:col-span-7 lg:col-start-6">
             {steps.map((step, i) => (
-              <li key={step.title} className="relative grid grid-cols-[2.75rem_1fr] gap-x-5 pb-12 last:pb-0 md:grid-cols-[3.5rem_1fr]">
-                {i < steps.length - 1 && <span aria-hidden className="absolute top-11 bottom-1 left-[1.375rem] w-px bg-border md:left-[1.75rem]" />}
-                <span
-                  aria-hidden
-                  className="flex size-11 items-center justify-center rounded-full border bg-background text-sm font-semibold text-muted-foreground md:size-14 md:text-base"
-                >
-                  {i + 1}
-                </span>
-                <VStack gap={2} className="pt-2 md:pt-3.5">
+              <li key={step.title} className="relative grid grid-cols-[2.75rem_1fr] gap-x-5 pb-12 last:pb-0 md:grid-cols-[3rem_1fr] md:gap-x-6">
+                {i < steps.length - 1 && <span aria-hidden className="absolute top-14 bottom-2 left-[1.375rem] w-px bg-border md:top-15 md:left-6" />}
+                <StepNumber n={i + 1} size="lg" />
+                <VStack gap={2} className="pt-2 md:pt-2.5">
                   <Heading level={3} className="heading-item">
                     {step.title}
                   </Heading>
@@ -157,7 +153,7 @@ export default async function HowItWorksPage() {
 function RefundCase({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <VStack gap={3}>
-      <Heading level={3} className="text-lg font-semibold">
+      <Heading level={3} className="heading-item">
         {title}
       </Heading>
       <Text as="p" color="secondary" className="leading-relaxed">

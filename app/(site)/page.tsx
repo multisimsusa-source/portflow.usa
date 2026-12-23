@@ -16,6 +16,7 @@ import { getContactDetails, getPublicCarriers, logoUrl } from "@/lib/data/public
 import { faqs } from "@/lib/faq"
 import { site } from "@/lib/site"
 import { Photo } from "@/components/site/info/photo"
+import { StepNumber } from "@/components/patterns/step-number"
 
 const lineParts = [
   { title: "Phone number", body: "A working US number in the area code you asked for." },
@@ -131,26 +132,30 @@ export default async function HomePage() {
       </Section>
 
       <Section>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <VStack gap={4} className="pb-6 lg:col-span-3 lg:pb-8">
-            <SectionTitle className="max-w-[20ch]">Built for dealers who order in bulk</SectionTitle>
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+          <VStack gap={10} className="lg:col-span-6">
+            <SectionTitle className="max-w-[18ch]">Built for dealers who order in bulk</SectionTitle>
+            <ul className="divide-y border-y">
+              {reasons.map((reason) => (
+                <li key={reason.title} className="py-6">
+                  <VStack gap={2}>
+                    <Heading level={3} className="heading-item">
+                      {reason.title}
+                    </Heading>
+                    <Text as="p" color="secondary" className="max-w-[48ch] leading-relaxed">
+                      {reason.body}
+                    </Text>
+                  </VStack>
+                </li>
+              ))}
+            </ul>
           </VStack>
           <Photo
             src="/images/hero-store.jpg"
             alt="A dealer checking an order on a tablet while a customer holds a phone"
-            sizes="(min-width: 1024px) 33vw, 100vw"
-            className="min-h-72 lg:row-span-2"
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="aspect-[4/3] lg:col-span-6 lg:aspect-[5/6]"
           />
-          {reasons.map((reason, i) => (
-            <VStack key={reason.title} gap={3} className={i === 0 ? "rounded-2xl border p-8 lg:col-span-2" : "rounded-2xl border p-8"}>
-              <Heading level={3} className="text-lg font-semibold">
-                {reason.title}
-              </Heading>
-              <Text as="p" color="secondary" className="max-w-[48ch] leading-relaxed">
-                {reason.body}
-              </Text>
-            </VStack>
-          ))}
         </div>
       </Section>
 
@@ -165,11 +170,9 @@ export default async function HomePage() {
           </VStack>
           <ol className="divide-y border-y lg:col-span-8">
             {steps.map((step, index) => (
-              <li key={step.title} className="grid grid-cols-[3rem_1fr] gap-4 py-8 md:grid-cols-[4rem_1fr_1.4fr] md:gap-8">
-                <Text weight="semibold" color="secondary" className="leading-7">
-                  {index + 1}
-                </Text>
-                <Heading level={3} className="heading-item">
+              <li key={step.title} className="grid grid-cols-[3rem_1fr] items-start gap-4 py-8 md:grid-cols-[4rem_1fr_1.4fr] md:gap-8">
+                <StepNumber n={index + 1} />
+                <Heading level={3} className="heading-item pt-1">
                   {step.title}
                 </Heading>
                 <Text as="p" color="secondary" className="col-start-2 leading-relaxed md:col-start-3">

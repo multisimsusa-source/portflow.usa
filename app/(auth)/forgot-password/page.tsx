@@ -13,12 +13,13 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
     <>
       <AuthHeading title="Reset your password">We will email you a link to choose a new one.</AuthHeading>
       <ForgotPasswordForm expired={link === "expired"} />
-      <Text as="p" type="supporting" className="mt-8 border-t pt-6">
+      <div className="mt-8 border-t pt-6">
+        <Text as="p" type="supporting">
           <Link href="/login" type="inherit" weight="medium">
             Back to sign in
           </Link>
         </Text>
-      
+      </div>
     </>
   )
 }

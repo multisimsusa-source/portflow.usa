@@ -2,14 +2,14 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { Wordmark } from "@/components/patterns/wordmark"
+import { BrandMark, Wordmark } from "@/components/patterns/wordmark"
+import { Text } from "@astryxdesign/core/Text"
 import { legalNav } from "@/lib/site"
-import { Photo } from "@/components/site/info/photo"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
 
 /**
- * Sign-in pages: one task each. From lg up the form sits in a narrow left column and a
- * calm photo fills the right; on small screens it is the form alone.
+ * Sign-in pages: one task each. From lg up the form sits in a narrow left column and the
+ * navy brand panel fills the right; on small screens it is the form alone.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -37,8 +37,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           ))}
         </HStack>
       </VStack>
+      {/* The brand's own ground: the logo's navy, cut like its bars, with the mark large and one line. */}
       <div className="hidden p-4 lg:sticky lg:top-0 lg:block lg:h-dvh">
-        <Photo src="/images/desk.jpg" alt="A laptop, a phone and a notepad on a desk" isPriority sizes="50vw" className="size-full" />
+        <VStack hAlign="start" className="surface-navy cut size-full justify-between rounded-2xl p-12 xl:p-16">
+          <BrandMark className="motion-rise h-auto w-40 xl:w-48" />
+          <Text as="p" className="type-title max-w-[18ch] text-[2rem] xl:text-[2.5rem]">
+            Port numbers by area code, delivered to your portal.
+          </Text>
+        </VStack>
       </div>
     </div>
   )
