@@ -45,3 +45,6 @@ next-env.d.ts
 /supabase/.temp
 .impeccable/review
 .impeccable/build
+
+# end-to-end sign-in states
+/tests/e2e/.auth
