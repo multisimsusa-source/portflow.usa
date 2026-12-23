@@ -13,12 +13,19 @@ import { ActionButton } from "@/components/patterns/action-button"
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { CopyButton } from "@/components/patterns/copy-button"
 import { Elapsed } from "@/components/patterns/elapsed"
-import { CheckField, ChoiceCards, TextField } from "@/components/patterns/fields"
+import {
+  CheckField,
+  ChoiceCards,
+  TextField,
+} from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
-import { LedgerTable, type LedgerEntry } from "@/components/patterns/ledger-table"
+import {
+  LedgerTable,
+  type LedgerEntry,
+} from "@/components/patterns/ledger-table"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager } from "@/components/patterns/pager"
-import { Stat } from "@/components/patterns/stat"
+import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
 import { StatusTag } from "@/components/patterns/status-tag"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
@@ -26,15 +33,52 @@ import { StepNumber } from "@/components/patterns/step-number"
 import { BrandMark, Wordmark } from "@/components/patterns/wordmark"
 
 const rows = [
-  { order: "PF-1003", dealer: "Northside Wireless", carrier: "Verizon", total: "$56.00" },
-  { order: "PF-1002", dealer: "Northside Wireless", carrier: "T-Mobile", total: "$36.00" },
+  {
+    order: "PF-1003",
+    dealer: "Northside Wireless",
+    carrier: "Verizon",
+    total: "$56.00",
+  },
+  {
+    order: "PF-1002",
+    dealer: "Northside Wireless",
+    carrier: "T-Mobile",
+    total: "$36.00",
+  },
 ]
 
 // Demo wallet rows; not real dealers or payments.
 const ledger: LedgerEntry[] = [
-  { id: 3, kind: "refund", amount_cents: 2800, balance_after_cents: 47200, reference: null, note: "Area code 312 not available", created_at: "2026-12-22T15:10:00Z", order_number: 1003 },
-  { id: 2, kind: "order_payment", amount_cents: 5600, balance_after_cents: 44400, reference: null, note: null, created_at: "2026-12-22T14:02:00Z", order_number: 1003 },
-  { id: 1, kind: "funds_added", amount_cents: 50000, balance_after_cents: 50000, reference: "Demo transfer", note: null, created_at: "2026-12-22T09:30:00Z", order_number: null },
+  {
+    id: 3,
+    kind: "refund",
+    amount_cents: 2800,
+    balance_after_cents: 47200,
+    reference: null,
+    note: "Area code 312 not available",
+    created_at: "2026-12-22T15:10:00Z",
+    order_number: 1003,
+  },
+  {
+    id: 2,
+    kind: "order_payment",
+    amount_cents: 5600,
+    balance_after_cents: 44400,
+    reference: null,
+    note: null,
+    created_at: "2026-12-22T14:02:00Z",
+    order_number: 1003,
+  },
+  {
+    id: 1,
+    kind: "funds_added",
+    amount_cents: 50000,
+    balance_after_cents: 50000,
+    reference: "Demo transfer",
+    note: null,
+    created_at: "2026-12-22T09:30:00Z",
+    order_number: null,
+  },
 ]
 
 const carriers = [
@@ -47,13 +91,34 @@ const carriers = [
 ]
 
 const swatches = [
-  { name: "Ink: the logo's navy, for words", className: "bg-foreground text-background" },
-  { name: "Emerald: actions, one per view", className: "bg-primary text-primary-foreground" },
-  { name: "Logo green: the logo only", className: "bg-logo text-primary-foreground" },
-  { name: "Canvas: quiet bands", className: "border bg-canvas text-foreground" },
-  { name: "Muted: small fills, map tiles", className: "bg-muted text-muted-foreground" },
-  { name: "Tangerine: waiting and arriving only", className: "bg-live text-foreground" },
-  { name: "Map 1: initials of a carrier with no logo, nothing else", className: "bg-map-1 text-map-ink-1" },
+  {
+    name: "Ink: the logo's navy, for words",
+    className: "bg-foreground text-background",
+  },
+  {
+    name: "Emerald: actions, one per view",
+    className: "bg-primary text-primary-foreground",
+  },
+  {
+    name: "Logo green: the logo only",
+    className: "bg-logo text-primary-foreground",
+  },
+  {
+    name: "Canvas: quiet bands",
+    className: "border bg-canvas text-foreground",
+  },
+  {
+    name: "Muted: small fills, map tiles",
+    className: "bg-muted text-muted-foreground",
+  },
+  {
+    name: "Tangerine: waiting and arriving only",
+    className: "bg-live text-foreground",
+  },
+  {
+    name: "Map 1: initials of a carrier with no logo, nothing else",
+    className: "bg-map-1 text-map-ink-1",
+  },
 ]
 
 /**
@@ -62,7 +127,10 @@ const swatches = [
  */
 export function FoundationCheck() {
   return (
-    <main data-foundation-check className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10 sm:px-6">
+    <main
+      data-foundation-check
+      className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10 sm:px-6"
+    >
       <PageHeader
         title="Portflow design system"
         description="Astryx with the Portflow theme. Press D to switch light and dark. Development only."
@@ -74,7 +142,10 @@ export function FoundationCheck() {
           <Grid columns={{ minWidth: 180 }} gap={2}>
             {swatches.map((s, i) => (
               // A swatch is the colour role itself, so it stays a classed box.
-              <div key={i} className={`flex min-h-16 items-end rounded-md p-2 text-xs font-semibold ${s.className}`}>
+              <div
+                key={i}
+                className={`flex min-h-16 items-end rounded-md p-2 text-xs font-semibold ${s.className}`}
+              >
                 {s.name}
               </div>
             ))}
@@ -85,13 +156,23 @@ export function FoundationCheck() {
       <Card>
         <VStack gap={4}>
           <Heading level={2}>Website headings</Heading>
-          <Text as="p" className="heading-page">Page title</Text>
-          <Text as="p" className="heading-section">Section title</Text>
-          <Text as="p" className="heading-block">Block title</Text>
-          <Text as="p" className="heading-item">Item title</Text>
+          <Text as="p" className="heading-page">
+            Page title
+          </Text>
+          <Text as="p" className="heading-section">
+            Section title
+          </Text>
+          <Text as="p" className="heading-block">
+            Block title
+          </Text>
+          <Text as="p" className="heading-item">
+            Item title
+          </Text>
           <Text type="supporting">
-            Four steps, nothing in between. Every website page opens with Become a dealer and WhatsApp and ends with ClosingCta
-            (components/site/closing-cta.tsx). Links have no permanent underline; steps are numbered 1, 2, 3 on StepNumber tiles.
+            Four steps, nothing in between. Every website page opens with Become
+            a dealer and WhatsApp and ends with ClosingCta
+            (components/site/closing-cta.tsx). Links have no permanent
+            underline; steps are numbered 1, 2, 3 on StepNumber tiles.
           </Text>
         </VStack>
       </Card>
@@ -112,7 +193,9 @@ export function FoundationCheck() {
             <CopyButton text="3125550147" label="Copy number" iconOnly />
             <ThemeToggle />
           </HStack>
-          <Text type="supporting">Secondary is the outline action and stays solid on coloured grounds.</Text>
+          <Text type="supporting">
+            Secondary is the outline action and stays solid on coloured grounds.
+          </Text>
         </VStack>
       </Card>
 
@@ -122,11 +205,19 @@ export function FoundationCheck() {
           <Wordmark />
           <HStack gap={3} wrap="wrap">
             {carriers.map((c, i) => (
-              <CarrierMark key={c.slug} name={c.name} slug={c.slug} logoUrl={null} index={i} />
+              <CarrierMark
+                key={c.slug}
+                name={c.name}
+                slug={c.slug}
+                logoUrl={null}
+                index={i}
+              />
             ))}
           </HStack>
           <Text type="supporting">
-            Logos come from an upload, else the bundled file in public/carriers, in a landscape frame on white. A carrier with neither shows its initials.
+            Logos come from an upload, else the bundled file in public/carriers,
+            in a landscape frame on white. A carrier with neither shows its
+            initials.
           </Text>
         </VStack>
       </Card>
@@ -135,15 +226,20 @@ export function FoundationCheck() {
         <VStack gap={4}>
           <Heading level={2}>The cut and the navy ground</Heading>
           <Text type="supporting">
-            Every bar of the PF mark ends in a 45 degree cut at the bottom right. Filled shapes take the same cut (.cut, .cut-sm,
-            .cut-xs): photos, the navy panel, step numbers, the lit map tile. Bordered shapes never do. .surface-navy is the logo&apos;s
-            navy as a ground with light text and Astryx parts re-pointed to suit; it is the closing panel and the sign-in panel.
+            Every bar of the PF mark ends in a 45 degree cut at the bottom
+            right. Filled shapes take the same cut (.cut, .cut-sm, .cut-xs):
+            photos, the navy panel, step numbers, the lit map tile. Bordered
+            shapes never do. .surface-navy is the logo&apos;s navy as a ground
+            with light text and Astryx parts re-pointed to suit; it is the
+            closing panel and the sign-in panel.
           </Text>
           <HStack gap={3} vAlign="center" wrap="wrap">
             <StepNumber n={1} />
             <StepNumber n={2} />
             <StepNumber n={3} size="lg" />
-            <span className="cut-xs grid size-6 place-items-center rounded-sm bg-primary text-xs font-medium text-primary-foreground">IL</span>
+            <span className="cut-xs grid size-6 place-items-center rounded-sm bg-primary text-xs font-medium text-primary-foreground">
+              IL
+            </span>
           </HStack>
           <div className="surface-navy cut flex flex-col items-start gap-4 rounded-2xl p-8">
             <BrandMark className="h-12" />
@@ -161,12 +257,51 @@ export function FoundationCheck() {
       <Card>
         <VStack gap={4}>
           <Heading level={2}>Figures</Heading>
-          {/* The hairline figure grid used on order pages: a description list, so it stays a <dl>. */}
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3">
-            <Stat label="Balance" value="$472.00" />
-            <Stat label="Waiting" value="3" tone="live" sub="Across 1 open order" />
-            <Stat label="Supplied by" value="Your team" sans />
-          </dl>
+          {/* StatGrid + Stat (components/patterns/stat.tsx): figures only, mono, 24px. Demo values. */}
+          <StatGrid>
+            <Stat
+              label="Balance"
+              value="$472.00"
+              href="#"
+              sub="Whole cell links when href is set"
+            />
+            <Stat
+              label="Waiting"
+              value={3}
+              tone="live"
+              sub="Across 1 open order"
+            />
+            <Stat label="Delivered" value={5} of={8} />
+            <Stat
+              label="Balance"
+              value="$0.00"
+              tone="danger"
+              sub="Danger when empty"
+            />
+          </StatGrid>
+          <Text type="supporting">
+            Words that are not figures go in FactList, plain label over value,
+            no box:
+          </Text>
+          <FactList
+            facts={[
+              { label: "Supplied by", value: "Your team" },
+              { label: "Valid for", value: "5 days from delivery" },
+              { label: "Area code", value: "312", isMono: true },
+            ]}
+          />
+          <Text type="supporting">
+            PageHeader (components/patterns/page-header.tsx) opens every portal
+            and console page: way back, h1 (mono for order numbers), status tag,
+            one line, actions.
+          </Text>
+          <PageHeader
+            back={{ href: "#", label: "Orders" }}
+            title="PF-1042"
+            isTitleMono
+            status={<StatusTag tone="live">Processing</StatusTag>}
+            description="12 numbers of Verizon in area code 312. Demo order."
+          />
         </VStack>
       </Card>
 
@@ -182,14 +317,30 @@ export function FoundationCheck() {
           </HStack>
           <HStack gap={4} wrap="wrap">
             <Text>
-              In the queue for <Elapsed since="2026-12-22T14:02:00Z" now={Date.parse("2026-12-22T14:14:00Z")} isFrozen tone="live" />
+              In the queue for{" "}
+              <Elapsed
+                since="2026-12-22T14:02:00Z"
+                now={Date.parse("2026-12-22T14:14:00Z")}
+                isFrozen
+                tone="live"
+              />
             </Text>
             <Text color="secondary">
-              Waited <Elapsed since="2026-12-22T09:30:00Z" now={Date.parse("2026-12-22T14:14:00Z")} isFrozen />
+              Waited{" "}
+              <Elapsed
+                since="2026-12-22T09:30:00Z"
+                now={Date.parse("2026-12-22T14:14:00Z")}
+                isFrozen
+              />
             </Text>
           </HStack>
-          <Text type="supporting">Elapsed (components/patterns/elapsed.tsx) ticks every 30 seconds; tangerine only while the work is still waiting. Demo times.</Text>
-          <FormAlert tone="success">Order placed. $36.00 was taken from your wallet.</FormAlert>
+          <Text type="supporting">
+            Elapsed (components/patterns/elapsed.tsx) ticks every 30 seconds;
+            tangerine only while the work is still waiting. Demo times.
+          </Text>
+          <FormAlert tone="success">
+            Order placed. $36.00 was taken from your wallet.
+          </FormAlert>
           <FormAlert>Your balance is $12.00 short for this order.</FormAlert>
         </VStack>
       </Card>
@@ -199,24 +350,64 @@ export function FoundationCheck() {
           <VStack gap={5}>
             <Heading level={2}>Form fields</Heading>
             <Grid columns={{ minWidth: 260, max: 2 }} gap={5}>
-              <TextField name="zip" label="Zip code" hint="Where the numbers will be used." mono inputMode="numeric" defaultValue="60614" />
-              <TextField name="area_code" label="Area code" mono inputMode="numeric" defaultValue="31" error="Enter three digits." />
+              <TextField
+                name="zip"
+                label="Zip code"
+                hint="Where the numbers will be used."
+                mono
+                inputMode="numeric"
+                defaultValue="60614"
+              />
+              <TextField
+                name="area_code"
+                label="Area code"
+                mono
+                inputMode="numeric"
+                defaultValue="31"
+                error="Enter three digits."
+              />
               <TextField name="business" label="Business name" />
-              <TextField name="note" label="Private note" optional hint="Only you see this." />
+              <TextField
+                name="note"
+                label="Private note"
+                optional
+                hint="Only you see this."
+              />
             </Grid>
             <ChoiceCards
               name="fulfilment"
               label="How numbers are supplied"
               defaultValue="manual"
               choices={[
-                { value: "manual", label: "By your team", description: "Orders go to the fulfilment queue." },
-                { value: "automatic", label: "From a supplier", description: "The queue takes over if it is slow." },
+                {
+                  value: "manual",
+                  label: "By your team",
+                  description: "Orders go to the fulfilment queue.",
+                },
+                {
+                  value: "automatic",
+                  label: "From a supplier",
+                  description: "The queue takes over if it is slow.",
+                },
               ]}
             />
-            <CheckField name="active" label="Switched on" hint="Dealers can order it and the website lists it." />
+            <CheckField
+              name="active"
+              label="Switched on"
+              hint="Dealers can order it and the website lists it."
+            />
             <HStack gap={2}>
               <SubmitButton>Save</SubmitButton>
-              <ActionButton label="Switch off" action={async () => ({ done: "Switched off (demo)." })} confirm={{ title: "Switch off this carrier?", description: "Demo confirmation.", action: "Switch off", destructive: true }} />
+              <ActionButton
+                label="Switch off"
+                action={async () => ({ done: "Switched off (demo)." })}
+                confirm={{
+                  title: "Switch off this carrier?",
+                  description: "Demo confirmation.",
+                  action: "Switch off",
+                  destructive: true,
+                }}
+              />
             </HStack>
           </VStack>
         </form>
@@ -229,14 +420,30 @@ export function FoundationCheck() {
             data={rows}
             idKey="order"
             columns={[
-              { key: "order", header: "Order", renderCell: (r) => <span className="num">{r.order}</span> },
+              {
+                key: "order",
+                header: "Order",
+                renderCell: (r) => <span className="num">{r.order}</span>,
+              },
               { key: "dealer", header: "Dealer" },
               { key: "carrier", header: "Carrier" },
-              { key: "total", header: "Total", align: "end", renderCell: (r) => <span className="num">{r.total}</span> },
+              {
+                key: "total",
+                header: "Total",
+                align: "end",
+                renderCell: (r) => <span className="num">{r.total}</span>,
+              },
             ]}
           />
-          <Text type="supporting">Numbers people compare or read out use Geist Mono; words never do.</Text>
-          <Pager page={2} pageSize={25} total={140} href={(page) => `/admin/design?page=${page}`} />
+          <Text type="supporting">
+            Numbers people compare or read out use Geist Mono; words never do.
+          </Text>
+          <Pager
+            page={2}
+            pageSize={25}
+            total={140}
+            href={(page) => `/admin/design?page=${page}`}
+          />
         </VStack>
       </Card>
 

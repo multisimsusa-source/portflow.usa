@@ -15,9 +15,19 @@ export const portflowTheme = defineTheme({
   extends: neutralTheme,
   typography: {
     scale: { base: 16, ratio: 1.2 },
-    body: { family: "var(--font-geist)", fallbacks: "ui-sans-serif, system-ui, sans-serif" },
-    heading: { family: "var(--font-geist)", fallbacks: "ui-sans-serif, system-ui, sans-serif", weight: "semibold" },
-    code: { family: "var(--font-geist-mono)", fallbacks: "ui-monospace, SFMono-Regular, monospace" },
+    body: {
+      family: "var(--font-geist)",
+      fallbacks: "ui-sans-serif, system-ui, sans-serif",
+    },
+    heading: {
+      family: "var(--font-geist)",
+      fallbacks: "ui-sans-serif, system-ui, sans-serif",
+      weight: "semibold",
+    },
+    code: {
+      family: "var(--font-geist-mono)",
+      fallbacks: "ui-monospace, SFMono-Regular, monospace",
+    },
   },
   tokens: {
     // Shape: square-ish, like map tiles. Controls 6px, cards 8px, never pills.
@@ -40,15 +50,30 @@ export const portflowTheme = defineTheme({
     "--color-icon-accent": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
     "--focus-outline-color": ["oklch(0.55 0.1 171)", "oklch(0.72 0.12 171)"],
 
-    "--color-background-body": ["oklch(0.995 0.002 242)", "oklch(0.175 0.014 242)"],
-    "--color-background-surface": ["oklch(0.995 0.002 242)", "oklch(0.175 0.014 242)"],
+    "--color-background-body": [
+      "oklch(0.995 0.002 242)",
+      "oklch(0.175 0.014 242)",
+    ],
+    "--color-background-surface": [
+      "oklch(0.995 0.002 242)",
+      "oklch(0.175 0.014 242)",
+    ],
     "--color-background-card": ["oklch(1 0 0)", "oklch(0.205 0.016 242)"],
     "--color-background-popover": ["oklch(1 0 0)", "oklch(0.23 0.016 242)"],
-    "--color-background-muted": ["oklch(0.962 0.004 242)", "oklch(0.24 0.015 242)"],
+    "--color-background-muted": [
+      "oklch(0.962 0.004 242)",
+      "oklch(0.24 0.015 242)",
+    ],
 
-    "--color-text-primary": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
+    "--color-text-primary": [
+      "oklch(0.255 0.018 242)",
+      "oklch(0.965 0.004 242)",
+    ],
     "--color-text-secondary": ["oklch(0.5 0.014 242)", "oklch(0.73 0.012 242)"],
-    "--color-icon-primary": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
+    "--color-icon-primary": [
+      "oklch(0.255 0.018 242)",
+      "oklch(0.965 0.004 242)",
+    ],
     "--color-icon-secondary": ["oklch(0.5 0.014 242)", "oklch(0.73 0.012 242)"],
 
     "--color-border": ["oklch(0.915 0.006 242)", "oklch(0.3 0.016 242)"],
@@ -60,9 +85,11 @@ export const portflowTheme = defineTheme({
     "--color-error": ["oklch(0.56 0.2 27)", "oklch(0.68 0.17 25)"],
     "--color-error-muted": ["oklch(0.96 0.025 25)", "oklch(0.3 0.07 25)"],
     "--color-on-error-muted": ["oklch(0.48 0.17 27)", "oklch(0.86 0.08 25)"],
-    "--color-info": ["oklch(0.52 0.2 263)", "oklch(0.7 0.15 262)"],
-    "--color-info-muted": ["oklch(0.95 0.03 263)", "oklch(0.3 0.08 263)"],
-    "--color-on-info-muted": ["oklch(0.44 0.18 263)", "oklch(0.85 0.08 262)"],
+    // Info is the logo's navy, not a stray blue: "Partly completed", the access request
+    // count and info banners stay inside the logo's two colours.
+    "--color-info": ["oklch(0.4 0.03 242)", "oklch(0.8 0.02 242)"],
+    "--color-info-muted": ["oklch(0.94 0.012 242)", "oklch(0.29 0.02 242)"],
+    "--color-on-info-muted": ["oklch(0.3 0.025 242)", "oklch(0.9 0.012 242)"],
 
     // Tangerine is Portflow's "waiting / arriving" colour. It lives in Astryx's
     // orange role, and only StatusTag tone="live" may use that role.
@@ -81,26 +108,66 @@ export const portflowTheme = defineTheme({
         backgroundColor: "var(--color-background-card)",
         boxShadow: "inset 0 0 0 1px var(--color-border-control)",
       },
-      "variant:destructive": { backgroundColor: "var(--color-error-muted)", color: "var(--color-on-error-muted)" },
+      "variant:destructive": {
+        backgroundColor: "var(--color-error-muted)",
+        color: "var(--color-on-error-muted)",
+      },
     },
     // Status words sit on soft tints so a list of them stays calm; colour backs the word.
     badge: {
       base: { fontWeight: "600" },
-      "variant:success": { backgroundColor: "var(--color-success-muted)", color: "var(--color-on-success-muted)" },
-      "variant:error": { backgroundColor: "var(--color-error-muted)", color: "var(--color-on-error-muted)" },
-      "variant:info": { backgroundColor: "var(--color-info-muted)", color: "var(--color-on-info-muted)" },
+      "variant:success": {
+        backgroundColor: "var(--color-success-muted)",
+        color: "var(--color-on-success-muted)",
+      },
+      "variant:error": {
+        backgroundColor: "var(--color-error-muted)",
+        color: "var(--color-on-error-muted)",
+      },
+      "variant:info": {
+        backgroundColor: "var(--color-info-muted)",
+        color: "var(--color-on-info-muted)",
+      },
     },
     // Fields sit on white (the card colour), so they read as places to type.
     "text-input": { base: { backgroundColor: "var(--color-background-card)" } },
     "table-cell": { base: { fontSize: "0.875rem" } },
     // A chosen card is tinted emerald, not grey, so the choice reads at a glance.
-    "selectable-card": { "selected:true": { backgroundColor: "var(--color-accent-muted)" } },
+    "selectable-card": {
+      "selected:true": { backgroundColor: "var(--color-accent-muted)" },
+    },
+    // Console navigation: the side nav sits on the canvas ground, a step back from the work,
+    // and the place you are is lit with the logo's emerald tint (the "selected" colour),
+    // the same in the dealer portal's top bar.
+    "app-shell-sidenav": { base: { backgroundColor: "var(--canvas)" } },
+    "side-nav-item": {
+      selected: {
+        backgroundColor: "var(--color-accent-muted)",
+        color: "var(--color-text-primary)",
+      },
+    },
+    "top-nav-item": {
+      selected: {
+        backgroundColor: "var(--color-accent-muted)",
+        color: "var(--color-text-primary)",
+      },
+    },
     // Bars line up with page content (16px gutters on phones).
     "app-shell-header": { base: { paddingInline: "var(--spacing-2)" } },
-    "table-header-cell": { base: { fontSize: "0.8125rem", fontWeight: "600", color: "var(--color-text-secondary)" } },
+    "table-header-cell": {
+      base: {
+        fontSize: "0.8125rem",
+        fontWeight: "600",
+        color: "var(--color-text-secondary)",
+      },
+    },
     // Labels read as part of the question, not as hints: dark, 14px, semibold.
     "field-label": {
-      base: { color: "var(--color-text-primary)", fontSize: "0.875rem", fontWeight: "600" },
+      base: {
+        color: "var(--color-text-primary)",
+        fontSize: "0.875rem",
+        fontWeight: "600",
+      },
     },
   },
 })

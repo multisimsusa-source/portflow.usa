@@ -205,6 +205,7 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 ### Status (soft tint plus ink, never solid fills)
 - **Live / Tangerine** (live, live-soft, live-ink): waiting, processing, a line arriving. The `live` status tag and the 1.6s arrival wash on a newly delivered line.
 - **Success** (success, success-soft, success-ink) and **Danger** (danger, danger-soft, danger-ink): status tags, alerts, destructive buttons (danger-soft fill with danger-ink text).
+- **Info** (Astryx info role): the logo's navy as a soft tint (oklch(0.94 0.012 242) behind oklch(0.3 0.025 242) ink): "Partly completed", the access request count, info banners.
 
 ### Map tints
 - **Map 1 to 5** (map-1 to map-5), each with a matching dark ink in `app/globals.css`: the initials tile a carrier gets when it has no logo, cycled by position. Never on controls, never as section colour.
@@ -345,6 +346,38 @@ A divided accordion, all closed to start, any number open; questions semibold 16
 - **Hover:** colour transitions and the 2px arrow nudge, 200ms.
 - **Reduced motion:** rise and reveal run only for people with no motion preference; with reduce, all animations and transitions collapse to an instant.
 
+## Consoles (dealer portal and owner console)
+
+The portal and the console are Operate surfaces: the same tokens, quieter. No photographs, no navy panel, no cut; brand shows only in the wordmark, the emerald selected state and the one emerald action. Density rises: tables at 14px, controls 44px in the portal and 36px in the console (`SizeProvider "sm"`).
+
+### Shells
+- **Portal:** a top bar with the wordmark, Home, Orders, Wallet, Account, the balance (mono, danger ink at zero or below, links to the wallet), the emerald "New order", the theme toggle and sign out. Below 768px the links, New order, theme and sign out move into the drawer; the balance stays in the bar.
+- **Console:** a side nav on the canvas ground (a step back from the work), wordmark on top, the destinations with lucide icons, the queue count (tangerine, because it counts waiting numbers) and the access request count (navy info tint). The footer holds the signed-in name and role, the theme toggle and sign out. Agents see Queue only. Below 1024px the nav is a drawer.
+- **Selected:** the current destination in both shells is lit with the emerald tint (accent-muted) and ink text, set in the theme (`side-nav-item`, `top-nav-item`).
+
+### Page Header (components/patterns/page-header.tsx)
+Every portal and console page opens with PageHeader: an optional way back ("Orders", arrow left, secondary 13px), one h1 at the console heading size, the status tag beside it, one line of context in secondary text (numbers in it mono), and actions on the end (stacked under the line on phones). Order pages set `isTitleMono` so "PF-1042" is mono.
+
+### Figures: StatGrid, Stat, FactList (components/patterns/stat.tsx)
+- **StatGrid** is one bordered strip split by hairlines, 2 columns on phones and 4 from 1024px (or 2 or 3).
+- **Stat** is a label (13px secondary), the figure (24px semibold Geist Mono) and an optional line under it. `of` renders progress as "3 of 8" with the whole in small secondary text; `tone="live"` (tangerine) only for waiting work; `tone="danger"` for an empty balance; `href` makes the whole cell a link with a canvas hover (overview figures open their lists).
+- Words that are not figures (supplied by, valid for, finished) never go in a StatGrid: they go in **FactList**, label over value with no box, or in the header line.
+Used on portal home (balance, numbers on the way), wallet, both order pages, the overview and the fill screen.
+
+### Lists and tables
+- One Astryx Table in a Card with `padding={0}`, header row 13px semibold secondary, body 14px whatever is inside (a rule in `app/globals.css` makes body Text in a cell take the cell size), first and last columns 16px in from the card edge. Rows that open a record are links covering the whole row, with hover.
+- Order numbers, phone, account numbers, PINs, prices, zip and area codes are mono with tabular figures, including inside links (`.num` passes the face to Astryx's inner text span). Dates and words stay sans; Elapsed sets only its digits in mono ("12 min", "Just now").
+- Line tables with many rows (fill screen, refunds) use `density="compact"`; the dealer's own Numbers table keeps default rows so the copy buttons sit evenly.
+- Below the table width a list becomes stacked rows (List with dividers): order number and status on top, what and total, then date and progress.
+- **Filters and search:** status filters are link tabs (`LinkTabs`, URL-driven, hairline divider under them), with the search field under the tabs on the left (max 28rem, an icon-only outline search button). The same arrangement on portal Orders and console Orders; Dealers has search only.
+- **Pager:** "21-40 of 132" in mono with previous and next icon buttons.
+
+### Empty states
+Astryx EmptyState in a Card. The title says what is missing; the description says how it gets filled (who does what, where), and an action is offered when the viewer can do it ("Place your first order", "New carrier", "Open access requests", "Show all orders" after a search).
+
+### Status
+Order: Processing (tangerine, live), Completed (success), Partly completed (navy info tint), Refunded (danger). Line: Waiting (tangerine), Delivered, Refunded. Info is the logo's navy, never a stray blue.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -358,6 +391,7 @@ A divided accordion, all closed to start, any number open; questions semibold 16
 - **Do** let carrier logos and photographs bring other colour; show logos on white tiles in both themes.
 - **Do** use controls at 8px radius and 44px height, data cards at about 10px, photos and feature panels at about 13px.
 - **Do** wrap entrance motion in the motion classes so reduced-motion users get none.
+- **Do** open every portal and console page with PageHeader, put figures in StatGrid and words in FactList, and give every empty list a way to fill it.
 
 ### Don't:
 - **Don't** put a permanent underline on a link; links in sentences are medium weight and underline only on hover.

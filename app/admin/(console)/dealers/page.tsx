@@ -135,7 +135,26 @@ export default async function DealersPage({
         <Card>
           <EmptyState
             title={q ? `No dealer matches "${q}"` : "No dealers yet"}
-            description="Approve an access request or create a dealer yourself."
+            description={
+              q
+                ? "Search looks at business, contact name, email and phone. Try part of one."
+                : "Approve an access request, or create a dealer yourself. They get an email to set a password."
+            }
+            actions={
+              q ? (
+                <Button
+                  href="/admin/dealers"
+                  variant="secondary"
+                  label="Show all dealers"
+                />
+              ) : (
+                <Button
+                  href="/admin/requests"
+                  variant="secondary"
+                  label="Open access requests"
+                />
+              )
+            }
           />
         </Card>
       )}

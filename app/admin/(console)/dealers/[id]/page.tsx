@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Divider } from "@astryxdesign/core/Divider"
 import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Link } from "@astryxdesign/core/Link"
 import {
   Table,
   TableBody,
@@ -17,10 +17,11 @@ import {
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { BackLink } from "@/components/admin/back-link"
+import { PageHeader } from "@/components/patterns/page-header"
 import { DealerForm } from "@/components/admin/dealer-form"
 import { FundsForm } from "@/components/admin/funds-forms"
-import { LinkTabs } from "@/components/admin/link-tabs"
+import { MoreLink } from "@/components/site/more-link"
+import { LinkTabs } from "@/components/patterns/link-tabs"
 import { PriceRow } from "@/components/admin/price-row"
 import { ActionButton } from "@/components/patterns/action-button"
 import { FormAlert } from "@/components/patterns/form-alert"
@@ -38,7 +39,7 @@ import {
 } from "@/lib/actions/admin"
 import { requireAdmin } from "@/lib/auth"
 import { getLedgerPage } from "@/lib/data/ledger"
-import { date, money } from "@/lib/format"
+import { date, money, phone } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Dealer" }
@@ -79,38 +80,39 @@ export default async function DealerPage({ params, searchParams }: Props) {
 
   return (
     <VStack gap={6}>
-      <BackLink href="/admin/dealers">Dealers</BackLink>
-
-      <VStack gap={4} className="md:flex-row md:items-start md:justify-between">
-        <VStack gap={1}>
-          <HStack gap={3} align="center" wrap="wrap">
-            <Heading level={1}>{dealer.business_name}</Heading>
-            {p.active ? (
-              <StatusTag tone="success">Active</StatusTag>
-            ) : (
-              <StatusTag tone="neutral">Switched off</StatusTag>
-            )}
-          </HStack>
-          <Text type="supporting" as="p">
+      <PageHeader
+        back={{ href: "/admin/dealers", label: "Dealers" }}
+        title={dealer.business_name}
+        status={
+          p.active ? (
+            <StatusTag tone="success">Active</StatusTag>
+          ) : (
+            <StatusTag tone="neutral">Switched off</StatusTag>
+          )
+        }
+        description={
+          <>
             {p.full_name}, {p.email}
             {dealer.phone && (
               <>
                 ,{" "}
                 <Text type="inherit" className="num">
-                  {dealer.phone}
+                  {phone(dealer.phone)}
                 </Text>
               </>
             )}
             . Dealer since {date(dealer.created_at)}.
-          </Text>
-        </VStack>
-        <VStack gap={1} hAlign="start" className="md:items-end">
-          <Text type="supporting">Balance</Text>
-          <Text type="inherit" className="num text-2xl font-semibold">
-            {money(Number(balance ?? 0))}
-          </Text>
-        </VStack>
-      </VStack>
+          </>
+        }
+        actions={
+          <VStack gap={0.5} hAlign="start" className="sm:items-end">
+            <Text type="supporting">Balance</Text>
+            <Text size="2xl" weight="semibold" className="num leading-tight">
+              {money(Number(balance ?? 0))}
+            </Text>
+          </VStack>
+        }
+      />
 
       {sp.created && (
         <FormAlert tone="success">
@@ -222,9 +224,13 @@ async function FundsTab({ id }: { id: string }) {
           {orders?.length ? (
             <OrderList orders={orders} base="/admin/orders" />
           ) : (
-            <Text type="supporting" as="p">
-              No orders yet.
-            </Text>
+            <Card>
+              <EmptyState
+                title="No orders yet"
+                headingLevel={3}
+                description="Their orders show here once they have funds and place one from the portal. Add funds above after they pay you."
+              />
+            </Card>
           )}
         </VStack>
       </section>
@@ -271,7 +277,12 @@ async function PricesTab({ id }: { id: string }) {
                 <TableCell className="pl-4 font-medium">
                   {c.name}
                   {!c.active && (
-                    <Text type="inherit" weight="normal" color="secondary" className="ml-2 text-xs">
+                    <Text
+                      type="inherit"
+                      weight="normal"
+                      color="secondary"
+                      className="ml-2 text-xs"
+                    >
                       (off)
                     </Text>
                   )}
@@ -293,9 +304,9 @@ async function PricesTab({ id }: { id: string }) {
         </Table>
       </Card>
       <HStack>
-        <Link href="/admin/carriers" weight="medium">
+        <MoreLink href="/admin/carriers">
           Change default prices on Carriers
-        </Link>
+        </MoreLink>
       </HStack>
     </VStack>
   )

@@ -1,21 +1,19 @@
 import type { Metadata } from "next"
-import NextLink from "next/link"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Link } from "@astryxdesign/core/Link"
-import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
+import { Stat, StatGrid } from "@/components/patterns/stat"
+import { MoreLink } from "@/components/site/more-link"
 import { OrderList } from "@/components/portal/order-list"
 import { requireAdmin } from "@/lib/auth"
 import { money, plural, startOfToday } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
-import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Overview" }
 
@@ -72,12 +70,14 @@ export default async function OverviewPage() {
       label: "Orders today",
       value: String(ordersToday.length),
       sub: `${plural(numbersToday, "number")} ordered`,
+      href: "/admin/orders",
     },
     { label: "Sales today", value: money(netToday), sub: "After refunds" },
     {
       label: "Held in wallets",
       value: money(held),
       sub: "All dealer balances",
+      href: "/admin/dealers",
     },
   ]
 
@@ -96,56 +96,26 @@ export default async function OverviewPage() {
           )
         }
       />
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border lg:grid-cols-4">
-        {stats.map((s) => {
-          const body = (
-            <>
-              <dt>
-                <Text type="supporting">{s.label}</Text>
-              </dt>
-              <dd
-                className={cn(
-                  "num text-2xl font-semibold",
-                  s.live && "text-live-ink"
-                )}
-              >
-                {s.value}
-              </dd>
-              <dd>
-                <Text type="supporting" size="sm">
-                  {s.sub}
-                </Text>
-              </dd>
-            </>
-          )
-          return s.href ? (
-            <NextLink
-              key={s.label}
-              href={s.href}
-              className="flex flex-col gap-1 bg-card p-4 transition-colors hover:bg-muted/50"
-            >
-              {body}
-            </NextLink>
-          ) : (
-            <VStack key={s.label} gap={1} padding={4} className="bg-card">
-              {body}
-            </VStack>
-          )
-        })}
-      </dl>
+      <StatGrid>
+        {stats.map((s) => (
+          <Stat
+            key={s.label}
+            label={s.label}
+            value={s.value}
+            sub={s.sub}
+            href={s.href}
+            tone={s.live ? "live" : undefined}
+          />
+        ))}
+      </StatGrid>
 
       <section aria-labelledby="latest">
         <VStack gap={4}>
-          <HStack justify="between" align="end">
+          <HStack justify="between" align="center">
             <Heading level={2} id="latest">
               Latest orders
             </Heading>
-            <Link href="/admin/orders" weight="medium">
-              <HStack as="span" gap={1} align="center">
-                All orders
-                <Glyph name="arrowRight" size="sm" />
-              </HStack>
-            </Link>
+            <MoreLink href="/admin/orders">All orders</MoreLink>
           </HStack>
           {latest?.length ? (
             <OrderList orders={latest} base="/admin/orders" showDealer />
@@ -153,7 +123,7 @@ export default async function OverviewPage() {
             <Card>
               <EmptyState
                 title="No orders yet"
-                description="Orders from dealers appear here as they are placed."
+                description="Dealers place orders from their portal once you approve them and add funds. Each new order shows here and emails you."
                 headingLevel={3}
               />
             </Card>

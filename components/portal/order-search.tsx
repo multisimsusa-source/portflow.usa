@@ -11,7 +11,7 @@ import { SearchIcon } from "lucide-react"
 export function OrderSearch({ status, q }: { status?: string; q: string }) {
   const [value, setValue] = useState(q)
   return (
-    <form role="search" action="/portal/orders">
+    <form role="search" action="/portal/orders" className="w-full max-w-md">
       <HStack gap={2} align="end">
         {status && <input type="hidden" name="status" value={status} />}
         <TextInput
@@ -24,9 +24,15 @@ export function OrderSearch({ status, q }: { status?: string; q: string }) {
           placeholder="Order number, e.g. 1042"
           value={value}
           onChange={setValue}
-          containerClassName="num-field w-full lg:w-64"
+          containerClassName="num-field min-w-0 flex-1"
         />
-        <Button type="submit" label="Find order" isIconOnly icon={<Icon icon={SearchIcon} />} />
+        <Button
+          type="submit"
+          variant="secondary"
+          label="Find order"
+          isIconOnly
+          icon={<Icon icon={SearchIcon} size="sm" />}
+        />
       </HStack>
     </form>
   )

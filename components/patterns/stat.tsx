@@ -1,25 +1,140 @@
+import NextLink from "next/link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { cn } from "@/lib/utils"
 
-/** One cell of a facts grid (`<dl>` with `gap-px bg-border`). Values are mono unless `sans`; `live` marks waiting work. */
-export function Stat({ label, value, sub, sans, tone }: { label: string; value: string; sub?: string; sans?: boolean; tone?: "live" }) {
+/**
+ * A row of figures: one bordered strip, cells split by hairlines. Every console screen that
+ * leads with numbers (portal home, order detail, overview, fill screen) uses this, so a figure
+ * always looks the same. Words that are not figures go in FactList, not here.
+ */
+export function StatGrid({
+  columns = 4,
+  children,
+}: {
+  columns?: 2 | 3 | 4
+  children: React.ReactNode
+}) {
   return (
-    <VStack gap={1} paddingInline={4} className="bg-card py-3.5">
+    <dl
+      className={cn(
+        "grid gap-px overflow-hidden rounded-lg border bg-border",
+        // Two figures stack on phones so their lines stay readable; four sit two by two.
+        columns === 2 ? "sm:grid-cols-2" : "grid-cols-2",
+        columns === 3 && "md:grid-cols-3",
+        columns === 4 && "lg:grid-cols-4"
+      )}
+    >
+      {children}
+    </dl>
+  )
+}
+
+/**
+ * One figure in a StatGrid: label, the number (mono, 24px), an optional line under it. A value
+ * that is an element (Elapsed) sets its own faces.
+ * `of` shows progress ("3 of 8"); `tone="live"` marks work still waiting (tangerine, nothing else);
+ * `href` makes the whole cell a link.
+ */
+export function Stat({
+  label,
+  value,
+  of,
+  sub,
+  tone,
+  href,
+}: {
+  label: string
+  value: React.ReactNode
+  /** The whole, for progress: renders "value of N". */
+  of?: number
+  sub?: React.ReactNode
+  tone?: "live" | "danger"
+  href?: string
+}) {
+  const body = (
+    <>
       <dt>
         <Text type="supporting">{label}</Text>
       </dt>
-      <dd>
-        <Text weight="semibold" color={tone === "live" ? "inherit" : "primary"} className={cn(!sans && "num", tone === "live" && "text-live-ink")}>
+      <dd className="flex items-baseline gap-1.5">
+        <Text
+          size="2xl"
+          weight="semibold"
+          color={tone ? "inherit" : "primary"}
+          className={cn(
+            "leading-tight",
+            (typeof value === "string" || typeof value === "number") && "num",
+            tone === "live" && "text-live-ink",
+            tone === "danger" && "text-danger-ink"
+          )}
+        >
           {value}
         </Text>
+        {of !== undefined && (
+          <Text color="secondary" size="sm">
+            of{" "}
+            <Text type="inherit" className="num">
+              {of}
+            </Text>
+          </Text>
+        )}
       </dd>
       {sub && (
         <dd>
-          <Text type="supporting">{sub}</Text>
+          <Text type="supporting" display="block">
+            {sub}
+          </Text>
         </dd>
       )}
+    </>
+  )
+  const cell = "flex min-w-0 flex-col gap-1 bg-card px-4 py-3.5"
+  return href ? (
+    <NextLink
+      href={href}
+      className={cn(
+        cell,
+        "transition-colors hover:bg-canvas focus-visible:bg-canvas"
+      )}
+    >
+      {body}
+    </NextLink>
+  ) : (
+    <VStack gap={1} className={cell}>
+      {body}
     </VStack>
+  )
+}
+
+/**
+ * Plain facts about a record (carrier, valid for, supplied by): label over value, no box,
+ * laid out in a row that wraps. `isMono` for values people compare or copy.
+ */
+export function FactList({
+  facts,
+}: {
+  facts: { label: string; value: React.ReactNode; isMono?: boolean }[]
+}) {
+  return (
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
+      {facts.map((f) => (
+        <VStack key={f.label} gap={0.5}>
+          <dt>
+            <Text type="supporting">{f.label}</Text>
+          </dt>
+          <dd>
+            <Text
+              weight="medium"
+              size="sm"
+              className={f.isMono ? "num" : undefined}
+            >
+              {f.value}
+            </Text>
+          </dd>
+        </VStack>
+      ))}
+    </dl>
   )
 }

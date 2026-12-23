@@ -7,7 +7,7 @@ import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { BackLink } from "@/components/admin/back-link"
+import { BackLink } from "@/components/patterns/back-link"
 import { CarrierForm } from "@/components/admin/carrier-form"
 import { LogoForm } from "@/components/admin/logo-form"
 import { ActionButton } from "@/components/patterns/action-button"
@@ -57,7 +57,13 @@ export default async function CarrierPage({ params, searchParams }: Props) {
         className="md:flex-row md:items-center md:justify-between"
       >
         <HStack gap={4} align="center">
-          <CarrierMark name={c.name} slug={c.slug} logoUrl={logo} index={index} size="lg" />
+          <CarrierMark
+            name={c.name}
+            slug={c.slug}
+            logoUrl={logo}
+            index={index}
+            size="lg"
+          />
           <VStack gap={1}>
             <HStack gap={3} align="center" wrap="wrap">
               <Heading level={1}>{c.name}</Heading>

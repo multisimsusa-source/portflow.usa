@@ -149,7 +149,15 @@ export default async function CarriersPage() {
         <Card>
           <EmptyState
             title="No carriers yet"
-            description="Add the first carrier. It stays hidden until you switch it on."
+            description="Add the first carrier with its price and how numbers are supplied. It stays hidden from dealers and the website until you switch it on."
+            actions={
+              <Button
+                href="/admin/carriers/new"
+                variant="primary"
+                label="New carrier"
+                icon={<Glyph name="plus" size="sm" />}
+              />
+            }
           />
         </Card>
       )}

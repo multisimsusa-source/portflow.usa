@@ -321,6 +321,27 @@ html:not(.dark) .surface-navy {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
   }
+  /* Astryx Link and Text wrap their children in a span that sets its own face; inside .num
+     (an order number link, a figure) that span keeps the mono face. */
+  .num .astryx-text {
+    font-family: inherit;
+    font-variant-numeric: inherit;
+    letter-spacing: inherit;
+  }
+  /* Console density: body text in a table cell takes the cell's 14px (set in the theme),
+     so every table reads at one size whatever is inside it. */
+  .astryx-table-cell .astryx-text[data-type="body"] {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  /* Rows start and end 16px in from the card's edge, the same as the card's own padding,
+     so a table's first column lines up with the heading and fields around it. */
+  :is(.astryx-table-cell, .astryx-table-header-cell):first-child {
+    padding-inline-start: 1rem;
+  }
+  :is(.astryx-table-cell, .astryx-table-header-cell):last-child {
+    padding-inline-end: 1rem;
+  }
 }
 
 @layer utilities {
@@ -418,5 +439,9 @@ html:not(.dark) .surface-navy {
   .num-field :where(input, textarea) {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+  /* The hint inside such a field is words, so it keeps the sans face. */
+  .num-field :where(input, textarea)::placeholder {
+    font-family: var(--font-sans);
   }
 }

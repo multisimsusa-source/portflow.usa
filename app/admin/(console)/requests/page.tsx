@@ -8,7 +8,7 @@ import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { LinkTabs } from "@/components/admin/link-tabs"
+import { LinkTabs } from "@/components/patterns/link-tabs"
 import { ActionButton } from "@/components/patterns/action-button"
 import { PageHeader } from "@/components/patterns/page-header"
 import { StatusTag } from "@/components/patterns/status-tag"
@@ -184,7 +184,11 @@ export default async function RequestsPage({
         <Card>
           <EmptyState
             title={decided ? "No decided requests" : "No requests waiting"}
-            description="New requests from the website appear here, and you get an email for each one."
+            description={
+              decided
+                ? "Requests you approve or decline move here, so you can look back at who asked and when."
+                : "Dealers ask for an account on the website's Request access page. Each request lands here and in your email."
+            }
           />
         </Card>
       )}

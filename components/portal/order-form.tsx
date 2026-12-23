@@ -37,8 +37,10 @@ export type OrderCarrier = {
 }
 
 const stateName = Object.fromEntries(stateTiles.map((t) => [t.code, t.name]))
-const digits = (value: string, max: number) => value.replace(/\D/g, "").slice(0, max)
-const errorOf = (message?: string) => (message ? ({ type: "error", message } as const) : undefined)
+const digits = (value: string, max: number) =>
+  value.replace(/\D/g, "").slice(0, max)
+const errorOf = (message?: string) =>
+  message ? ({ type: "error", message } as const) : undefined
 
 export function OrderForm({
   requestId,
@@ -53,8 +55,14 @@ export function OrderForm({
   whatsapp: string
   initialCarrier?: string
 }) {
-  const [state, action] = useActionState<OrderFormState, FormData>(placeOrder, {})
-  const [carrierId, setCarrierId] = useState(carriers.find((c) => c.slug === initialCarrier)?.id ?? (carriers.length === 1 ? carriers[0]!.id : ""))
+  const [state, action] = useActionState<OrderFormState, FormData>(
+    placeOrder,
+    {}
+  )
+  const [carrierId, setCarrierId] = useState(
+    carriers.find((c) => c.slug === initialCarrier)?.id ??
+      (carriers.length === 1 ? carriers[0]!.id : "")
+  )
   const [zip, setZip] = useState("")
   const [areaCode, setAreaCode] = useState("")
   const [quantity, setQuantity] = useState("10")
@@ -65,12 +73,21 @@ export function OrderForm({
   const after = balanceCents - total
   const short = after < 0
   const areaState = isAreaCode(areaCode) ? stateOfAreaCode[areaCode] : undefined
-  const areaHint = areaState ? stateName[areaState] : areaCode.length === 3 ? "Not a US area code" : "The numbers you want"
-  const ready = !!carrier && zip.length === 5 && isAreaCode(areaCode) && qty >= 1 && !short
+  const areaHint = areaState
+    ? stateName[areaState]
+    : areaCode.length === 3
+      ? "Not a US area code"
+      : "The numbers you want"
+  const ready =
+    !!carrier && zip.length === 5 && isAreaCode(areaCode) && qty >= 1 && !short
   const e = state.fieldErrors ?? {}
 
   return (
-    <form action={action} noValidate className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+    <form
+      action={action}
+      noValidate
+      className="grid gap-8 lg:grid-cols-12 lg:gap-10"
+    >
       <input type="hidden" name="request_id" value={requestId} />
       <VStack gap={8} className="lg:col-span-7">
         {state.error && <FormAlert>{state.error}</FormAlert>}
@@ -86,15 +103,26 @@ export function OrderForm({
             controlClassName="grid gap-2 sm:grid-cols-2"
           >
             {carriers.map((c, index) => (
-              <SelectableCard key={c.id} value={c.id} label={`${c.name}, ${money(c.priceCents)} each`} padding={3}>
+              <SelectableCard
+                key={c.id}
+                value={c.id}
+                label={`${c.name}, ${money(c.priceCents)} each`}
+                padding={3}
+              >
                 <HStack gap={3} align="center">
-                  <CarrierMark name={c.name} slug={c.slug} logoUrl={c.logoUrl} index={index} />
+                  <CarrierMark
+                    name={c.name}
+                    slug={c.slug}
+                    logoUrl={c.logoUrl}
+                    index={index}
+                  />
                   <VStack gap={0.5} className="min-w-0 flex-1">
                     <Text weight="semibold" maxLines={1}>
                       {c.name}
                     </Text>
                     <Text type="supporting">
-                      {plural(c.validityDays, "day")} valid, {c.deliveryTime.toLowerCase()}
+                      {plural(c.validityDays, "day")} valid,{" "}
+                      {c.deliveryTime.toLowerCase()}
                     </Text>
                   </VStack>
                   <Text weight="semibold" size="sm" className="num">
@@ -105,7 +133,13 @@ export function OrderForm({
             ))}
           </SelectableCardGroup>
           {e.carrier_id && (
-            <Text type="supporting" color="inherit" as="p" role="alert" className="text-danger-ink">
+            <Text
+              type="supporting"
+              color="inherit"
+              as="p"
+              role="alert"
+              className="text-danger-ink"
+            >
               {e.carrier_id}
             </Text>
           )}
@@ -157,17 +191,29 @@ export function OrderForm({
                 status={e.quantity ? { type: "error" } : undefined}
                 containerClassName="num-field min-w-0 flex-1 px-1 text-center [&_input]:text-center"
               />
-              <Button label="One more" isIconOnly icon={<Icon icon={PlusIcon} />} onClick={() => setQuantity(String(qty + 1))} />
+              <Button
+                label="One more"
+                isIconOnly
+                icon={<Icon icon={PlusIcon} />}
+                onClick={() => setQuantity(String(qty + 1))}
+              />
             </HStack>
             {e.quantity && (
-              <Text type="supporting" color="inherit" as="p" role="alert" className="text-danger-ink">
+              <Text
+                type="supporting"
+                color="inherit"
+                as="p"
+                role="alert"
+                className="text-danger-ink"
+              >
                 {e.quantity}
               </Text>
             )}
           </VStack>
         </div>
         <Text type="supporting" as="p">
-          If the area code isn&apos;t available, those numbers are refunded to your wallet straight away.
+          If the area code isn&apos;t available, those numbers are refunded to
+          your wallet straight away.
         </Text>
       </VStack>
 
@@ -176,7 +222,9 @@ export function OrderForm({
           <VStack gap={5}>
             <Heading level={2}>Summary</Heading>
             <dl className="flex flex-col gap-2.5">
-              <Row label="Carrier">{carrier?.name ?? <Text color="secondary">Not picked</Text>}</Row>
+              <Row label="Carrier">
+                {carrier?.name ?? <Text color="secondary">Not picked</Text>}
+              </Row>
               <Row label="Price per number" mono>
                 {carrier ? money(carrier.priceCents) : "-"}
               </Row>
@@ -197,17 +245,30 @@ export function OrderForm({
 
             {short ? (
               <VStack gap={3} hAlign="start">
-                <FormAlert>Your balance is {money(-after)} short for this order. Lower the quantity, or contact us to add funds.</FormAlert>
-                <WhatsAppButton number={whatsapp} message="Hi, I'd like to add funds to my Portflow wallet." />
+                <FormAlert>
+                  Your balance is {money(-after)} short for this order. Lower
+                  the quantity, or contact us to add funds.
+                </FormAlert>
+                <WhatsAppButton
+                  number={whatsapp}
+                  message="Hi, I'd like to add funds to my Portflow wallet."
+                />
               </VStack>
             ) : (
-              <SubmitButton size="lg" width="100%" disabled={!ready} pendingLabel="Placing order">
-                {carrier && qty ? `Place order for ${money(total)}` : "Place order"}
+              <SubmitButton
+                size="lg"
+                width="100%"
+                disabled={!ready}
+                pendingLabel="Placing order"
+              >
+                {carrier && qty
+                  ? `Place order for ${money(total)}`
+                  : "Place order"}
               </SubmitButton>
             )}
             <Text type="supporting" as="p">
               The total is taken from your wallet when you place the order. See{" "}
-              <Link href="/refund-policy" weight="medium">
+              <Link href="/refund-policy" weight="medium" type="inherit">
                 refunds
               </Link>
               .
@@ -219,11 +280,26 @@ export function OrderForm({
   )
 }
 
-function Row({ label, children, mono, strong, danger }: { label: string; children: React.ReactNode; mono?: boolean; strong?: boolean; danger?: boolean }) {
+function Row({
+  label,
+  children,
+  mono,
+  strong,
+  danger,
+}: {
+  label: string
+  children: React.ReactNode
+  mono?: boolean
+  strong?: boolean
+  danger?: boolean
+}) {
   return (
     <HStack gap={4} justify="between" className="items-baseline">
       <dt>
-        <Text color={strong ? "primary" : "secondary"} weight={strong ? "semibold" : undefined}>
+        <Text
+          color={strong ? "primary" : "secondary"}
+          weight={strong ? "semibold" : undefined}
+        >
           {label}
         </Text>
       </dt>

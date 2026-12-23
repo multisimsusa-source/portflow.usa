@@ -4,7 +4,7 @@ import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { LinkTabs } from "@/components/admin/link-tabs"
+import { LinkTabs } from "@/components/patterns/link-tabs"
 import { SearchForm } from "@/components/admin/search-form"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
@@ -74,21 +74,22 @@ export default async function OrdersPage({ searchParams }: Props) {
         title="Orders"
         description="Every dealer order, newest first."
       />
-      <VStack gap={4} className="lg:flex-row lg:items-end lg:justify-between">
-        <SearchForm
-          label="Search orders"
-          placeholder="Order number or dealer"
-          defaultValue={q}
-          keep={status !== "all" ? { status } : {}}
-        />
+      <VStack gap={4}>
         <LinkTabs
           label="Filter by status"
           value={status}
+          hasDivider
           tabs={filters.map((f) => ({
             value: f.id,
             label: f.label,
             href: href({ status: f.id }),
           }))}
+        />
+        <SearchForm
+          label="Search orders"
+          placeholder="Order number or dealer"
+          defaultValue={q}
+          keep={status !== "all" ? { status } : {}}
         />
       </VStack>
 
@@ -109,7 +110,7 @@ export default async function OrdersPage({ searchParams }: Props) {
             description={
               filtered
                 ? undefined
-                : "Orders appear here as soon as dealers place them."
+                : "Dealers place orders from their portal once you approve them and add funds to their wallet."
             }
             actions={
               filtered ? (

@@ -193,14 +193,14 @@ export const portflowTheme = {
     "--color-on-success": "light-dark(#ffffff, #111111)",
     "--color-on-error": "light-dark(#ffffff, #111111)",
     "--color-on-warning": "#111111",
-    "--color-info": "light-dark(oklch(0.52 0.2 263), oklch(0.7 0.15 262))",
-    "--color-info-muted": "light-dark(oklch(0.95 0.03 263), oklch(0.3 0.08 263))",
+    "--color-info": "light-dark(oklch(0.4 0.03 242), oklch(0.8 0.02 242))",
+    "--color-info-muted": "light-dark(oklch(0.94 0.012 242), oklch(0.29 0.02 242))",
     "--color-on-info": "light-dark(#ffffff, #111111)",
     "--color-text-info": "light-dark(#0067ce, #a1caff)",
     "--color-text-success": "light-dark(#2f7d33, #90ca90)",
     "--color-text-warning": "light-dark(#836700, #eec448)",
     "--color-text-error": "light-dark(#c0262c, #ffaea7)",
-    "--color-on-info-muted": "light-dark(oklch(0.44 0.18 263), oklch(0.85 0.08 262))",
+    "--color-on-info-muted": "light-dark(oklch(0.3 0.025 242), oklch(0.9 0.012 242))",
     "--color-on-success-muted": "light-dark(oklch(0.42 0.1 160), oklch(0.85 0.09 160))",
     "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
     "--color-on-error-muted": "light-dark(oklch(0.48 0.17 27), oklch(0.86 0.08 25))",
@@ -569,6 +569,23 @@ export const portflowTheme = {
     "selectable-card": {
       "selected:true": {
         "backgroundColor": "var(--color-accent-muted)"
+      }
+    },
+    "app-shell-sidenav": {
+      "base": {
+        "backgroundColor": "var(--canvas)"
+      }
+    },
+    "side-nav-item": {
+      "selected": {
+        "backgroundColor": "var(--color-accent-muted)",
+        "color": "var(--color-text-primary)"
+      }
+    },
+    "top-nav-item": {
+      "selected": {
+        "backgroundColor": "var(--color-accent-muted)",
+        "color": "var(--color-text-primary)"
       }
     },
     "app-shell-header": {

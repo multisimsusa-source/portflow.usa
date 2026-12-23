@@ -36,6 +36,77 @@ export default async function AgentsPage() {
         description="Agents fill orders from the queue. They can't see dealers, wallets, prices or settings."
       />
 
+      <VStack as="section" aria-labelledby="team-heading" gap={4}>
+        <Heading level={2} id="team-heading">
+          Your agents
+        </Heading>
+        {agents.length ? (
+          <Card padding={0}>
+            <VStack as="ul" className="divide-y">
+              {agents.map((a) => (
+                <VStack
+                  as="li"
+                  key={a.id}
+                  gap={3}
+                  paddingInline={4}
+                  paddingBlock={3}
+                  className="sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <Item
+                    label={
+                      <HStack gap={2} align="center" wrap="wrap">
+                        <Text type="inherit" weight="semibold">
+                          {a.full_name}
+                        </Text>
+                        {a.active ? (
+                          <StatusTag tone="success">Active</StatusTag>
+                        ) : (
+                          <StatusTag tone="neutral">Switched off</StatusTag>
+                        )}
+                      </HStack>
+                    }
+                    description={`${a.email}, added ${date(a.created_at)}`}
+                    descriptionLines={1}
+                  />
+                  <HStack gap={2} wrap="wrap">
+                    <ActionButton
+                      label="Send sign-in link"
+                      action={sendSignInLink.bind(null, a.id)}
+                    />
+                    {a.active ? (
+                      <ActionButton
+                        label="Switch off"
+                        action={setAccountActive.bind(null, a.id, false)}
+                        confirm={{
+                          title: `Switch off ${a.full_name}?`,
+                          description:
+                            "They are signed out and can no longer open the queue. You can switch them back on at any time.",
+                          action: "Switch off",
+                          destructive: true,
+                        }}
+                      />
+                    ) : (
+                      <ActionButton
+                        label="Switch on"
+                        action={setAccountActive.bind(null, a.id, true)}
+                      />
+                    )}
+                  </HStack>
+                </VStack>
+              ))}
+            </VStack>
+          </Card>
+        ) : (
+          <Card>
+            <EmptyState
+              title="No agents yet"
+              description="Invite one below: they get an email to set a password, then see only the queue. Until then, the queue is yours to fill."
+              headingLevel={3}
+            />
+          </Card>
+        )}
+      </VStack>
+
       <section aria-labelledby="invite-heading">
         <Card padding={5}>
           <VStack gap={4}>
@@ -46,71 +117,6 @@ export default async function AgentsPage() {
           </VStack>
         </Card>
       </section>
-
-      {agents.length ? (
-        <Card padding={0}>
-          <VStack as="ul" className="divide-y">
-            {agents.map((a) => (
-              <VStack
-                as="li"
-                key={a.id}
-                gap={3}
-                paddingInline={4}
-                paddingBlock={3}
-                className="sm:flex-row sm:items-center sm:justify-between"
-              >
-                <Item
-                  label={
-                    <HStack gap={2} align="center" wrap="wrap">
-                      <Text type="inherit" weight="semibold">
-                        {a.full_name}
-                      </Text>
-                      {a.active ? (
-                        <StatusTag tone="success">Active</StatusTag>
-                      ) : (
-                        <StatusTag tone="neutral">Switched off</StatusTag>
-                      )}
-                    </HStack>
-                  }
-                  description={`${a.email}, added ${date(a.created_at)}`}
-                  descriptionLines={1}
-                />
-                <HStack gap={2} wrap="wrap">
-                  <ActionButton
-                    label="Send sign-in link"
-                    action={sendSignInLink.bind(null, a.id)}
-                  />
-                  {a.active ? (
-                    <ActionButton
-                      label="Switch off"
-                      action={setAccountActive.bind(null, a.id, false)}
-                      confirm={{
-                        title: `Switch off ${a.full_name}?`,
-                        description:
-                          "They are signed out and can no longer open the queue. You can switch them back on at any time.",
-                        action: "Switch off",
-                        destructive: true,
-                      }}
-                    />
-                  ) : (
-                    <ActionButton
-                      label="Switch on"
-                      action={setAccountActive.bind(null, a.id, true)}
-                    />
-                  )}
-                </HStack>
-              </VStack>
-            ))}
-          </VStack>
-        </Card>
-      ) : (
-        <Card>
-          <EmptyState
-            title="No agents yet"
-            description="Until you invite one, the queue is yours to fill."
-          />
-        </Card>
-      )}
     </VStack>
   )
 }

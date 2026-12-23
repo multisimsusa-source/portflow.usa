@@ -4,16 +4,22 @@ import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { Heading } from "@astryxdesign/core/Heading"
-import { HStack } from "@astryxdesign/core/HStack"
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { BackLink } from "@/components/admin/back-link"
+import { PageHeader } from "@/components/patterns/page-header"
 import { FillLines } from "@/components/admin/fill-lines"
 import { MarkUnavailable } from "@/components/admin/mark-unavailable"
 import { Elapsed } from "@/components/patterns/elapsed"
-import { Stat } from "@/components/patterns/stat"
+import { Stat, StatGrid } from "@/components/patterns/stat"
 import { LineStatusTag, OrderStatusTag } from "@/components/patterns/status-tag"
 import { requireStaff } from "@/lib/auth"
 import { dateTime, orderRef, phone, plural, renderedAt } from "@/lib/format"
@@ -33,7 +39,9 @@ export default async function FillOrderPage({ params }: Props) {
   if (!/^\d{1,12}$/.test(number)) notFound()
 
   const supabase = await createClient()
-  const { data } = await supabase.rpc("staff_order", { p_number: Number(number) })
+  const { data } = await supabase.rpc("staff_order", {
+    p_number: Number(number),
+  })
   const order = data?.[0]
   if (!order) notFound()
   const { data: lines } = await supabase
@@ -45,56 +53,99 @@ export default async function FillOrderPage({ params }: Props) {
   const waiting = order.quantity - order.delivered_count - order.refunded_count
   const open = order.status === "processing"
   const inQueue = open && order.queued_at
-  const pinRule = order.pin_min_length === order.pin_max_length ? `${order.pin_min_length} digits` : `${order.pin_min_length} to ${order.pin_max_length}`
+  const pinRule =
+    order.pin_min_length === order.pin_max_length
+      ? `${order.pin_min_length} digits`
+      : `${order.pin_min_length} to ${order.pin_max_length} digits`
+  const now = renderedAt()
 
   return (
     <VStack gap={8}>
-      <VStack gap={4}>
-        <BackLink href="/admin/queue">Queue</BackLink>
-        <VStack gap={3} className="sm:flex-row sm:items-center sm:justify-between">
-          <HStack gap={3} align="center" wrap="wrap">
-            <Heading level={1} className="num">
-              {orderRef(order.number)}
-            </Heading>
-            <OrderStatusTag status={order.status} />
-          </HStack>
-          {owner && <Button href={`/admin/orders/${order.number}`} variant="secondary" label="Open the full order" />}
-        </VStack>
-        <Text type="supporting" as="p">
-          {plural(order.quantity, "number")} of {order.carrier_name} in area code{" "}
-          <Text type="inherit" className="num">
-            {order.area_code}
-          </Text>
-          , zip{" "}
-          <Text type="inherit" className="num">
-            {order.zip}
-          </Text>
-          {owner ? `, for ${order.dealer_name}` : ""}. Placed {dateTime(order.created_at)}
-          {inQueue ? (
-            <>
-              , in the queue for <Elapsed since={order.queued_at!} now={renderedAt()} />
-            </>
-          ) : null}
-          .
-        </Text>
-      </VStack>
+      <PageHeader
+        back={{ href: "/admin/queue", label: "Queue" }}
+        title={orderRef(order.number)}
+        isTitleMono
+        status={<OrderStatusTag status={order.status} />}
+        actions={
+          owner && (
+            <Button
+              href={`/admin/orders/${order.number}`}
+              variant="secondary"
+              label="Open the full order"
+            />
+          )
+        }
+        description={
+          <>
+            {plural(order.quantity, "number")} of {order.carrier_name} in area
+            code{" "}
+            <Text type="inherit" className="num">
+              {order.area_code}
+            </Text>
+            , zip{" "}
+            <Text type="inherit" className="num">
+              {order.zip}
+            </Text>
+            {owner ? ` for ${order.dealer_name}` : ""}. Placed{" "}
+            {dateTime(order.created_at)}.
+          </>
+        }
+      />
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4">
-        <Stat label="Waiting" value={String(waiting)} tone={waiting > 0 ? "live" : undefined} />
-        <Stat label="Delivered" value={`${order.delivered_count} of ${order.quantity}`} />
-        <Stat label="Unavailable" value={String(order.refunded_count)} />
-        <Stat label="PIN length" value={pinRule} sub="digits only" />
-      </dl>
+      <StatGrid>
+        <Stat
+          label="Waiting"
+          value={waiting}
+          tone={waiting > 0 ? "live" : undefined}
+        />
+        <Stat
+          label="Delivered"
+          value={order.delivered_count}
+          of={order.quantity}
+        />
+        <Stat label="Unavailable" value={order.refunded_count} />
+        <Stat
+          label="In the queue for"
+          value={
+            inQueue ? (
+              <Elapsed since={order.queued_at!} now={now} />
+            ) : (
+              "Not queued"
+            )
+          }
+          tone={inQueue ? "live" : undefined}
+          sub={`PINs: ${pinRule}`}
+        />
+      </StatGrid>
 
       {inQueue ? (
         <>
-          <FillLines number={order.number} waiting={waiting} pinMin={order.pin_min_length} pinMax={order.pin_max_length} />
-          <MarkUnavailable key={waiting} number={order.number} waiting={waiting} />
+          <FillLines
+            number={order.number}
+            waiting={waiting}
+            pinMin={order.pin_min_length}
+            pinMax={order.pin_max_length}
+          />
+          <MarkUnavailable
+            key={waiting}
+            number={order.number}
+            waiting={waiting}
+          />
         </>
       ) : open ? (
-        <Banner status="info" title="This order is with the supplier" description="It comes to the queue by itself if the supplier can't fill it in time." collapsible={false} />
+        <Banner
+          status="info"
+          title="This order is with the supplier"
+          description="It comes to the queue by itself if the supplier can't fill it in time."
+          collapsible={false}
+        />
       ) : (
-        <Banner status="success" title="Nothing left to fill" description="Every line on this order is delivered or refunded. The dealer has been emailed." collapsible={false} />
+        <Banner
+          status="success"
+          title="Nothing left to fill"
+          description="Every line on this order is delivered or refunded. The dealer has been emailed."
+          collapsible={false}
+        />
       )}
 
       <VStack as="section" aria-labelledby="lines-heading" gap={4}>
@@ -116,7 +167,10 @@ export default async function FillOrderPage({ params }: Props) {
                 <TableHeaderCell scope="col" className="hidden md:table-cell">
                   PIN
                 </TableHeaderCell>
-                <TableHeaderCell scope="col" className="hidden pr-4 lg:table-cell">
+                <TableHeaderCell
+                  scope="col"
+                  className="hidden pr-4 lg:table-cell"
+                >
                   Reason
                 </TableHeaderCell>
               </TableRow>
@@ -124,14 +178,24 @@ export default async function FillOrderPage({ params }: Props) {
             <TableBody>
               {(lines ?? []).map((l) => (
                 <TableRow key={l.id}>
-                  <TableCell className="num pl-4 text-muted-foreground">{l.position}</TableCell>
+                  <TableCell className="num pl-4 text-muted-foreground">
+                    {l.position}
+                  </TableCell>
                   <TableCell>
                     <LineStatusTag status={l.status} />
                   </TableCell>
-                  <TableCell className="num font-medium whitespace-nowrap">{l.phone ? phone(l.phone) : ""}</TableCell>
-                  <TableCell className="num hidden md:table-cell">{l.account_number}</TableCell>
-                  <TableCell className="num hidden md:table-cell">{l.pin}</TableCell>
-                  <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">{l.refund_reason}</TableCell>
+                  <TableCell className="num font-medium whitespace-nowrap">
+                    {l.phone ? phone(l.phone) : ""}
+                  </TableCell>
+                  <TableCell className="num hidden md:table-cell">
+                    {l.account_number}
+                  </TableCell>
+                  <TableCell className="num hidden md:table-cell">
+                    {l.pin}
+                  </TableCell>
+                  <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
+                    {l.refund_reason}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

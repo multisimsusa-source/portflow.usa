@@ -1,15 +1,13 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Button } from "@astryxdesign/core/Button"
-import { Heading } from "@astryxdesign/core/Heading"
-import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { BackLink } from "@/components/admin/back-link"
+import { PageHeader } from "@/components/patterns/page-header"
 import { RefundLines, type AdminLine } from "@/components/admin/refund-lines"
-import { Stat } from "@/components/patterns/stat"
+import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
 import { requireAdmin } from "@/lib/auth"
 import { dateTime, money, orderRef, plural } from "@/lib/format"
@@ -48,84 +46,96 @@ export default async function AdminOrderPage({ params }: Props) {
 
   return (
     <VStack gap={8}>
-      <VStack gap={4}>
-        <BackLink href="/admin/orders">Orders</BackLink>
-        <VStack gap={3} className="sm:flex-row sm:items-center sm:justify-between">
-          <HStack gap={3} align="center" wrap="wrap">
-            <Heading level={1} className="num">
-              {orderRef(order.number)}
-            </Heading>
-            <OrderStatusTag status={order.status} />
-          </HStack>
-          {order.status === "processing" && order.queued_at && (
-            <Button href={`/admin/queue/${order.number}`} variant="secondary" label="Fill in the queue" />
-          )}
-        </VStack>
-        <Text type="supporting" as="p">
-          <Link
-            href={`/admin/dealers/${order.dealer_id}`}
-            color="primary"
-            weight="medium"
-            type="inherit"
-          >
-            {order.dealer_name}
-          </Link>{" "}
-          ordered {plural(order.quantity, "number")} of {order.carrier_name} in
-          area code{" "}
-          <Text type="inherit" className="num">
-            {order.area_code}
-          </Text>
-          , {dateTime(order.created_at)}
-        </Text>
-      </VStack>
+      <PageHeader
+        back={{ href: "/admin/orders", label: "Orders" }}
+        title={orderRef(order.number)}
+        isTitleMono
+        status={<OrderStatusTag status={order.status} />}
+        actions={
+          order.status === "processing" &&
+          order.queued_at && (
+            <Button
+              href={`/admin/queue/${order.number}`}
+              variant="secondary"
+              label="Fill in the queue"
+            />
+          )
+        }
+        description={
+          <>
+            <Link
+              href={`/admin/dealers/${order.dealer_id}`}
+              color="primary"
+              weight="medium"
+              type="inherit"
+            >
+              {order.dealer_name}
+            </Link>{" "}
+            ordered {plural(order.quantity, "number")} of {order.carrier_name}{" "}
+            in area code{" "}
+            <Text type="inherit" className="num">
+              {order.area_code}
+            </Text>
+            , zip{" "}
+            <Text type="inherit" className="num">
+              {order.zip}
+            </Text>
+            . Placed {dateTime(order.created_at)}.
+          </>
+        }
+      />
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4">
-        <Stat
-          label="Delivered"
-          value={`${order.delivered_count} of ${order.quantity}`}
+      <VStack gap={5}>
+        <StatGrid>
+          <Stat
+            label="Delivered"
+            value={order.delivered_count}
+            of={order.quantity}
+          />
+          <Stat
+            label="Waiting"
+            value={waiting}
+            tone={waiting > 0 ? "live" : undefined}
+          />
+          <Stat
+            label="Refunded"
+            value={order.refunded_count}
+            sub={
+              order.refunded_count
+                ? `${money(refundedCents)} to the wallet`
+                : undefined
+            }
+          />
+          <Stat
+            label="Total paid"
+            value={money(order.total_cents)}
+            sub={`${money(order.unit_price_cents)} each`}
+          />
+        </StatGrid>
+        <FactList
+          facts={[
+            {
+              label: "Supplied by",
+              value:
+                order.fulfilment === "automatic"
+                  ? order.queued_at
+                    ? "Your team, after the supplier"
+                    : "Supplier"
+                  : "Your team",
+            },
+            {
+              label: "Valid for",
+              value: `${plural(order.validity_days, "day")} from delivery`,
+            },
+            {
+              label: "Finished",
+              value: order.completed_at
+                ? dateTime(order.completed_at)
+                : "Not yet",
+            },
+          ]}
         />
-        <Stat
-          label="Waiting"
-          value={String(waiting)}
-          tone={waiting > 0 ? "live" : undefined}
-        />
-        <Stat
-          label="Refunded"
-          value={
-            order.refunded_count
-              ? `${order.refunded_count} (${money(refundedCents)})`
-              : "0"
-          }
-        />
-        <Stat
-          label="Total paid"
-          value={money(order.total_cents)}
-          sub={`${money(order.unit_price_cents)} each`}
-        />
-        <Stat label="Zip code" value={order.zip} />
-        <Stat
-          label="Supplied by"
-          value={
-            order.fulfilment === "automatic"
-              ? order.queued_at
-                ? "Your team, after the supplier"
-                : "Supplier"
-              : "Your team"
-          }
-          sans
-        />
-        <Stat
-          label="Valid for"
-          value={plural(order.validity_days, "day")}
-          sans
-          sub="from delivery"
-        />
-        <Stat
-          label="Finished"
-          value={order.completed_at ? dateTime(order.completed_at) : "Not yet"}
-          sans
-        />
-      </dl>
+      </VStack>
 
       <RefundLines
         key={`${order.delivered_count}-${order.refunded_count}`}

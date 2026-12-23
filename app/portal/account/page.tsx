@@ -24,6 +24,7 @@ export default async function AccountPage() {
     ["Sign-in email", session.email],
     ["Phone or WhatsApp", dealer.phone ? phone(dealer.phone) : "Not set"],
   ] as const
+  const mono = new Set(["Phone or WhatsApp"])
 
   return (
     <VStack gap={10}>
@@ -34,14 +35,24 @@ export default async function AccountPage() {
             Details
           </Heading>
           <Text type="supporting" as="p">
-            Need to change these? <Link href="/contact">Contact us</Link>.
+            Need to change these?{" "}
+            <Link href="/contact" type="inherit" weight="medium">
+              Contact us
+            </Link>
+            .
           </Text>
         </VStack>
         <Card className="lg:col-span-8">
           <MetadataList label={{ width: "11rem" }}>
             {details.map(([label, value]) => (
               <MetadataListItem key={label} label={label}>
-                <Text weight="medium" wordBreak="break-all">
+                <Text
+                  weight="medium"
+                  wordBreak="break-all"
+                  className={
+                    mono.has(label) && dealer.phone ? "num" : undefined
+                  }
+                >
                   {value}
                 </Text>
               </MetadataListItem>
@@ -50,7 +61,10 @@ export default async function AccountPage() {
         </Card>
       </section>
       <Divider />
-      <section aria-labelledby="password" className="grid gap-6 lg:grid-cols-12">
+      <section
+        aria-labelledby="password"
+        className="grid gap-6 lg:grid-cols-12"
+      >
         <VStack gap={2} className="lg:col-span-4">
           <Heading level={2} id="password">
             Password

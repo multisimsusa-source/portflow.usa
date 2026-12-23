@@ -112,7 +112,7 @@ export function RefundLines({
         </HStack>
 
         <Card padding={0}>
-          <Table>
+          <Table density="compact">
             <TableHeader>
               <TableRow isHeaderRow>
                 <TableHeaderCell className="w-10 pl-4">
@@ -167,9 +167,7 @@ export function RefundLines({
                     {l.status === "refunded" ? (
                       l.refund_reason
                     ) : l.valid_until ? (
-                      <Text type="inherit" className="num">
-                        {calendarDate(l.valid_until)}
-                      </Text>
+                      <Text type="inherit">{calendarDate(l.valid_until)}</Text>
                     ) : null}
                   </TableCell>
                 </TableRow>
