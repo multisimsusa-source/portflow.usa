@@ -7,7 +7,7 @@ All photos are from Unsplash under the Unsplash License (https://unsplash.com/li
 | hero-store.jpg | 2000x1333 | NSYS Group | https://unsplash.com/photos/gB0G4A-bOOw | Unsplash License |
 | hands-phone.jpg | 2000x1333 | Kelli McClintock | https://unsplash.com/photos/cr-Gh5A_9Nc | Unsplash License |
 | sim-card.jpg | 1400x1103 | Brett Jordan | https://unsplash.com/photos/o0kPG3RirHs | Unsplash License |
-| dealer.jpg | 2000x1335 | Clay Banks | https://unsplash.com/photos/Ox6SW103KtM | Unsplash License |
+| dealer.jpg | 2000x1500 | NSYS Group | https://unsplash.com/photos/0ARBGLJEHoQ | Unsplash License |
 | desk.jpg | 2000x1333 | Andrew Neel | https://unsplash.com/photos/cckf4TsHAuw | Unsplash License |
 | about.jpg | 2000x1363 | Declan Sun | https://unsplash.com/photos/OILpZDEVHGU | Unsplash License |
 | hero-bg.jpg | 2400x1350 | freestocks | https://unsplash.com/photos/Ve-0V0SZ3SU | Unsplash License |
