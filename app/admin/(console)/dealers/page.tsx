@@ -2,7 +2,9 @@ import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
+import { List, ListItem } from "@astryxdesign/core/List"
 import {
   Table,
   TableBody,
@@ -57,6 +59,11 @@ export default async function DealersPage({
     <VStack gap={6}>
       <PageHeader
         title="Dealers"
+        description={
+          dealers?.length
+            ? `${dealers.length} ${dealers.length === 1 ? "dealer" : "dealers"}, ${dealers.filter((d) => d.profiles.active).length} active.`
+            : undefined
+        }
         actions={
           <Button
             href="/admin/dealers/new"
@@ -73,60 +80,90 @@ export default async function DealersPage({
       />
 
       {rows.length ? (
-        <Card padding={0}>
-          <Table hasHover>
-            <TableHeader>
-              <TableRow isHeaderRow>
-                <TableHeaderCell className="pl-4">Business</TableHeaderCell>
-                <TableHeaderCell>Contact</TableHeaderCell>
-                <TableHeaderCell className="hidden md:table-cell">
-                  Email
-                </TableHeaderCell>
-                <TableHeaderCell className="text-right">
-                  Balance
-                </TableHeaderCell>
-                <TableHeaderCell>Status</TableHeaderCell>
-                <TableHeaderCell className="hidden pr-4 lg:table-cell">
-                  Added
-                </TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+        <>
+          <Card padding={0} className="md:hidden">
+            <List hasDividers>
               {rows.map((d) => (
-                <TableRow key={d.profile_id} className="relative">
-                  <TableCell className="pl-4">
-                    <Text
-                      type="inherit"
-                      className="after:absolute after:inset-0"
-                    >
-                      <Link
-                        href={`/admin/dealers/${d.profile_id}`}
-                        color="primary"
-                        weight="semibold"
-                        type="inherit"
-                      >
+                <ListItem
+                  key={d.profile_id}
+                  href={`/admin/dealers/${d.profile_id}`}
+                  label={
+                    <HStack gap={3} justify="between" align="center">
+                      <Text weight="semibold" maxLines={1}>
                         {d.business_name}
-                      </Link>
-                    </Text>
-                  </TableCell>
-                  <TableCell>{d.profiles.full_name}</TableCell>
-                  <TableCell className="hidden text-muted-foreground md:table-cell">
-                    {d.profiles.email}
-                  </TableCell>
-                  <TableCell className="num text-right font-medium">
-                    {money(balanceOf.get(d.profile_id) ?? 0)}
-                  </TableCell>
-                  <TableCell>
-                    <ActiveTag isActive={d.profiles.active} />
-                  </TableCell>
-                  <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
-                    {date(d.created_at)}
-                  </TableCell>
-                </TableRow>
+                      </Text>
+                      <Text weight="medium" className="num shrink-0">
+                        {money(balanceOf.get(d.profile_id) ?? 0)}
+                      </Text>
+                    </HStack>
+                  }
+                  description={
+                    <HStack gap={3} justify="between" align="center">
+                      <Text type="supporting" maxLines={1}>
+                        {d.profiles.full_name}
+                      </Text>
+                      <ActiveTag isActive={d.profiles.active} />
+                    </HStack>
+                  }
+                />
               ))}
-            </TableBody>
-          </Table>
-        </Card>
+            </List>
+          </Card>
+          <Card padding={0} className="hidden md:block">
+            <Table hasHover>
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell className="pl-4">Business</TableHeaderCell>
+                  <TableHeaderCell>Contact</TableHeaderCell>
+                  <TableHeaderCell className="hidden lg:table-cell">
+                    Email
+                  </TableHeaderCell>
+                  <TableHeaderCell className="text-right">
+                    Balance
+                  </TableHeaderCell>
+                  <TableHeaderCell>Status</TableHeaderCell>
+                  <TableHeaderCell className="hidden pr-4 lg:table-cell">
+                    Added
+                  </TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((d) => (
+                  <TableRow key={d.profile_id} className="relative">
+                    <TableCell className="pl-4">
+                      <Text
+                        type="inherit"
+                        className="after:absolute after:inset-0"
+                      >
+                        <Link
+                          href={`/admin/dealers/${d.profile_id}`}
+                          color="primary"
+                          weight="semibold"
+                          type="inherit"
+                        >
+                          {d.business_name}
+                        </Link>
+                      </Text>
+                    </TableCell>
+                    <TableCell>{d.profiles.full_name}</TableCell>
+                    <TableCell className="hidden text-muted-foreground lg:table-cell">
+                      {d.profiles.email}
+                    </TableCell>
+                    <TableCell className="num text-right font-medium">
+                      {money(balanceOf.get(d.profile_id) ?? 0)}
+                    </TableCell>
+                    <TableCell>
+                      <ActiveTag isActive={d.profiles.active} />
+                    </TableCell>
+                    <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
+                      {date(d.created_at)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </>
       ) : (
         <Card>
           <EmptyState

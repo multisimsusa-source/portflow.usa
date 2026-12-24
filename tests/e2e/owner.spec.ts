@@ -38,8 +38,12 @@ test.describe("owner console", () => {
     await addFunds.getByLabel("Amount in dollars").fill("25")
     await addFunds.getByLabel("Payment reference").fill(`Wire ${run}`)
     await addFunds.getByRole("button", { name: "Add funds and email dealer" }).click()
-    await expect(page.getByText("$25.00").first()).toBeVisible()
-    expect(balance(dealerId)).toBe(2500)
+    // Money asks first, naming the amount and the dealer.
+    const confirm = page.getByRole("alertdialog")
+    await expect(confirm).toContainText(`Add $25.00 to ${business}'s wallet?`)
+    await confirm.getByRole("button", { name: "Add $25.00" }).click()
+    await expect(page.getByRole("region", { name: "Notifications" }).getByText("Funds added and the dealer has been emailed.")).toBeVisible()
+    await expect.poll(() => balance(dealerId)).toBe(2500)
   })
 
   test("a dealer price change applies to new orders only", async ({ browser, page }) => {

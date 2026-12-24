@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { Banner } from "@astryxdesign/core/Banner"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Divider } from "@astryxdesign/core/Divider"
@@ -24,7 +25,7 @@ import { MoreLink } from "@/components/site/more-link"
 import { LinkTabs } from "@/components/patterns/link-tabs"
 import { PriceRow } from "@/components/admin/price-row"
 import { ActionButton } from "@/components/patterns/action-button"
-import { FormAlert } from "@/components/patterns/form-alert"
+import { UrlNotice } from "@/components/patterns/url-notice"
 import { LedgerTable } from "@/components/patterns/ledger-table"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { ActiveTag } from "@/components/patterns/status-tag"
@@ -88,7 +89,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
   return (
     <VStack gap={6}>
       <PageHeader
-        back={{ href: "/admin/dealers", label: "Dealers" }}
+        breadcrumbs={[{ href: "/admin/dealers", label: "Dealers" }, { label: dealer.business_name }]}
         title={dealer.business_name}
         status={<ActiveTag isActive={p.active} />}
         description={
@@ -115,10 +116,15 @@ export default async function DealerPage({ params, searchParams }: Props) {
         }
       />
 
-      {sp.created && (
-        <FormAlert tone="success">
-          Dealer created. A set-password link was sent to {p.email}.
-        </FormAlert>
+      <UrlNotice param="created" message={`Dealer created. A set-password link was sent to ${p.email}.`} />
+      {!p.active && (
+        <Banner
+          status="warning"
+          title="This account is switched off"
+          description="The dealer can't sign in or place orders. Their orders and wallet history are kept."
+          endContent={<ActionButton label="Switch on" size="sm" action={setAccountActive.bind(null, id, true)} />}
+          collapsible={false}
+        />
       )}
 
       <LinkTabs
@@ -132,7 +138,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
         }))}
       />
 
-      {tab === "funds" && <FundsTab id={id} />}
+      {tab === "funds" && <FundsTab id={id} name={dealer.business_name} balanceCents={Number(balance ?? 0)} />}
       {tab === "prices" && <PricesTab id={id} />}
       {tab === "wallet" && (
         <WalletTab id={id} page={pageOf(sp.page)} base={base} />
@@ -171,7 +177,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
                   action={sendSignInLink.bind(null, id)}
                   confirm={{
                     title: "Send a set-password link?",
-                    description: `${p.email} receives a link to set a new password. The link expires in 1 hour.`,
+                    description: `${p.email} receives a link to set a new password. Their current password keeps working until they set a new one. The link expires in 1 hour.`,
                     action: "Send link",
                   }}
                 />
@@ -182,7 +188,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
                     confirm={{
                       title: `Switch off ${dealer.business_name}?`,
                       description:
-                        "The dealer is signed out and cannot sign in or place orders. Orders and wallet history are kept. You can switch the account back on at any time.",
+                        "The dealer is signed out within the hour and can't sign in or place orders. Their orders and wallet history are kept. You can switch the account back on at any time.",
                       action: "Switch off",
                       destructive: true,
                     }}
@@ -202,7 +208,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
   )
 }
 
-async function FundsTab({ id }: { id: string }) {
+async function FundsTab({ id, name, balanceCents }: { id: string; name: string; balanceCents: number }) {
   const supabase = await createClient()
   const { data: orders } = await supabase
     .from("orders")
@@ -216,8 +222,14 @@ async function FundsTab({ id }: { id: string }) {
     <VStack gap={8}>
       <Grid columns={{ minWidth: 340, max: 2 }} gap={4} align="start">
         {/* A fresh request id per render: a double submit adds or removes the money once. */}
-        <FundsForm action={addFunds.bind(null, id)} kind="add" requestId={crypto.randomUUID()} />
-        <FundsForm action={removeFunds.bind(null, id)} kind="remove" requestId={crypto.randomUUID()} />
+        <FundsForm action={addFunds.bind(null, id)} kind="add" requestId={crypto.randomUUID()} dealerName={name} />
+        <FundsForm
+          action={removeFunds.bind(null, id)}
+          kind="remove"
+          requestId={crypto.randomUUID()}
+          dealerName={name}
+          balanceCents={balanceCents}
+        />
       </Grid>
       <section aria-labelledby="dealer-orders">
         <VStack gap={3}>

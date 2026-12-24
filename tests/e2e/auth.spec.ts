@@ -11,6 +11,9 @@ test.describe("sign-in and access", () => {
     await signIn(page, emails.dealer, "not-the-password")
     await expect(page.getByText("That email and password do not match an account.")).toBeVisible()
     await expect(page).toHaveURL(/\/login/)
+    // The email is kept and focus waits in the cleared password box.
+    await expect(page.getByLabel("Email", { exact: true })).toHaveValue(emails.dealer)
+    await expect(page.getByLabel("Password", { exact: true })).toBeFocused()
   })
 
   test("dealer lands on the portal and is kept out of the console", async ({ page }) => {

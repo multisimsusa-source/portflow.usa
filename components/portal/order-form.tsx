@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useRef, useState } from "react"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { Divider } from "@astryxdesign/core/Divider"
@@ -58,9 +58,36 @@ export function OrderForm({
   initialCarrier?: string
 }) {
   const [state, action] = useActionState<OrderFormState, FormData>(
-    placeOrder,
+    async (previous, form) => {
+      try {
+        return await placeOrder(previous, form)
+      } catch (error) {
+        // A dropped connection: the request id stays the same, so placing it again can never
+        // charge twice. Anything else (the redirect to the new order) carries on as normal.
+        if (error instanceof TypeError || !navigator.onLine)
+          return {
+            error:
+              "The connection dropped before Portflow answered. Place the order again: if the first one went through, you are taken to it and charged once.",
+          }
+        throw error
+      }
+    },
     {}
   )
+  const formRef = useRef<HTMLFormElement>(null)
+  // After a refused submit, focus goes where the fix is: the first field with a problem, or
+  // the message for the whole form.
+  useEffect(() => {
+    const form = formRef.current
+    if (!form || (!state.error && !state.fieldErrors)) return
+    const first = ["carrier_id", "zip", "area_code", "quantity"].find((f) => state.fieldErrors?.[f])
+    const target = first
+      ? first === "carrier_id"
+        ? form.querySelector<HTMLElement>("input[type=radio]")
+        : form.querySelector<HTMLElement>(`[name=${first}]`)
+      : form.querySelector<HTMLElement>("[data-form-alert]")
+    target?.focus()
+  }, [state])
   const [carrierId, setCarrierId] = useState(
     carriers.find((c) => c.slug === initialCarrier)?.id ??
       (carriers.length === 1 ? carriers[0]!.id : "")
@@ -94,17 +121,27 @@ export function OrderForm({
     qty < 1 && "enter a quantity",
   ].filter((m): m is string => !!m)
   const ready = missing.length === 0 && !short
-  const e = state.fieldErrors ?? {}
+  // A field's error clears as soon as it is edited; the next submit checks it again.
+  const [edited, setEdited] = useState<{ for: OrderFormState; fields: Set<string> }>({ for: state, fields: new Set() })
+  if (edited.for !== state) setEdited({ for: state, fields: new Set() })
+  const touch = (field: string) =>
+    !edited.fields.has(field) && setEdited((x) => ({ ...x, fields: new Set(x.fields).add(field) }))
+  const e = Object.fromEntries(Object.entries(state.fieldErrors ?? {}).filter(([k]) => !edited.fields.has(k)))
 
   return (
     <form
+      ref={formRef}
       action={action}
       noValidate
       className="grid gap-8 lg:grid-cols-12 lg:gap-10"
     >
       <input type="hidden" name="request_id" value={requestId} />
       <VStack gap={8} className="lg:col-span-7">
-        {state.error && <FormAlert>{state.error}</FormAlert>}
+        {state.error && (
+          <VStack data-form-alert tabIndex={-1} className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <FormAlert>{state.error}</FormAlert>
+          </VStack>
+        )}
 
         <VStack gap={1.5}>
           {/* With no card chosen the group submits nothing; an empty value gets the "Pick a carrier." message. */}
@@ -113,7 +150,10 @@ export function OrderForm({
             label="Carrier"
             htmlName="carrier_id"
             value={carrierId || null}
-            onChange={(v: string) => setCarrierId(v)}
+            onChange={(v: string) => {
+              setCarrierId(v)
+              touch("carrier_id")
+            }}
             controlClassName="grid gap-2 sm:grid-cols-2"
           >
             {carriers.map((c, index) => (
@@ -152,7 +192,7 @@ export function OrderForm({
               color="inherit"
               as="p"
               role="alert"
-              className="text-danger-ink"
+              className="motion-enter text-danger-ink"
             >
               {e.carrier_id}
             </Text>
@@ -167,7 +207,10 @@ export function OrderForm({
               inputMode="numeric"
               autoComplete="postal-code"
               value={zip}
-              onChange={(v) => setZip(digits(v, 5))}
+              onChange={(v) => {
+                setZip(digits(v, 5))
+                touch("zip")
+              }}
               status={errorOf(e.zip)}
               containerClassName="num-field"
             />
@@ -182,7 +225,10 @@ export function OrderForm({
               inputMode="numeric"
               autoComplete="off"
               value={areaCode}
-              onChange={(v) => setAreaCode(digits(v, 3))}
+              onChange={(v) => {
+                setAreaCode(digits(v, 3))
+                touch("area_code")
+              }}
               status={errorOf(e.area_code)}
               containerClassName="num-field"
             />
@@ -201,7 +247,10 @@ export function OrderForm({
                 isIconOnly
                 icon={<Icon icon={MinusIcon} />}
                 isDisabled={qty <= 1}
-                onClick={() => setQuantity(String(Math.max(1, qty - 1)))}
+                onClick={() => {
+                  setQuantity(String(Math.max(1, qty - 1)))
+                  touch("quantity")
+                }}
               />
               <TextInput
                 label="Quantity"
@@ -210,7 +259,10 @@ export function OrderForm({
                 inputMode="numeric"
                 autoComplete="off"
                 value={quantity}
-                onChange={(v) => setQuantity(digits(v, 6))}
+                onChange={(v) => {
+                  setQuantity(digits(v, 6))
+                  touch("quantity")
+                }}
                 status={e.quantity ? { type: "error" } : undefined}
                 containerClassName="num-field num-center min-w-0 flex-1"
               />
@@ -218,7 +270,10 @@ export function OrderForm({
                 label="Add one"
                 isIconOnly
                 icon={<Icon icon={PlusIcon} />}
-                onClick={() => setQuantity(String(qty + 1))}
+                onClick={() => {
+                  setQuantity(String(qty + 1))
+                  touch("quantity")
+                }}
               />
             </HStack>
             {e.quantity && (
@@ -227,7 +282,7 @@ export function OrderForm({
                 color="inherit"
                 as="p"
                 role="alert"
-                className="text-danger-ink"
+                className="motion-enter text-danger-ink"
               >
                 {e.quantity}
               </Text>

@@ -6,16 +6,21 @@ import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { setPassword, type FormState } from "@/lib/actions/auth"
-import { useActionState } from "react"
+import { useActionState, useRef } from "react"
 import { useResultKey } from "@/components/patterns/use-result-key"
+import { useErrorFocus, withOfflineGuard } from "@/components/site/form-feedback"
+
+const send = withOfflineGuard(setPassword)
 
 export function SetPasswordForm({ email }: { email: string }) {
-  const [state, action] = useActionState<FormState, FormData>(setPassword, {})
+  const [state, action] = useActionState<FormState, FormData>(send, {})
   const key = useResultKey(state)
+  const form = useRef<HTMLFormElement>(null)
+  useErrorFocus(form, state, "password")
   const errors = state.fieldErrors ?? {}
 
   return (
-    <form action={action} noValidate>
+    <form ref={form} action={action} noValidate>
       <VStack gap={6} key={key}>
         {state.error && <FormAlert>{state.error}</FormAlert>}
         {/* Lets password managers save the new password against the right account. */}

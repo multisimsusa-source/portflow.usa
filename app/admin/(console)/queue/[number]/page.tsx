@@ -49,7 +49,7 @@ export default async function FillOrderPage({ params }: Props) {
     return (
       <VStack gap={8}>
         <PageHeader
-          back={{ href: "/admin/queue", label: "Queue" }}
+          breadcrumbs={[{ href: "/admin/queue", label: "Queue" }, { label: orderRef(Number(number)), isMono: true }]}
           title={orderRef(Number(number))}
           isTitleMono
         />
@@ -76,7 +76,7 @@ export default async function FillOrderPage({ params }: Props) {
   return (
     <VStack gap={8}>
       <PageHeader
-        back={{ href: "/admin/queue", label: "Queue" }}
+        breadcrumbs={[{ href: "/admin/queue", label: "Queue" }, { label: orderRef(order.number), isMono: true }]}
         title={orderRef(order.number)}
         isTitleMono
         status={<OrderStatusTag status={order.status} />}

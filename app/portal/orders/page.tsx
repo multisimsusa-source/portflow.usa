@@ -4,11 +4,14 @@ import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { LinkTabs } from "@/components/patterns/link-tabs"
+import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { orderStatus } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
+import { FiltersDisclosure } from "@/components/portal/filters-disclosure"
+import { StatusTabs } from "@/components/portal/status-tabs"
+import { plural } from "@/lib/format"
 import { OrderFilters } from "@/components/patterns/order-filters"
 import { requireDealer } from "@/lib/auth"
 import { ORDER_COLUMNS } from "@/lib/data/portal"
@@ -44,10 +47,17 @@ export default async function OrdersPage({
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
   // The carriers this dealer has ordered, for the filter (dealers cannot list carriers directly).
-  const [{ data: orders, count }, { data: ordered }] = await Promise.all([
+  // How many orders each status tab holds under the other filters.
+  const statuses = Object.keys(orderStatus) as Status[]
+  const countOf = (status?: Status) =>
+    applyOrderFilters(supabase.from("orders").select("id", { count: "exact", head: true }), { ...f, status }).then((r) => r.count ?? 0)
+  const [{ data: orders, count, error }, { data: ordered }, counts] = await Promise.all([
     applyOrderFilters(query, f),
     supabase.from("orders").select("carrier_id, carrier_name").order("created_at", { ascending: false }).limit(1000),
+    Promise.all([countOf(), ...statuses.map((s) => countOf(s))]),
   ])
+  // A failed read goes to the error page with its retry, rather than reading as "No orders yet".
+  if (error) throw new Error("orders_read_failed")
   const carriers = [...new Map((ordered ?? []).map((o) => [o.carrier_id, o.carrier_name])).entries()]
     .map(([value, label]) => ({ value, label }))
     .sort((a, b) => a.label.localeCompare(b.label))
@@ -65,25 +75,30 @@ export default async function OrdersPage({
 
   return (
     <VStack gap={6}>
-      <PageHeader title="Orders" />
+      <PageHeader
+        title="Orders"
+        description={counts[0] ? `${plural(counts[0], "order")}${filtered ? " match these filters" : " in all"}. Open one to copy or export its numbers.` : undefined}
+        actions={<Button label="New order" variant="primary" href="/portal/new" icon={<Glyph name="plus" />} />}
+      />
       <VStack gap={4}>
-        <LinkTabs
-          label="Filter by status"
+        <StatusTabs
           value={f.status ?? "all"}
-          hasDivider
-          tabs={filters.map((t) => ({
+          tabs={filters.map((t, i) => ({
             value: t.value ?? "all",
             label: t.label,
             href: href({ status: t.value }),
+            count: counts[i] ?? 0,
           }))}
         />
-        <OrderFilters
-          key={JSON.stringify(f)}
-          action="/portal/orders"
-          values={f}
-          carriers={carriers}
-          searchPlaceholder="Order number"
-        />
+        <FiltersDisclosure isActive={filtered}>
+          <OrderFilters
+            key={JSON.stringify(f)}
+            action="/portal/orders"
+            values={f}
+            carriers={carriers}
+            searchPlaceholder="Order number"
+          />
+        </FiltersDisclosure>
       </VStack>
 
       {orders?.length ? (
@@ -120,7 +135,7 @@ export default async function OrdersPage({
               filtered || f.status ? (
                 <Button label="Show all orders" href="/portal/orders" />
               ) : (
-                <Button label="New order" variant="primary" href="/portal/new" />
+                <Button label="Start an order" href="/portal/new" />
               )
             }
           />

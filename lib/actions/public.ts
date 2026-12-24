@@ -52,7 +52,17 @@ function issues(error: z.ZodError) {
 }
 
 const busy = "We have had a lot of messages from your connection. Wait an hour, or message us on WhatsApp."
-const failed = "Your message could not be sent. Try again, or message us on WhatsApp."
+const failed = "Your message could not be sent. Nothing you typed is lost: try again, or message us on WhatsApp."
+const failedRequest = "Your request could not be sent. Nothing you typed is lost: try again, or message us on WhatsApp."
+
+/** Email the owner about a saved submission. Never throws: the submission is already safe. */
+async function notifyOwner(tag: string, replyTo: string, email: { subject: string; html: string; text: string }) {
+  try {
+    await sendEmail({ to: await adminEmails(), replyTo, ...email })
+  } catch (error) {
+    console.error(`[${tag}] email`, error)
+  }
+}
 
 export async function sendContactMessage(_: PublicFormState, form: FormData): Promise<PublicFormState> {
   const values = read(form, Object.keys(contactSchema.shape))
@@ -60,14 +70,22 @@ export async function sendContactMessage(_: PublicFormState, form: FormData): Pr
   if (form.get("website")) return { done: true }
   const parsed = contactSchema.safeParse(values)
   if (!parsed.success) return { fieldErrors: issues(parsed.error), values }
-  if (!(await allow(`contact:${await clientIp()}`, 5, 3600))) return { error: busy, values }
 
-  const { error } = await createAdminClient().from("contact_messages").insert(parsed.data)
-  if (error) {
-    console.error("[contact]", error.message)
+  // Anything that throws (the database or rate limiter unreachable) keeps what was typed and says so.
+  try {
+    if (!(await allow(`contact:${await clientIp()}`, 5, 3600))) return { error: busy, values }
+
+    const { error } = await createAdminClient().from("contact_messages").insert(parsed.data)
+    if (error) {
+      console.error("[contact]", error.message)
+      return { error: failed, values }
+    }
+  } catch (error) {
+    console.error("[contact]", error)
     return { error: failed, values }
   }
-  await sendEmail({ to: await adminEmails(), replyTo: parsed.data.email, ...contactMessageEmail(parsed.data) })
+  // The message is saved; a failed notification email must not tell the visitor it was lost.
+  await notifyOwner("contact", parsed.data.email, contactMessageEmail(parsed.data))
   return { done: true }
 }
 
@@ -76,23 +94,29 @@ export async function requestAccess(_: PublicFormState, form: FormData): Promise
   if (form.get("website")) return { done: true }
   const parsed = accessSchema.safeParse(values)
   if (!parsed.success) return { fieldErrors: issues(parsed.error), values }
-  if (!(await allow(`access:${await clientIp()}`, 3, 3600))) return { error: busy, values }
 
-  const supabase = createAdminClient()
-  // A second request from the same address while one is pending is the same request.
-  const { data: pending } = await supabase
-    .from("access_requests")
-    .select("id")
-    .eq("email", parsed.data.email)
-    .eq("status", "pending")
-    .maybeSingle()
-  if (pending) return { done: true }
+  try {
+    if (!(await allow(`access:${await clientIp()}`, 3, 3600))) return { error: busy, values }
 
-  const { error } = await supabase.from("access_requests").insert(parsed.data)
-  if (error) {
-    console.error("[access]", error.message)
-    return { error: failed, values }
+    const supabase = createAdminClient()
+    // A second request from the same address while one is pending is the same request.
+    const { data: pending } = await supabase
+      .from("access_requests")
+      .select("id")
+      .eq("email", parsed.data.email)
+      .eq("status", "pending")
+      .maybeSingle()
+    if (pending) return { done: true }
+
+    const { error } = await supabase.from("access_requests").insert(parsed.data)
+    if (error) {
+      console.error("[access]", error.message)
+      return { error: failedRequest, values }
+    }
+  } catch (error) {
+    console.error("[access]", error)
+    return { error: failedRequest, values }
   }
-  await sendEmail({ to: await adminEmails(), replyTo: parsed.data.email, ...accessRequestEmail(parsed.data) })
+  await notifyOwner("access", parsed.data.email, accessRequestEmail(parsed.data))
   return { done: true }
 }

@@ -690,7 +690,13 @@
     background-color: var(--canvas);
   }
 
+  .astryx-side-nav-item {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
   .astryx-side-nav-item[data-selected="selected"] {
+    font-weight: 600;
     background-color: var(--color-accent-muted);
     color: var(--color-text-primary);
   }
@@ -705,6 +711,7 @@
   }
 
   .astryx-table-header-cell {
+    background-color: var(--canvas);
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--color-text-secondary);

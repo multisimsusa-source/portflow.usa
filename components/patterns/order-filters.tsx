@@ -8,7 +8,9 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Icon } from "@astryxdesign/core/Icon"
 import { Selector } from "@astryxdesign/core/Selector"
 import { TextInput } from "@astryxdesign/core/TextInput"
-import { SearchIcon } from "lucide-react"
+import { SearchIcon, SlidersHorizontalIcon } from "lucide-react"
+
+import { cn } from "@/lib/utils"
 
 type Option = { value: string; label: string }
 type Day = ISODateString
@@ -16,7 +18,8 @@ type Day = ISODateString
 /**
  * Search and filters for an order list, as a plain GET form: the filtered view is a URL, so it
  * survives reload and back, and the export links can reuse it. The status stays as chosen in
- * the tabs above.
+ * the tabs above. On a phone only the search shows; the other four controls fold behind a
+ * "Filters" button that names how many are set, and open by themselves when any is.
  */
 export function OrderFilters({
   action,
@@ -37,6 +40,9 @@ export function OrderFilters({
   const [from, setFrom] = useState(values.from as Day | undefined)
   const [to, setTo] = useState(values.to as Day | undefined)
   const active = Boolean(values.q || values.carrier || values.dealer || values.from || values.to)
+  const set = [values.carrier, values.dealer, values.from, values.to].filter(Boolean).length
+  const [open, setOpen] = useState(set > 0)
+  const fold = open ? undefined : "max-sm:hidden"
 
   return (
     <form role="search" aria-label="Filter orders" action={action}>
@@ -54,7 +60,15 @@ export function OrderFilters({
           placeholder={searchPlaceholder}
           value={q}
           onChange={setQ}
-          containerClassName="w-full sm:w-64"
+          containerClassName="min-w-0 flex-1 sm:w-64 sm:flex-none"
+        />
+        <Button
+          variant="secondary"
+          label={set ? `Filters (${set})` : "Filters"}
+          icon={<Icon icon={SlidersHorizontalIcon} size="sm" />}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="sm:hidden"
         />
         <Selector
           label="Carrier"
@@ -65,7 +79,7 @@ export function OrderFilters({
           value={carrier}
           onChange={setCarrier}
           hasClear
-          containerClassName="w-full sm:w-48"
+          containerClassName={cn("w-full sm:w-48", fold)}
         />
         {dealers && (
           <Selector
@@ -78,7 +92,7 @@ export function OrderFilters({
             onChange={setDealer}
             hasClear
             hasSearch={dealers.length > 8}
-            containerClassName="w-full sm:w-56"
+            containerClassName={cn("w-full sm:w-56", fold)}
           />
         )}
         <DateInput
@@ -90,7 +104,7 @@ export function OrderFilters({
           onChange={setFrom}
           max={to}
           hasClear
-          containerClassName="w-full sm:w-44"
+          containerClassName={cn("w-full sm:w-44", fold)}
         />
         <DateInput
           label="To"
@@ -101,9 +115,9 @@ export function OrderFilters({
           onChange={setTo}
           min={from}
           hasClear
-          containerClassName="w-full sm:w-44"
+          containerClassName={cn("w-full sm:w-44", fold)}
         />
-        <HStack gap={2}>
+        <HStack gap={2} className={fold}>
           <Button type="submit" variant="secondary" label="Filter" icon={<Icon icon={SearchIcon} size="sm" />} />
           {active && (
             <Button

@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { Banner } from "@astryxdesign/core/Banner"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { FormAlert } from "@/components/patterns/form-alert"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Stat, StatGrid } from "@/components/patterns/stat"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
@@ -70,10 +70,17 @@ export default async function OrderPage({ params, searchParams }: Props) {
       />
 
       {placed && order.status === "processing" && (
-        <FormAlert tone="success">
-          Order placed. {money(order.total_cents)} was charged to your wallet.
-          Numbers appear below as they are delivered.
-        </FormAlert>
+        <VStack className="motion-enter">
+          <Banner
+            role="status"
+            status="success"
+            title={`Order placed. ${money(order.total_cents)} was charged to your wallet.`}
+            description="Numbers appear below as they are delivered; you can leave this page and come back."
+            collapsible={false}
+            isDismissable
+            dismissLabel="Dismiss"
+          />
+        </VStack>
       )}
 
       <StatGrid>

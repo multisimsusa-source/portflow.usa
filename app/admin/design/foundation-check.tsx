@@ -1,5 +1,8 @@
 "use client"
 
+import { FeedbackCheck } from "./feedback-check"
+import { MotionCheck } from "./motion-check"
+
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { Grid } from "@astryxdesign/core/Grid"
@@ -19,7 +22,6 @@ import {
   TextField,
 } from "@/components/patterns/fields"
 import { ExportButtons } from "@/components/patterns/export-buttons"
-import { FormAlert } from "@/components/patterns/form-alert"
 import {
   LedgerTable,
   type LedgerEntry,
@@ -350,12 +352,12 @@ export function FoundationCheck() {
             Elapsed (components/patterns/elapsed.tsx) ticks every 30 seconds;
             tangerine only while the work is still waiting. Demo times.
           </Text>
-          <FormAlert tone="success">
-            Order placed. $36.00 was charged to your wallet.
-          </FormAlert>
-          <FormAlert>Your balance is $12.00 short for this order.</FormAlert>
         </VStack>
       </Card>
+
+      <FeedbackCheck />
+
+      <MotionCheck />
 
       <Card>
         <form onSubmit={(e) => e.preventDefault()}>

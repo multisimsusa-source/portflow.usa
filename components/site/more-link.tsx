@@ -26,7 +26,7 @@ export function MoreLink({
         <Glyph
           name="arrowRight"
           size="sm"
-          className="transition-transform duration-200 group-hover:translate-x-0.5"
+          className="transition-transform motion-safe:group-hover:translate-x-0.5"
         />
       </HStack>
     </Link>

@@ -13,7 +13,7 @@ export default async function NewCarrierPage() {
   return (
     <VStack gap={6}>
       <PageHeader
-        back={{ href: "/admin/carriers", label: "Carriers" }}
+        breadcrumbs={[{ href: "/admin/carriers", label: "Carriers" }, { label: "New carrier" }]}
         title="New carrier"
         description="New carriers stay hidden from dealers and the website until you switch them on. Add the logo after saving."
       />

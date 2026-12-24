@@ -2,6 +2,7 @@ import NextLink from "next/link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ValueChange } from "@/components/patterns/value-change"
 import { cn } from "@/lib/utils"
 
 /**
@@ -35,7 +36,8 @@ export function StatGrid({
  * One figure in a StatGrid: label, the number (mono, 24px), an optional line under it. A value
  * that is an element (Elapsed) sets its own faces.
  * `of` shows progress ("3 of 8"); `tone="live"` marks work still waiting (tangerine, nothing else);
- * `href` makes the whole cell a link.
+ * `href` makes the whole cell a link. A number that changes while the page is open (a refresh
+ * after a line is delivered) nudges in from the side it came from (ValueChange).
  */
 export function Stat({
   label,
@@ -70,7 +72,7 @@ export function Stat({
             tone === "danger" && "text-danger-ink"
           )}
         >
-          {value}
+          {typeof value === "number" ? <ValueChange value={value}>{value}</ValueChange> : value}
         </Text>
         {of !== undefined && (
           <Text color="secondary" size="sm">

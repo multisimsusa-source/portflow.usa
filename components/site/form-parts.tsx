@@ -7,6 +7,8 @@ import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { FormAlert } from "@/components/patterns/form-alert"
+
 /*
  * Website form pieces. Fields come from components/patterns/fields; TextField is re-exported
  * here so older imports of "@/components/site/form-parts" keep resolving.
@@ -81,6 +83,18 @@ export function CarrierChoice({
       ))}
     </SelectableCardGroup>
   )
+}
+
+/**
+ * The message above a website form after a failed send: what went wrong with the whole
+ * submission, or how many fields need fixing when the problems are field by field.
+ */
+export function FormProblem({ state }: { state: { error?: string; fieldErrors?: Record<string, string> } }) {
+  const count = Object.keys(state.fieldErrors ?? {}).length
+  const message = state.error ?? (count === 1 ? "Check the field marked below." : count > 1 ? `Check the ${count} fields marked below.` : null)
+  if (!message) return null
+  // Field problems send focus to the first marked field (useErrorFocus); a failed send focuses the message.
+  return <FormAlert isFocusOnMount={!count}>{message}</FormAlert>
 }
 
 /** Hidden from people and assistive tech; bots that fill it are dropped quietly. */

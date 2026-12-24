@@ -1,68 +1,39 @@
 "use client"
 
-import { useActionState } from "react"
-import { CheckIcon } from "lucide-react"
+import { useActionState, useRef } from "react"
 import { Card } from "@astryxdesign/core/Card"
 import { Divider } from "@astryxdesign/core/Divider"
 import { Grid } from "@astryxdesign/core/Grid"
-import { Heading } from "@astryxdesign/core/Heading"
-import { Icon } from "@astryxdesign/core/Icon"
-import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { TextField } from "@/components/patterns/fields"
-import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { useResultKey } from "@/components/patterns/use-result-key"
-import {
-  CarrierChoice,
-  FormGroup,
-  Honeypot,
-} from "@/components/site/form-parts"
+import { useErrorFocus, withOfflineGuard } from "@/components/site/form-feedback"
+import { CarrierChoice, FormGroup, FormProblem, Honeypot } from "@/components/site/form-parts"
+import { FormSuccess } from "@/components/site/form-success"
 import { sendContactMessage, type PublicFormState } from "@/lib/actions/public"
-import { HStack } from "@astryxdesign/core/HStack"
+
+const fields = ["name", "business_name", "email", "phone", "carriers", "quantity", "message"]
+const send = withOfflineGuard(sendContactMessage, fields)
 
 export function ContactForm({ carriers }: { carriers: string[] }) {
-  const [state, action] = useActionState<PublicFormState, FormData>(
-    sendContactMessage,
-    {}
-  )
+  const [state, action] = useActionState<PublicFormState, FormData>(send, {})
   const key = useResultKey(state)
+  const form = useRef<HTMLFormElement>(null)
+  useErrorFocus(form, state)
   const e = state.fieldErrors ?? {}
   const v = state.values ?? {}
 
   if (state.done) {
-    return (
-      <Card padding={0}>
-        <VStack gap={5} hAlign="start" className="p-6 md:p-10" role="status">
-          <HStack
-            as="span"
-            justify="center"
-            align="center"
-            className="size-10 rounded-full bg-primary text-primary-foreground"
-          >
-            <Icon icon={CheckIcon} size="sm" />
-          </HStack>
-          <Heading level={2} className="heading-block">
-            Message sent
-          </Heading>
-          <Text
-            as="p"
-            color="secondary"
-            className="max-w-measure-lead text-lg leading-relaxed"
-          >
-            Thanks. We&apos;ll reply by email or WhatsApp.
-          </Text>
-        </VStack>
-      </Card>
-    )
+    return <FormSuccess title="Message sent" lead="Thanks. We'll reply by email or WhatsApp." />
   }
 
   return (
     <Card padding={0}>
-      <form action={action} noValidate className="relative p-5 sm:p-8 md:p-10">
+      <form ref={form} action={action} noValidate className="relative p-5 sm:p-8 md:p-10">
         <VStack gap={10} key={key}>
-          {state.error && <FormAlert>{state.error}</FormAlert>}
+          <FormProblem state={state} />
           <Honeypot />
           <FormGroup legend="About you">
             <Grid columns={{ minWidth: 200, max: 2 }} gap={5}>

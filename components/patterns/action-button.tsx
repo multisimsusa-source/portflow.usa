@@ -6,13 +6,22 @@ import { AlertDialog } from "@astryxdesign/core/AlertDialog"
 import { Button } from "@astryxdesign/core/Button"
 
 import { useNotify } from "@/components/patterns/notify"
+import { thrownMessage } from "@/lib/errors"
 
 export type ActionResult = { error?: string; done?: string }
-type Confirm = { title: string; description: string; action: string; destructive?: boolean }
+export type Confirm = {
+  title: string
+  /** The consequence, spelled out: what changes, who is told, whether it can be undone. */
+  description: string
+  /** The dialog's action, named for what it does ("Switch off", not "OK"). */
+  action: string
+  destructive?: boolean
+}
 
 /**
- * Runs one server action, optionally behind a confirmation, reports the outcome
- * as a toast and refreshes the page's data.
+ * Runs one server action, optionally behind a confirmation, reports the outcome as a toast and
+ * refreshes the page's data. A failure that throws (offline, a deploy) becomes a safe sentence.
+ * Icon-only buttons always carry their name as a tooltip.
  */
 export function ActionButton({
   action,
@@ -22,15 +31,23 @@ export function ActionButton({
   size,
   icon,
   iconOnly,
+  isDisabled,
+  disabledReason,
+  onDone,
 }: {
   action: () => Promise<ActionResult>
-  /** Visible text; the accessible name when `iconOnly`. */
+  /** Visible text; the accessible name and tooltip when `iconOnly`. */
   label: string
   confirm?: Confirm
   variant?: "primary" | "secondary" | "ghost" | "destructive"
   size?: "sm" | "md" | "lg"
   icon?: React.ReactNode
   iconOnly?: boolean
+  isDisabled?: boolean
+  /** Why it can't be used right now; the tooltip while disabled. */
+  disabledReason?: string
+  /** After a result without an error, before the refresh. */
+  onDone?: () => void
 }) {
   const router = useRouter()
   const notify = useNotify()
@@ -39,10 +56,18 @@ export function ActionButton({
 
   const run = () =>
     start(async () => {
-      const result = await action()
+      let result: ActionResult
+      try {
+        result = await action()
+      } catch (error) {
+        result = { error: thrownMessage(error) }
+      }
       setOpen(false)
       if (result.error) notify.error(result.error)
-      else if (result.done) notify.success(result.done)
+      else {
+        if (result.done) notify.success(result.done)
+        onDone?.()
+      }
       router.refresh()
     })
 
@@ -54,13 +79,15 @@ export function ActionButton({
         size={size}
         icon={icon}
         isIconOnly={iconOnly}
+        tooltip={isDisabled && disabledReason ? disabledReason : iconOnly ? label : undefined}
+        isDisabled={isDisabled}
         isLoading={pending && !confirm}
         onClick={confirm ? () => setOpen(true) : run}
       />
       {confirm && (
         <AlertDialog
           isOpen={open}
-          onOpenChange={setOpen}
+          onOpenChange={(next) => !pending && setOpen(next)}
           title={confirm.title}
           description={confirm.description}
           actionLabel={confirm.action}

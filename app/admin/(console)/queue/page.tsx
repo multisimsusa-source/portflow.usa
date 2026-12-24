@@ -30,6 +30,8 @@ export default async function QueuePage() {
   const waiting = orders.reduce((n, o) => n + o.waiting, 0)
   const now = renderedAt()
 
+  // An order that joined in the last minute rises in with the tangerine wash (under Reduce Motion, only the wash).
+  const fresh = (o: (typeof orders)[number]) => (o.queued_at && now - Date.parse(o.queued_at) < 60_000 ? "motion-arrive" : undefined)
   const source = (o: (typeof orders)[number]) => (o.fulfilment === "automatic" ? "Supplier timeout" : "By hand")
 
   return (
@@ -42,7 +44,10 @@ export default async function QueuePage() {
 
       {orders.length === 0 ? (
         <Card>
-          <EmptyState title="Nothing waiting" description="New orders appear here as they arrive. The page updates by itself." />
+          <EmptyState
+            title="Nothing waiting"
+            description="New orders appear here the moment they arrive, and the page updates by itself. Turn on the sound to hear them."
+          />
         </Card>
       ) : (
         <>
@@ -51,6 +56,7 @@ export default async function QueuePage() {
               {orders.map((o) => (
                 <ListItem
                   key={o.id}
+                  className={fresh(o)}
                   href={`/admin/queue/${o.number}`}
                   label={
                     <HStack gap={3} justify="between" align="center">
@@ -109,7 +115,7 @@ export default async function QueuePage() {
               </TableHeader>
               <TableBody>
                 {orders.map((o) => (
-                  <TableRow key={o.id} className="relative">
+                  <TableRow key={o.id} className={["relative", fresh(o)].filter(Boolean).join(" ")}>
                     <TableCell className="whitespace-nowrap">
                       <Link href={`/admin/queue/${o.number}`} weight="semibold" className="num after:absolute after:inset-0">
                         {orderRef(o.number)}

@@ -26,7 +26,21 @@ export type OrderRow = {
 }
 
 /** Orders as a table on wider screens and as stacked rows on phones. Each row opens the order. */
-export function OrderList({ orders, base = "/portal/orders", showDealer = false }: { orders: OrderRow[]; base?: string; showDealer?: boolean }) {
+export function OrderList({
+  orders,
+  base = "/portal/orders",
+  showDealer = false,
+  isCompact = false,
+}: {
+  orders: OrderRow[]
+  base?: string
+  showDealer?: boolean
+  /** In a narrower dashboard column: the zip column goes, the rest stays. */
+  isCompact?: boolean
+}) {
+  const hideZip = showDealer ? "hidden 2xl:table-cell" : isCompact ? "hidden" : undefined
+  // The dashboard's column is narrow until 1536px: the date gives way first.
+  const hidePlaced = isCompact ? "hidden 2xl:table-cell" : undefined
   return (
     <>
       {/* With the dealer column the table needs the console's xl width and the portal's lg width; narrower, it reads as rows. */}
@@ -71,10 +85,12 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
           <TableHeader>
             <TableRow isHeaderRow>
               <TableHeaderCell scope="col">Order</TableHeaderCell>
-              <TableHeaderCell scope="col">Placed</TableHeaderCell>
+              <TableHeaderCell scope="col" className={hidePlaced}>
+                Placed
+              </TableHeaderCell>
               {showDealer && <TableHeaderCell scope="col">Dealer</TableHeaderCell>}
               <TableHeaderCell scope="col">Carrier</TableHeaderCell>
-              <TableHeaderCell scope="col" className={showDealer ? "hidden 2xl:table-cell" : undefined}>
+              <TableHeaderCell scope="col" className={hideZip}>
                 Zip
               </TableHeaderCell>
               <TableHeaderCell scope="col">Area code</TableHeaderCell>
@@ -95,7 +111,7 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
                     {orderRef(o.number)}
                   </Link>
                 </TableCell>
-                <TableCell className="whitespace-nowrap">
+                <TableCell className={cn("whitespace-nowrap", hidePlaced)}>
                   <Text color="secondary">{date(o.created_at)}</Text>
                 </TableCell>
                 {showDealer && (
@@ -105,10 +121,10 @@ export function OrderList({ orders, base = "/portal/orders", showDealer = false 
                     </Text>
                   </TableCell>
                 )}
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
                   <Text weight="medium">{o.carrier_name}</Text>
                 </TableCell>
-                <TableCell className={cn(showDealer && "hidden 2xl:table-cell")}>
+                <TableCell className={hideZip}>
                   <Text className="num">{o.zip}</Text>
                 </TableCell>
                 <TableCell>

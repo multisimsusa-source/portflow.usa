@@ -14,18 +14,29 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { useNotify } from "@/components/patterns/notify"
 import { markUnavailable } from "@/lib/actions/queue"
+import { thrownMessage } from "@/lib/errors"
 import { plural } from "@/lib/format"
 
 /**
  * When numbers can't be found: mark some or all of the waiting lines unavailable. The dealer is
  * refunded for them by rule, so agents may do this; refunding a delivered number stays the owner's.
  */
-export function MarkUnavailable({ number, waiting }: { number: number; waiting: number }) {
+export function MarkUnavailable({
+  number,
+  waiting,
+}: {
+  number: number
+  waiting: number
+}) {
   const router = useRouter()
   const notify = useNotify()
   const [count, setCount] = useState(String(waiting))
   const [reason, setReason] = useState("Not available in this area code")
   const [error, setError] = useState<string>()
+  const [fieldErrors, setFieldErrors] = useState<{
+    count?: string
+    reason?: string
+  }>({})
   const [confirming, setConfirming] = useState(false)
   const [pending, start] = useTransition()
 
@@ -33,15 +44,26 @@ export function MarkUnavailable({ number, waiting }: { number: number; waiting: 
   const valid = /^\d+$/.test(count) && n >= 1 && n <= waiting
 
   const ask = () => {
-    if (!valid) return setError(`Enter a number from 1 to ${waiting}.`)
-    if (!reason.trim()) return setError("Write a short reason. The dealer sees it next to each refunded line.")
+    const problems = {
+      count: valid ? undefined : `Enter a number from 1 to ${waiting}.`,
+      reason: reason.trim()
+        ? undefined
+        : "Write a short reason. The dealer sees it next to each refunded line.",
+    }
+    setFieldErrors(problems)
     setError(undefined)
+    if (problems.count || problems.reason) return
     setConfirming(true)
   }
 
   const run = () =>
     start(async () => {
-      const result = await markUnavailable(number, n, reason)
+      let result: { error?: string; done?: string }
+      try {
+        result = await markUnavailable(number, n, reason)
+      } catch (e) {
+        result = { error: thrownMessage(e) }
+      }
       setConfirming(false)
       if (result.error) return setError(result.error)
       notify.success(result.done)
@@ -54,16 +76,26 @@ export function MarkUnavailable({ number, waiting }: { number: number; waiting: 
         <VStack gap={1}>
           <Heading level={2}>Mark lines unavailable</Heading>
           <Text type="supporting" as="p">
-            Mark waiting lines unavailable and the dealer gets their money back for each one. The last lines are marked first.
+            Mark waiting lines unavailable and the dealer gets their money back
+            for each one. The last lines are marked first.
           </Text>
         </VStack>
-        {error && <FormAlert>{error}</FormAlert>}
+        {error && <FormAlert isFocusOnMount>{error}</FormAlert>}
         <VStack gap={4} className="sm:flex-row sm:items-end">
           <VStack className="sm:w-36">
             <TextInput
               label="Lines"
               value={count}
-              onChange={(v) => setCount(v.replace(/\D/g, "").slice(0, 6))}
+              onChange={(v) => {
+                setCount(v.replace(/\D/g, "").slice(0, 6))
+                setFieldErrors((f) => ({ ...f, count: undefined }))
+              }}
+              status={
+                fieldErrors.count
+                  ? { type: "error", message: fieldErrors.count }
+                  : undefined
+              }
+              containerClassName="num-field"
               inputMode="numeric"
               autoComplete="off"
               description={`Up to ${waiting}`}
@@ -74,7 +106,15 @@ export function MarkUnavailable({ number, waiting }: { number: number; waiting: 
               label="Reason"
               description="The dealer sees this next to each line."
               value={reason}
-              onChange={(v) => setReason(v.slice(0, 200))}
+              onChange={(v) => {
+                setReason(v.slice(0, 200))
+                setFieldErrors((f) => ({ ...f, reason: undefined }))
+              }}
+              status={
+                fieldErrors.reason
+                  ? { type: "error", message: fieldErrors.reason }
+                  : undefined
+              }
               autoComplete="off"
             />
           </VStack>
@@ -83,7 +123,11 @@ export function MarkUnavailable({ number, waiting }: { number: number; waiting: 
               variant="destructive"
               onClick={ask}
               isDisabled={pending}
-              label={valid ? `Mark ${plural(n, "line")} unavailable` : "Mark unavailable"}
+              label={
+                valid
+                  ? `Mark ${plural(n, "line")} unavailable`
+                  : "Mark unavailable"
+              }
             />
           </HStack>
         </VStack>
@@ -91,13 +135,13 @@ export function MarkUnavailable({ number, waiting }: { number: number; waiting: 
 
       <AlertDialog
         isOpen={confirming}
-        onOpenChange={setConfirming}
         title={`Mark ${plural(n, "line")} unavailable?`}
-        description={`The dealer is refunded and ${n === 1 ? "the line leaves" : "the lines leave"} the queue. This cannot be undone.`}
+        description={`${n === 1 ? "The line leaves" : "The lines leave"} the queue as refunded, and the dealer gets the money back in their wallet with your reason beside each one. This can't be undone.`}
         actionLabel="Mark unavailable"
         actionVariant="destructive"
         isActionLoading={pending}
         onAction={run}
+        onOpenChange={(open) => !pending && setConfirming(open)}
       />
     </Card>
   )

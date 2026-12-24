@@ -13,7 +13,7 @@ export default async function NewDealerPage() {
   return (
     <VStack gap={6}>
       <PageHeader
-        back={{ href: "/admin/dealers", label: "Dealers" }}
+        breadcrumbs={[{ href: "/admin/dealers", label: "Dealers" }, { label: "New dealer" }]}
         title="New dealer"
         description="Creates the dealer account and emails a set-password link. Add funds and prices afterwards."
       />

@@ -8,20 +8,23 @@ import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { requestPasswordReset, type FormState } from "@/lib/actions/auth"
-import { useActionState } from "react"
+import { useActionState, useRef } from "react"
 import { useResultKey } from "@/components/patterns/use-result-key"
+import { useErrorFocus, withOfflineGuard } from "@/components/site/form-feedback"
+
+const send = withOfflineGuard(requestPasswordReset, ["email"])
 
 export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
-  const [state, action] = useActionState<FormState, FormData>(
-    requestPasswordReset,
-    {}
-  )
+  const [state, action] = useActionState<FormState, FormData>(send, {})
   const key = useResultKey(state)
+  const form = useRef<HTMLFormElement>(null)
+  useErrorFocus(form, state, "email")
 
   if (state.done) {
     return (
       <VStack gap={6}>
-        <FormAlert tone="success">
+        {/* The form is gone, so focus moves to the confirmation and it is read out. */}
+        <FormAlert tone="success" isFocusOnMount>
           If{" "}
           <Text type="inherit" color="inherit" weight="semibold">
             {state.values?.email}
@@ -40,10 +43,11 @@ export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
   }
 
   return (
-    <form action={action} noValidate>
+    <form ref={form} action={action} noValidate>
       <VStack gap={6} key={key}>
-        {expired && (
-          <FormAlert>
+        {state.error && <FormAlert>{state.error}</FormAlert>}
+        {expired && !state.error && (
+          <FormAlert isFocusOnMount={false}>
             That reset link has expired or was already used. Ask for a new one
             below.
           </FormAlert>

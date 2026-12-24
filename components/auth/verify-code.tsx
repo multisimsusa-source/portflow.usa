@@ -17,6 +17,17 @@ type Setup =
   | { kind: "enrol"; factorId: string; qr: string; secret: string }
   | { kind: "challenge"; factorId: string }
 
+/** Why a code was refused, in words the owner can act on. */
+function codeError(error: { status?: number; code?: string }) {
+  if (error.status === 429 || error.code === "over_request_rate_limit")
+    return "Too many tries. Wait a minute, then type the code showing now."
+  if (error.status === 0 || (error.status ?? 0) >= 500)
+    return "We could not check the code. Check your connection and try again."
+  if (error.code === "mfa_challenge_expired")
+    return "That code took too long to arrive. Type the one showing now."
+  return "That code did not match. Codes change every 30 seconds: use the one showing now."
+}
+
 /**
  * The owner's second step. First time: scan a QR code into an authenticator app and confirm
  * a code. After that: type the current code. Either way the session becomes aal2.
@@ -63,7 +74,9 @@ export function VerifyCode() {
         qr: enrolled.data.totp.qr_code,
         secret: enrolled.data.totp.secret,
       })
-    })()
+    })().catch(() => {
+      if (!cancelled) setError("Could not load your sign-in settings. Check your connection, then refresh the page.")
+    })
     return () => {
       cancelled = true
     }
@@ -73,15 +86,19 @@ export function VerifyCode() {
     if (!setup || value.length !== 6 || pending) return
     setError(null)
     startTransition(async () => {
-      const { error } = await getBrowserClient().auth.mfa.challengeAndVerify({
-        factorId: setup.factorId,
-        code: value,
-      })
-      if (error) {
+      let failure: { status?: number; code?: string } | null = null
+      try {
+        const { error } = await getBrowserClient().auth.mfa.challengeAndVerify({
+          factorId: setup.factorId,
+          code: value,
+        })
+        failure = error
+      } catch {
+        failure = { status: 0 }
+      }
+      if (failure) {
         setCode("")
-        setError(
-          "That code did not match. Codes change every 30 seconds: use the one showing now."
-        )
+        setError(codeError(failure))
         return
       }
       router.replace("/admin")
@@ -147,7 +164,8 @@ export function VerifyCode() {
           </VStack>
         )}
 
-        {error && <FormAlert>{error}</FormAlert>}
+        {/* The code box keeps focus so the next code can be typed at once; the alert is read out. */}
+        {error && <FormAlert isFocusOnMount={false}>{error}</FormAlert>}
 
         <TextInput
           label="Code from your authenticator app"

@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useRef } from "react"
 import { Grid } from "@astryxdesign/core/Grid"
 import { HStack } from "@astryxdesign/core/HStack"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -8,6 +8,8 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useResultKey } from "@/components/patterns/use-result-key"
 import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
+import { useFocusFirstError } from "@/components/patterns/confirm-form"
+import { useDoneToast } from "@/components/patterns/notify"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import type { ActionState } from "@/lib/actions/admin"
 
@@ -33,13 +35,15 @@ export function DealerForm({
 }) {
   const [state, formAction] = useActionState(action, {})
   const key = useResultKey(state)
+  const ref = useRef<HTMLFormElement>(null)
+  useDoneToast(state)
+  useFocusFirstError(ref, state)
   const e = state.fieldErrors ?? {}
   const v: Values = state.values ?? values
   return (
-    <form action={formAction} noValidate className="max-w-2xl">
+    <form ref={ref} action={formAction} noValidate className="max-w-2xl">
       <VStack gap={6} key={key}>
-        {state.error && <FormAlert>{state.error}</FormAlert>}
-        {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
+        {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}
         <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
           <TextField
             name="business_name"

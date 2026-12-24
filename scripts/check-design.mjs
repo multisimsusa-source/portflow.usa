@@ -24,6 +24,10 @@ const rules = [
   { name: "em or en dash", re: /[–—]/ },
   { name: "emoji", re: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u },
   { name: "hand-set control height", re: /<(?:Button|Input|SelectTrigger)\b[^>]*className="[^"]*\bh-\d/ },
+  // Motion: name the properties, and time everything on Astryx's tokens (see DESIGN.md, Motion).
+  { name: "transition-all", re: /\btransition-all\b|transition:\s*all\b/ },
+  { name: "literal duration or easing", re: /\b(?:duration|delay)-\d+\b|\bease-(?:linear|in|out|in-out)\b/ },
+  { name: "looping animation", re: /\banimate-(?:pulse|bounce|ping)\b/ },
 ]
 
 function walk(dir, out = []) {

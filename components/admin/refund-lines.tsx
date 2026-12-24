@@ -25,6 +25,7 @@ import { FormAlert } from "@/components/patterns/form-alert"
 import { useNotify } from "@/components/patterns/notify"
 import { LineStatusTag } from "@/components/patterns/status-tag"
 import { refundLines } from "@/lib/actions/refunds"
+import { thrownMessage } from "@/lib/errors"
 import { calendarDate, money, phone, plural } from "@/lib/format"
 import type { Database } from "@/lib/database.types"
 
@@ -54,6 +55,7 @@ export function RefundLines({
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [reason, setReason] = useState("")
   const [error, setError] = useState<string>()
+  const [reasonError, setReasonError] = useState<string>()
   const [confirming, setConfirming] = useState(false)
   const [pending, start] = useTransition()
 
@@ -71,12 +73,12 @@ export function RefundLines({
     })
 
   const ask = () => {
-    if (!picked.length) return setError("Tick the lines to refund.")
+    setError(undefined)
+    if (!picked.length) return
     if (!reason.trim())
-      return setError(
+      return setReasonError(
         "Write a short reason. The dealer sees it next to each refunded line."
       )
-    setError(undefined)
     setConfirming(true)
   }
 
@@ -84,12 +86,17 @@ export function RefundLines({
     start(async () => {
       // Lines that were all waiting when picked are refunded only if they still are: a line
       // filled meanwhile is never refunded as if it were a delivered complaint.
-      const result = await refundLines(
-        orderId,
-        picked.map((l) => l.id),
-        reason,
-        pickedDelivered === 0
-      )
+      let result: { error?: string; done?: string }
+      try {
+        result = await refundLines(
+          orderId,
+          picked.map((l) => l.id),
+          reason,
+          pickedDelivered === 0
+        )
+      } catch (e) {
+        result = { error: thrownMessage(e) }
+      }
       setConfirming(false)
       if (result.error) return setError(result.error)
       notify.success(result.done)
@@ -183,14 +190,22 @@ export function RefundLines({
           <Card padding={5}>
             <VStack gap={4}>
               <Heading level={3}>Refund to the dealer&apos;s wallet</Heading>
-              {error && <FormAlert>{error}</FormAlert>}
+              {error && <FormAlert isFocusOnMount>{error}</FormAlert>}
               <VStack gap={4} className="sm:flex-row sm:items-end">
                 <VStack width="100%" className="sm:max-w-md">
                   <TextInput
                     label="Reason"
                     description="The dealer sees this next to each refunded line."
                     value={reason}
-                    onChange={(v) => setReason(v.slice(0, 200))}
+                    onChange={(v) => {
+                      setReason(v.slice(0, 200))
+                      setReasonError(undefined)
+                    }}
+                    status={
+                      reasonError
+                        ? { type: "error", message: reasonError }
+                        : undefined
+                    }
                     autoComplete="off"
                   />
                 </VStack>
@@ -198,7 +213,12 @@ export function RefundLines({
                   <Button
                     variant="destructive"
                     onClick={ask}
-                    isDisabled={pending}
+                    isDisabled={pending || picked.length === 0}
+                    tooltip={
+                      picked.length === 0
+                        ? "Tick the lines to refund first"
+                        : undefined
+                    }
                     label={
                       picked.length
                         ? `Refund ${plural(picked.length, "line")} (${money(picked.length * unitCents)})`
@@ -213,9 +233,9 @@ export function RefundLines({
 
         <AlertDialog
           isOpen={confirming}
-          onOpenChange={setConfirming}
+          onOpenChange={(open) => !pending && setConfirming(open)}
           title={`Refund ${plural(picked.length, "line")} for ${money(picked.length * unitCents)}?`}
-          description={`The amount is refunded to the dealer's wallet. This cannot be undone.${
+          description={`The amount goes back to the dealer's wallet and they see your reason beside each line. This can't be undone.${
             pickedDelivered > 0
               ? ` ${plural(pickedDelivered, "delivered line")} will be marked refunded and stop counting as delivered.`
               : ""

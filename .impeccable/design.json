@@ -540,7 +540,7 @@
       "name": "Area code input",
       "kind": "input",
       "refersTo": "text-input",
-      "description": "A white 44px field with a control edge; numbers in Geist Mono.",
+      "description": "A white 44px field with a control edge; numbers in Roboto Mono.",
       "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Area code</span><input class=\"ds-input\" value=\"312\" inputmode=\"numeric\"></label>",
       "css": ".ds-field { display: inline-flex; flex-direction: column; gap: 6px; font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; } .ds-field-label { font-size: 14px; font-weight: 600; color: var(--foreground, oklch(0.2 0.006 265)); } .ds-input { font-family: var(--font-geist-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; width: 7.5rem; height: 44px; padding: 0 12px; font-size: 20px; font-weight: 600; background: var(--card, #fff); color: var(--foreground, oklch(0.2 0.006 265)); border: 1px solid var(--input, oklch(0.72 0.005 265)); border-radius: 8px; } .ds-input:focus-visible { outline: 2px solid var(--ring, oklch(0.55 0.16 255)); outline-offset: 1px; }"
     },
@@ -604,7 +604,7 @@
       "name": "Stat grid",
       "kind": "card",
       "refersTo": "stat-grid",
-      "description": "Console figures: one bordered strip split by hairlines; label 13px secondary, figure 24px semibold Geist Mono, optional line under it. Progress reads '3 of 8'; tangerine only for waiting work. Words go in FactList, not here.",
+      "description": "Console figures: one bordered strip split by hairlines; label 13px secondary, figure 24px semibold Roboto Mono, optional line under it. Progress reads '3 of 8'; tangerine only for waiting work. Words go in FactList, not here.",
       "html": "<dl class=\"ds-stats\"><div><dt>Delivered</dt><dd><b>3</b> <small>of 8</small></dd></div><div><dt>Waiting</dt><dd><b class=\"ds-live\">5</b></dd></div><div><dt>Refunded</dt><dd><b>0</b></dd></div><div><dt>Total paid</dt><dd><b>$96.00</b></dd><dd class=\"ds-sub\">$12.00 each</dd></div></dl>",
       "css": ".ds-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border, oklch(0.915 0.006 242)); border: 1px solid var(--border, oklch(0.915 0.006 242)); border-radius: 10px; overflow: hidden; margin: 0; font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif; } .ds-stats > div { background: var(--card, #fff); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; } .ds-stats dt, .ds-stats .ds-sub { font-size: 13px; color: var(--muted-foreground, oklch(0.5 0.014 242)); margin: 0; } .ds-stats dd { margin: 0; } .ds-stats b { font-family: var(--font-geist-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 600; color: var(--foreground, oklch(0.255 0.018 242)); } .ds-stats small { font-size: 14px; color: var(--muted-foreground, oklch(0.5 0.014 242)); } .ds-stats .ds-live { color: var(--live-ink, oklch(0.47 0.13 50)); }"
     },
@@ -627,13 +627,13 @@
   ],
   "narrative": {
     "northStar": "The Cut Rate Card",
-    "overview": "The page is drawn from the client's PF logo. Its navy (#1B242B) carries every word and tints every neutral; its emerald (#10856A) is the one action colour (primary buttons, the lit area code, the selected state, the focus ring). The mark is built from bars that each end in a 45 degree cut at the bottom right, and that cut is the website's one motif: photographs, the navy closing panel, the sign-in panel, step numbers and the lit map tile all end the same way. Navy also appears once per page as a ground, in the closing panel, so the logo's two colours read as a pair: navy panel, emerald button. Everything else stays a white page with 1px hairlines and a lot of space, answering one question (can I get numbers in this area code, on this carrier, at what price). Other colour comes only from carrier logos and photographs; tangerine says only that something is waiting or arriving.\n\nDensity is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Geist, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Geist Mono with tabular figures. Motion is small and short: things rise 8px into place and settle.",
+    "overview": "The page is drawn from the client's PF logo. Its navy (#1B242B) carries every word and tints every neutral; its emerald (#10856A) is the one action colour (primary buttons, the lit area code, the selected state, the focus ring). The mark is built from bars that each end in a 45 degree cut at the bottom right, and that cut is the website's one motif: photographs, the navy closing panel, the sign-in panel, step numbers and the lit map tile all end the same way. Navy also appears once per page as a ground, in the closing panel, so the logo's two colours read as a pair: navy panel, emerald button. Everything else stays a white page with 1px hairlines and a lot of space, answering one question (can I get numbers in this area code, on this carrier, at what price). Other colour comes only from carrier logos and photographs; tangerine says only that something is waiting or arriving.\n\nDensity is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Public Sans, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Roboto Mono with tabular figures. Motion is small and short: things rise 8px into place and settle.",
     "keyCharacteristics": [
       "White ground, navy text, hairline borders, no shadows.",
       "One emerald button per view, always paired with the outline WhatsApp button.",
       "One shape from the logo: the 45 degree cut at the bottom right, on filled shapes only.",
       "One navy panel per page: the closing panel (and the sign-in panel on auth screens).",
-      "Geist for words, Geist Mono for numbers dealers read.",
+      "Public Sans for words, Roboto Mono for numbers dealers read.",
       "Four heading steps, nothing in between."
     ],
     "rules": [
@@ -659,12 +659,12 @@
       },
       {
         "name": "The Mono Means Data Rule",
-        "body": "Geist Mono with tabular figures for every number a dealer reads or copies; never for words, headings or step numerals.",
+        "body": "Roboto Mono with tabular figures for every number a dealer reads or copies; never for words, headings or step numerals.",
         "section": "typography"
       },
       {
         "name": "The Step Tile Rule",
-        "body": "Every numbered sequence on the website (home How it works, the How it works timeline, About approval, Request access next steps, carrier port steps) numbers its steps 1, 2, 3 in semibold Geist on a StepNumber tile: navy, small radius, the logo's cut at the bottom right. No \"01\", no mono, no other badge shape.",
+        "body": "Every numbered sequence on the website (home How it works, the How it works timeline, About approval, Request access next steps, carrier port steps) numbers its steps 1, 2, 3 in semibold Public Sans on a StepNumber tile: navy, small radius, the logo's cut at the bottom right. No \"01\", no mono, no other badge shape.",
         "section": "typography"
       },
       {
@@ -691,7 +691,7 @@
     "dos": [
       "**Do** put exactly one emerald button in a view and pair it with the outline WhatsApp button, primary first.",
       "**Do** open every inner page with PageIntro (h1, lead, the button pair) and end it with ClosingCta; form pages (Contact, Request access) open with their form instead of the pair.",
-      "**Do** set phone numbers, area codes, account numbers, PINs, prices, totals and order numbers in Geist Mono with tabular figures.",
+      "**Do** set phone numbers, area codes, account numbers, PINs, prices, totals and order numbers in Roboto Mono with tabular figures.",
       "**Do** take every heading size from the four-step scale (page, section, block, item).",
       "**Do** number steps on StepNumber tiles.",
       "**Do** give filled shapes (photos, navy panels, step tiles, the lit tile) the bottom-right cut, and nothing else.",

@@ -37,7 +37,26 @@ test.describe("public site", () => {
     await rateCard.getByRole("link", { name: /Verizon/ }).click()
     await expect(page).toHaveURL(/\/carriers\/verizon$/)
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Verizon")
-    await expect(page.getByText("$14.00").first()).toBeVisible()
+    await expect(page.getByRole("main").getByText("$14.00").first()).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test("carriers menu lists every carrier and opens its page", async ({ page }) => {
+    const errors = watchErrors(page)
+    await page.goto("/about")
+    const nav = page.getByRole("navigation", { name: "Main" })
+    await nav.getByRole("button", { name: "Carriers" }).click()
+    const panel = page.getByRole("group", { name: "Carriers" })
+    await expect(panel.getByRole("link", { name: /Verizon/ })).toBeVisible()
+    await expect(panel.getByRole("link", { name: "All carriers and prices" })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(panel).toBeHidden()
+    await expect(nav.getByRole("button", { name: "Carriers" })).toBeFocused()
+
+    await nav.getByRole("button", { name: "Carriers" }).click()
+    await panel.getByRole("link", { name: /Verizon/ }).click()
+    await expect(page).toHaveURL(/\/carriers\/verizon$/)
+    await expect(panel).toBeHidden()
     expect(errors).toEqual([])
   })
 
@@ -50,6 +69,9 @@ test.describe("public site", () => {
     await expect(page.getByText("Enter your name.", { exact: true }).first()).toBeVisible()
     await expect(page.getByText("Enter your email address.", { exact: true }).first()).toBeVisible()
     await expect(page.getByText("Enter a phone or WhatsApp number.", { exact: true }).first()).toBeVisible()
+    // The summary counts the problems and focus lands on the first one.
+    await expect(page.getByText("Check the 4 fields marked below.")).toBeVisible()
+    await expect(page.getByLabel("Business name")).toBeFocused()
 
     const email = `e2e-access-${run}@example.test`
     await page.getByLabel("Business name").fill(`E2E Wireless ${run}`)
@@ -92,6 +114,17 @@ test.describe("public site", () => {
 
   test.describe("at 375px", () => {
     test.use({ viewport: { width: 375, height: 812 } })
+    test("the menu sheet lists carriers and closes on a pick", async ({ page }) => {
+      const errors = watchErrors(page)
+      await page.goto("/")
+      await page.getByRole("button", { name: "Open menu" }).click()
+      const sheet = page.getByRole("dialog", { name: "Menu" })
+      await sheet.getByRole("button", { name: "Carriers" }).click()
+      await sheet.getByRole("link", { name: /T-Mobile/ }).click()
+      await expect(page).toHaveURL(/\/carriers\/t-mobile$/)
+      await expect(sheet).toBeHidden()
+      expect(errors).toEqual([])
+    })
     for (const path of ["/", "/carriers/t-mobile", "/how-it-works", "/faq", "/about", "/contact", "/request-access", "/login"]) {
       test(`no horizontal overflow on ${path}`, async ({ page }) => {
         const errors = watchErrors(page)

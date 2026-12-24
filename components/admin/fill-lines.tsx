@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, useTransition } from "react"
+import { useMemo, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
@@ -17,6 +17,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { useNotify } from "@/components/patterns/notify"
 import { fillOrder } from "@/lib/actions/queue"
+import { thrownMessage } from "@/lib/errors"
 import { plural } from "@/lib/format"
 import { parsePaste, rowsToPaste } from "@/lib/lines"
 
@@ -37,7 +38,17 @@ async function readUpload(file: File): Promise<string> {
  * no more lines than are waiting. Nothing can be saved until every row is right. Saving any
  * number up to what is waiting is fine; the rest stays in the queue.
  */
-export function FillLines({ number, waiting, pinMin, pinMax }: { number: number; waiting: number; pinMin: number; pinMax: number }) {
+export function FillLines({
+  number,
+  waiting,
+  pinMin,
+  pinMax,
+}: {
+  number: number
+  waiting: number
+  pinMin: number
+  pinMax: number
+}) {
   const router = useRouter()
   const notify = useNotify()
   const [text, setText] = useState("")
@@ -46,11 +57,16 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
   const [reading, setReading] = useState(false)
   const [error, setError] = useState<string>()
   const [pending, start] = useTransition()
+  const box = useRef<HTMLElement>(null)
 
-  const parsed = useMemo(() => parsePaste(text, { pinMin, pinMax, waiting }), [text, pinMin, pinMax, waiting])
+  const parsed = useMemo(
+    () => parsePaste(text, { pinMin, pinMax, waiting }),
+    [text, pinMin, pinMax, waiting]
+  )
   const ready = parsed.lines.length
   const blocked = parsed.problems.length > 0 || parsed.overBy > 0
-  const pinRule = pinMin === pinMax ? `${pinMin} digits` : `${pinMin} to ${pinMax} digits`
+  const pinRule =
+    pinMin === pinMax ? `${pinMin} digits` : `${pinMin} to ${pinMax} digits`
 
   const upload = async (picked: File | File[] | null) => {
     const one = Array.isArray(picked) ? (picked[0] ?? null) : picked
@@ -61,7 +77,9 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
     try {
       setText(await readUpload(one))
     } catch {
-      setFileError("This file could not be read. Save it as .xlsx or .csv and try again.")
+      setFileError(
+        "This file could not be read. Save it as .xlsx or .csv and try again."
+      )
     } finally {
       setReading(false)
     }
@@ -71,12 +89,21 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
   const save = () =>
     start(async () => {
       setError(undefined)
-      const result = await fillOrder(number, parsed.lines)
+      let result: { error?: string; done?: string }
+      try {
+        result = await fillOrder(number, parsed.lines)
+      } catch (e) {
+        result = { error: thrownMessage(e) }
+      }
       if (result.error) return setError(result.error)
       notify.success(result.done)
       setText("")
       setFile(null)
       router.refresh()
+      // Ready for the next paste: back to the box, which stays while lines are still waiting.
+      requestAnimationFrame(() =>
+        box.current?.querySelector("textarea")?.focus()
+      )
     })
 
   return (
@@ -94,30 +121,35 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
         <VStack gap={1}>
           <Heading level={2}>Add numbers</Heading>
           <Text type="supporting" as="p">
-            One line per number: phone number, account number and PIN, separated by tabs, commas or spaces. PINs for this carrier are {pinRule}. Lines you
-            don&apos;t deliver now stay in the queue.
+            One line per number: phone number, account number and PIN, separated
+            by tabs, commas or spaces. PINs for this carrier are {pinRule}.
+            Lines you don&apos;t deliver now stay in the queue.
           </Text>
         </VStack>
 
-        {error && <FormAlert>{error}</FormAlert>}
+        {error && <FormAlert isFocusOnMount>{error}</FormAlert>}
 
-        <TextArea
-          label="Paste lines"
-          isLabelHidden
-          value={text}
-          onChange={(v) => {
-            setText(v)
-            setError(undefined)
-          }}
-          rows={8}
-          hasAutoFocus
-          placeholder={"2125550147\t88401234\t5521\n2125550148\t88401235\t0193"}
-          hasSpellCheck={false}
-          autoComplete="off"
-          autoCapitalize="off"
-          hasAutoCorrect={false}
-          containerClassName="num-field num-example"
-        />
+        <VStack ref={box}>
+          <TextArea
+            label="Paste lines"
+            isLabelHidden
+            value={text}
+            onChange={(v) => {
+              setText(v)
+              setError(undefined)
+            }}
+            rows={8}
+            hasAutoFocus
+            placeholder={
+              "2125550147\t88401234\t5521\n2125550148\t88401235\t0193"
+            }
+            hasSpellCheck={false}
+            autoComplete="off"
+            autoCapitalize="off"
+            hasAutoCorrect={false}
+            containerClassName="num-field num-example"
+          />
+        </VStack>
 
         <FileInput
           label="Or upload a file"
@@ -134,6 +166,7 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
           <VStack gap={3} aria-live="polite">
             {parsed.problems.length > 0 && (
               <Banner
+                className="motion-enter"
                 status="error"
                 title={`${plural(parsed.problems.length, "line needs", "lines need")} fixing before you can save`}
                 description="Correct or remove these lines."
@@ -146,7 +179,10 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
                       label={
                         <Text>
                           <Text type="inherit" weight="semibold">
-                            Line <Text type="inherit" className="num">{p.row}</Text>
+                            Line{" "}
+                            <Text type="inherit" className="num">
+                              {p.row}
+                            </Text>
                           </Text>
                           <Text type="inherit" color="secondary">
                             : {p.text}
@@ -156,13 +192,25 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
                     />
                   ))}
                   {parsed.problems.length > SHOWN_PROBLEMS && (
-                    <ListItem label={<Text type="supporting">And {plural(parsed.problems.length - SHOWN_PROBLEMS, "more line")}.</Text>} />
+                    <ListItem
+                      label={
+                        <Text type="supporting">
+                          And{" "}
+                          {plural(
+                            parsed.problems.length - SHOWN_PROBLEMS,
+                            "more line"
+                          )}
+                          .
+                        </Text>
+                      }
+                    />
                   )}
                 </List>
               </Banner>
             )}
             {parsed.overBy > 0 && (
               <Banner
+                className="motion-enter"
                 status="warning"
                 title={`This order is waiting for ${plural(waiting, "number")}. Remove ${plural(parsed.overBy, "line")}.`}
                 collapsible={false}
@@ -175,11 +223,22 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
           <Text type="supporting">
             {ready > 0 ? (
               <>
-                <Text type="inherit" weight="semibold" color="primary" className="num">
+                <Text
+                  type="inherit"
+                  weight="semibold"
+                  color="primary"
+                  className="num"
+                >
                   {ready}
                 </Text>{" "}
-                of <Text type="inherit" className="num">{waiting}</Text> ready
-                {ready < waiting && !blocked ? `, ${plural(waiting - ready, "number")} will stay in the queue` : ""}
+                of{" "}
+                <Text type="inherit" className="num">
+                  {waiting}
+                </Text>{" "}
+                ready
+                {ready < waiting && !blocked
+                  ? `, ${plural(waiting - ready, "number")} will stay in the queue`
+                  : ""}
               </>
             ) : (
               `${plural(waiting, "number")} waiting`
@@ -191,9 +250,20 @@ export function FillLines({ number, waiting, pinMin, pinMax }: { number: number;
             </Text>
             <Button
               variant="primary"
-              label={ready ? `Deliver ${plural(ready, "number")}` : "Deliver numbers"}
+              label={
+                ready ? `Deliver ${plural(ready, "number")}` : "Deliver numbers"
+              }
               onClick={save}
               isDisabled={!canSave}
+              tooltip={
+                canSave || pending
+                  ? undefined
+                  : reading
+                    ? "Reading the file"
+                    : ready === 0
+                      ? "Paste or upload lines first"
+                      : "Fix the lines above first"
+              }
               isLoading={pending}
             />
           </HStack>

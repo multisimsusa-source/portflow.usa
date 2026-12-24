@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useRef } from "react"
 import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -10,6 +10,8 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { useResultKey } from "@/components/patterns/use-result-key"
 import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
+import { useFocusFirstError } from "@/components/patterns/confirm-form"
+import { useDoneToast } from "@/components/patterns/notify"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import type { ActionState } from "@/lib/actions/admin"
 import { saveSettings } from "@/lib/actions/admin"
@@ -24,13 +26,15 @@ type Values = {
 export function SettingsForm({ values }: { values: Values }) {
   const [state, formAction] = useActionState(saveSettings, {} as ActionState)
   const key = useResultKey(state)
+  const ref = useRef<HTMLFormElement>(null)
+  useDoneToast(state)
+  useFocusFirstError(ref, state)
   const e = state.fieldErrors ?? {}
   const v = (state.values as Values | undefined) ?? values
   return (
-    <form action={formAction} noValidate className="max-w-2xl">
+    <form ref={ref} action={formAction} noValidate className="max-w-2xl">
       <VStack gap={8} key={key}>
-        {state.error && <FormAlert>{state.error}</FormAlert>}
-        {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
+        {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}
 
         <VStack as="section" aria-labelledby="contact-heading" gap={4}>
           <VStack gap={1}>

@@ -1,8 +1,9 @@
 import Link from "next/link"
+import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
+import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
-import { VStack } from "@astryxdesign/core/VStack"
 
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { Glyph } from "@/components/patterns/glyph"
@@ -16,18 +17,14 @@ import { money, plural } from "@/lib/format"
 export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
   if (!carriers.length) {
     return (
-      <VStack
-        gap={1}
-        hAlign="center"
-        className="rounded-xl border px-6 py-12 text-center"
-      >
-        <Text as="p" weight="semibold">
-          The carrier list is being updated
-        </Text>
-        <Text as="p" color="secondary">
-          Message us for the carriers available today.
-        </Text>
-      </VStack>
+      <Card padding={0}>
+        <EmptyState
+          headingLevel={3}
+          title="The carrier list is being updated"
+          description="Message us for the carriers and prices available today."
+          actions={<Button href="/contact" variant="secondary" label="Contact us" />}
+        />
+      </Card>
     )
   }
 
@@ -99,7 +96,7 @@ export function CarrierFields({ carriers }: { carriers: PublicCarrier[] }) {
               <Glyph
                 name="arrowRight"
                 size="sm"
-                className="hidden justify-self-end text-muted-foreground transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-foreground md:block"
+                className="hidden justify-self-end text-muted-foreground transition-[transform,color] motion-safe:group-hover:translate-x-0.5 group-hover:text-foreground md:block"
               />
             </Link>
           </li>

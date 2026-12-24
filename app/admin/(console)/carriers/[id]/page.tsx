@@ -11,7 +11,7 @@ import { CarrierForm } from "@/components/admin/carrier-form"
 import { LogoForm } from "@/components/admin/logo-form"
 import { ActionButton } from "@/components/patterns/action-button"
 import { CarrierMark, hasBundledLogo } from "@/components/patterns/carrier-mark"
-import { FormAlert } from "@/components/patterns/form-alert"
+import { UrlNotice } from "@/components/patterns/url-notice"
 import { PageHeader } from "@/components/patterns/page-header"
 import { ActiveTag } from "@/components/patterns/status-tag"
 import {
@@ -57,7 +57,7 @@ export default async function CarrierPage({ params, searchParams }: Props) {
   return (
     <VStack gap={8}>
       <PageHeader
-        back={{ href: "/admin/carriers", label: "Carriers" }}
+        breadcrumbs={[{ href: "/admin/carriers", label: "Carriers" }, { label: c.name }]}
         title={c.name}
         media={
           <CarrierMark
@@ -91,7 +91,7 @@ export default async function CarrierPage({ params, searchParams }: Props) {
               confirm={{
                 title: `Switch off ${c.name}?`,
                 description:
-                  "Dealers can no longer order this carrier and the website stops listing it. Orders already placed are not affected.",
+                  "Dealers can no longer order this carrier and the website stops listing it at once. Orders already placed are not affected. You can switch it back on at any time.",
                 action: "Switch off",
                 destructive: true,
               }}
@@ -105,11 +105,7 @@ export default async function CarrierPage({ params, searchParams }: Props) {
         }
       />
 
-      {sp.created && (
-        <FormAlert tone="success">
-          Carrier created. Add a logo, then switch it on to list it.
-        </FormAlert>
-      )}
+      {sp.created && <UrlNotice param="created" message="Carrier created. Add a logo, then switch it on to list it." />}
 
       <section aria-labelledby="logo-heading" className="max-w-2xl">
         <Card padding={5}>
@@ -123,6 +119,14 @@ export default async function CarrierPage({ params, searchParams }: Props) {
                   label="Remove logo"
                   action={removeLogo.bind(null, id)}
                   variant="ghost"
+                  confirm={{
+                    title: "Remove this logo?",
+                    description: hasBundledLogo(c.slug)
+                      ? "The carrier goes back to its built-in logo on the website and in the portal."
+                      : "The carrier shows its initials on the website and in the portal until you upload a new logo.",
+                    action: "Remove logo",
+                    destructive: true,
+                  }}
                 />
               )}
             </HStack>

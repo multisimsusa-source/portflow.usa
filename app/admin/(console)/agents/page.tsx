@@ -59,12 +59,17 @@ export default async function AgentsPage() {
                       </HStack>
                     }
                     description={`${a.email}, added ${date(a.created_at)}`}
-                    descriptionLines={1}
+                    descriptionLines={2}
                   />
                   <HStack gap={2} wrap="wrap">
                     <ActionButton
                       label="Send set-password link"
                       action={sendSignInLink.bind(null, a.id)}
+                      confirm={{
+                        title: `Send ${a.full_name} a set-password link?`,
+                        description: `${a.email} receives a link to set a new password. Their current password keeps working until they set a new one. The link expires in 1 hour.`,
+                        action: "Send link",
+                      }}
                     />
                     {a.active ? (
                       <ActionButton
@@ -73,7 +78,7 @@ export default async function AgentsPage() {
                         confirm={{
                           title: `Switch off ${a.full_name}?`,
                           description:
-                            "The agent is signed out and cannot open the queue. You can switch the account back on at any time.",
+                            "The agent is signed out within the hour and can't open the queue. You can switch the account back on at any time.",
                           action: "Switch off",
                           destructive: true,
                         }}

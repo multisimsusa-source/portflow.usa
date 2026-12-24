@@ -11,10 +11,16 @@ type Props = {
   size?: "sm" | "md" | "lg"
   width?: string | number
   disabled?: boolean
+  /** Why it can't be pressed yet ("Tick the lines to refund"); shown as its tooltip while disabled. */
+  disabledReason?: string
+  icon?: React.ReactNode
 }
 
-/** A form's submit button that shows it is working and cannot be pressed twice. */
-export function SubmitButton({ children, pendingLabel, variant = "primary", size, width, disabled }: Props) {
+/**
+ * A form's submit button: shows it is working, cannot be pressed twice, and stays focusable
+ * (Astryx uses aria-disabled), so keyboard focus is never dropped while the action runs.
+ */
+export function SubmitButton({ children, pendingLabel, variant = "primary", size, width, disabled, disabledReason, icon }: Props) {
   const { pending } = useFormStatus()
   return (
     <Button
@@ -22,8 +28,10 @@ export function SubmitButton({ children, pendingLabel, variant = "primary", size
       variant={variant}
       size={size}
       width={width}
+      icon={icon}
       isLoading={pending}
       isDisabled={disabled}
+      tooltip={disabled && disabledReason ? disabledReason : undefined}
       label={pending ? (pendingLabel ?? children) : children}
     />
   )

@@ -8,18 +8,29 @@ import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { signIn, type FormState } from "@/lib/actions/auth"
-import { useActionState } from "react"
+import { useActionState, useRef } from "react"
 import { useResultKey } from "@/components/patterns/use-result-key"
+import { useErrorFocus, withOfflineGuard } from "@/components/site/form-feedback"
+
+const send = withOfflineGuard(signIn, ["email"])
 
 export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
-  const [state, action] = useActionState<FormState, FormData>(signIn, {})
+  const [state, action] = useActionState<FormState, FormData>(send, {})
   const key = useResultKey(state)
+  const form = useRef<HTMLFormElement>(null)
+  // A refused sign in keeps the email and clears the password, so the password is where to type next.
+  useErrorFocus(form, state, "password")
   const errors = state.fieldErrors ?? {}
 
   return (
-    <form action={action} noValidate>
+    <form ref={form} action={action} noValidate>
       <VStack gap={6} key={key}>
-        {state.error ? <FormAlert>{state.error}</FormAlert> : notice ? <FormAlert>{notice}</FormAlert> : null}
+        {state.error ? (
+          // Focus goes to the password instead (see useErrorFocus); the alert is still read out.
+          <FormAlert isFocusOnMount={false}>{state.error}</FormAlert>
+        ) : notice ? (
+          <FormAlert isFocusOnMount={false}>{notice}</FormAlert>
+        ) : null}
         {next && <input type="hidden" name="next" value={next} />}
         <TextField
           name="email"
@@ -27,7 +38,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           type="email"
           inputMode="email"
           autoComplete="email"
-          autoFocus
+          autoFocus={!notice}
           defaultValue={state.values?.email}
           error={errors.email}
         />

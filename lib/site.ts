@@ -5,13 +5,18 @@ export const site = {
     "Port numbers for US wireless dealers. Choose the carrier and area code, and every number comes with its account number and PIN.",
 }
 
-export const siteNav = [
-  { href: "/#carriers", label: "Carriers" },
+/** Every carrier and its price, in the home page's rate card. */
+export const carriersLink = { href: "/#carriers", label: "Carriers" } as const
+
+/** The page links after Carriers, in header order. */
+export const pageNav = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const
+
+export const siteNav = [carriersLink, ...pageNav] as const
 
 export const legalNav = [
   { href: "/terms", label: "Terms of service" },

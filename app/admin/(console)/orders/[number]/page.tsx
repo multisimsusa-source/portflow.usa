@@ -49,7 +49,7 @@ export default async function AdminOrderPage({ params }: Props) {
   return (
     <VStack gap={8}>
       <PageHeader
-        back={{ href: "/admin/orders", label: "Orders" }}
+        breadcrumbs={[{ href: "/admin/orders", label: "Orders" }, { label: orderRef(order.number), isMono: true }]}
         title={orderRef(order.number)}
         isTitleMono
         status={<OrderStatusTag status={order.status} />}

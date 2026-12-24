@@ -1,11 +1,13 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useRef } from "react"
 import { HStack } from "@astryxdesign/core/HStack"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
+import { useFocusFirstError } from "@/components/patterns/confirm-form"
+import { useDoneToast } from "@/components/patterns/notify"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import type { ActionState } from "@/lib/actions/admin"
 import { inviteAgent } from "@/lib/actions/admin"
@@ -17,11 +19,18 @@ export function AgentForm() {
   const e = state.fieldErrors ?? {}
   const v = state.values ?? {}
   const key = useResultKey(state)
+  const ref = useRef<HTMLFormElement>(null)
+  // After an invite the fields remount empty (useResultKey) and focus returns to Name for the next one.
+  useDoneToast(state, () =>
+    requestAnimationFrame(() =>
+      ref.current?.querySelector<HTMLInputElement>("input")?.focus()
+    )
+  )
+  useFocusFirstError(ref, state)
   return (
-    <form action={formAction} noValidate>
+    <form ref={ref} action={formAction} noValidate>
       <VStack gap={4}>
-        {state.error && <FormAlert>{state.error}</FormAlert>}
-        {state.done && <FormAlert tone="success">{state.done}</FormAlert>}
+        {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}
         <VStack key={key} gap={4} className="sm:flex-row sm:items-end">
           <VStack className="min-w-0 sm:flex-1">
             <TextField

@@ -14,6 +14,12 @@ import { ThemeToggle } from "@/components/patterns/theme-toggle"
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
       <VStack minHeight="100dvh" className="px-5 sm:px-8 lg:px-12">
         <HStack as="header" gap={4} hAlign="between" vAlign="center" className="h-16 sm:h-20">
           <Link href="/" label="Portflow USA home" color="inherit">
@@ -26,7 +32,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <ThemeToggle />
           </HStack>
         </HStack>
-        <main id="main" className="motion-rise flex flex-1 justify-center pt-10 pb-16 sm:items-center sm:pt-0 sm:pb-20">
+        <main id="main" tabIndex={-1} className="outline-none motion-rise flex flex-1 justify-center pt-10 pb-16 sm:items-center sm:pt-0 sm:pb-20">
           <VStack width="100%" maxWidth="24rem">
             {children}
           </VStack>

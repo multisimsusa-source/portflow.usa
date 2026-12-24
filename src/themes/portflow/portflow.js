@@ -579,7 +579,12 @@ export const portflowTheme = {
       }
     },
     "side-nav-item": {
+      "base": {
+        "fontSize": "0.875rem",
+        "fontWeight": "500"
+      },
       "selected": {
+        "fontWeight": "600",
         "backgroundColor": "var(--color-accent-muted)",
         "color": "var(--color-text-primary)"
       }
@@ -597,6 +602,7 @@ export const portflowTheme = {
     },
     "table-header-cell": {
       "base": {
+        "backgroundColor": "var(--canvas)",
         "fontSize": "0.8125rem",
         "fontWeight": "600",
         "color": "var(--color-text-secondary)"

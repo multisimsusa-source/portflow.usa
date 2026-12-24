@@ -82,7 +82,10 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  --ease-out-quint: cubic-bezier(0.2, 0, 0, 1);
+  /* Tailwind's transition utilities (transition-colors and friends) time on Astryx's tokens, so a
+     hover fade in our own markup matches one inside an Astryx part. Never set duration-* or ease-*. */
+  --default-transition-duration: var(--duration-fast-min);
+  --default-transition-timing-function: var(--ease-standard);
 }
 
 :root {
@@ -241,19 +244,21 @@ html:not(.dark) .surface-navy {
 }
 
 @layer components {
-  /* Display voice: Public Sans semibold, tight, ink on white. Size comes from the page; weight and tracking from here. */
+  /* Public Sans is a wide, open grotesque: it needs less negative tracking than Geist did and a
+     touch more leading, or large headings clot. Tracking eases off step by step as sizes fall,
+     and stops at zero below 20px. */
   .type-display {
     font-family: var(--font-heading);
     font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.04;
+    letter-spacing: -0.028em;
+    line-height: 1.06;
     text-wrap: balance;
   }
   .type-title {
     font-family: var(--font-heading);
     font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
     text-wrap: balance;
   }
   /* The website's heading scale. Every page uses these four steps and nothing in between. */
@@ -265,62 +270,70 @@ html:not(.dark) .surface-navy {
     font-family: var(--font-heading);
     font-weight: 600;
     text-wrap: balance;
+    font-kerning: normal;
   }
   /* The home page h1 only. */
   .heading-display {
-    font-size: 2.75rem;
-    letter-spacing: -0.035em;
-    line-height: 1.04;
+    font-size: 2.625rem;
+    letter-spacing: -0.026em;
+    line-height: 1.06;
   }
   .heading-page {
-    font-size: 2.5rem;
-    letter-spacing: -0.035em;
-    line-height: 1.04;
+    font-size: 2.375rem;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
   }
   .heading-section {
-    font-size: 2rem;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    font-size: 1.875rem;
+    letter-spacing: -0.02em;
+    line-height: 1.14;
   }
   .heading-block {
-    font-size: 1.5rem;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    font-size: 1.375rem;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
   }
   .heading-item {
-    font-size: 1.25rem;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
+    font-size: 1.1875rem;
+    letter-spacing: -0.006em;
+    line-height: 1.32;
   }
   @media (width >= 40rem) {
     .heading-display {
-      font-size: 3.5rem;
+      font-size: 3.375rem;
     }
   }
   @media (width >= 80rem) {
     .heading-display {
-      font-size: 4rem;
+      font-size: 3.875rem;
+      letter-spacing: -0.03em;
     }
   }
   @media (width >= 48rem) {
     .heading-page {
-      font-size: 3.5rem;
+      font-size: 3.25rem;
+      letter-spacing: -0.028em;
     }
     .heading-section {
-      font-size: 2.75rem;
+      font-size: 2.5rem;
+      letter-spacing: -0.024em;
+      line-height: 1.12;
     }
     .heading-block {
-      font-size: 1.75rem;
+      font-size: 1.625rem;
+      letter-spacing: -0.016em;
     }
     .heading-item {
-      font-size: 1.5rem;
+      font-size: 1.375rem;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
     }
   }
   .type-page-title {
     font-weight: 600;
     font-size: 1.5rem;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
   }
   .type-label {
     font-size: var(--text-xs);
@@ -338,10 +351,12 @@ html:not(.dark) .surface-navy {
     }
   }
   /* Numbers people compare or read out: phone, account, PIN, money, order numbers. */
+  /* Roboto Mono's figures match Public Sans in cap height, so they sit level in a sentence at the
+     same size; its digits are a touch wide, so a hair of negative tracking keeps prices compact. */
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
   }
   /* Astryx Link and Text wrap their children in a span that sets its own face; inside .num
      (an order number link, a figure) that span keeps the mono face. */
@@ -413,22 +428,10 @@ html:not(.dark) .surface-navy {
 
 /* Motion runs on Astryx's motion tokens (--duration-*, --ease-*), which the theme tunes with
    `motion: { tempo, character }`, so the app's own motion and Astryx's parts move as one.
+   Only transform and opacity travel; the one colour animation is the tangerine wash.
    Reduce Motion follows Astryx's rule: nothing travels; with a mouse things appear at once,
-   under a finger they cross-fade (opacity only, 200ms). */
+   under a finger they cross-fade (opacity only, 200ms). See DESIGN.md, Motion. */
 
-/* A delivered line arrives with a short tangerine wash that settles to the row colour. */
-@keyframes line-arrive {
-  from {
-    background-color: var(--live-soft);
-  }
-}
-.animate-line-arrive {
-  animation: line-arrive var(--duration-slow-max) var(--ease-standard);
-}
-
-/* Entrances: the first block on a page rises 8px into place; sections ease in as they scroll
-   into view where the browser supports scroll-driven animation; things that appear after load
-   (alerts, success states, new rows) use .motion-enter. */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -440,16 +443,39 @@ html:not(.dark) .surface-navy {
     opacity: 0;
   }
 }
+/* A figure that changed: the new value slides a quarter of a line in from the side it came from. */
+@keyframes value-up {
+  from {
+    opacity: 0.25;
+    transform: translateY(0.25em);
+  }
+}
+@keyframes value-down {
+  from {
+    opacity: 0.25;
+    transform: translateY(-0.25em);
+  }
+}
+/* Something arrived: a tangerine-soft wash that settles to the row's own colour. */
+@keyframes wash {
+  from {
+    background-color: var(--live-soft);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Page entrance (website and auth only): the first block rises 8px; its aside follows. */
   .motion-rise {
     animation: rise-in var(--duration-medium-max) var(--ease-entrance) both;
   }
   .motion-rise-late {
     animation: rise-in var(--duration-medium-max) var(--ease-entrance) var(--duration-fast-min) both;
   }
+  /* Something that appears after load: an alert, a success state, a field error, a live tag. */
   .motion-enter {
     animation: rise-in var(--duration-medium-min) var(--ease-entrance) both;
   }
+  /* Website sections ease in as they scroll into view, where the browser can drive it by scroll. */
   @supports (animation-timeline: view()) {
     .motion-reveal {
       animation: rise-in linear both;
@@ -457,12 +483,55 @@ html:not(.dark) .surface-navy {
       animation-range: entry 0% entry 35%;
     }
   }
+  .motion-value-up {
+    animation: value-up var(--duration-medium-min) var(--ease-entrance);
+  }
+  .motion-value-down {
+    animation: value-down var(--duration-medium-min) var(--ease-entrance);
+  }
 }
+
+/* A line filled in place (it was already on screen, waiting): only the wash, never travel. */
+.motion-wash {
+  animation: wash var(--duration-slow-max) var(--ease-exit);
+}
+/* A new row in a live list (an order joining the queue): it rises in and washes. Under Reduce
+   Motion only the wash remains; it is colour, not movement. */
+.motion-arrive {
+  animation: wash var(--duration-slow-max) var(--ease-exit);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-arrive {
+    animation:
+      rise-in var(--duration-medium-min) var(--ease-entrance) both,
+      wash var(--duration-slow-max) var(--ease-exit);
+  }
+}
+
+/* A figure that changes keeps its box (inline-block so the transform applies to text). */
+.motion-value {
+  display: inline-block;
+}
+
 @media (prefers-reduced-motion: reduce) and (pointer: coarse) {
   .motion-rise,
   .motion-rise-late,
-  .motion-enter {
+  .motion-enter,
+  .motion-value-up,
+  .motion-value-down {
     animation: fade-in 200ms linear both;
+  }
+  .motion-arrive {
+    animation:
+      fade-in 200ms linear both,
+      wash var(--duration-slow-max) var(--ease-exit);
+  }
+}
+/* With a mouse under Reduce Motion, our own hover and state fades change at once, as Astryx's do. */
+@media (prefers-reduced-motion: reduce) and (pointer: fine) {
+  [class~="transition"],
+  [class*="transition-"] {
+    transition-duration: 0s;
   }
 }
 

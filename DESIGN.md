@@ -33,61 +33,61 @@ colors:
   map-5: "oklch(0.91 0.05 225)"
 typography:
   display:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "4rem"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3.875rem"
     fontWeight: 600
-    lineHeight: 1.04
-    letterSpacing: "-0.035em"
-  headline-page:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "3.5rem"
-    fontWeight: 600
-    lineHeight: 1.04
-    letterSpacing: "-0.035em"
-  headline-section:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "2.75rem"
-    fontWeight: 600
-    lineHeight: 1.1
+    lineHeight: 1.06
     letterSpacing: "-0.03em"
-  title-block:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.75rem"
+  headline-page:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3.25rem"
     fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "-0.02em"
-  title-item:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.5rem"
+    lineHeight: 1.08
+    letterSpacing: "-0.028em"
+  headline-section:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 600
+    lineHeight: 1.12
+    letterSpacing: "-0.024em"
+  title-block:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.625rem"
     fontWeight: 600
     lineHeight: 1.25
-    letterSpacing: "-0.015em"
+    letterSpacing: "-0.016em"
+  title-item:
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "-0.01em"
   lead:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 400
     lineHeight: 1.625
   body:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
   small:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.375rem
   label:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 600
     lineHeight: 1.125rem
   action:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
   number:
-    fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, monospace"
+    fontFamily: "Roboto Mono, ui-monospace, SFMono-Regular, monospace"
     fontWeight: 600
     letterSpacing: "0em"
     fontFeature: "tnum"
@@ -171,14 +171,14 @@ components:
 
 The page is drawn from the client's PF logo. Its navy (#1B242B) carries every word and tints every neutral; its emerald (#10856A) is the one action colour (primary buttons, the lit area code, the selected state, the focus ring). The mark is built from bars that each end in a 45 degree cut at the bottom right, and that cut is the website's one motif: photographs, the navy closing panel, the sign-in panel, step numbers and the lit map tile all end the same way. Navy also appears once per page as a ground, in the closing panel, so the logo's two colours read as a pair: navy panel, emerald button. Everything else stays a white page with 1px hairlines and a lot of space, answering one question (can I get numbers in this area code, on this carrier, at what price). Other colour comes only from carrier logos and photographs; tangerine says only that something is waiting or arriving.
 
-Density is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Geist, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Geist Mono with tabular figures. Motion is small and short: things rise 8px into place and settle.
+Density is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Public Sans, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Roboto Mono with tabular figures. Motion is small and short: things rise 8px into place and settle (see Motion).
 
 **Key Characteristics:**
 - White ground, navy text, hairline borders, no shadows.
 - One emerald button per view, always paired with the outline WhatsApp button.
 - One shape from the logo: the 45 degree cut at the bottom right, on filled shapes only.
 - One navy panel per page: the closing panel (and the sign-in panel on auth screens).
-- Geist for words, Geist Mono for numbers dealers read.
+- Public Sans for words, Roboto Mono for numbers dealers read.
 - Four heading steps, nothing in between.
 
 ## Colors
@@ -203,7 +203,7 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 - **Focus Ring** (focus-ring): emerald, on keyboard focus.
 
 ### Status (soft tint plus ink, never solid fills)
-- **Live / Tangerine** (live, live-soft, live-ink): waiting, processing, a line arriving. The `live` status tag and the 1.6s arrival wash on a newly delivered line.
+- **Live / Tangerine** (live, live-soft, live-ink): waiting, processing, a line arriving. The `live` status tag and the wash on a newly delivered line or queued order.
 - **Success** (success, success-soft, success-ink) and **Danger** (danger, danger-soft, danger-ink): status tags, alerts, destructive buttons (danger-soft fill with danger-ink text).
 - **Info** (Astryx info role): the logo's navy as a soft tint (oklch(0.94 0.012 242) behind oklch(0.3 0.025 242) ink): "Partly completed", the access request count, info banners.
 
@@ -219,11 +219,11 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 
 ## Typography
 
-**Display Font:** Geist (via next/font, with ui-sans-serif, system-ui)
-**Body Font:** Geist
-**Label/Mono Font:** Geist Mono (with ui-monospace, SFMono-Regular)
+**Display Font:** Public Sans (via next/font, with ui-sans-serif, system-ui)
+**Body Font:** Public Sans
+**Label/Mono Font:** Roboto Mono (with ui-monospace, SFMono-Regular)
 
-**Character:** One neutral grotesque carries everything, semibold and tightly tracked at heading sizes, regular at body sizes. Geist Mono is not decoration; it marks the values a dealer types, compares or reads out.
+**Character:** Public Sans, a plain, sturdy grotesque, carries everything, semibold and tightly tracked at heading sizes, regular at body sizes. Roboto Mono is not decoration; it marks the values a dealer types, compares or reads out.
 
 ### Hierarchy
 - **Display** (`.heading-display`; 600, 2.75rem phone / 3.5rem from 640px / 4rem from 1280px, line-height 1.04, -0.035em): the home page h1 only.
@@ -235,14 +235,14 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 - **Body** (400, 16px, relaxed): paragraphs, max about 56 to 62ch. The readable floor is 13px captions, 14px small, 16px body.
 - **Label** (600, 13px, secondary text): table headers, field captions. Form field labels are 14px semibold ink, part of the question.
 - **Action** (600, 14px): every button.
-- **Number** (Geist Mono, tabular figures, no tracking): phone numbers, area codes, account numbers, PINs, prices, order numbers and totals, in text and inside inputs that take them.
+- **Number** (Roboto Mono, tabular figures, no tracking): phone numbers, area codes, account numbers, PINs, prices, order numbers and totals, in text and inside inputs that take them.
 
 ### Named Rules
 **The Four Steps Rule.** Website headings use page, section, block and item sizes and nothing in between. A heading that needs another size is a sign it is the wrong level.
 
-**The Mono Means Data Rule.** Geist Mono with tabular figures for every number a dealer reads or copies; never for words, headings or step numerals.
+**The Mono Means Data Rule.** Roboto Mono with tabular figures for every number a dealer reads or copies; never for words, headings or step numerals.
 
-**The Step Tile Rule.** Every numbered sequence on the website (home How it works, the How it works timeline, About approval, Request access next steps, carrier port steps) numbers its steps 1, 2, 3 in semibold Geist on a StepNumber tile: navy, small radius, the logo's cut at the bottom right. No "01", no mono, no other badge shape.
+**The Step Tile Rule.** Every numbered sequence on the website (home How it works, the How it works timeline, About approval, Request access next steps, carrier port steps) numbers its steps 1, 2, 3 in semibold Public Sans on a StepNumber tile: navy, small radius, the logo's cut at the bottom right. No "01", no mono, no other badge shape.
 
 ## Layout
 
@@ -278,7 +278,7 @@ Bordered shapes (cards, inputs, the rate card, the map card) never take the cut,
 ## Components
 
 ### Buttons
-Quiet and solid. 14px semibold Geist.
+Quiet and solid. 14px semibold Public Sans.
 - **Shape:** control radius (8px), 44px tall, 48px for page-level actions.
 - **Primary:** emerald fill, white text (navy text in dark mode). Used once per view.
 - **Secondary (outline):** white card fill with an inset 1px control-edge line, ink text. Holds up on canvas and on photographs.
@@ -301,10 +301,10 @@ Quiet and solid. 14px semibold Geist.
 ### Inputs / Fields
 - **Style:** white fill, 1px control-edge stroke, 8px radius, 44px tall; labels 14px semibold ink above.
 - **Focus:** the blue focus ring.
-- **Numbers:** inputs for area codes, quantities, PINs and account numbers use Geist Mono tabular figures.
+- **Numbers:** inputs for area codes, quantities, PINs and account numbers use Roboto Mono tabular figures.
 
 ### Navigation
-Header: wordmark left, five centred text links (Carriers, How it works, FAQ, About, Contact) from 1024px, the theme toggle, "Portal login" as a text link and an outline "Become a dealer" on the right (the emerald button belongs to the page); a menu sheet below 1024px. Gaps tighten below 640px so the bar fits 375px.
+Header (Astryx TopNav, 64px, sticky): wordmark left, five centred links (Carriers, How it works, FAQ, About, Contact) from 1024px. Carriers opens a TopNavMegaMenu listing every active carrier in two columns (logo, name, line type and validity, mono price) with a link to the full rate card; keyboard: Enter opens, arrows move, Escape closes and returns focus. Then the theme toggle, "Portal login" as a text link and an outline "Become a dealer" on the right (the emerald button belongs to the page); an Astryx MobileNav sheet below 1024px, where Carriers expands in place to the same list. Gaps tighten below 640px so the bar fits 375px.
 
 ### Carrier Mark
 The carrier's logo on a white landscape tile with a hairline edge (bundled logos in `public/carriers`, uploaded ones override). With no logo, the carrier's initials on its map tint. Logos stay on white in dark mode.
@@ -337,32 +337,71 @@ A calm supporting photograph: cropped to fill, 4:3 (5:4, 4:5 or 5:6 at large wid
 Status words on soft tints (success, danger, info, live); the live tone is the only tangerine in the product.
 
 ### FAQ List
-A divided accordion, all closed to start, any number open; questions semibold 16 to 18px, answers secondary text at 62ch.
+A divided accordion, all closed to start, any number open; questions semibold 16 to 18px, answers secondary text at 62ch. An answer reveals from its edge while everything below glides down (see Motion).
 
-### Motion
-- **Rise:** the first block on a page rises 8px and fades in over 0.7s on the quint ease-out; the PageIntro aside follows 0.12s later.
-- **Reveal:** sections fade and rise as they enter the viewport, scroll-driven, where the browser supports it.
-- **Arrive:** a newly delivered line washes tangerine-soft and settles to its row colour over 1.6s.
-- **Hover:** colour transitions and the 2px arrow nudge, 200ms.
-- **Reduced motion:** rise and reveal run only for people with no motion preference; with reduce, all animations and transitions collapse to an instant.
+## Motion
+
+Motion says what changed and where it went; when in doubt it is left out. It is quick and settled: the theme sets `motion: { tempo: 0.9, character: "crisp" }`, and every animation in the product, Astryx's and our own, reads the same tokens, so retuning the theme retunes everything. Live examples: `/admin/design`, Motion.
+
+### Tokens (as the theme resolves them)
+- **Durations:** `--duration-fast-min` 95ms (hover and state colour), `--duration-fast` 125ms, `--duration-medium-min` 225ms (things appearing after load, figure changes), `--duration-medium-max` 400ms (page entrances), `--duration-slow-max` 935ms (the tangerine wash), `--duration-exit` 125ms.
+- **Curves:** `--ease-entrance` for arriving, `--ease-move` for moving on screen (both crisp, no overshoot), `--ease-standard` for state changes and hover colour, `--ease-exit` for leaving (the wash fades on it, so the colour holds before it goes).
+- Tailwind's `transition-colors`, `transition-transform` and `transition-[...]` default to `--duration-fast-min` on `--ease-standard` (set in `app/globals.css`). Never write `duration-*`, `delay-*`, `ease-*` or `transition-all`; `bun run lint` refuses them, and looping `animate-pulse`/`bounce`/`ping` too.
+- Only `transform` and `opacity` travel. The one colour animation is the wash.
+
+### Which one for which change
+- **Page entrance** (`.motion-rise`, `.motion-rise-late`): the first block of a website or sign-in page rises 8px over 400ms; its aside follows 95ms later. Never in the portal or console.
+- **Scroll reveal** (`.motion-reveal`): website sections and the closing panel rise as they scroll in, driven by scroll where the browser supports it (nothing elsewhere). Website only.
+- **Something that appears after load** (`.motion-enter`, 8px rise, 225ms): FormAlert (built in), FormSuccess, field errors on the order form, the fill screen's problem and over-count banners, the Live tag on an order, the "Live updates paused" banner, the portal error view. One entrance per container: never wrap an already-entering part in another `.motion-enter`.
+- **A new row in a live list** (`.motion-arrive`): an order that joined the queue in the last minute rises in and washes tangerine-soft.
+- **A row filled in place** (`.motion-wash`): a delivered line on the dealer's order. It was already on screen, so it only washes.
+- **A figure that changes while you look** (`ValueChange` in `components/patterns/value-change.tsx`): the new value slides a quarter of a line in from the side it came from, up when it grew, down when it shrank, 225ms. Stat applies it to every number; the balance and the waiting counts in both navs use it. The first render never moves.
+- **Size changes** (Astryx `Collapsible` with `animatedLayout={usePageGlide()}`, `components/patterns/use-page-glide.ts`): FAQ answers and the phone "Search and filter" reveal from their edge while the content below glides down on the move curve. Nothing animates height.
+- **Menus, drawers, dialogs, popovers, tooltips, toasts, the mega menu and MobileNav:** Astryx's own motion, opening from their trigger; toasts replace each other in place by id. Don't add motion on top.
+- **Press:** Astryx's pressed overlay (and the touch press model) on every Astryx button; no scale on top.
+- **Hover:** colour only, on the token. The one hover that travels is a trailing arrow (MoreLink, the rate card row, the carrier menu footer): 2px, `motion-safe:` only.
+
+### Never animates
+- Route changes. React's `<ViewTransition>` works in this Next (16.5, React 19.3, no flag), but portal and console pages are opened many times an hour, the website already has its entrance, browser Back never animates, and the overlay swallows clicks while it runs. Pages swap at once; `loading.tsx` skeletons hold their shape.
+- Nav items, table and list rows, chart bars and map tiles beyond a colour change; the selected nav item moves at once.
+- Anything that follows typing: the order total and balance after, field hints, the fill screen's ready count.
+- Keyboard actions (Cmd or Ctrl + Enter, arrow keys, D for theme) and figures on first load. No count-ups, no charts drawing from zero, no looping pulses; Astryx Skeleton and Spinner keep their own loops.
+
+### Reduce Motion
+Astryx's rule, for ours too: nothing travels. With a mouse, things appear at once and our hover fades are instant. Under a finger, entrances and figure changes become a 200ms opacity cross-fade. The tangerine wash stays (colour, not movement). Glides follow Astryx (instant with a mouse, a fade by touch). Scrolling to a form alert is instant. Check with Playwright `reducedMotion: "reduce"`, with and without `hasTouch`.
 
 ## Consoles (dealer portal and owner console)
 
 The portal and the console are Operate surfaces: the same tokens, quieter. No photographs, no navy panel, no cut; brand shows only in the wordmark, the emerald selected state and the one emerald action. Density rises: tables at 14px, controls 44px in the portal and 36px in the console (`SizeProvider "sm"`).
 
 ### Shells
-- **Portal:** a top bar with the wordmark, Home, Orders, Wallet, Account, the balance (mono, danger ink at zero or below, links to the wallet), the emerald "New order", the theme toggle and sign out. Below 768px the links, New order, theme and sign out move into the drawer; the balance stays in the bar.
-- **Console:** a side nav on the canvas ground (a step back from the work), wordmark on top, the destinations with lucide icons, the queue count (tangerine, because it counts waiting numbers) and the access request count (navy info tint). The footer holds the signed-in name and role, the theme toggle and sign out. Agents see Queue only. Below 1024px the nav is a drawer.
+- **Portal:** the same Astryx AppShell and SideNav as the console, so both apps read as one product. The header carries the wordmark, then a balance card (mono; danger ink with "Add funds to order" at zero or below; opens the wallet). Destinations: Home, New order, Orders, Wallet, Account, 14px medium rows with lucide icons; Orders carries a tangerine count of numbers waiting. The footer holds the dealer's initials, name and business, the theme toggle and sign out. The nav folds to an icon rail on desktop and is a drawer below 1024px, where the balance moves into the phone bar so it is always visible. The emerald "New order" button lives in the page header, not the shell.
+- **Console:** an Astryx AppShell with a SideNav on the canvas ground (a step back from the work). The SideNavHeading carries the PF mark, "Portflow USA" and "Owner console" or "Agent console". Destinations sit in three titled sections: Operations (Overview, Queue, Orders), Accounts (Dealers, Access requests, Agents) and Setup (Carriers, Settings), 14px medium rows with lucide icons. Counts ride on the rows: waiting numbers in tangerine, pending access requests in the navy info tint. The nav collapses to an icon rail on desktop (counts become a dot on the icon) and is a drawer below 1024px. The footer is the account menu: avatar, name and role, opening theme, settings, the design system (development) and sign out. Agents see Operations with the Queue only. When live queue updates stop, a warning Banner spans the top of every console page until they are back (then a toast says so).
 - **Selected:** the current destination in both shells is lit with the emerald tint (accent-muted) and ink text, set in the theme (`side-nav-item`, `top-nav-item`).
 
 ### Page Header (components/patterns/page-header.tsx)
-Every portal and console page opens with PageHeader: an optional way back ("Orders", arrow left, secondary 13px), optional `media` before the title block (the carrier page puts the large CarrierMark there), one h1 at the console heading size, the status tag beside it, one line of context in secondary text (numbers in it mono), and actions on the end (stacked under the line on phones). Order pages set `isTitleMono` so "PF-1042" is mono. No page builds its own header.
+Every portal and console page opens with PageHeader: an optional way back ("Orders", arrow left, secondary 13px), optional `media` before the title block (the carrier page puts the large CarrierMark there), one h1 at the console heading size, the status tag beside it, one line of context in secondary text (numbers in it mono), and actions on the end (stacked under the line on phones). Order pages set `isTitleMono` so "PF-1042" is mono. No page builds its own header. Console detail pages pass `breadcrumbs` instead of `back`: the list, then the record (an order number in mono), as Astryx Breadcrumbs in the supporting size.
 
 ### Figures: StatGrid, Stat, FactList (components/patterns/stat.tsx)
 - **StatGrid** is one bordered strip split by hairlines, 2 columns on phones and 4 from 1024px (or 2 or 3).
-- **Stat** is a label (13px secondary), the figure (24px semibold Geist Mono) and an optional line under it. `of` renders progress as "3 of 8" with the whole in small secondary text; `tone="live"` (tangerine) only for waiting work; `tone="danger"` for an empty balance; `href` makes the whole cell a link with a canvas hover (overview figures open their lists).
+- **Stat** is a label (13px secondary), the figure (24px semibold Roboto Mono) and an optional line under it. `of` renders progress as "3 of 8" with the whole in small secondary text; `tone="live"` (tangerine) only for waiting work; `tone="danger"` for an empty balance; `href` makes the whole cell a link with a canvas hover (overview figures open their lists).
 - Words that are not figures (supplied by, valid for, finished) never go in a StatGrid: they go in **FactList**, label over value with no box, or in the header line.
 Used on portal home (balance, numbers on the way), wallet, both order pages, the overview and the fill screen.
+
+### Overview dashboard (app/admin/(console)/page.tsx)
+The owner's first screen, real figures only: a StatGrid of eight (numbers waiting, waiting longest, orders today, sales today; access requests, orders this month, sales this month, held in wallets), each opening its list. Below, a two-thirds card with orders per day for 14 days (OrdersChart: one series, emerald ink columns, today lit in the primary emerald, a tooltip per day and a hidden table for screen readers) beside "Waiting longest", the five oldest queued orders with their wait in tangerine. Then the latest orders.
+
+### Feedback
+One way to tell people what happened, the same in the portal, the console and the website. Where a message goes depends on what the person has to do next. Every state is live on `/admin/design`.
+- **Toast** (`useNotify()` in components/patterns/notify.tsx): the transient result of an action that worked, or failed with nothing to fix in a field: saved, copied, sent, downloaded, delivered, a new order arrived. A tone glyph leads the words (success check, error, info). Success and info leave after 5 seconds; errors stay until closed. Pass an `id` so repeats replace one toast ("copy", "export"). One optional action ("Open queue"). Bottom right. Forms built on `useActionState` call `useDoneToast(state)`. Never for a field problem, never with a PIN or account number in it.
+- **Under the field**: what to fix in that field, in the field's own error status. After a server reply with field errors, focus moves to the first one (`useFocusFirstError`).
+- **FormAlert** (components/patterns/form-alert.tsx): above a form when the submit failed as a whole ("The account could not be created. Try again."). Pass `isFocusOnMount` after a submit so focus lands on it; leave it off for alerts that appear while typing (a balance running short). Warning and info tones exist; success belongs in a toast.
+- **Banner**: a page-level state that lasts until something changes: live updates paused, an account switched off (with "Switch on"), the supplier filling an order, nothing left to fill.
+- **Confirmation** (Astryx AlertDialog): before money moves or a change can't be undone: refunds, mark unavailable, add and remove funds, switch off an account or carrier, decline a request, remove a logo, send a set-password link. The title asks the exact question with the amount and the name ("Remove $5.00 from Northside Wireless's wallet?"), the description spells out the consequence (who sees it, whether it can be undone), the action is named for what it does. `ActionButton` for one-click actions; `ConfirmForm` for forms, so Enter in a field asks too.
+- **Pending**: every submit shows a pending label ("Saving", "Removing") and can't be pressed twice (`SubmitButton`, `ActionButton`, Astryx `isLoading`, which keeps focus).
+- **Unavailable**: a button that can't be used yet stays focusable and says why in its tooltip (`disabledReason`: "Paste or upload lines first", "Tick the lines to refund first", "The balance is already zero").
+- **Errors from the server** (lib/errors.ts): every key the database raises has a sentence naming the problem and the way out; Postgres codes, expired sessions and network failures map to plain sentences; anything else reads "Something went wrong. Nothing was changed. Try again." Raw error text never reaches the screen. A server action that throws (offline, a deploy) becomes "Couldn't reach Portflow. Check your connection and try again." (`thrownMessage`).
+- **Loading, failure, missing**: console routes draw their shape in Skeletons while loading (`loading.tsx`); a page that fails shows an EmptyState with "Try again" inside the shell (`error.tsx`); a record that doesn't exist says so inside the shell (`not-found.tsx`). A redirect that finished an action ("Dealer created") shows its toast once through `UrlNotice` and drops the flag from the address.
 
 ### Lists and tables
 - One Astryx Table in a Card with `padding={0}`, header row 13px semibold secondary, body 14px whatever is inside (a rule in `app/globals.css` makes body Text in a cell take the cell size), first and last columns 16px in from the card edge. Rows that open a record are links covering the whole row, with hover.
@@ -395,14 +434,14 @@ One table layout on the canvas ground: the wordmark ("Portflow" in navy ink, "US
 ### Do:
 - **Do** put exactly one emerald button in a view and pair it with the outline WhatsApp button, primary first.
 - **Do** open every inner page with PageIntro (h1, lead, the button pair) and end it with ClosingCta; form pages (Contact, Request access) open with their form instead of the pair.
-- **Do** set phone numbers, area codes, account numbers, PINs, prices, totals and order numbers in Geist Mono with tabular figures.
+- **Do** set phone numbers, area codes, account numbers, PINs, prices, totals and order numbers in Roboto Mono with tabular figures.
 - **Do** take every heading size from the four-step scale (page, section, block, item).
 - **Do** number steps on StepNumber tiles.
 - **Do** give filled shapes (photos, navy panels, step tiles, the lit tile) the bottom-right cut, and nothing else.
 - **Do** separate with hairlines and the canvas band; keep surfaces flat.
 - **Do** let carrier logos and photographs bring other colour; show logos on white tiles in both themes.
 - **Do** use controls at 8px radius and 44px height, data cards at about 10px, photos and feature panels at about 13px.
-- **Do** wrap entrance motion in the motion classes so reduced-motion users get none.
+- **Do** use the motion classes, ValueChange and Astryx's own motion for anything that moves, so Reduce Motion is honoured and timing comes from the tokens.
 - **Do** open every portal and console page with PageHeader, put figures in StatGrid and words in FactList, and give every empty list a way to fill it.
 
 ### Don't:

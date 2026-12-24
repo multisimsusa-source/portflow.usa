@@ -52,11 +52,19 @@ export default async function OrdersPage({ searchParams }: Props) {
     )
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
-  const [{ data: orders, count }, { data: carriers }, { data: dealers }] =
+  // How many orders each status tab holds under the other filters.
+  const counted = (status?: Status) =>
+    applyOrderFilters(
+      supabase.from("orders").select("id", { count: "exact", head: true }),
+      { ...f, status },
+      true
+    )
+  const [{ data: orders, count }, { data: carriers }, { data: dealers }, ...tabCounts] =
     await Promise.all([
       applyOrderFilters(query, f, true),
       supabase.from("carriers").select("id, name").order("sort").order("name"),
       supabase.from("dealers").select("profile_id, business_name").order("business_name"),
+      ...filters.map((t) => counted(t.id === "all" ? undefined : t.id)),
     ])
 
   const href = (next: Parameters<typeof filterQuery>[1]) =>
@@ -79,10 +87,12 @@ export default async function OrdersPage({ searchParams }: Props) {
           label="Filter by status"
           value={f.status ?? "all"}
           hasDivider
-          tabs={filters.map((t) => ({
+          tabs={filters.map((t, i) => ({
             value: t.id,
             label: t.label,
             href: href({ status: t.id === "all" ? undefined : t.id }),
+            count: tabCounts[i]?.count ?? undefined,
+            tone: t.id === "processing" ? ("live" as const) : undefined,
           }))}
         />
         <OrderFilters

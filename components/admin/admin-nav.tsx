@@ -18,6 +18,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { ValueChange } from "@/components/patterns/value-change"
+
 type Item = {
   href: string
   label: string
@@ -26,72 +28,125 @@ type Item = {
   ownerOnly?: boolean
 }
 
-const items: Item[] = [
-  { href: "/admin", label: "Overview", icon: LayoutGridIcon, ownerOnly: true },
+/** The console's destinations in three groups: daily work, the people it serves, the catalogue. */
+const sections: { title: string; items: Item[] }[] = [
   {
-    href: "/admin/queue",
-    label: "Queue",
-    icon: ListOrderedIcon,
-    count: "queue",
+    title: "Operations",
+    items: [
+      {
+        href: "/admin",
+        label: "Overview",
+        icon: LayoutGridIcon,
+        ownerOnly: true,
+      },
+      {
+        href: "/admin/queue",
+        label: "Queue",
+        icon: ListOrderedIcon,
+        count: "queue",
+      },
+      {
+        href: "/admin/orders",
+        label: "Orders",
+        icon: BoxesIcon,
+        ownerOnly: true,
+      },
+    ],
   },
-  { href: "/admin/orders", label: "Orders", icon: BoxesIcon, ownerOnly: true },
   {
-    href: "/admin/dealers",
-    label: "Dealers",
-    icon: StoreIcon,
-    ownerOnly: true,
+    title: "Accounts",
+    items: [
+      {
+        href: "/admin/dealers",
+        label: "Dealers",
+        icon: StoreIcon,
+        ownerOnly: true,
+      },
+      {
+        href: "/admin/requests",
+        label: "Access requests",
+        icon: InboxIcon,
+        count: "requests",
+        ownerOnly: true,
+      },
+      {
+        href: "/admin/agents",
+        label: "Agents",
+        icon: UsersIcon,
+        ownerOnly: true,
+      },
+    ],
   },
   {
-    href: "/admin/requests",
-    label: "Access requests",
-    icon: InboxIcon,
-    count: "requests",
-    ownerOnly: true,
-  },
-  {
-    href: "/admin/carriers",
-    label: "Carriers",
-    icon: RadioTowerIcon,
-    ownerOnly: true,
-  },
-  { href: "/admin/agents", label: "Agents", icon: UsersIcon, ownerOnly: true },
-  {
-    href: "/admin/settings",
-    label: "Settings",
-    icon: SettingsIcon,
-    ownerOnly: true,
+    title: "Setup",
+    items: [
+      {
+        href: "/admin/carriers",
+        label: "Carriers",
+        icon: RadioTowerIcon,
+        ownerOnly: true,
+      },
+      {
+        href: "/admin/settings",
+        label: "Settings",
+        icon: SettingsIcon,
+        ownerOnly: true,
+      },
+    ],
   },
 ]
 
 export type NavCounts = { queue: number; queueOrders: number; requests: number }
 
-/** The console's destinations. Waiting numbers count in tangerine, access requests in the navy info tint. */
+/** Whether `href` is the place the person is now: Overview only on its own path, lists with their records. */
+export function isCurrent(pathname: string, href: string) {
+  return href === "/admin"
+    ? pathname === "/admin"
+    : pathname === href || pathname.startsWith(`${href}/`)
+}
+
+/**
+ * The console's destinations, grouped. Waiting numbers count in tangerine (waiting work),
+ * access requests in the navy info tint. Agents see Operations with the queue only.
+ */
 export function AdminNavItems({
   owner,
   counts,
+  isCollapsed = false,
 }: {
   owner: boolean
   counts: NavCounts
+  /** In the icon rail the counts can't show, so an item with one carries a dot on its icon. */
+  isCollapsed?: boolean
 }) {
   const pathname = usePathname()
-  return (
-    <SideNavSection title="Console" isHeaderHidden>
-      {items
-        .filter((i) => owner || !i.ownerOnly)
-        .map((item) => {
-          const active =
-            item.href === "/admin"
-              ? pathname === "/admin"
-              : pathname.startsWith(item.href)
+  return sections.map((section) => {
+    const items = section.items.filter((i) => owner || !i.ownerOnly)
+    if (!items.length) return null
+    return (
+      <SideNavSection key={section.title} title={section.title}>
+        {items.map((item) => {
           const count = item.count ? counts[item.count] : 0
           return (
             <SideNavItem
               key={item.href}
               href={item.href}
               label={item.label}
-              icon={<Icon icon={item.icon} size="sm" />}
+              icon={
+                isCollapsed && count > 0 ? (
+                  <span className="relative inline-flex">
+                    <Icon icon={item.icon} size="sm" />
+                    <span
+                      aria-hidden
+                      className={`absolute -top-1 -right-1 size-2 rounded-full ring-2 ring-canvas ${item.count === "queue" ? "bg-live" : "bg-foreground/60"}`}
+                    />
+                  </span>
+                ) : (
+                  <Icon icon={item.icon} size="sm" />
+                )
+              }
               size="sm"
-              isSelected={active}
+              isSelected={isCurrent(pathname, item.href)}
               endContent={
                 count > 0 && (
                   <Text type="inherit" className="num">
@@ -99,11 +154,11 @@ export function AdminNavItems({
                       variant={item.count === "queue" ? "orange" : "info"}
                       label={
                         <>
-                          {count}
+                          <ValueChange value={count}>{count.toLocaleString("en-US")}</ValueChange>
                           <VisuallyHidden>
                             {item.count === "queue"
                               ? ` numbers waiting in ${counts.queueOrders} ${counts.queueOrders === 1 ? "order" : "orders"}`
-                              : " pending"}
+                              : ` pending`}
                           </VisuallyHidden>
                         </>
                       }
@@ -114,6 +169,7 @@ export function AdminNavItems({
             />
           )
         })}
-    </SideNavSection>
-  )
+      </SideNavSection>
+    )
+  })
 }

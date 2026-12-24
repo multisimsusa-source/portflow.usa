@@ -5,6 +5,7 @@ import { ClickableCard } from "@astryxdesign/core/ClickableCard"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
+import { Tooltip } from "@astryxdesign/core/Tooltip"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { CarrierMark } from "@/components/patterns/carrier-mark"
@@ -108,23 +109,29 @@ export function AreaCodeMap({
           const active = tile.code === litState
           const codes = areaCodesOf(tile.code)
           return (
-            <button
+            <Tooltip
               key={tile.code}
-              type="button"
-              aria-pressed={active}
-              aria-label={`${tile.name}: area codes ${codes.join(", ")}`}
-              onClick={() => setCode(codes[0] ?? "")}
-              className={cn(
-                cols[tile.col],
-                rows[tile.row],
-                "grid aspect-square place-items-center rounded-md text-[0.625rem] font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:text-xs",
-                active
-                  ? "cut-sm bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
-              )}
+              content={tile.name}
+              focusTrigger="never"
+              touchTrigger="none"
             >
-              {tile.code}
-            </button>
+              <button
+                type="button"
+                aria-pressed={active}
+                aria-label={`${tile.name}: area codes ${codes.join(", ")}`}
+                onClick={() => setCode(codes[0] ?? "")}
+                className={cn(
+                  cols[tile.col],
+                  rows[tile.row],
+                  "grid aspect-square place-items-center rounded-md text-[0.625rem] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:text-xs",
+                  active
+                    ? "cut-sm bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
+                )}
+              >
+                {tile.code}
+              </button>
+            </Tooltip>
           )
         })}
       </div>
@@ -139,7 +146,7 @@ export function AreaCodeMap({
             className={cn(
               cols[tile.col],
               rows[tile.row],
-              "grid aspect-square place-items-center rounded-sm text-[0.5rem] font-medium transition-colors duration-200",
+              "grid aspect-square place-items-center rounded-sm text-[0.5rem] font-medium transition-colors",
               tile.code === litState
                 ? "cut-xs bg-primary text-primary-foreground"
                 : "bg-muted text-muted-foreground"

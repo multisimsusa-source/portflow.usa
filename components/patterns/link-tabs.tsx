@@ -1,10 +1,14 @@
 "use client"
 
+import { Badge } from "@astryxdesign/core/Badge"
 import { Tab, TabList } from "@astryxdesign/core/TabList"
+import { Text } from "@astryxdesign/core/Text"
 
 /**
  * Tabs that are links: the selected tab comes from the URL, so reload, back and
  * shared links keep the view. Renders a nav landmark marking the current tab.
+ * A tab may carry a `count` (how many records it holds); `tone: "live"` counts in tangerine,
+ * for tabs of work still waiting (Processing). A zero count shows nothing.
  */
 export function LinkTabs({
   label,
@@ -14,18 +18,25 @@ export function LinkTabs({
 }: {
   label: string
   value: string
-  tabs: { value: string; label: string; href: string }[]
+  tabs: { value: string; label: string; href: string; count?: number; tone?: "live" }[]
   hasDivider?: boolean
 }) {
   return (
-    <TabList
-      value={value}
-      onChange={() => {}}
-      hasDivider={hasDivider}
-      aria-label={label}
-    >
+    <TabList value={value} onChange={() => {}} hasDivider={hasDivider} aria-label={label}>
       {tabs.map((t) => (
-        <Tab key={t.value} value={t.value} label={t.label} href={t.href} />
+        <Tab
+          key={t.value}
+          value={t.value}
+          label={t.label}
+          href={t.href}
+          endContent={
+            t.count ? (
+              <Text type="inherit" className="num">
+                <Badge variant={t.tone === "live" ? "orange" : "neutral"} label={t.count.toLocaleString("en-US")} />
+              </Text>
+            ) : undefined
+          }
+        />
       ))}
     </TabList>
   )
