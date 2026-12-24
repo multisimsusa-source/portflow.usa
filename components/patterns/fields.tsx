@@ -35,7 +35,7 @@ export type TextFieldProps = {
   inputMode?: InputMode
   autoComplete?: string
   placeholder?: string
-  /** Phone, account, PIN, money and code values: Geist Mono, tabular. */
+  /** Phone, account, PIN, money and code values: Roboto Mono, tabular. */
   mono?: boolean
   autoFocus?: boolean
   spellCheck?: boolean

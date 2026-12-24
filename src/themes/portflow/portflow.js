@@ -91,10 +91,10 @@ export const portflowTheme = {
     "--_astryx-pre-tempo-duration-slow-min": "525ms",
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
-    "--_astryx-motion-tempo": "1",
-    "--font-family-body": "var(--font-geist), ui-sans-serif, system-ui, sans-serif",
-    "--font-family-heading": "var(--font-geist), ui-sans-serif, system-ui, sans-serif",
-    "--font-family-code": "var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace",
+    "--_astryx-motion-tempo": "0.9",
+    "--font-family-body": "var(--font-brand), ui-sans-serif, system-ui, sans-serif",
+    "--font-family-heading": "var(--font-brand), ui-sans-serif, system-ui, sans-serif",
+    "--font-family-code": "var(--font-brand-mono), ui-monospace, SFMono-Regular, monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
     "--color-syntax-comment": "light-dark(#525252, #b9b9b9)",
@@ -276,6 +276,8 @@ export const portflowTheme = {
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
+    "--ease-entrance": "cubic-bezier(0, 0, 0.2, 1)",
+    "--ease-move": "cubic-bezier(0, 0, 0.2, 1)",
     "--size-element-sm": "36px",
     "--size-element-md": "44px",
     "--size-element-lg": "48px",
@@ -658,16 +660,16 @@ export const portflowTheme = {
         "ratio": 1.2
       },
       "body": {
-        "family": "var(--font-geist)",
+        "family": "var(--font-brand)",
         "fallbacks": "ui-sans-serif, system-ui, sans-serif"
       },
       "heading": {
-        "family": "var(--font-geist)",
+        "family": "var(--font-brand)",
         "fallbacks": "ui-sans-serif, system-ui, sans-serif",
         "weight": "semibold"
       },
       "code": {
-        "family": "var(--font-geist-mono)",
+        "family": "var(--font-brand-mono)",
         "fallbacks": "ui-monospace, SFMono-Regular, monospace"
       }
     },
@@ -675,7 +677,9 @@ export const portflowTheme = {
       "fast": 125,
       "medium": 300,
       "slow": 700,
-      "ratio": 0.75
+      "ratio": 0.75,
+      "tempo": 0.9,
+      "character": "crisp"
     }
   },
   icons: themeIcons,

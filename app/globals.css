@@ -17,9 +17,9 @@
  */
 
 @theme inline {
-  --font-sans: var(--font-geist);
-  --font-heading: var(--font-geist);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-brand);
+  --font-heading: var(--font-brand);
+  --font-mono: var(--font-brand-mono);
 
   /* Readable floor: 13px captions, 14px small, 16px body. */
   --text-xs: 0.8125rem;
@@ -241,7 +241,7 @@ html:not(.dark) .surface-navy {
 }
 
 @layer components {
-  /* Display voice: Geist semibold, tight, ink on white. Size comes from the page; weight and tracking from here. */
+  /* Display voice: Public Sans semibold, tight, ink on white. Size comes from the page; weight and tracking from here. */
   .type-display {
     font-family: var(--font-heading);
     font-weight: 600;
@@ -411,6 +411,11 @@ html:not(.dark) .surface-navy {
   }
 }
 
+/* Motion runs on Astryx's motion tokens (--duration-*, --ease-*), which the theme tunes with
+   `motion: { tempo, character }`, so the app's own motion and Astryx's parts move as one.
+   Reduce Motion follows Astryx's rule: nothing travels; with a mouse things appear at once,
+   under a finger they cross-fade (opacity only, 200ms). */
+
 /* A delivered line arrives with a short tangerine wash that settles to the row colour. */
 @keyframes line-arrive {
   from {
@@ -418,24 +423,32 @@ html:not(.dark) .surface-navy {
   }
 }
 .animate-line-arrive {
-  animation: line-arrive 1.6s var(--ease-out-quint);
+  animation: line-arrive var(--duration-slow-max) var(--ease-standard);
 }
 
-/* Website motion, kept small. The first block on a page rises 8px into place on load; sections
-   ease in as they scroll into view where the browser supports scroll-driven animation. Both are
-   skipped entirely for people who ask for reduced motion. */
+/* Entrances: the first block on a page rises 8px into place; sections ease in as they scroll
+   into view where the browser supports scroll-driven animation; things that appear after load
+   (alerts, success states, new rows) use .motion-enter. */
 @keyframes rise-in {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
 }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .motion-rise {
-    animation: rise-in 0.7s var(--ease-out-quint) both;
+    animation: rise-in var(--duration-medium-max) var(--ease-entrance) both;
   }
   .motion-rise-late {
-    animation: rise-in 0.7s var(--ease-out-quint) 0.12s both;
+    animation: rise-in var(--duration-medium-max) var(--ease-entrance) var(--duration-fast-min) both;
+  }
+  .motion-enter {
+    animation: rise-in var(--duration-medium-min) var(--ease-entrance) both;
   }
   @supports (animation-timeline: view()) {
     .motion-reveal {
@@ -445,14 +458,11 @@ html:not(.dark) .surface-navy {
     }
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+@media (prefers-reduced-motion: reduce) and (pointer: coarse) {
+  .motion-rise,
+  .motion-rise-late,
+  .motion-enter {
+    animation: fade-in 200ms linear both;
   }
 }
 

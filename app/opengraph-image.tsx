@@ -32,7 +32,7 @@ export const contentType = "image/png"
 /** The site's first screen in one card: the promise on the left, quiet area-code tiles with 312 in emerald. */
 export default async function OpengraphImage() {
   const font = (w: number) =>
-    readFile(join(process.cwd(), `assets/fonts/geist-latin-${w}-normal.woff`))
+    readFile(join(process.cwd(), `assets/fonts/public-sans-latin-${w}-normal.woff`))
   const [regular, semibold] = await Promise.all([font(400), font(600)])
   const codes = [
     "212",
@@ -57,7 +57,7 @@ export default async function OpengraphImage() {
         background: c.bg,
         padding: 72,
         gap: 56,
-        fontFamily: "Geist",
+        fontFamily: "Public Sans",
       }}
     >
       <div
@@ -139,8 +139,8 @@ export default async function OpengraphImage() {
     {
       ...size,
       fonts: [
-        { name: "Geist", data: regular, weight: 400, style: "normal" },
-        { name: "Geist", data: semibold, weight: 600, style: "normal" },
+        { name: "Public Sans", data: regular, weight: 400, style: "normal" },
+        { name: "Public Sans", data: semibold, weight: 600, style: "normal" },
       ],
     }
   )

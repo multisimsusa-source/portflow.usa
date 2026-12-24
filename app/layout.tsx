@@ -1,19 +1,21 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Public_Sans, Roboto_Mono } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-const geist = Geist({
+// Public Sans for words (the US Web Design System face: plain, trusted, readable); Roboto Mono
+// for every number a dealer reads, compares or copies.
+const sans = Public_Sans({
   subsets: ["latin"],
-  variable: "--font-geist",
+  variable: "--font-brand",
 })
 
-const geistMono = Geist_Mono({
+const mono = Roboto_Mono({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-brand-mono",
 })
 
 export const metadata: Metadata = {
@@ -36,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", geist.variable, geistMono.variable)}
+      className={cn("antialiased", sans.variable, mono.variable)}
     >
       <body className="min-h-dvh">
         <ThemeProvider>

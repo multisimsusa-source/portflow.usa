@@ -13,19 +13,22 @@ import { neutralTheme } from "@astryxdesign/theme-neutral/built"
 export const portflowTheme = defineTheme({
   name: "portflow",
   extends: neutralTheme,
+  // Quick and settled: a touch faster than Astryx's own, decelerating without overshoot.
+  // Our own CSS motion reads the same tokens (--duration-*, --ease-*), so this tunes everything.
+  motion: { tempo: 0.9, character: "crisp" },
   typography: {
     scale: { base: 16, ratio: 1.2 },
     body: {
-      family: "var(--font-geist)",
+      family: "var(--font-brand)",
       fallbacks: "ui-sans-serif, system-ui, sans-serif",
     },
     heading: {
-      family: "var(--font-geist)",
+      family: "var(--font-brand)",
       fallbacks: "ui-sans-serif, system-ui, sans-serif",
       weight: "semibold",
     },
     code: {
-      family: "var(--font-geist-mono)",
+      family: "var(--font-brand-mono)",
       fallbacks: "ui-monospace, SFMono-Regular, monospace",
     },
   },

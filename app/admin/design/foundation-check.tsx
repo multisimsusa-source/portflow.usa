@@ -470,7 +470,7 @@ export function FoundationCheck() {
             ]}
           />
           <Text type="supporting">
-            Numbers people compare or read out use Geist Mono; words never do.
+            Numbers people compare or read out use Roboto Mono; words never do.
           </Text>
           <Pager
             page={2}

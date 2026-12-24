@@ -52,7 +52,7 @@ export function Section({
   )
 }
 
-/** The site's h2: Geist semibold, tight, the size every section title shares. */
+/** The site's h2: Public Sans semibold, tight, the size every section title shares. */
 export function SectionTitle({
   children,
   className,

@@ -80,8 +80,20 @@ export function OrderForm({
     : areaCode.length === 3
       ? "Not a US area code"
       : "3-digit US area code"
-  const ready =
-    !!carrier && zip.length === 5 && isAreaCode(areaCode) && qty >= 1 && !short
+  const zipHint =
+    zip.length === 0
+      ? "5-digit US zip code"
+      : zip.length < 5
+        ? `${5 - zip.length} more ${5 - zip.length === 1 ? "digit" : "digits"}`
+        : "Zip code entered"
+  // What still stands between the dealer and the button, in form order.
+  const missing = [
+    !carrier && "pick a carrier",
+    zip.length !== 5 && "enter a 5-digit zip code",
+    !isAreaCode(areaCode) && "enter a 3-digit area code",
+    qty < 1 && "enter a quantity",
+  ].filter((m): m is string => !!m)
+  const ready = missing.length === 0 && !short
   const e = state.fieldErrors ?? {}
 
   return (
@@ -148,16 +160,21 @@ export function OrderForm({
         </VStack>
 
         <Grid columns={{ minWidth: 160, max: 3 }} gap={6} align="start">
-          <TextInput
-            label="Zip code"
-            htmlName="zip"
-            inputMode="numeric"
-            autoComplete="postal-code"
-            value={zip}
-            onChange={(v) => setZip(digits(v, 5))}
-            status={errorOf(e.zip)}
-            containerClassName="num-field"
-          />
+          <VStack gap={1}>
+            <TextInput
+              label="Zip code"
+              htmlName="zip"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              value={zip}
+              onChange={(v) => setZip(digits(v, 5))}
+              status={errorOf(e.zip)}
+              containerClassName="num-field"
+            />
+            <Text type="supporting" as="p" aria-live="polite">
+              {zipHint}
+            </Text>
+          </VStack>
           <VStack gap={1}>
             <TextInput
               label="Area code"
@@ -263,16 +280,23 @@ export function OrderForm({
                 />
               </VStack>
             ) : (
-              <SubmitButton
-                size="lg"
-                width="100%"
-                disabled={!ready}
-                pendingLabel="Placing order"
-              >
-                {carrier && qty
-                  ? `Place order for ${money(total)}`
-                  : "Place order"}
-              </SubmitButton>
+              <VStack gap={2}>
+                <SubmitButton
+                  size="lg"
+                  width="100%"
+                  disabled={!ready}
+                  pendingLabel="Placing order"
+                >
+                  {carrier && qty
+                    ? `Place order for ${money(total)}`
+                    : "Place order"}
+                </SubmitButton>
+                {!ready && (
+                  <Text type="supporting" as="p" aria-live="polite">
+                    To place the order, {listOf(missing)}.
+                  </Text>
+                )}
+              </VStack>
             )}
             <Text type="supporting" as="p">
               The total is charged to your wallet when you place the order.{" "}
@@ -313,4 +337,10 @@ function Row({
       </Text>
     </MetadataListItem>
   )
+}
+
+/** "a", "a and b", "a, b and c". */
+function listOf(items: string[]) {
+  if (items.length <= 1) return items[0] ?? ""
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`
 }

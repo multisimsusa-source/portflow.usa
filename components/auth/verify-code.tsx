@@ -93,7 +93,7 @@ export function VerifyCode() {
     return error ? <FormAlert>{error}</FormAlert> : <Skeleton height="12rem" />
   }
 
-  // Astryx has no one-time-code input: a single numeric field, Geist Mono, six digits,
+  // Astryx has no one-time-code input: a single numeric field, Roboto Mono, six digits,
   // that submits itself when the sixth digit lands (as the old segmented input did).
   function change(value: string) {
     const digits = value.replace(/\D/g, "").slice(0, 6)
