@@ -57,7 +57,8 @@ bunx astryx doctor --built .
 
 ## Deploy (client accounts)
 
-1. **Supabase**: create a project on the client's plan. Link and push the schema: `supabase link --project-ref <ref>` then `supabase db push`. Do not run the seed in production. Create the owner account in Supabase Auth and set its `role` to `admin` in `profiles`.
+1. **Supabase**: the live project is **Port-flow** (`awfxuxiayrgftnyzcegx`, ap-northeast-2), already linked from this repo and with every migration pushed (24 Dec 2026). After a new migration: `supabase db push --linked`. Do not run the seed in production. Create the owner account in Supabase Auth and set its `role` to `admin` in `profiles`.
+   - Production values live in `.env.production.local` (git-ignored) on the dev machine; the public ones are also listed in `.env.example`. Fetch the secret key with `supabase projects api-keys --project-ref awfxuxiayrgftnyzcegx --reveal` (without `--reveal` the CLI prints it masked).
 2. **Vercel**: import the GitHub repository. Set the environment variables from `.env.example`:
    - `NEXT_PUBLIC_SITE_URL=https://portflowusa.com`
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` from the Supabase project
