@@ -10,7 +10,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Portflow USA design tokens. The only place colours are written down.
+ * PortFlow USA design tokens. The only place colours are written down.
  * World: white ground, the logo's navy as ink, its emerald as the one action colour,
  * hairlines and space. Other colour comes from carrier logos and photography;
  * tangerine ("live") means waiting / arriving and nothing else.
@@ -54,6 +54,7 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-ink: var(--brand-ink);
   --color-logo: var(--logo);
+  --color-logo-word: var(--logo-word);
   --color-navy: var(--navy);
   --color-live: var(--live);
   --color-live-soft: var(--live-soft);
@@ -119,6 +120,8 @@
 
   /* The logo's emerald, exact (#10856A). Only the logo uses it; actions use --primary. */
   --logo: oklch(0.551 0.104 171.4);
+  /* "USA" in the wordmark: the logo's emerald, lifted in dark mode so it keeps its contrast. */
+  --logo-word: var(--logo);
   /* The logo's navy (#1B242B) as a ground: the closing panel, the sign-in panel, step numbers.
      Light text sits on it in both themes (see .surface-navy). */
   --navy: oklch(0.255 0.018 242);
@@ -150,6 +153,7 @@
 
 .dark {
   --navy: oklch(0.255 0.024 242);
+  --logo-word: oklch(0.72 0.12 171);
 }
 
 /* .surface-navy: a navy ground inside a light page. It takes the dark tokens (and Astryx's dark
@@ -421,6 +425,11 @@ html:not(.dark) .surface-navy {
       --cut: 2.25rem;
     }
   }
+  /* Step tiles in dark mode sit a clear step above the dark page (the closing panel's navy is
+     close to it there), so the tile and its cut stay legible. */
+  .dark .step-tile {
+    background-color: oklch(0.34 0.03 242);
+  }
   .admin-density {
     --control-h: 2.25rem;
   }
@@ -475,13 +484,13 @@ html:not(.dark) .surface-navy {
   .motion-enter {
     animation: rise-in var(--duration-medium-min) var(--ease-entrance) both;
   }
-  /* Website sections ease in as they scroll into view, where the browser can drive it by scroll. */
-  @supports (animation-timeline: view()) {
-    .motion-reveal {
-      animation: rise-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+  /* Website sections rise in once as they enter the screen (ScrollReveal arms the page and
+     marks each one); a section never rests half faded. Without script they are simply there. */
+  .reveal-armed .motion-reveal:not(.is-shown, .is-revealed) {
+    opacity: 0;
+  }
+  .reveal-armed .motion-reveal.is-revealed {
+    animation: rise-in var(--duration-medium-max) var(--ease-entrance) both;
   }
   .motion-value-up {
     animation: value-up var(--duration-medium-min) var(--ease-entrance);

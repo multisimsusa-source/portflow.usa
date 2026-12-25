@@ -26,7 +26,7 @@ import { useNotify } from "@/components/patterns/notify"
 import { LineStatusTag } from "@/components/patterns/status-tag"
 import { refundLines } from "@/lib/actions/refunds"
 import { thrownMessage } from "@/lib/errors"
-import { calendarDate, money, phone, plural } from "@/lib/format"
+import { calendarDate, money, orderRef, phone, plural } from "@/lib/format"
 import type { Database } from "@/lib/database.types"
 
 export type AdminLine = {
@@ -43,10 +43,13 @@ export type AdminLine = {
 /** Every line of an order for the owner, with refunds: waiting lines, or delivered ones after a complaint. */
 export function RefundLines({
   orderId,
+  number,
   lines,
   unitCents,
 }: {
   orderId: string
+  /** The order number, named in the confirmation ("Refund 2 lines of PF-1004 for $26.00?"). */
+  number: number
   lines: AdminLine[]
   unitCents: number
 }) {
@@ -84,15 +87,17 @@ export function RefundLines({
 
   const run = () =>
     start(async () => {
-      // Lines that were all waiting when picked are refunded only if they still are: a line
-      // filled meanwhile is never refunded as if it were a delivered complaint.
+      // Each line goes with the status it had when picked. If any changed since (a waiting line
+      // filled meanwhile), nothing is refunded: a just-filled line is never refunded as a complaint.
       let result: { error?: string; done?: string }
       try {
         result = await refundLines(
           orderId,
-          picked.map((l) => l.id),
-          reason,
-          pickedDelivered === 0
+          {
+            waitingIds: picked.filter((l) => l.status === "waiting").map((l) => l.id),
+            deliveredIds: picked.filter((l) => l.status === "delivered").map((l) => l.id),
+          },
+          reason
         )
       } catch (e) {
         result = { error: thrownMessage(e) }
@@ -164,8 +169,25 @@ export function RefundLines({
                   <TableCell>
                     <LineStatusTag status={l.status} />
                   </TableCell>
-                  <TableCell className="num font-medium whitespace-nowrap">
-                    {l.phone ? phone(l.phone) : ""}
+                  {/* On narrow screens the columns that don't fit stack under the number,
+                      so nothing about a line is hidden. */}
+                  <TableCell>
+                    <VStack gap={0.5}>
+                      <Text type="inherit" weight="medium" className="num whitespace-nowrap">
+                        {l.phone ? phone(l.phone) : ""}
+                      </Text>
+                      {l.account_number && (
+                        <Text type="supporting" className="md:hidden">
+                          Account <Text type="inherit" className="num">{l.account_number}</Text>, PIN{" "}
+                          <Text type="inherit" className="num">{l.pin}</Text>
+                        </Text>
+                      )}
+                      {(l.status === "refunded" ? l.refund_reason : l.valid_until) && (
+                        <Text type="supporting" className="lg:hidden">
+                          {l.status === "refunded" ? l.refund_reason : `Valid until ${calendarDate(l.valid_until!)}`}
+                        </Text>
+                      )}
+                    </VStack>
                   </TableCell>
                   <TableCell className="num hidden md:table-cell">
                     {l.account_number}
@@ -234,7 +256,7 @@ export function RefundLines({
         <AlertDialog
           isOpen={confirming}
           onOpenChange={(open) => !pending && setConfirming(open)}
-          title={`Refund ${plural(picked.length, "line")} for ${money(picked.length * unitCents)}?`}
+          title={`Refund ${plural(picked.length, "line")} of ${orderRef(number)} for ${money(picked.length * unitCents)}?`}
           description={`The amount goes back to the dealer's wallet and they see your reason beside each line. This can't be undone.${
             pickedDelivered > 0
               ? ` ${plural(pickedDelivered, "delivered line")} will be marked refunded and stop counting as delivered.`

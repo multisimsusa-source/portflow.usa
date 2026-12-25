@@ -1,5 +1,5 @@
 export const site = {
-  name: "Portflow USA",
+  name: "PortFlow USA",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description:
     "Port numbers for US wireless dealers. Choose the carrier and area code, and every number comes with its account number and PIN.",

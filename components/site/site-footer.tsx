@@ -54,7 +54,7 @@ export async function SiteFooter() {
       <Container>
         <VStack className="border-t py-6">
           <Text as="p" type="supporting" className="text-xs">
-            © {new Date().getFullYear()} Portflow USA. Not affiliated with any
+            © {new Date().getFullYear()} PortFlow USA. Not affiliated with any
             wireless carrier; carrier names belong to their owners.
           </Text>
         </VStack>

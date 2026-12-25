@@ -1,10 +1,10 @@
 # Design research
 
-What we studied before designing Portflow USA, and what we took from each. These are references for judgement, not templates: no layout, copy or asset is copied.
+What we studied before designing PortFlow USA, and what we took from each. These are references for judgement, not templates: no layout, copy or asset is copied.
 
 ## Products studied
 
-| Product | What it does well | What Portflow takes |
+| Product | What it does well | What PortFlow USA takes |
 |---|---|---|
 | Linear | One accent, dense lists that stay calm, keyboard-first, status named in words with a small glyph, nothing decorative inside the app | Portal lists as plain rows with hairlines, not cards. Status = word + small mark. Restraint inside the working surface. |
 | Vercel | Neutral grey scale with one ink, Geist-style tabular numbers, deployment logs that stream in live without a refresh | Live delivery of lines into an order like a log: rows arrive, nothing jumps. Numbers in a mono face. |

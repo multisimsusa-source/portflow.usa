@@ -8,12 +8,12 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { QueueSoundSwitch } from "@/components/admin/queue-watch"
+import { QueueSoundPrompt, QueueSoundSwitch } from "@/components/admin/queue-watch"
 import { Elapsed } from "@/components/patterns/elapsed"
 import { PageHeader } from "@/components/patterns/page-header"
 import { requireStaff } from "@/lib/auth"
+import { getQueue } from "@/lib/data/console"
 import { orderRef, plural, renderedAt } from "@/lib/format"
-import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Queue" }
 
@@ -24,23 +24,23 @@ export const metadata: Metadata = { title: "Queue" }
 export default async function QueuePage() {
   const session = await requireStaff()
   const owner = session.role === "admin"
-  const supabase = await createClient()
-  const { data } = await supabase.rpc("staff_queue")
-  const orders = (data ?? []).map((o) => ({ ...o, waiting: o.quantity - o.delivered_count - o.refunded_count }))
-  const waiting = orders.reduce((n, o) => n + o.waiting, 0)
+  // The console layout reads the same queue in this request; cache() runs it once.
+  const { orders, waiting } = await getQueue()
   const now = renderedAt()
 
   // An order that joined in the last minute rises in with the tangerine wash (under Reduce Motion, only the wash).
   const fresh = (o: (typeof orders)[number]) => (o.queued_at && now - Date.parse(o.queued_at) < 60_000 ? "motion-arrive" : undefined)
   const source = (o: (typeof orders)[number]) => (o.fulfilment === "automatic" ? "Supplier timeout" : "By hand")
 
+  // Room under the list for the arrival toast, so it never sits on the newest (last) row.
   return (
-    <VStack gap={6}>
+    <VStack gap={6} className="pb-16">
       <PageHeader
         title="Queue"
         description={orders.length ? `${plural(waiting, "number")} waiting in ${plural(orders.length, "order")}. Oldest first.` : "Orders that need filling by hand appear here."}
         actions={<QueueSoundSwitch />}
       />
+      <QueueSoundPrompt />
 
       {orders.length === 0 ? (
         <Card>
@@ -51,7 +51,7 @@ export default async function QueuePage() {
         </Card>
       ) : (
         <>
-          <Card padding={0} className="lg:hidden">
+          <Card padding={0} className="overflow-hidden lg:hidden">
             <List hasDividers>
               {orders.map((o) => (
                 <ListItem
@@ -94,7 +94,7 @@ export default async function QueuePage() {
             </List>
           </Card>
 
-          <Card padding={0} className="hidden lg:block">
+          <Card padding={0} className="hidden overflow-hidden lg:block">
             <Table hasHover>
               <TableHeader>
                 <TableRow isHeaderRow>

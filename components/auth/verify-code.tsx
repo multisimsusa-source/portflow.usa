@@ -4,178 +4,187 @@ import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@astryxdesign/core/Button"
 import { Code } from "@astryxdesign/core/Code"
+import { Icon } from "@astryxdesign/core/Icon"
 import { Skeleton } from "@astryxdesign/core/Skeleton"
 import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
+import { HStack } from "@astryxdesign/core/HStack"
+import { ExternalLinkIcon } from "lucide-react"
 
 import { CopyButton } from "@/components/patterns/copy-button"
 import { FormAlert } from "@/components/patterns/form-alert"
+import { verifyTotp } from "@/lib/actions/mfa"
+import { thrownMessage } from "@/lib/errors"
 import { getBrowserClient } from "@/lib/supabase/browser"
 
-type Setup =
-  | { kind: "enrol"; factorId: string; qr: string; secret: string }
-  | { kind: "challenge"; factorId: string }
+export type Enrolment = { factorId: string; qr: string; secret: string; uri: string }
 
-/** Why a code was refused, in words the owner can act on. */
-function codeError(error: { status?: number; code?: string }) {
-  if (error.status === 429 || error.code === "over_request_rate_limit")
-    return "Too many tries. Wait a minute, then type the code showing now."
-  if (error.status === 0 || (error.status ?? 0) >= 500)
-    return "We could not check the code. Check your connection and try again."
-  if (error.code === "mfa_challenge_expired")
-    return "That code took too long to arrive. Type the one showing now."
-  return "That code did not match. Codes change every 30 seconds: use the one showing now."
+/** The unfinished setup, per tab, so a reload shows the same key instead of a new one. */
+const SETUP_KEY = "pf-mfa-setup"
+/** Unfinished setups older than this are left from an earlier visit, not another open tab. */
+const STALE_MS = 60 * 60 * 1000
+
+function savedSetup(): Enrolment | null {
+  try {
+    const raw = sessionStorage.getItem(SETUP_KEY)
+    return raw ? (JSON.parse(raw) as Enrolment) : null
+  } catch {
+    return null
+  }
 }
 
 /**
- * The owner's second step. First time: scan a QR code into an authenticator app and confirm
- * a code. After that: type the current code. Either way the session becomes aal2.
+ * Starts (or picks up) an authenticator setup. A setup kept in this tab is shown again when
+ * Supabase still has it. Another tab's recent setup is left alone, so opening a second tab
+ * never kills the key scanned in the first; only setups older than an hour are cleared.
  */
-export function VerifyCode() {
-  const router = useRouter()
-  const [setup, setSetup] = useState<Setup | null>(null)
+export async function startEnrolment(): Promise<Enrolment> {
+  const supabase = getBrowserClient()
+  const { data, error } = await supabase.auth.mfa.listFactors()
+  if (error) throw error
+  const unverified = data.all.filter((f) => f.factor_type === "totp" && f.status === "unverified")
+  const saved = savedSetup()
+  if (saved && unverified.some((f) => f.id === saved.factorId)) return saved
+
+  for (const f of unverified)
+    if (Date.now() - Date.parse(f.created_at) > STALE_MS) await supabase.auth.mfa.unenroll({ factorId: f.id })
+  const enrolled = await supabase.auth.mfa.enroll({
+    factorType: "totp",
+    issuer: "PortFlow USA",
+    // Supabase wants a different name per factor; the app entry reads "PortFlow USA" (the issuer).
+    friendlyName: `PortFlow USA ${new Date().toISOString()}`,
+  })
+  if (enrolled.error) throw enrolled.error
+  const setup = {
+    factorId: enrolled.data.id,
+    qr: enrolled.data.totp.qr_code,
+    secret: enrolled.data.totp.secret,
+    uri: enrolled.data.totp.uri,
+  }
+  try {
+    sessionStorage.setItem(SETUP_KEY, JSON.stringify(setup))
+  } catch {
+    // Private mode without storage: a reload makes a new key, as before.
+  }
+  return setup
+}
+
+export function forgetEnrolment() {
+  try {
+    sessionStorage.removeItem(SETUP_KEY)
+  } catch {}
+}
+
+/** Scan, or open the app on this phone, or type the key: the three ways in. */
+export function EnrolSteps({ setup }: { setup: Enrolment }) {
+  const grouped = setup.secret.match(/.{1,4}/g)?.join(" ") ?? setup.secret
+  return (
+    <VStack as="ol" gap={4}>
+      <li>
+        <VStack gap={3} hAlign="start">
+          <Text as="p" className="text-sm">
+            <Text weight="semibold">1.</Text> Scan this code with an authenticator app such as Google Authenticator,
+            1Password or Authy.
+          </Text>
+          {/* design-check-ignore: QR codes need a white quiet zone to scan in dark mode */}
+          <span className="size-44 rounded-md border bg-white p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={setup.qr} alt="QR code for your authenticator app" className="size-full" />
+          </span>
+          <Button
+            href={setup.uri}
+            variant="secondary"
+            label="Open in authenticator app"
+            icon={<Icon icon={ExternalLinkIcon} />}
+          />
+          <VStack gap={2} hAlign="start">
+            <Text as="p" type="supporting">
+              On this phone, or can&apos;t scan? Open the app with the button, or enter this key:
+            </Text>
+            <HStack gap={2} vAlign="center" wrap="wrap">
+              <Code className="num whitespace-nowrap" aria-label={`Key: ${setup.secret.split("").join(" ")}`}>
+                {grouped}
+              </Code>
+              <CopyButton text={setup.secret} label="Copy key" />
+            </HStack>
+            <Text as="p" type="supporting">
+              Save this key somewhere safe, such as a password manager. If you lose your phone, contact your developer to
+              reset two-step sign-in.
+            </Text>
+          </VStack>
+        </VStack>
+      </li>
+      <li>
+        <Text as="p" className="text-sm">
+          <Text weight="semibold">2.</Text> Type the 6-digit code the app shows.
+        </Text>
+      </li>
+    </VStack>
+  )
+}
+
+/**
+ * Six digits, Roboto Mono, submitted when the sixth lands. Astryx has no one-time-code input.
+ * A refused code is the field's own error (aria-invalid, described by the message) and the
+ * field keeps focus so the next code can be typed at once.
+ */
+export function CodeForm({
+  factorId,
+  hint,
+  actionLabel,
+  isQuiet = false,
+  onVerified,
+}: {
+  /** The setup being finished; null accepts a code from any verified app. */
+  factorId: string | null
+  hint?: string
+  actionLabel: string
+  /** Secondary style, for pages whose one emerald action is elsewhere (Settings). */
+  isQuiet?: boolean
+  onVerified: () => void
+}) {
   const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
-  const [pending, startTransition] = useTransition()
-
-  useEffect(() => {
-    const supabase = getBrowserClient()
-    let cancelled = false
-    ;(async () => {
-      const { data, error } = await supabase.auth.mfa.listFactors()
-      if (cancelled) return
-      if (error)
-        return setError(
-          "Could not load your sign-in settings. Refresh the page to try again."
-        )
-      const verified = data.totp[0]
-      if (verified)
-        return setSetup({ kind: "challenge", factorId: verified.id })
-
-      // An unfinished setup from an earlier visit would block a new one.
-      for (const f of data.all.filter(
-        (f) => f.factor_type === "totp" && f.status === "unverified"
-      )) {
-        await supabase.auth.mfa.unenroll({ factorId: f.id })
-      }
-      const enrolled = await supabase.auth.mfa.enroll({
-        factorType: "totp",
-        friendlyName: "Portflow owner",
-      })
-      if (cancelled) return
-      if (enrolled.error)
-        return setError(
-          "Could not start the setup. Refresh the page to try again."
-        )
-      setSetup({
-        kind: "enrol",
-        factorId: enrolled.data.id,
-        qr: enrolled.data.totp.qr_code,
-        secret: enrolled.data.totp.secret,
-      })
-    })().catch(() => {
-      if (!cancelled) setError("Could not load your sign-in settings. Check your connection, then refresh the page.")
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const [pending, start] = useTransition()
 
   function submit(value: string) {
-    if (!setup || value.length !== 6 || pending) return
+    if (pending) return
+    if (value.length !== 6) return setError("Enter all 6 digits.")
     setError(null)
-    startTransition(async () => {
-      let failure: { status?: number; code?: string } | null = null
+    start(async () => {
+      let result: { ok?: true; error?: string }
       try {
-        const { error } = await getBrowserClient().auth.mfa.challengeAndVerify({
-          factorId: setup.factorId,
-          code: value,
-        })
-        failure = error
-      } catch {
-        failure = { status: 0 }
+        result = await verifyTotp(factorId, value)
+      } catch (e) {
+        result = { error: thrownMessage(e) }
       }
-      if (failure) {
-        setCode("")
-        setError(codeError(failure))
-        return
-      }
-      router.replace("/admin")
-      router.refresh()
+      if (result.ok) return onVerified()
+      setCode("")
+      setError(result.error ?? "That code did not match. Use the one showing now.")
     })
-  }
-
-  if (!setup) {
-    return error ? <FormAlert>{error}</FormAlert> : <Skeleton height="12rem" />
-  }
-
-  // Astryx has no one-time-code input: a single numeric field, Roboto Mono, six digits,
-  // that submits itself when the sixth digit lands (as the old segmented input did).
-  function change(value: string) {
-    const digits = value.replace(/\D/g, "").slice(0, 6)
-    setCode(digits)
-    if (digits.length === 6) submit(digits)
   }
 
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault()
         submit(code)
       }}
     >
       <VStack gap={6}>
-        {setup.kind === "enrol" && (
-          <VStack as="ol" gap={4}>
-            <li>
-              <VStack gap={3} hAlign="start">
-                <Text as="p" className="text-sm">
-                  <Text weight="semibold">1.</Text> Scan this code with an
-                  authenticator app such as Google Authenticator, 1Password or
-                  Authy.
-                </Text>
-                {/* design-check-ignore: QR codes need a white quiet zone to scan in dark mode */}
-                <span className="size-44 rounded-md border bg-white p-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={setup.qr}
-                    alt="QR code for your authenticator app"
-                    className="size-full"
-                  />
-                </span>
-                <Text
-                  as="p"
-                  type="supporting"
-                  className="flex flex-wrap items-center gap-2"
-                >
-                  Can&apos;t scan? Enter this key:
-                  <Code className="break-all">{setup.secret}</Code>
-                  <CopyButton text={setup.secret} label="Copy key" />
-                </Text>
-              </VStack>
-            </li>
-            <li>
-              <Text as="p" className="text-sm">
-                <Text weight="semibold">2.</Text> Type the 6-digit code the app
-                shows.
-              </Text>
-            </li>
-          </VStack>
-        )}
-
-        {/* The code box keeps focus so the next code can be typed at once; the alert is read out. */}
-        {error && <FormAlert isFocusOnMount={false}>{error}</FormAlert>}
-
         <TextInput
           label="Code from your authenticator app"
-          description={
-            setup.kind === "challenge"
-              ? "Lost your phone? Your developer can reset two-step sign-in for you."
-              : undefined
-          }
+          description={hint}
           value={code}
-          onChange={change}
+          onChange={(value) => {
+            const digits = value.replace(/\D/g, "").slice(0, 6)
+            setCode(digits)
+            if (error && digits.length) setError(null)
+            if (digits.length === 6) submit(digits)
+          }}
+          status={error ? { type: "error", message: error } : undefined}
           inputMode="numeric"
           autoComplete="one-time-code"
           enterKeyHint="done"
@@ -183,23 +192,80 @@ export function VerifyCode() {
           isReadOnly={pending}
           containerClassName="num-field [&_input]:text-lg [&_input]:font-semibold [&_input]:tracking-[0.3em]"
         />
-
         <Button
           type="submit"
-          variant="primary"
+          variant={isQuiet ? "secondary" : "primary"}
           size="lg"
           width="100%"
           isLoading={pending}
-          isDisabled={code.length !== 6}
-          label={
-            pending
-              ? "Checking"
-              : setup.kind === "enrol"
-                ? "Turn on and continue"
-                : "Continue"
-          }
+          label={pending ? "Checking" : actionLabel}
         />
       </VStack>
     </form>
+  )
+}
+
+/**
+ * The owner's second step. First time: set up an authenticator app and confirm a code. After
+ * that: type the current code from any of the owner's apps. Either way the session becomes aal2
+ * and the owner goes on to `next`.
+ */
+export function VerifyCode({ next = "/admin" }: { next?: string }) {
+  const router = useRouter()
+  const [mode, setMode] = useState<{ kind: "challenge" } | { kind: "enrol"; setup: Enrolment } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const done = () => {
+    forgetEnrolment()
+    router.replace(next)
+    router.refresh()
+  }
+
+  useEffect(() => {
+    const supabase = getBrowserClient()
+    let cancelled = false
+    ;(async () => {
+      const { data, error } = await supabase.auth.mfa.listFactors()
+      if (cancelled) return
+      if (error) return setError("Could not load your sign-in settings. Refresh the page to try again.")
+      if (data.totp.length) return setMode({ kind: "challenge" })
+      const setup = await startEnrolment()
+      if (!cancelled) setMode({ kind: "enrol", setup })
+    })().catch(() => {
+      if (!cancelled) setError("Could not start the setup. Check your connection, then refresh the page.")
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Verified in another tab: this one follows when it is looked at again.
+  useEffect(() => {
+    const check = async () => {
+      if (document.visibilityState !== "visible") return
+      const { data } = await getBrowserClient().auth.mfa.getAuthenticatorAssuranceLevel()
+      if (data?.currentLevel === "aal2") done()
+    }
+    document.addEventListener("visibilitychange", check)
+    window.addEventListener("focus", check)
+    return () => {
+      document.removeEventListener("visibilitychange", check)
+      window.removeEventListener("focus", check)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  if (!mode) return error ? <FormAlert>{error}</FormAlert> : <Skeleton height="12rem" />
+
+  return (
+    <VStack gap={6}>
+      {mode.kind === "enrol" && <EnrolSteps setup={mode.setup} />}
+      <CodeForm
+        factorId={mode.kind === "enrol" ? mode.setup.factorId : null}
+        hint={mode.kind === "challenge" ? "Lost your phone? Your developer can reset two-step sign-in for you." : undefined}
+        actionLabel={mode.kind === "enrol" ? "Turn on and continue" : "Continue"}
+        onVerified={done}
+      />
+    </VStack>
   )
 }

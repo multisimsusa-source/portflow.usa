@@ -2,6 +2,7 @@
 
 import { z } from "zod"
 
+import { fieldErrors, text } from "@/lib/actions/shared"
 import { sendEmail } from "@/lib/email"
 import { accessRequestEmail, contactMessageEmail } from "@/lib/emails"
 import { adminEmails } from "@/lib/notify"
@@ -14,9 +15,6 @@ import { createAdminClient } from "@/lib/supabase/admin"
  */
 
 export type PublicFormState = { done?: boolean; error?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> }
-
-const text = (max: number, required?: string) =>
-  required ? z.string().trim().min(1, required).max(max, `Keep this under ${max} characters.`) : z.string().trim().max(max, `Keep this under ${max} characters.`)
 
 const email = z.string().trim().toLowerCase().min(1, "Enter your email address.").email("Enter a valid email address.").max(254)
 
@@ -45,12 +43,6 @@ function read(form: FormData, keys: string[]) {
   return values
 }
 
-function issues(error: z.ZodError) {
-  const out: Record<string, string> = {}
-  for (const issue of error.issues) out[String(issue.path[0])] ??= issue.message
-  return out
-}
-
 const busy = "We have had a lot of messages from your connection. Wait an hour, or message us on WhatsApp."
 const failed = "Your message could not be sent. Nothing you typed is lost: try again, or message us on WhatsApp."
 const failedRequest = "Your request could not be sent. Nothing you typed is lost: try again, or message us on WhatsApp."
@@ -69,7 +61,7 @@ export async function sendContactMessage(_: PublicFormState, form: FormData): Pr
   // Bots fill every field; people never see this one.
   if (form.get("website")) return { done: true }
   const parsed = contactSchema.safeParse(values)
-  if (!parsed.success) return { fieldErrors: issues(parsed.error), values }
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values }
 
   // Anything that throws (the database or rate limiter unreachable) keeps what was typed and says so.
   try {
@@ -93,7 +85,7 @@ export async function requestAccess(_: PublicFormState, form: FormData): Promise
   const values = read(form, Object.keys(accessSchema.shape))
   if (form.get("website")) return { done: true }
   const parsed = accessSchema.safeParse(values)
-  if (!parsed.success) return { fieldErrors: issues(parsed.error), values }
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values }
 
   try {
     if (!(await allow(`access:${await clientIp()}`, 3, 3600))) return { error: busy, values }
@@ -109,6 +101,8 @@ export async function requestAccess(_: PublicFormState, form: FormData): Promise
     if (pending) return { done: true }
 
     const { error } = await supabase.from("access_requests").insert(parsed.data)
+    // Two submits at once: the database keeps one pending request per address (access_requests_pending_once).
+    if (error?.code === "23505") return { done: true }
     if (error) {
       console.error("[access]", error.message)
       return { error: failedRequest, values }

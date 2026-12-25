@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { usePathname } from "next/navigation"
 import { Badge } from "@astryxdesign/core/Badge"
 import { Icon } from "@astryxdesign/core/Icon"
@@ -13,7 +14,7 @@ import { plural } from "@/lib/format"
 
 type Item = { href: string; label: string; icon: LucideIcon; count?: boolean }
 
-export const portalNav: Item[] = [
+const portalNav: Item[] = [
   { href: "/portal", label: "Home", icon: HouseIcon },
   { href: "/portal/new", label: "New order", icon: PlusIcon },
   { href: "/portal/orders", label: "Orders", icon: ListIcon, count: true },
@@ -21,7 +22,7 @@ export const portalNav: Item[] = [
   { href: "/portal/account", label: "Account", icon: UserRoundIcon },
 ]
 
-export const isActive = (pathname: string, href: string) =>
+const isActive = (pathname: string, href: string) =>
   href === "/portal" ? pathname === href : pathname.startsWith(href)
 
 export type Waiting = { orders: number; numbers: number }
@@ -32,6 +33,9 @@ export type Waiting = { orders: number; numbers: number }
  */
 export function PortalNavItems({ waiting }: { waiting: Waiting }) {
   const pathname = usePathname()
+  // The clicked item lights at once, while the next page loads; it lapses when the path changes.
+  const [clicked, setClicked] = useState<{ from: string; href: string } | null>(null)
+  const current = clicked?.from === pathname ? clicked.href : pathname
   return (
     <SideNavSection title="Portal" isHeaderHidden>
       {portalNav.map((item) => (
@@ -40,7 +44,10 @@ export function PortalNavItems({ waiting }: { waiting: Waiting }) {
           href={item.href}
           label={item.label}
           icon={<Icon icon={item.icon} size="sm" />}
-          isSelected={isActive(pathname, item.href)}
+          isSelected={isActive(current, item.href)}
+          onClick={(e) => {
+            if (!e.metaKey && !e.ctrlKey && !e.shiftKey && item.href !== pathname) setClicked({ from: pathname, href: item.href })
+          }}
           endContent={
             item.count &&
             waiting.numbers > 0 && (

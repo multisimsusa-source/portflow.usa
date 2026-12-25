@@ -13,7 +13,7 @@ test.describe("sign-in and access", () => {
     await expect(page).toHaveURL(/\/login/)
     // The email is kept and focus waits in the cleared password box.
     await expect(page.getByLabel("Email", { exact: true })).toHaveValue(emails.dealer)
-    await expect(page.getByLabel("Password", { exact: true })).toBeFocused()
+    await expect(page.locator("input[name=password]")).toBeFocused()
   })
 
   test("dealer lands on the portal and is kept out of the console", async ({ page }) => {
@@ -53,7 +53,7 @@ test.describe("sign-in and access", () => {
     const codeField = page.getByLabel("Code from your authenticator app")
     await expect(codeField).toBeVisible()
     await enterCode(page, "000000")
-    await expect(page.getByText("That code did not match.", { exact: false })).toBeVisible()
+    await expect(page.getByText("That code did not match.", { exact: false }).first()).toBeVisible()
 
     await enterCode(page, await freshTotp())
     await page.waitForURL(/\/admin$/)

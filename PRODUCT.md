@@ -15,7 +15,7 @@ web
 
 ## Product Purpose
 
-Portflow USA sells port numbers: a phone number delivered with its account number and transfer PIN so a dealer can port it into a carrier promotion. The product is a public information website that ranks on Google, plus a private ordering portal for approved dealers and an admin portal for the owner and agents. Success is speed: a dealer submits an order and sees numbers within seconds to minutes, and when automation cannot fill it, an agent is alerted immediately so no order sits unseen.
+PortFlow USA sells port numbers: a phone number delivered with its account number and transfer PIN so a dealer can port it into a carrier promotion. The product is a public information website that ranks on Google, plus a private ordering portal for approved dealers and an admin portal for the owner and agents. Success is speed: a dealer submits an order and sees numbers within seconds to minutes, and when automation cannot fill it, an agent is alerted immediately so no order sits unseen.
 
 ## Positioning
 
@@ -43,7 +43,7 @@ A dedicated port-numbers wholesaler with its own portal: per-dealer pricing, a p
 
 ## Brand Commitments
 
-- Name: Portflow USA. Domain portflowusa.com.
+- Name: PortFlow USA. Domain portflowusa.com.
 - The client's logo (a navy and emerald PF mark with the "PortFlowUSA" wordmark) arrived 23 Dec 2026 as a photo; it was traced to clean vectors. Brand colours come from it: navy ink, emerald action.
 - Client asked for: colourful, clean and modern, easy on a phone. The website is the more colourful part; the portal is simple and quick but still looks good. Inspired by bright carrier cards (price, validity, delivery time, area code choice) and an information site with a Portal Login button, but an original design that copies no competitor or the NexStar portal.
 

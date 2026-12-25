@@ -9,17 +9,24 @@ import { signOut } from "@/lib/actions/auth"
 
 export const metadata: Metadata = { title: "Two-step sign-in", robots: { index: false } }
 
-export default async function VerifyPage() {
-  const session = await getSession()
+/** Where the owner may be sent back to after the code: the console, or choosing a new password. */
+const nextOf = (next: unknown) =>
+  next === "/set-password" || (typeof next === "string" && /^\/admin(\/[\w/-]*)?$/.test(next) && next !== "/admin/verify")
+    ? next
+    : "/admin"
+
+export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const [session, sp] = await Promise.all([getSession(), searchParams])
   if (!session) redirect("/login")
-  if (session.role !== "admin" || session.verified) redirect(session.role === "admin" ? "/admin" : homeFor(session))
+  const next = nextOf(sp.next)
+  if (session.role !== "admin" || session.verified) redirect(session.role === "admin" ? next : homeFor(session))
 
   return (
     <>
       <AuthHeading title="Two-step sign-in">
         The owner account needs a code from your authenticator app as well as your password.
       </AuthHeading>
-      <VerifyCode />
+      <VerifyCode next={next} />
       <form action={signOut} className="mt-8">
         <Button type="submit" variant="ghost" label="Sign out" />
       </form>

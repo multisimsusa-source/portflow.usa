@@ -21,9 +21,10 @@ export function StatGrid({
     <dl
       className={cn(
         "grid gap-px overflow-hidden rounded-lg border bg-border",
-        // Two figures stack on phones so their lines stay readable; four sit two by two.
+        // Two figures stack on phones so their lines stay readable; four sit two by two; of
+        // three, the first takes the full width on phones and the other two share a row.
         columns === 2 ? "sm:grid-cols-2" : "grid-cols-2",
-        columns === 3 && "md:grid-cols-3",
+        columns === 3 && "sm:grid-cols-3 max-sm:[&>*:first-child]:col-span-2",
         columns === 4 && "lg:grid-cols-4"
       )}
     >
@@ -122,15 +123,16 @@ export function FactList({
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
       {facts.map((f) => (
-        <VStack key={f.label} gap={0.5}>
+        <VStack key={f.label} gap={0.5} className="min-w-0">
           <dt>
             <Text type="supporting">{f.label}</Text>
           </dt>
           <dd>
+            {/* Words wrap at any point only when they must (a long email); figures never split. */}
             <Text
               weight="medium"
               size="sm"
-              className={f.isMono ? "num" : undefined}
+              className={f.isMono ? "num whitespace-nowrap" : "wrap-anywhere"}
             >
               {f.value}
             </Text>

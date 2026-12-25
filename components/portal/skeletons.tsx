@@ -35,13 +35,13 @@ export function HeaderSkeleton({ hasBack = false, hasAction = false }: { hasBack
   )
 }
 
-export function StatsSkeleton({ count = 4 }: { count?: 2 | 4 }) {
+export function StatsSkeleton({ count = 4 }: { count?: 2 | 3 | 4 }) {
   return (
     <VStack
       gap={0}
       className={cn(
         "grid gap-px overflow-hidden rounded-lg border bg-border",
-        count === 2 ? "sm:grid-cols-2" : "grid-cols-2 lg:grid-cols-4"
+        count === 2 ? "sm:grid-cols-2" : count === 3 ? "grid-cols-2 sm:grid-cols-3 max-sm:[&>*:first-child]:col-span-2" : "grid-cols-2 lg:grid-cols-4"
       )}
     >
       {Array.from({ length: count }, (_, i) => (

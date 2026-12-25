@@ -1,13 +1,17 @@
 "use client"
 
 import { useState } from "react"
+import { Button } from "@astryxdesign/core/Button"
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
+import { Icon } from "@astryxdesign/core/Icon"
+import { InputGroup } from "@astryxdesign/core/InputGroup"
 import { SelectableCard } from "@astryxdesign/core/SelectableCard"
 import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup"
 import { Text } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
+import { EyeIcon, EyeOffIcon } from "lucide-react"
 
 /*
  * Form fields for server-action forms. Astryx inputs are controlled; these hold
@@ -67,6 +71,7 @@ export function TextField({
   onValueChange,
 }: TextFieldProps) {
   const [value, setValue] = useState(defaultValue)
+  const [shown, setShown] = useState(false)
   const change = (v: string) => {
     setValue(v)
     onValueChange?.(v)
@@ -87,6 +92,34 @@ export function TextField({
         placeholder={placeholder}
         rows={rows ?? 5}
       />
+    )
+  }
+  if (type === "password") {
+    // A show button joined to the field, so a long password can be checked before it is sent.
+    return (
+      <InputGroup label={label} description={hint} status={status} isOptional={optional} isDisabled={disabled}>
+        {/* The group's label names the input; an empty inner label keeps the name "Password", not "Password Password". */}
+        <TextInput
+          label=""
+          isLabelHidden
+          value={value}
+          onChange={change}
+          htmlName={name}
+          type={shown ? "text" : "password"}
+          autoComplete={autoComplete ?? "off"}
+          placeholder={placeholder}
+          isReadOnly={readOnly}
+          hasAutoFocus={autoFocus}
+          hasSpellCheck={false}
+        />
+        <Button
+          label={shown ? "Hide password" : "Show password"}
+          isIconOnly
+          icon={<Icon icon={shown ? EyeOffIcon : EyeIcon} />}
+          aria-pressed={shown}
+          onClick={() => setShown((s) => !s)}
+        />
+      </InputGroup>
     )
   }
   return (

@@ -221,16 +221,42 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"settings": {
+                },"refunded_line_credentials": {
                   Row: {
-                    "contact_email": string,"id": boolean,"max_order_quantity": number | null,"supplier_timeout_minutes": number,"updated_at": string,"whatsapp_number": string
+                    "account_number": string,"line_id": number,"order_id": string,"pin": string,"refunded_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_email"?: string,"id"?: boolean,"max_order_quantity"?: number | null,"supplier_timeout_minutes"?: number,"updated_at"?: string,"whatsapp_number"?: string
+                    "account_number": string,"line_id": number,"order_id": string,"pin": string,"refunded_at"?: string
                   }
                   Update: {
-                    "contact_email"?: string,"id"?: boolean,"max_order_quantity"?: number | null,"supplier_timeout_minutes"?: number,"updated_at"?: string,"whatsapp_number"?: string
+                    "account_number"?: string,"line_id"?: number,"order_id"?: string,"pin"?: string,"refunded_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunded_line_credentials_line_id_fkey"
+      columns: ["line_id"]
+isOneToOne: true
+      referencedRelation: "order_lines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunded_line_credentials_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"settings": {
+                  Row: {
+                    "contact_email": string,"id": boolean,"max_order_quantity": number,"supplier_timeout_minutes": number,"updated_at": string,"whatsapp_number": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_email"?: string,"id"?: boolean,"max_order_quantity"?: number,"supplier_timeout_minutes"?: number,"updated_at"?: string,"whatsapp_number"?: string
+                  }
+                  Update: {
+                    "contact_email"?: string,"id"?: boolean,"max_order_quantity"?: number,"supplier_timeout_minutes"?: number,"updated_at"?: string,"whatsapp_number"?: string
                   }
                   Relationships: [
                     
@@ -346,6 +372,21 @@ isOneToOne: false
               "balance_cents": number,"repeated": boolean
             }[]
                            },
+"admin_daily_orders":
+{ Args: { "p_days"?: number }; Returns: {
+              "day": string,"net_cents": number,"numbers": number,"orders": number
+            }[]
+                           },
+"admin_totals":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "held_cents": number,"numbers_month": number,"numbers_today": number,"orders_month": number,"orders_today": number,"sales_month_cents": number,"sales_today_cents": number
+            }[]
+                           },
+"apply_refund":
+{ Args: { "p_ids": (number)[],"p_order_id": string,"p_reason": string }; Returns: {
+              "amount_cents": number,"refunded": number,"status": Database["public"]['Enums']["order_status"]
+            }[]
+                           },
 "current_role_is":
 { Args: { "p_role": Database["public"]['Enums']["user_role"] }; Returns: boolean
                            },
@@ -355,6 +396,11 @@ isOneToOne: false
 "dealer_carriers":
 { Args: { "p_dealer_id"?: string }; Returns: {
               "delivery_time": string,"id": string,"is_special_price": boolean,"line_type": string,"logo_path": string,"name": string,"price_cents": number,"slug": string,"sort": number,"validity_days": number
+            }[]
+                           },
+"dealer_month":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "charged_cents": number,"delivered": number,"refunded_cents": number
             }[]
                            },
 "fill_lines":
@@ -374,25 +420,76 @@ isOneToOne: false
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"lock_for_refund":
+{ Args: { "p_order_id": string }; Returns: {
+              "area_code": string,
+"carrier_id": string,
+"carrier_name": string,
+"completed_at": string | null,
+"created_at": string,
+"dealer_id": string,
+"dealer_name": string,
+"delivered_count": number,
+"fulfilment": Database["public"]['Enums']["fulfilment_mode"],
+"id": string,
+"number": number,
+"quantity": number,
+"queued_at": string | null,
+"refunded_count": number,
+"request_id": string | null,
+"status": Database["public"]['Enums']["order_status"],
+"supplier_deadline_at": string | null,
+"total_cents": number,
+"unit_price_cents": number,
+"validity_days": number,
+"zip": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "orders"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "move_to_queue":
 { Args: { "p_order_id": string }; Returns: boolean
                            },
 "order_in_queue":
 { Args: { "p_order_id": string }; Returns: boolean
                            },
+"order_quantity_ceiling":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"order_status_counts":
+{ Args: { "p_carrier"?: string,"p_dealer"?: string,"p_dealer_name"?: string,"p_from"?: string,"p_number"?: number,"p_to"?: string }; Returns: {
+              "orders": number,"status": Database["public"]['Enums']["order_status"]
+            }[]
+                           },
+"ordered_carriers":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "carrier_id": string,"carrier_name": string
+            }[]
+                           },
 "place_order":
-{ Args: { "p_area_code": string,"p_carrier_id": string,"p_quantity": number,"p_request_id": string,"p_zip": string }; Returns: {
+{ Args: { "p_area_code": string,"p_carrier_id": string,"p_expected_unit_cents"?: number,"p_quantity": number,"p_request_id": string,"p_zip": string }; Returns: {
               "fulfilment": Database["public"]['Enums']["fulfilment_mode"],"order_id": string,"order_number": number,"repeated": boolean
             }[]
                            },
 "queue_overdue_orders":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"queued_order_ids":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "recompute_order":
 { Args: { "p_order_id": string }; Returns: Database["public"]['Enums']["order_status"]
                            },
 "refund_lines":
-{ Args: { "p_line_ids"?: (number)[],"p_order_id": string,"p_reason"?: string,"p_waiting_only"?: boolean }; Returns: {
+{ Args: { "p_delivered_ids"?: (number)[],"p_order_id": string,"p_reason": string,"p_waiting_ids"?: (number)[] }; Returns: {
+              "amount_cents": number,"refunded": number,"status": Database["public"]['Enums']["order_status"]
+            }[]
+                           },
+"refund_waiting":
+{ Args: { "p_count": number,"p_order_id": string,"p_reason": string }; Returns: {
               "amount_cents": number,"refunded": number,"status": Database["public"]['Enums']["order_status"]
             }[]
                            },

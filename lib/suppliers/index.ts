@@ -26,7 +26,9 @@ export async function sendToSupplier(orderId: string) {
     .maybeSingle()
   if (!order || order.fulfilment !== "automatic" || order.status !== "processing" || order.queued_at) return
 
-  const carrier = order.carriers as unknown as { slug: string; name: string }
+  const carrier = order.carriers
+  // No carrier row to route by: the team fills it by hand.
+  if (!carrier) return void (await queue(order.id))
   const waiting = order.quantity - order.delivered_count - order.refunded_count
   const supplier = supplierFor(carrier.slug)
 
@@ -64,8 +66,11 @@ export async function sendToSupplier(orderId: string) {
     console.error(`[supplier] ${supplier.name} failed for order ${order.number}: ${result.error}`)
   }
 
-  if (filled < waiting) {
-    const { data: moved } = await db.rpc("move_to_queue", { p_order_id: order.id })
-    if (moved) await notifyMovedToQueue(order.id)
-  }
+  if (filled < waiting) await queue(order.id)
+}
+
+/** Hands what is still waiting to the team's queue and tells them, once. */
+async function queue(orderId: string) {
+  const { data: moved } = await createAdminClient().rpc("move_to_queue", { p_order_id: orderId })
+  if (moved) await notifyMovedToQueue(orderId)
 }

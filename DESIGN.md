@@ -1,5 +1,5 @@
 ---
-name: Portflow USA
+name: PortFlow USA
 description: Port numbers by area code for US wireless dealers, drawn from the PF logo, with navy ink, emerald actions and the mark's 45 degree cut.
 colors:
   ink: "oklch(0.255 0.018 242)"
@@ -163,7 +163,7 @@ components:
     textColor: "{colors.live-ink}"
 ---
 
-# Design System: Portflow USA
+# Design System: PortFlow USA
 
 ## Overview
 
@@ -226,11 +226,11 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 **Character:** Public Sans, a plain, sturdy grotesque, carries everything, semibold and tightly tracked at heading sizes, regular at body sizes. Roboto Mono is not decoration; it marks the values a dealer types, compares or reads out.
 
 ### Hierarchy
-- **Display** (`.heading-display`; 600, 2.75rem phone / 3.5rem from 640px / 4rem from 1280px, line-height 1.04, -0.035em): the home page h1 only.
-- **Page heading** (600, 2.5rem phone / 3.5rem from 768px, 1.04, -0.035em): the h1 of every other page (PageIntro, legal pages, carrier pages, contact, 404).
-- **Section heading** (600, 2rem / 2.75rem, 1.1, -0.03em): every h2 that names a section, including the closing panel.
-- **Block heading** (600, 1.5rem / 1.75rem, 1.2, -0.02em): sub-areas such as "Other carriers".
-- **Item heading** (600, 1.25rem / 1.5rem, 1.25, -0.015em): step titles and list item titles.
+- **Display** (`.heading-display`; 600, 2.625rem phone / 3.375rem from 640px / 3.875rem from 1280px, line-height 1.06, -0.026em to -0.03em): the home page h1 only.
+- **Page heading** (`.heading-page`; 600, 2.375rem phone / 3.25rem from 768px, 1.08, -0.025em to -0.028em): the h1 of every other website page (PageIntro, legal pages, carrier pages, contact, 404). Portal and console page titles use `.type-page-title` (600, 1.5rem).
+- **Section heading** (`.heading-section`; 600, 1.875rem / 2.5rem, 1.14 / 1.12, -0.02em / -0.024em): every h2 that names a section, including the closing panel.
+- **Block heading** (`.heading-block`; 600, 1.375rem / 1.625rem, 1.25): sub-areas such as "Other carriers".
+- **Item heading** (`.heading-item`; 600, 1.1875rem / 1.375rem, 1.32 / 1.3): step titles and list item titles.
 - **Lead** (400, 1.125rem / 1.25rem, relaxed): the sentence under an h1 or h2, secondary text, 40 to 60ch.
 - **Body** (400, 16px, relaxed): paragraphs, max about 56 to 62ch. The readable floor is 13px captions, 14px small, 16px body.
 - **Label** (600, 13px, secondary text): table headers, field captions. Form field labels are 14px semibold ink, part of the question.
@@ -250,10 +250,10 @@ A single centred container of 72rem with 20px gutters on phones and 32px from 76
 
 ## Elevation & Depth
 
-Flat. There are no box shadows on the website or portals. Depth comes from four things only: hairline borders, the canvas tint on banded sections, the navy panel, and the translucent blurred header over scrolling content. The outline button's edge is an inset 1px control-edge line, not a shadow.
+Flat. There are no box shadows on page content, on the website or in the portals. The one exception is what floats over the page (menus, the mega menu, popovers, dialogs, toasts): the theme's `--shadow-low/med/high` are a hairline ring plus a soft navy-tinted shadow, so an overlay reads as lifted without a heavy drop. Depth comes from four things only: hairline borders, the canvas tint on banded sections, the navy panel, and the translucent blurred header over scrolling content. The outline button's edge is an inset 1px control-edge line, not a shadow.
 
 ### Named Rules
-**The Hairline Rule.** Separate with a 1px hairline or a change to canvas, never with a shadow.
+**The Hairline Rule.** Separate with a 1px hairline or a change to canvas, never with a shadow. Only overlays carry the theme's hairline-ring shadow.
 
 ## Shapes
 
@@ -304,7 +304,7 @@ Quiet and solid. 14px semibold Public Sans.
 - **Numbers:** inputs for area codes, quantities, PINs and account numbers use Roboto Mono tabular figures.
 
 ### Navigation
-Header (Astryx TopNav, 64px, sticky): wordmark left, five centred links (Carriers, How it works, FAQ, About, Contact) from 1024px. Carriers opens a TopNavMegaMenu listing every active carrier in two columns (logo, name, line type and validity, mono price) with a link to the full rate card; keyboard: Enter opens, arrows move, Escape closes and returns focus. Then the theme toggle, "Portal login" as a text link and an outline "Become a dealer" on the right (the emerald button belongs to the page); an Astryx MobileNav sheet below 1024px, where Carriers expands in place to the same list. Gaps tighten below 640px so the bar fits 375px.
+Header (Astryx TopNav, 64px, sticky): wordmark left, five centred links (Carriers, How it works, FAQ, About, Contact) from 1024px. Carriers opens a TopNavMegaMenu listing every active carrier in two columns (logo, name, line type and validity, mono price) with a link to the full rate card; keyboard: Enter opens, arrows move, Escape closes and returns focus. Then the theme toggle, "Portal login" as a text link and an outline "Become a dealer" on the right (below 640px only an outline "Portal login" shows, so sign-in is one tap on a phone) (the emerald button belongs to the page); an Astryx MobileNav sheet below 1024px, where Carriers expands in place to the same list. Gaps tighten below 640px so the bar fits 375px.
 
 ### Carrier Mark
 The carrier's logo on a white landscape tile with a hairline edge (bundled logos in `public/carriers`, uploaded ones override). With no logo, the carrier's initials on its map tint. Logos stay on white in dark mode.
@@ -313,7 +313,7 @@ The carrier's logo on a white landscape tile with a hairline edge (bundled logos
 One bordered card, a canvas header row (Carrier, Line, Valid for, Delivery, Price), one divided row per carrier: logo and name, terms in secondary text, the price in mono semibold on the right, and a trailing arrow that turns ink on hover. Each row opens the carrier page. On phones rows stack with the price top right.
 
 ### Area Code Map and Example Line
-The home hero's working answer: a mono area-code input over an 11 by 8 grid of state tiles in muted fill; the matching state lights emerald with the logo's cut. Below a hairline, carrier chips show logo and mono price. On phones the grid becomes a picture and the field is the input. The Example Line shows one delivered line (phone, account number, PIN, valid for) in mono, labelled as an example with a 555-01xx number.
+The home hero's working answer: a mono area-code input over an 11 by 8 grid of state tiles in muted fill; the matching state lights emerald with the logo's cut. Below a hairline, carrier chips show logo and mono price. On phones the grid becomes a picture (only the lit tile is lettered) and the field is the input. The tile grid is one Tab stop; arrow keys, Home and End move between states. The answer under the field is `checkAreaCode()` in `lib/area-codes.ts`, the same sentence the order form shows and the order action enforces: a state or US territory is orderable; a code that is too short, starts with 0 or 1, ends in 11, belongs to Canada or the Caribbean, or isn't on the list is not. A new overlay code goes into that list when it enters service. The Example Line shows one delivered line (phone, account number, PIN, valid for) in mono, labelled as an example with a 555-01xx number.
 
 ### Step Number (components/patterns/step-number.tsx)
 The numeral of a step on a navy tile with the cut: 36px (`md`) in lists, 44 to 48px (`lg`) on the How it works timeline, where a 1px hairline runs between tiles. Headings beside it are item headings.
@@ -351,7 +351,7 @@ Motion says what changed and where it went; when in doubt it is left out. It is 
 
 ### Which one for which change
 - **Page entrance** (`.motion-rise`, `.motion-rise-late`): the first block of a website or sign-in page rises 8px over 400ms; its aside follows 95ms later. Never in the portal or console.
-- **Scroll reveal** (`.motion-reveal`): website sections and the closing panel rise as they scroll in, driven by scroll where the browser supports it (nothing elsewhere). Website only.
+- **Scroll reveal** (`.motion-reveal`, armed by `components/site/scroll-reveal.tsx`): website sections and the closing panel rise once as they come into view (an IntersectionObserver adds `is-revealed`; anything already in view on load is simply shown). It is never tied to scroll position, so a section can't stop half-transparent. Off under Reduce Motion. Website only.
 - **Something that appears after load** (`.motion-enter`, 8px rise, 225ms): FormAlert (built in), FormSuccess, field errors on the order form, the fill screen's problem and over-count banners, the Live tag on an order, the "Live updates paused" banner, the portal error view. One entrance per container: never wrap an already-entering part in another `.motion-enter`.
 - **A new row in a live list** (`.motion-arrive`): an order that joined the queue in the last minute rises in and washes tangerine-soft.
 - **A row filled in place** (`.motion-wash`): a delivered line on the dealer's order. It was already on screen, so it only washes.
@@ -375,15 +375,15 @@ Astryx's rule, for ours too: nothing travels. With a mouse, things appear at onc
 The portal and the console are Operate surfaces: the same tokens, quieter. No photographs, no navy panel, no cut; brand shows only in the wordmark, the emerald selected state and the one emerald action. Density rises: tables at 14px, controls 44px in the portal and 36px in the console (`SizeProvider "sm"`).
 
 ### Shells
-- **Portal:** the same Astryx AppShell and SideNav as the console, so both apps read as one product. The header carries the wordmark, then a balance card (mono; danger ink with "Add funds to order" at zero or below; opens the wallet). Destinations: Home, New order, Orders, Wallet, Account, 14px medium rows with lucide icons; Orders carries a tangerine count of numbers waiting. The footer holds the dealer's initials, name and business, the theme toggle and sign out. The nav folds to an icon rail on desktop and is a drawer below 1024px, where the balance moves into the phone bar so it is always visible. The emerald "New order" button lives in the page header, not the shell.
-- **Console:** an Astryx AppShell with a SideNav on the canvas ground (a step back from the work). The SideNavHeading carries the PF mark, "Portflow USA" and "Owner console" or "Agent console". Destinations sit in three titled sections: Operations (Overview, Queue, Orders), Accounts (Dealers, Access requests, Agents) and Setup (Carriers, Settings), 14px medium rows with lucide icons. Counts ride on the rows: waiting numbers in tangerine, pending access requests in the navy info tint. The nav collapses to an icon rail on desktop (counts become a dot on the icon) and is a drawer below 1024px. The footer is the account menu: avatar, name and role, opening theme, settings, the design system (development) and sign out. Agents see Operations with the Queue only. When live queue updates stop, a warning Banner spans the top of every console page until they are back (then a toast says so).
+- **Portal:** the same Astryx AppShell and SideNav as the console, so both apps read as one product. The header carries the wordmark, then a balance card (mono; danger ink with "Add funds to order" at zero or below; opens the wallet). Destinations: Home, New order, Orders, Wallet, Account, 14px medium rows with lucide icons; Orders carries a tangerine count of numbers waiting. The footer is the account menu (`components/patterns/account-menu.tsx`, shared with the console): avatar, name and business, opening theme, account and sign out. The brand block is `ShellBrand` (wordmark over "Dealer portal"; the mark alone when the rail is collapsed). The nav folds to an icon rail on desktop and is a drawer below 1024px, where the balance moves into the phone bar so it is always visible. The emerald "New order" button lives in the page header, not the shell.
+- **Console:** an Astryx AppShell with a SideNav on the canvas ground (a step back from the work). The SideNavHeading is `ShellBrand`: the wordmark over "Owner console" or "Agent console". Destinations sit in three titled sections: Operations (Overview, Queue, Orders), Accounts (Dealers, Access requests, Agents) and Setup (Carriers, Settings), 14px medium rows with lucide icons. Counts ride on the rows: waiting numbers in tangerine, pending access requests in the navy info tint. The nav collapses to an icon rail on desktop (counts become a dot on the icon) and is a drawer below 1024px. The footer is the account menu: avatar, name and role, opening theme, settings, the design system (development) and sign out. Agents see Operations with the Queue only. When live queue updates stop, a warning Banner spans the top of every console page until they are back (then a toast says so).
 - **Selected:** the current destination in both shells is lit with the emerald tint (accent-muted) and ink text, set in the theme (`side-nav-item`, `top-nav-item`).
 
 ### Page Header (components/patterns/page-header.tsx)
 Every portal and console page opens with PageHeader: an optional way back ("Orders", arrow left, secondary 13px), optional `media` before the title block (the carrier page puts the large CarrierMark there), one h1 at the console heading size, the status tag beside it, one line of context in secondary text (numbers in it mono), and actions on the end (stacked under the line on phones). Order pages set `isTitleMono` so "PF-1042" is mono. No page builds its own header. Console detail pages pass `breadcrumbs` instead of `back`: the list, then the record (an order number in mono), as Astryx Breadcrumbs in the supporting size.
 
 ### Figures: StatGrid, Stat, FactList (components/patterns/stat.tsx)
-- **StatGrid** is one bordered strip split by hairlines, 2 columns on phones and 4 from 1024px (or 2 or 3).
+- **StatGrid** is one bordered strip split by hairlines, 2 columns on phones and 4 from 1024px (or 2 or 3). The portal home has three (waiting, this month's orders, this month's spend): the balance lives in the shell, so it is never shown twice; on phones the first figure spans both columns. A dealer with no money sees "Send a payment reference" (WhatsApp) as the page's action, and New order only once funded.
 - **Stat** is a label (13px secondary), the figure (24px semibold Roboto Mono) and an optional line under it. `of` renders progress as "3 of 8" with the whole in small secondary text; `tone="live"` (tangerine) only for waiting work; `tone="danger"` for an empty balance; `href` makes the whole cell a link with a canvas hover (overview figures open their lists).
 - Words that are not figures (supplied by, valid for, finished) never go in a StatGrid: they go in **FactList**, label over value with no box, or in the header line.
 Used on portal home (balance, numbers on the way), wallet, both order pages, the overview and the fill screen.
@@ -393,14 +393,14 @@ The owner's first screen, real figures only: a StatGrid of eight (numbers waitin
 
 ### Feedback
 One way to tell people what happened, the same in the portal, the console and the website. Where a message goes depends on what the person has to do next. Every state is live on `/admin/design`.
-- **Toast** (`useNotify()` in components/patterns/notify.tsx): the transient result of an action that worked, or failed with nothing to fix in a field: saved, copied, sent, downloaded, delivered, a new order arrived. A tone glyph leads the words (success check, error, info). Success and info leave after 5 seconds; errors stay until closed. Pass an `id` so repeats replace one toast ("copy", "export"). One optional action ("Open queue"). Bottom right. Forms built on `useActionState` call `useDoneToast(state)`. Never for a field problem, never with a PIN or account number in it.
+- **Toast** (`useNotify()` in components/patterns/notify.tsx): the transient result of an action that worked, or failed with nothing to fix in a field: saved, copied, sent, downloaded, delivered, a new order arrived. A tone glyph leads the words (success check, error, warning, info). Toasts sit on the navy ink ground (`--color-background-inverted`), the brand's own dark, not black. Success and info leave after 5 seconds; errors and warnings stay until closed. A warning is an action that worked with a part that didn't ("approved, but the invite email couldn't be sent"), or a change someone else made while you looked ("Someone filled lines on this order"). Pass an `id` so repeats replace one toast ("copy", "export"). One optional action ("Open queue"). Bottom right. Forms built on `useActionState` call `useDoneToast(state)`. Never for a field problem, never with a PIN or account number in it.
 - **Under the field**: what to fix in that field, in the field's own error status. After a server reply with field errors, focus moves to the first one (`useFocusFirstError`).
 - **FormAlert** (components/patterns/form-alert.tsx): above a form when the submit failed as a whole ("The account could not be created. Try again."). Pass `isFocusOnMount` after a submit so focus lands on it; leave it off for alerts that appear while typing (a balance running short). Warning and info tones exist; success belongs in a toast.
 - **Banner**: a page-level state that lasts until something changes: live updates paused, an account switched off (with "Switch on"), the supplier filling an order, nothing left to fill.
 - **Confirmation** (Astryx AlertDialog): before money moves or a change can't be undone: refunds, mark unavailable, add and remove funds, switch off an account or carrier, decline a request, remove a logo, send a set-password link. The title asks the exact question with the amount and the name ("Remove $5.00 from Northside Wireless's wallet?"), the description spells out the consequence (who sees it, whether it can be undone), the action is named for what it does. `ActionButton` for one-click actions; `ConfirmForm` for forms, so Enter in a field asks too.
-- **Pending**: every submit shows a pending label ("Saving", "Removing") and can't be pressed twice (`SubmitButton`, `ActionButton`, Astryx `isLoading`, which keeps focus).
+- **Pending**: every submit shows a spinner with a pending label ("Saving", "Signing in", "Removing") and can't be pressed twice (`SubmitButton`, `ActionButton`, Astryx `isLoading`, which keeps focus).
 - **Unavailable**: a button that can't be used yet stays focusable and says why in its tooltip (`disabledReason`: "Paste or upload lines first", "Tick the lines to refund first", "The balance is already zero").
-- **Errors from the server** (lib/errors.ts): every key the database raises has a sentence naming the problem and the way out; Postgres codes, expired sessions and network failures map to plain sentences; anything else reads "Something went wrong. Nothing was changed. Try again." Raw error text never reaches the screen. A server action that throws (offline, a deploy) becomes "Couldn't reach Portflow. Check your connection and try again." (`thrownMessage`).
+- **Errors from the server** (lib/errors.ts): every key the database raises has a sentence naming the problem and the way out; Postgres codes, expired sessions and network failures map to plain sentences; anything else reads "Something went wrong. Nothing was changed. Try again." Raw error text never reaches the screen. A server action that throws (offline, a deploy) becomes "Couldn't reach PortFlow USA. Check your connection and try again." (`thrownMessage`).
 - **Loading, failure, missing**: console routes draw their shape in Skeletons while loading (`loading.tsx`); a page that fails shows an EmptyState with "Try again" inside the shell (`error.tsx`); a record that doesn't exist says so inside the shell (`not-found.tsx`). A redirect that finished an action ("Dealer created") shows its toast once through `UrlNotice` and drops the flag from the address.
 
 ### Lists and tables
@@ -418,7 +418,7 @@ Astryx EmptyState in a Card. The title says what is missing; the description say
 Order: Processing (tangerine, live), Completed (success), Partly completed (navy info tint), Refunded (danger). Line: Waiting (tangerine), Delivered, Refunded. Accounts (dealers, agents) and carriers: Active (success) and Inactive (neutral), always through `ActiveTag`; their actions are "Switch on" and "Switch off". Access requests: Pending, then Approved or Declined. Info is the logo's navy, never a stray blue.
 
 ### Forms and keyboard
-- The order form: carrier cards (one radio group, arrow keys move), zip code, area code (the hint names the state as soon as the code is valid), then the quantity stepper (a visible "Quantity" over the minus, the mono count centred with `.num-center`, and plus), then the summary's Place order. The bar hides its own New order button on this page so Place order is the only emerald action.
+- The order form: carrier cards (one radio group, arrow keys move), zip code (the hint counts the digits still needed), area code (the hint names the state as soon as the code is valid; an unorderable code is the field's error at once, a short one once the field is left), then the quantity stepper (a visible "Quantity" over the minus, the mono count centred with `.num-center`, and plus), then the summary's Place order. The bar hides its own New order button on this page so Place order is the only emerald action. Below 1024px the summary's button gives way to a sticky bar at the bottom of the form (total, balance after or the amount short, and Place order or the WhatsApp top-up), so the total and the action are always in reach. The order carries the unit price the dealer saw; if the owner changed it meanwhile the database refuses the order, nothing is charged, and the form shows the new price to confirm.
 - The fill screen focuses the paste box on arrival; Cmd or Ctrl + Enter delivers (shown as an Astryx `Kbd` beside Deliver from 640px). Example lines in the paste box keep the mono face (`.num-example`).
 - Field hints in a two-column form are one short line each, and every field in a row has one, so inputs line up. ChoiceCards takes `columns={2}` to sit side by side from 640px.
 - Copy buttons are disabled while there is nothing to copy (`CopyButton isDisabled`).
@@ -427,7 +427,7 @@ Order: Processing (tangerine, live), Completed (success), Partly completed (navy
 One term per concept, the same in the portal, the console, the emails and the public site: order (PF-1042), line, number, wallet, balance, funds added, order charge, refund, valid for / valid until, delivered, waiting, refunded. Fulfilment is "By hand" or "Automatic" ("Automatic, then by hand" when the supplier timed out; "Supplier timeout" in the queue). Money leaves the wallet as "charged", comes back as "refunded". Sentence case, no exclamation marks, no "simply", "just" or "straight away"; helper text says what happens, in one line where it can.
 
 ### Emails (lib/emails.ts)
-One table layout on the canvas ground: the wordmark ("Portflow" in navy ink, "USA" in logo green), a 20px heading, an optional one-paragraph intro, label and value rows, one emerald button (#087b61, the theme's primary), and a footer line with the site name and domain. Literal colours are the theme's, converted to hex. Subjects and titles are transactional ("Order PF-1042 completed", "Funds added"); the completion email's title uses the order status name (completed, partly completed, refunded). Account numbers and PINs never appear.
+One table layout on the canvas ground: the wordmark ("PortFlow" in navy ink, "USA" in logo green), a 20px heading, an optional one-paragraph intro, label and value rows, one emerald button (#087b61, the theme's primary), and a footer line with the site name and domain. Literal colours are the theme's, converted to hex. Subjects and titles are transactional ("Order PF-1042 completed", "Funds added"); the completion email's title uses the order status name (completed, partly completed, refunded). Account numbers and PINs never appear.
 
 ## Do's and Don'ts
 

@@ -6,7 +6,8 @@ import { Glyph } from "@/components/patterns/glyph"
 
 /** "21-40 of 132" with previous and next links that keep the other query parameters. */
 export function Pager({ page, pageSize, total, href }: { page: number; pageSize: number; total: number; href: (page: number) => string }) {
-  if (total <= pageSize) return null
+  // One page, or a page past the end (the list shows its own empty state with a way back).
+  if (total <= pageSize || page > Math.ceil(total / pageSize)) return null
   const from = (page - 1) * pageSize + 1
   const to = Math.min(total, page * pageSize)
   const last = Math.ceil(total / pageSize)
@@ -37,4 +38,5 @@ export function Pager({ page, pageSize, total, href }: { page: number; pageSize:
   )
 }
 
-export const pageOf = (value: string | undefined) => Math.max(1, Number.parseInt(value ?? "1", 10) || 1)
+/** The page asked for in the URL, 1 when missing or not a number, never past a sane bound. */
+export const pageOf = (value: string | undefined) => Math.min(100_000, Math.max(1, Number.parseInt(value ?? "1", 10) || 1))

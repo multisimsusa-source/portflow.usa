@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useId, useRef, useState, type KeyboardEvent } from "react"
 import { ClickableCard } from "@astryxdesign/core/ClickableCard"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
@@ -9,7 +9,7 @@ import { Tooltip } from "@astryxdesign/core/Tooltip"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { CarrierMark } from "@/components/patterns/carrier-mark"
-import { areaCodesOf, isAreaCode, stateOfAreaCode } from "@/lib/area-codes"
+import { areaCodesOf, checkAreaCode } from "@/lib/area-codes"
 import { money } from "@/lib/format"
 import { stateTiles } from "@/lib/us-map"
 import { cn } from "@/lib/utils"
@@ -59,9 +59,24 @@ export function AreaCodeMap({
 }) {
   const [code, setCode] = useState(initialCode)
   const statusId = useId()
-  const valid = isAreaCode(code)
-  const litState = valid ? stateOfAreaCode[code] : undefined
-  const lit = stateTiles.find((t) => t.code === litState)
+  const check = checkAreaCode(code)
+  const valid = check.status === "valid"
+  const litState = check.status === "valid" ? check.state : undefined
+  // The tile grid is one Tab stop: arrow keys move between states (in reading order), Enter or
+  // Space picks one. The tab stop sits on the lit state, or the first tile.
+  const [focusIndex, setFocusIndex] = useState<number | null>(null)
+  const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const litIndex = stateTiles.findIndex((t) => t.code === litState)
+  const tabIndex = focusIndex ?? (litIndex >= 0 ? litIndex : 0)
+  const moveFocus = (event: KeyboardEvent, index: number) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+    const next =
+      event.key === "Home" ? 0 : event.key === "End" ? stateTiles.length - 1 : step ? (index + step + stateTiles.length) % stateTiles.length : null
+    if (next === null) return
+    event.preventDefault()
+    setFocusIndex(next)
+    tileRefs.current[next]?.focus()
+  }
 
   return (
     <VStack gap={6} className="rounded-2xl border bg-card p-5 sm:p-7">
@@ -83,29 +98,23 @@ export function AreaCodeMap({
           aria-live="polite"
           className="pb-2.5 text-sm"
         >
-          {lit ? (
+          {code.length === 3 && check.message.startsWith(code) ? (
             <>
-              <Code value={code} /> is in {lit.name}
+              <Code value={code} />
+              {check.message.slice(3)}
             </>
-          ) : valid ? (
-            <>
-              <Code value={code} /> isn&apos;t on this map yet. You can still
-              request it.
-            </>
-          ) : code.length === 3 ? (
-            <>US area codes start with 2 to 9</>
           ) : (
-            <>Three digits, like 212 or 713</>
+            check.message
           )}
         </Text>
       </HStack>
 
       <div
         role="group"
-        aria-label="US states"
+        aria-label="US states. Use the arrow keys to move between states."
         className="hidden grid-cols-11 grid-rows-8 gap-1 sm:grid"
       >
-        {stateTiles.map((tile) => {
+        {stateTiles.map((tile, index) => {
           const active = tile.code === litState
           const codes = areaCodesOf(tile.code)
           return (
@@ -116,14 +125,23 @@ export function AreaCodeMap({
               touchTrigger="none"
             >
               <button
+                ref={(el) => {
+                  tileRefs.current[index] = el
+                }}
                 type="button"
+                tabIndex={index === tabIndex ? 0 : -1}
+                onKeyDown={(event) => moveFocus(event, index)}
+                onFocus={() => setFocusIndex(index)}
                 aria-pressed={active}
                 aria-label={`${tile.name}: area codes ${codes.join(", ")}`}
-                onClick={() => setCode(codes[0] ?? "")}
+                onClick={() => {
+                  setCode(codes[0] ?? "")
+                  setFocusIndex(index)
+                }}
                 className={cn(
                   cols[tile.col],
                   rows[tile.row],
-                  "grid aspect-square place-items-center rounded-md text-[0.625rem] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:text-xs",
+                  "grid aspect-square place-items-center rounded-md text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
                   active
                     ? "cut-sm bg-primary text-primary-foreground"
                     : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
@@ -135,7 +153,8 @@ export function AreaCodeMap({
           )
         })}
       </div>
-      {/* On phones the tiles are too small to tap, so the map is a picture there and the field is the input. */}
+      {/* On phones the tiles are too small to tap, so the map is a picture there (hidden from
+          assistive tech) and the field is the input. Only the lit state carries its letters. */}
       <div
         aria-hidden
         className="order-last grid grid-cols-11 grid-rows-8 gap-0.5 sm:hidden"
@@ -146,13 +165,13 @@ export function AreaCodeMap({
             className={cn(
               cols[tile.col],
               rows[tile.row],
-              "grid aspect-square place-items-center rounded-sm text-[0.5rem] font-medium transition-colors",
+              "grid aspect-square place-items-center rounded-sm text-xs font-semibold transition-colors",
               tile.code === litState
                 ? "cut-xs bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground"
+                : "bg-muted"
             )}
           >
-            {tile.code}
+            {tile.code === litState ? tile.code : null}
           </span>
         ))}
       </div>
@@ -238,12 +257,13 @@ export function ExampleLine({
         gap={3}
         vAlign="center"
         justify="between"
-        className="border-b bg-canvas px-5 py-3"
+        wrap="wrap"
+        className="gap-y-0.5 border-b bg-canvas px-5 py-3"
       >
-        <Text weight="medium" className="text-sm">
+        <Text weight="medium" className="text-sm whitespace-nowrap">
           One delivered line
         </Text>
-        <Text color="secondary" className="text-xs">
+        <Text color="secondary" className="text-xs whitespace-nowrap">
           Example, not a real number
         </Text>
       </HStack>

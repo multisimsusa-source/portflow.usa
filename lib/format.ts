@@ -31,11 +31,9 @@ const dateTimeFmt = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
   minute: "2-digit",
 })
-const timeFmt = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" })
 
 export const date = (iso: string) => dateFmt.format(new Date(iso))
 export const dateTime = (iso: string) => dateTimeFmt.format(new Date(iso))
-export const time = (iso: string) => timeFmt.format(new Date(iso))
 
 /** A calendar date stored as YYYY-MM-DD (valid until), shown without shifting the day. */
 export const calendarDate = (ymd: string) =>
@@ -48,19 +46,59 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocal
 /** Order numbers read as PF-1042. */
 export const orderRef = (n: number) => `PF-${n}`
 
-/** The instant today started in the business time zone, as an ISO string for queries. */
-export function startOfToday(now = new Date()) {
-  const local = new Date(now.toLocaleString("en-US", { timeZone: TIME_ZONE }))
-  const offsetMs = now.getTime() - local.getTime()
-  local.setHours(0, 0, 0, 0)
-  return new Date(local.getTime() + offsetMs).toISOString()
+/**
+ * An order number from a URL segment, as people paste it: "1013", "PF-1013", "pf1013".
+ * `isCanonical` is false when it should redirect to the plain number. Null when it isn't one.
+ */
+export function parseOrderRef(segment: string): { number: number; isCanonical: boolean } | null {
+  let value = segment
+  try {
+    value = decodeURIComponent(segment)
+  } catch {}
+  const match = /^\s*(?:pf[-\s]?)?(\d{1,12})\s*$/i.exec(value)
+  if (!match) return null
+  const number = Number(match[1])
+  return { number, isCanonical: segment === String(number) }
+}
+
+/** The tab title for an order page: "Order PF-1013", or "Order not found" for a bad address. */
+export const orderTitle = (segment: string, verb = "Order") => {
+  const parsed = parseOrderRef(segment)
+  return parsed ? `${verb} ${orderRef(parsed.number)}` : "Order not found"
+}
+
+const wallClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  hourCycle: "h23",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  second: "numeric",
+})
+
+/** How far the business time zone is ahead of UTC at an instant, in ms (negative in the US). */
+function zoneOffset(ms: number) {
+  const p = Object.fromEntries(wallClock.formatToParts(new Date(ms)).map((x) => [x.type, Number(x.value)]))
+  return Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!, p.second!) - Math.floor(ms / 1000) * 1000
+}
+
+/**
+ * The instant a calendar day (YYYY-MM-DD) starts in the business time zone, as an ISO string.
+ * The offset is read at that midnight, not at noon or now, so days when the clocks change
+ * start at the right hour.
+ */
+export function startOfDay(ymd: string) {
+  const [y, m, d] = ymd.split("-").map(Number)
+  const utcMidnight = Date.UTC(y!, m! - 1, d!)
+  let at = utcMidnight - zoneOffset(utcMidnight)
+  at = utcMidnight - zoneOffset(at)
+  return new Date(at).toISOString()
 }
 
 /** The current time in ms; for a Server Component to stamp its render (see components/patterns/elapsed.tsx). */
 export const renderedAt = () => Date.now()
-
-/** The instant a calendar day (YYYY-MM-DD) starts in the business time zone, as an ISO string. */
-export const startOfDay = (ymd: string) => startOfToday(new Date(`${ymd}T12:00:00Z`))
 
 /** The calendar day after YYYY-MM-DD. */
 export const nextDay = (ymd: string) => new Date(Date.parse(`${ymd}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)

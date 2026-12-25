@@ -1,10 +1,10 @@
-# Portflow USA: implementation plan
+# PortFlow USA: implementation plan
 
 Source of truth for scope: the client-confirmed scope document (Draft 2, 21 December 2026), kept outside the repo in `../brief/`. Product truth: `PRODUCT.md`. Research and design direction: `docs/RESEARCH.md`. If something is not in the scope, it is not in version one: flag it, don't build it.
 
 ## 1. Overview and objectives
 
-Portflow USA sells port numbers (phone number + account number + PIN) to approved US dealers, in bulk. Three surfaces in one Next.js app on one Supabase project:
+PortFlow USA sells port numbers (phone number + account number + PIN) to approved US dealers, in bulk. Three surfaces in one Next.js app on one Supabase project:
 
 1. **Public website**: information and Google ranking. Nothing is sold. Leads go to a contact form, WhatsApp, or a Request access form.
 2. **Dealer portal**: prepaid wallet, bulk ordering by carrier + zip + area code, numbers appear live, copy and export.
@@ -188,7 +188,7 @@ Each phase ends with `bun run typecheck && bun run lint && bun run build` green,
 
 ## Client requirements from the 22 Dec 2026 call
 
-The client's current supplier portal returns wrong PINs and sometimes places an order twice; his dealers are threatening to leave over it. At about 1,500 numbers a month, Portflow must not repeat either problem.
+The client's current supplier portal returns wrong PINs and sometimes places an order twice; his dealers are threatening to leave over it. At about 1,500 numbers a month, PortFlow USA must not repeat either problem.
 
 - **An order is created once.** The order form carries a one-time request id; `place_order` locks the dealer's wallet, finds an existing order for that id and returns it instead of charging again (`orders_request_once`). A double click, a resent request or two racing requests all give one order, one wallet payment and one email. Done in `20261223000001_order_once_pin_format.sql`.
 - **Every PIN is checked before it is saved.** PINs are digits only, and each carrier has a shortest and longest PIN length the owner edits on the carrier page. `fill_lines` refuses a paste whose PIN breaks the format and names the line; the table refuses non-digit PINs from any path. The fill screen (Phase 7) and supplier answers both go through `fill_lines`. Defaults are 4 to 8 digits: confirm each carrier's real PIN length with the client.

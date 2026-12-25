@@ -43,14 +43,17 @@ export default async function AccountPage() {
           </Text>
         </VStack>
         <Card className="lg:col-span-8">
-          <MetadataList label={{ width: "11rem" }}>
+          {/* Label over value, so a long email keeps the card's full width and wraps only at
+              its own breaks; a phone number never splits across lines. */}
+          <MetadataList columns="multi">
             {details.map(([label, value]) => (
               <MetadataListItem key={label} label={label}>
                 <Text
                   weight="medium"
-                  wordBreak="break-all"
                   className={
-                    mono.has(label) && dealer.phone ? "num" : undefined
+                    mono.has(label) && dealer.phone
+                      ? "num whitespace-nowrap"
+                      : "wrap-anywhere"
                   }
                 >
                   {value}

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
+import { HStack } from "@astryxdesign/core/HStack"
 import { List, ListItem } from "@astryxdesign/core/List"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -19,8 +20,7 @@ import { getDealer, getDealerCarriers, getMonth, getWaiting, ORDER_COLUMNS } fro
 import { money, plural } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
-// A layout's title template skips the page in its own segment, so this title is written in full.
-export const metadata: Metadata = { title: { absolute: "Home | Portflow portal" } }
+export const metadata: Metadata = { title: { absolute: "Home | PortFlow USA portal" } }
 
 export default async function PortalHome() {
   const session = await requireDealer()
@@ -29,7 +29,7 @@ export default async function PortalHome() {
     getDealer(session.id),
     getContactDetails(),
     getWaiting(),
-    getMonth(session.id),
+    getMonth(),
     getDealerCarriers(session.id),
     supabase.from("orders").select(ORDER_COLUMNS).order("created_at", { ascending: false }).limit(6),
   ])
@@ -41,17 +41,27 @@ export default async function PortalHome() {
       <PageHeader
         title={dealer.businessName}
         description={`Signed in as ${session.fullName}`}
-        actions={<Button label="New order" variant="primary" href="/portal/new" icon={<Glyph name="plus" />} />}
+        actions={
+          funded ? (
+            <Button label="New order" variant="primary" href="/portal/new" icon={<Glyph name="plus" />} />
+          ) : (
+            // With nothing in the wallet an order can't be placed, so the main action is paying
+            // in: send the payment reference. New order stays one step away.
+            <HStack gap={2} wrap="wrap">
+              <WhatsAppButton
+                variant="primary"
+                label="Send a payment reference"
+                number={contact.whatsapp}
+                message="Hi, I've sent a payment for my PortFlow USA wallet. Reference: "
+              />
+              <Button label="New order" href="/portal/new" icon={<Glyph name="plus" />} />
+            </HStack>
+          )
+        }
       />
 
-      <StatGrid>
-        <Stat
-          label="Balance"
-          value={money(dealer.balanceCents)}
-          tone={funded ? undefined : "danger"}
-          href="/portal/wallet"
-          sub={funded ? "Open wallet" : "Add funds to order"}
-        />
+      {/* The balance is in the nav (and the phone bar) on every page, so it isn't repeated here. */}
+      <StatGrid columns={3}>
         <Stat
           label="Numbers waiting"
           value={waiting.numbers}
@@ -82,13 +92,7 @@ export default async function PortalHome() {
                     ? "Choose a carrier, zip code, area code and quantity. Numbers appear on the order as they are delivered."
                     : "Your wallet is empty. Send us a payment and its reference, and we add the funds to your wallet."
                 }
-                actions={
-                  funded ? (
-                    <Button label="Start an order" href="/portal/new" />
-                  ) : (
-                    <WhatsAppButton number={contact.whatsapp} message="Hi, I'd like to add funds to my Portflow wallet." />
-                  )
-                }
+                actions={funded ? <Button label="Start an order" href="/portal/new" /> : undefined}
               />
             </Card>
           )}

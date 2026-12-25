@@ -15,9 +15,9 @@ const refundPolicy = (
 export default async function TermsPage() {
   const { email } = await getContactDetails()
   return (
-    <LegalPage title="Terms of service" updated={LEGAL_UPDATED} lead="The rules for using this website and the Portflow USA dealer portal.">
+    <LegalPage title="Terms of service" updated={LEGAL_UPDATED} lead="The rules for using this website and the PortFlow USA dealer portal.">
       <LegalHeading>1. Who we are</LegalHeading>
-      <LegalText>Portflow USA (&ldquo;we&rdquo;, &ldquo;us&rdquo;) supplies port numbers to approved wireless dealers through this website and its dealer portal.</LegalText>
+      <LegalText>PortFlow USA (&ldquo;we&rdquo;, &ldquo;us&rdquo;) supplies port numbers to approved wireless dealers through this website and its dealer portal.</LegalText>
 
       <LegalHeading>2. Dealer accounts</LegalHeading>
       <LegalList

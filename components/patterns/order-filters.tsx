@@ -60,7 +60,9 @@ export function OrderFilters({
           placeholder={searchPlaceholder}
           value={q}
           onChange={setQ}
-          containerClassName="min-w-0 flex-1 sm:w-64 sm:flex-none"
+          // The search takes what the row has left (down to 12rem), so the filters and the
+          // Filter button stay on one line beside it on a laptop.
+          containerClassName="min-w-0 flex-1 sm:min-w-48 sm:max-w-md"
         />
         <Button
           variant="secondary"
@@ -104,7 +106,7 @@ export function OrderFilters({
           onChange={setFrom}
           max={to}
           hasClear
-          containerClassName={cn("w-full sm:w-44", fold)}
+          containerClassName={cn("w-full sm:w-40", fold)}
         />
         <DateInput
           label="To"
@@ -115,7 +117,7 @@ export function OrderFilters({
           onChange={setTo}
           min={from}
           hasClear
-          containerClassName={cn("w-full sm:w-44", fold)}
+          containerClassName={cn("w-full sm:w-40", fold)}
         />
         <HStack gap={2} className={fold}>
           <Button type="submit" variant="secondary" label="Filter" icon={<Icon icon={SearchIcon} size="sm" />} />

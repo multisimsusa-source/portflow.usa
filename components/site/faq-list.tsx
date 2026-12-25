@@ -4,8 +4,9 @@ import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible"
 import { Section } from "@astryxdesign/core/Section"
 import { Text } from "@astryxdesign/core/Text"
 
-import { usePageGlide } from "@/components/patterns/use-page-glide"
+import { usePageGlide, useReducedMotion } from "@/components/patterns/use-page-glide"
 import type { Faq } from "@/lib/faq"
+import { cn } from "@/lib/utils"
 
 /**
  * Questions as a divided accordion: any number open at once, all closed to start. An answer
@@ -13,6 +14,8 @@ import type { Faq } from "@/lib/faq"
  */
 export function FaqList({ items }: { items: Faq[] }) {
   const glide = usePageGlide()
+  // Under Reduce Motion the answer alone fades in (by touch) or appears (with a mouse).
+  const reduce = useReducedMotion()
   return (
     <Section variant="transparent" padding={0} dividers={["top"]}>
       <CollapsibleGroup
@@ -27,7 +30,7 @@ export function FaqList({ items }: { items: Faq[] }) {
             value={item.q}
             animatedLayout={glide}
             trigger={
-              <Text weight="semibold" className="py-2 text-base md:text-lg">
+              <Text weight="semibold" className="py-2.5 text-base md:py-3 md:text-lg">
                 {item.q}
               </Text>
             }
@@ -35,7 +38,7 @@ export function FaqList({ items }: { items: Faq[] }) {
             <Text
               as="p"
               color="secondary"
-              className="max-w-measure-body pb-3 text-base leading-relaxed"
+              className={cn("max-w-measure-body pb-4 text-base leading-relaxed", reduce && "motion-enter")}
             >
               {item.a}
             </Text>

@@ -14,6 +14,7 @@ import { useFocusFirstError } from "@/components/patterns/confirm-form"
 import { useDoneToast } from "@/components/patterns/notify"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import type { ActionState } from "@/lib/actions/admin"
+import { MAX_ORDER_QUANTITY } from "@/lib/limits"
 import { saveSettings } from "@/lib/actions/admin"
 
 type Values = {
@@ -62,6 +63,7 @@ export function SettingsForm({ values }: { values: Values }) {
               label="Contact email"
               optional
               type="email"
+              hint="Shown in the footer and on the Contact page"
               defaultValue={v.contact_email}
               error={e.contact_email}
             />
@@ -79,7 +81,7 @@ export function SettingsForm({ values }: { values: Values }) {
               optional
               inputMode="numeric"
               mono
-              hint="Leave empty for no limit"
+              hint={`Up to ${MAX_ORDER_QUANTITY.toLocaleString("en-US")} numbers per order. Leave empty for ${MAX_ORDER_QUANTITY.toLocaleString("en-US")}.`}
               defaultValue={v.max_order_quantity}
               error={e.max_order_quantity}
             />

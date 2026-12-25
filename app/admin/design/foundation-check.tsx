@@ -34,7 +34,7 @@ import { ActiveTag, StatusTag } from "@/components/patterns/status-tag"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
 import { StepNumber } from "@/components/patterns/step-number"
-import { BrandMark, Wordmark } from "@/components/patterns/wordmark"
+import { BrandMark, ShellBrand, Wordmark } from "@/components/patterns/wordmark"
 
 const rows = [
   {
@@ -136,8 +136,8 @@ export function FoundationCheck() {
       className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-10 sm:px-6"
     >
       <PageHeader
-        title="Portflow design system"
-        description="Astryx with the Portflow theme. Press D to switch light and dark. Development only."
+        title="PortFlow USA design system"
+        description="Astryx with the PortFlow USA theme. Press D to switch light and dark. Development only."
       />
 
       <Card>
@@ -207,6 +207,10 @@ export function FoundationCheck() {
         <VStack gap={4}>
           <Heading level={2}>Brand and carriers</Heading>
           <Wordmark />
+          <HStack gap={8} wrap="wrap" vAlign="center">
+            <ShellBrand href="#" surface="Dealer portal" />
+            <ShellBrand href="#" surface="Owner console" isCollapsed />
+          </HStack>
           <HStack gap={3} wrap="wrap">
             {carriers.map((c, i) => (
               <CarrierMark

@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <AuthHeading title="Sign in">For dealers, agents and the Portflow team.</AuthHeading>
+      <AuthHeading title="Sign in">For dealers, agents and the PortFlow USA team.</AuthHeading>
       <LoginForm next={next} notice={link ? notices[link] : undefined} />
       <VStack className="mt-8 border-t pt-6">
         <Text as="p" type="supporting">

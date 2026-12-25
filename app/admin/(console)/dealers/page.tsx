@@ -133,7 +133,8 @@ export default async function DealersPage({
                     <TableCell className="pl-4">
                       <Text
                         type="inherit"
-                        className="after:absolute after:inset-0"
+                        maxLines={1}
+                        className="max-w-72 after:absolute after:inset-0"
                       >
                         <Link
                           href={`/admin/dealers/${d.profile_id}`}
@@ -145,17 +146,21 @@ export default async function DealersPage({
                         </Link>
                       </Text>
                     </TableCell>
-                    <TableCell>{d.profiles.full_name}</TableCell>
+                    {/* One line per row: names and emails truncate (the full text in a tooltip);
+                        the balance and the date never wrap. */}
+                    <TableCell className="whitespace-nowrap">{d.profiles.full_name}</TableCell>
                     <TableCell className="hidden text-muted-foreground lg:table-cell">
-                      {d.profiles.email}
+                      <Text type="inherit" color="inherit" maxLines={1} className="max-w-64">
+                        {d.profiles.email}
+                      </Text>
                     </TableCell>
-                    <TableCell className="num text-right font-medium">
+                    <TableCell className="num text-right font-medium whitespace-nowrap">
                       {money(balanceOf.get(d.profile_id) ?? 0)}
                     </TableCell>
                     <TableCell>
                       <ActiveTag isActive={d.profiles.active} />
                     </TableCell>
-                    <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
+                    <TableCell className="hidden pr-4 whitespace-nowrap text-muted-foreground lg:table-cell">
                       {date(d.created_at)}
                     </TableCell>
                   </TableRow>

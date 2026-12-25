@@ -24,7 +24,7 @@ export default function ConsoleError({ error, reset }: { error: Error & { digest
       <EmptyState
         headingLevel={1}
         icon={<Icon icon={CircleAlertIcon} size="lg" color="error" />}
-        title={offline ? "Couldn't reach Portflow" : "This page didn't load"}
+        title={offline ? "Couldn't reach PortFlow USA" : "This page didn't load"}
         description={
           offline
             ? "Check your connection, then try again. Nothing you saved was lost."

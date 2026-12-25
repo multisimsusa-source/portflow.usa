@@ -10,7 +10,9 @@ import { sendEmail } from "@/lib/email"
 import { fundsAddedEmail, inviteEmail } from "@/lib/emails"
 import { CATALOG_TAG } from "@/lib/data/public"
 import { errorMessage } from "@/lib/errors"
-import { parseDollars } from "@/lib/format"
+import { money as formatMoney, parseDollars } from "@/lib/format"
+import { MAX_ORDER_QUANTITY, MAX_PRICE_CENTS } from "@/lib/limits"
+import { dollars, fieldErrors as issues, text, typed, validId, type ActionState } from "@/lib/actions/shared"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
@@ -20,33 +22,13 @@ import { createClient } from "@/lib/supabase/server"
  * Creating sign-in accounts needs the service role; nothing else uses it here.
  */
 
-export type ActionState = { error?: string; fieldErrors?: Record<string, string>; done?: string; values?: Record<string, string> }
+export type { ActionState } from "@/lib/actions/shared"
 
-/** What was typed, so a form that failed can show it again (React resets forms after an action). */
-const typed = (form: FormData) => Object.fromEntries([...form.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")).map(([k, v]) => [k, String(v)]))
-
-const issues = (error: z.ZodError) => {
-  const out: Record<string, string> = {}
-  for (const i of error.issues) out[String(i.path[0])] ??= i.message
-  return out
-}
-/** Ids bound into actions come from the page, but a Server Action is a public endpoint: check the shape first. */
-const id = z.uuid()
-const validId = (value: unknown) => id.safeParse(value).success
 const badId: ActionState = { error: "That record no longer exists. Reload the page." }
-
-const text = (max: number, required?: string) =>
-  required ? z.string().trim().min(1, required).max(max, `Keep this under ${max} characters.`) : z.string().trim().max(max, `Keep this under ${max} characters.`)
-const email = z.string().trim().toLowerCase().min(1, "Enter an email address.").email("Enter a valid email address.").max(254)
+const email = z.string().trim().toLowerCase().min(1, "Enter an email address.").email("Enter a valid email address.").max(254, "Keep this under 254 characters.")
+// Funds have no ceiling in the database; any amount a person can type is allowed.
 const money = (label: string) =>
-  z.string().transform((v, ctx) => {
-    const cents = parseDollars(v)
-    if (cents === null) {
-      ctx.addIssue({ code: "custom", message: `Enter ${label} in dollars, for example 12.50.` })
-      return z.NEVER
-    }
-    return cents
-  })
+  z.string().trim().min(1, `Enter ${label}.`).pipe(dollars(`Enter ${label} in dollars, for example 12.50.`, Number.MAX_SAFE_INTEGER))
 
 const dealerSchema = z.object({
   full_name: text(120, "Enter the contact name."),
@@ -58,7 +40,10 @@ const dealerSchema = z.object({
 
 // Accounts ----------------------------------------------------------------------------------
 
-/** Creates the sign-in user, profile and role row, then emails a set-password link. */
+/**
+ * Creates the sign-in user, profile and role row, then emails a set-password link. `emailed`
+ * is false when the email didn't go out; the account stands and the owner can send it again.
+ */
 async function createAccount(input: { full_name: string; email: string; role: "dealer" | "agent"; dealer?: { business_name: string; phone: string; note: string } }) {
   const admin = createAdminClient()
   const { data: existing } = await admin.from("profiles").select("id").eq("email", input.email).maybeSingle()
@@ -81,8 +66,8 @@ async function createAccount(input: { full_name: string; email: string; role: "d
     return { error: "The account could not be created. Try again." }
   }
 
-  await sendEmail({ to: input.email, ...inviteEmail({ name: input.full_name.split(" ")[0]!, role: input.role, link }) })
-  return { userId }
+  const emailed = await sendEmail({ to: input.email, ...inviteEmail({ name: input.full_name.split(" ")[0]!, role: input.role, link }) })
+  return { userId, emailed }
 }
 
 export async function createDealer(_: ActionState, form: FormData): Promise<ActionState> {
@@ -93,15 +78,26 @@ export async function createDealer(_: ActionState, form: FormData): Promise<Acti
   const result = await createAccount({ full_name, email: address, role: "dealer", dealer: { business_name, phone, note } })
   if (result.error) return { error: result.error, values: typed(form) }
   revalidatePath("/admin/dealers")
-  redirect(`/admin/dealers/${result.userId}?created=1`)
+  redirect(`/admin/dealers/${result.userId}?created=${result.emailed ? 1 : "unsent"}`)
 }
 
 export async function approveRequest(id: string): Promise<ActionState> {
   const session = await requireAdmin()
   if (!validId(id)) return badId
   const supabase = await createClient()
-  const { data: request } = await supabase.from("access_requests").select("*").eq("id", id).eq("status", "pending").maybeSingle()
+  // Claim the request first: of two decisions at once (two tabs), only one finds it pending.
+  const { data: request, error: claimError } = await supabase
+    .from("access_requests")
+    .update({ status: "approved", decided_by: session.id, decided_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("*")
+    .maybeSingle()
+  if (claimError) return { error: errorMessage(claimError) }
   if (!request) return { error: "This request was already decided." }
+  // No account was made: put the request back so it can be approved or declined again.
+  const release = () =>
+    supabase.from("access_requests").update({ status: "pending", decided_by: null, decided_at: null }).eq("id", id).eq("status", "approved").is("dealer_id", null)
 
   const result = await createAccount({
     full_name: request.name,
@@ -109,13 +105,18 @@ export async function approveRequest(id: string): Promise<ActionState> {
     role: "dealer",
     dealer: { business_name: request.business_name, phone: request.phone, note: [request.carriers && `Carriers: ${request.carriers}`, request.message].filter(Boolean).join("\n") },
   })
-  if (result.error) return { error: result.error }
+  if (result.error) {
+    await release()
+    return { error: result.error }
+  }
 
-  await supabase
-    .from("access_requests")
-    .update({ status: "approved", decided_by: session.id, decided_at: new Date().toISOString(), dealer_id: result.userId })
-    .eq("id", id)
+  const { error: linkError } = await supabase.from("access_requests").update({ dealer_id: result.userId }).eq("id", id)
+  if (linkError) console.error("[admin] link request to dealer", linkError.message)
   revalidatePath("/admin", "layout")
+  if (!result.emailed)
+    return {
+      warning: `${request.business_name} approved and the account was created, but the invite email to ${request.email} couldn't be sent. Send a set-password link from their dealer page.`,
+    }
   return { done: `${request.business_name} approved. A set-password link was sent to ${request.email}.` }
 }
 
@@ -123,12 +124,14 @@ export async function declineRequest(id: string): Promise<ActionState> {
   const session = await requireAdmin()
   if (!validId(id)) return badId
   const supabase = await createClient()
-  const { error } = await supabase
+  const { data: declined, error } = await supabase
     .from("access_requests")
     .update({ status: "declined", decided_by: session.id, decided_at: new Date().toISOString() })
     .eq("id", id)
     .eq("status", "pending")
+    .select("id")
   if (error) return { error: errorMessage(error) }
+  if (!declined?.length) return { error: "This request was already decided." }
   revalidatePath("/admin", "layout")
   return { done: "Request declined." }
 }
@@ -142,7 +145,9 @@ export async function sendSignInLink(profileId: string): Promise<ActionState> {
   if (!profile || profile.role === "admin") return { error: "That account no longer exists." }
   try {
     const { link } = await createAuthLink("recovery", profile.email)
-    await sendEmail({ to: profile.email, ...inviteEmail({ name: profile.full_name.split(" ")[0]!, role: profile.role, link }) })
+    const sent = await sendEmail({ to: profile.email, ...inviteEmail({ name: profile.full_name.split(" ")[0]!, role: profile.role, link }) })
+    if (!sent)
+      return { warning: `The account is unchanged, but the set-password email to ${profile.email} couldn't be sent. Try again in a few minutes.` }
   } catch (error) {
     console.error("[admin] sign-in link", error)
     return { error: "The link could not be sent. Try again." }
@@ -257,6 +262,7 @@ export async function setDealerPrice(dealerId: string, carrierId: string, _: Act
   } else {
     const cents = parseDollars(raw)
     if (cents === null) return { fieldErrors: { price: "Enter a price in dollars." }, values: { price: raw } }
+    if (cents > MAX_PRICE_CENTS) return { fieldErrors: { price: `Enter at most ${formatMoney(MAX_PRICE_CENTS)}.` }, values: { price: raw } }
     const { error } = await supabase.from("dealer_prices").upsert({ dealer_id: dealerId, carrier_id: carrierId, price_cents: cents })
     if (error) return { error: errorMessage(error) }
   }
@@ -276,6 +282,8 @@ export async function inviteAgent(_: ActionState, form: FormData): Promise<Actio
   const result = await createAccount({ ...parsed.data, role: "agent" })
   if (result.error) return { error: result.error, values: typed(form) }
   revalidatePath("/admin/agents")
+  if (!result.emailed)
+    return { warning: `The agent account was created, but the invite email to ${parsed.data.email} couldn't be sent. Send a set-password link from the list.` }
   return { done: `Invite sent to ${parsed.data.email}. The link expires in 1 hour.` }
 }
 
@@ -293,10 +301,11 @@ const settingsSchema = z.object({
     .string()
     .trim()
     .transform((v, ctx) => {
-      if (!v) return null
+      // Empty means the most the database allows.
+      if (!v) return MAX_ORDER_QUANTITY
       const n = Number(v)
-      if (!Number.isInteger(n) || n < 1 || n > 100000) {
-        ctx.addIssue({ code: "custom", message: "Enter a whole number, or leave empty for no limit." })
+      if (!Number.isInteger(n) || n < 1 || n > MAX_ORDER_QUANTITY) {
+        ctx.addIssue({ code: "custom", message: `Enter a whole number from 1 to ${MAX_ORDER_QUANTITY.toLocaleString("en-US")}.` })
         return z.NEVER
       }
       return n

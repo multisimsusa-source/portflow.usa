@@ -54,8 +54,9 @@ export default async function CarrierPage({ params, searchParams }: Props) {
   )
   const logo = logoUrl(c.logo_path)
 
+  // The whole page keeps the form's width, so "Switch off" sits at the edge of the content.
   return (
-    <VStack gap={8}>
+    <VStack gap={8} className="max-w-2xl">
       <PageHeader
         breadcrumbs={[{ href: "/admin/carriers", label: "Carriers" }, { label: c.name }]}
         title={c.name}
@@ -107,7 +108,7 @@ export default async function CarrierPage({ params, searchParams }: Props) {
 
       {sp.created && <UrlNotice param="created" message="Carrier created. Add a logo, then switch it on to list it." />}
 
-      <section aria-labelledby="logo-heading" className="max-w-2xl">
+      <section aria-labelledby="logo-heading">
         <Card padding={5}>
           <VStack gap={4}>
             <HStack justify="between" align="center" gap={4}>

@@ -41,7 +41,7 @@ test.describe("fulfilment", () => {
     await expect(agent.page.getByRole("textbox", { name: "Lines", exact: true })).toHaveValue("2")
     await agent.page.getByRole("button", { name: "Mark 2 lines unavailable" }).click()
     const dialog = agent.page.getByRole("alertdialog")
-    await expect(dialog).toContainText("Mark 2 lines unavailable?")
+    await expect(dialog).toContainText(`Mark 2 lines of PF-${number} unavailable?`)
     await dialog.getByRole("button", { name: "Mark unavailable" }).click()
     await expect(agent.page.getByText("Nothing left to fill")).toBeVisible()
 

@@ -16,7 +16,10 @@ import {
   applyOrderFilters,
   filterQuery,
   hasFilters,
+  isPastLastPage,
   parseOrderFilters,
+  statusCountArgs,
+  tabCounts,
   type OrderFilterParams,
 } from "@/lib/order-filters"
 import { createClient } from "@/lib/supabase/server"
@@ -52,20 +55,21 @@ export default async function OrdersPage({ searchParams }: Props) {
     )
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
-  // How many orders each status tab holds under the other filters.
-  const counted = (status?: Status) =>
-    applyOrderFilters(
-      supabase.from("orders").select("id", { count: "exact", head: true }),
-      { ...f, status },
-      true
-    )
-  const [{ data: orders, count }, { data: carriers }, { data: dealers }, ...tabCounts] =
+  // Every status tab's count under the other filters comes from one grouped query.
+  const [{ data: rows, count: pageCount, error }, { data: statusRows }, { data: carriers }, { data: dealers }] =
     await Promise.all([
       applyOrderFilters(query, f, true),
+      supabase.rpc("order_status_counts", statusCountArgs(f, true)),
       supabase.from("carriers").select("id, name").order("sort").order("name"),
       supabase.from("dealers").select("profile_id, business_name").order("business_name"),
-      ...filters.map((t) => counted(t.id === "all" ? undefined : t.id)),
     ])
+  // A page past the last one (an old link, or a filter that shrank the list) is an empty page.
+  const pastEnd = isPastLastPage(error)
+  if (error && !pastEnd) throw new Error("orders_read_failed")
+  const orders = pastEnd ? [] : rows
+  const countOf = tabCounts(statusRows)
+  const count = pastEnd ? countOf(f.status) : pageCount
+  const beyond = page > 1 && (count ?? 0) > 0
 
   const href = (next: Parameters<typeof filterQuery>[1]) =>
     `/admin/orders${filterQuery(f, next)}`
@@ -87,11 +91,11 @@ export default async function OrdersPage({ searchParams }: Props) {
           label="Filter by status"
           value={f.status ?? "all"}
           hasDivider
-          tabs={filters.map((t, i) => ({
+          tabs={filters.map((t) => ({
             value: t.id,
             label: t.label,
             href: href({ status: t.id === "all" ? undefined : t.id }),
-            count: tabCounts[i]?.count ?? undefined,
+            count: countOf(t.id === "all" ? undefined : t.id),
             tone: t.id === "processing" ? ("live" as const) : undefined,
           }))}
         />
@@ -121,14 +125,18 @@ export default async function OrdersPage({ searchParams }: Props) {
       ) : (
         <Card>
           <EmptyState
-            title={filtered ? "No orders match" : "No orders yet"}
+            title={beyond ? "No orders on this page" : filtered ? "No orders match" : "No orders yet"}
             description={
-              filtered
-                ? undefined
-                : "Orders appear here when dealers place them."
+              beyond
+                ? "This list has fewer pages now."
+                : filtered
+                  ? undefined
+                  : "Orders appear here when dealers place them."
             }
             actions={
-              filtered ? (
+              beyond ? (
+                <Button href={href({ page: 1 })} variant="secondary" label="Go to the first page" />
+              ) : filtered ? (
                 <Button
                   href="/admin/orders"
                   variant="secondary"

@@ -38,8 +38,8 @@ export function FeedbackCheck() {
         <VStack gap={3}>
           <Heading level={3}>Toast: the result of an action</Heading>
           <Text type="supporting" as="p">
-            useNotify() in components/patterns/notify.tsx. Success and info leave after 5 seconds; errors stay until closed.
-            Same id replaces the toast in place. Never for a field problem, never with a PIN or account number.
+            useNotify() in components/patterns/notify.tsx. Success and info leave after 5 seconds; errors and warnings stay until closed.
+            A warning is an action that worked with a part that didn&apos;t. Same id replaces the toast in place. Never for a field problem, never with a PIN or account number.
           </Text>
           <HStack gap={2} wrap="wrap">
             <Button variant="secondary" label="Success" onClick={() => notify.success("Settings saved.")} />
@@ -51,6 +51,13 @@ export function FeedbackCheck() {
               }
             />
             <Button variant="secondary" label="Error" onClick={() => notify.error("The link could not be sent. Try again.")} />
+            <Button
+              variant="secondary"
+              label="Warning"
+              onClick={() =>
+                notify.warning("Request approved and the account was created, but the invite email couldn't be sent.")
+              }
+            />
             <CopyButton text="2125550147" label="Copy (demo)" done="Copied 1 phone number" size="md" />
           </HStack>
         </VStack>

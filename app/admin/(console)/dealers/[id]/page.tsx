@@ -94,11 +94,14 @@ export default async function DealerPage({ params, searchParams }: Props) {
         status={<ActiveTag isActive={p.active} />}
         description={
           <>
-            {p.full_name}, {p.email}
+            {p.full_name},{" "}
+            <Text type="inherit" className="wrap-anywhere">
+              {p.email}
+            </Text>
             {dealer.phone && (
               <>
                 ,{" "}
-                <Text type="inherit" className="num">
+                <Text type="inherit" className="num whitespace-nowrap">
                   {phone(dealer.phone)}
                 </Text>
               </>
@@ -116,7 +119,15 @@ export default async function DealerPage({ params, searchParams }: Props) {
         }
       />
 
-      <UrlNotice param="created" message={`Dealer created. A set-password link was sent to ${p.email}.`} />
+      {sp.created === "unsent" ? (
+        <UrlNotice
+          param="created"
+          tone="warning"
+          message={`Dealer created, but the invite email to ${p.email} couldn't be sent. Use "Send set-password link" to try again.`}
+        />
+      ) : (
+        <UrlNotice param="created" message={`Dealer created. A set-password link was sent to ${p.email}.`} />
+      )}
       {!p.active && (
         <Banner
           status="warning"

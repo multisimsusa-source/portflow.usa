@@ -5,12 +5,19 @@ import { redirect } from "next/navigation"
 import { AuthHeading } from "@/components/auth/auth-heading"
 import { SetPasswordForm } from "@/components/auth/set-password-form"
 import { getSession } from "@/lib/auth"
+import { createClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = { title: "Choose a password", robots: { index: false } }
 
 export default async function SetPasswordPage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const [session, { welcome }] = await Promise.all([getSession(), searchParams])
   if (!session) redirect("/login?link=invalid")
+  // Supabase changes the owner's password only after the authenticator code (aal2): ask for it
+  // first, then come back here.
+  if (session.role === "admin" && !session.verified) {
+    const { data } = await (await createClient()).auth.mfa.listFactors()
+    if (data?.totp.length) redirect("/admin/verify?next=/set-password")
+  }
 
   return (
     <>

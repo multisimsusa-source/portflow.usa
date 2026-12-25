@@ -86,7 +86,7 @@ export default async function FaqPage() {
                   href={`#${group.id}`}
                   className="flex min-h-11 items-center rounded-lg border px-3 text-sm transition-colors hover:bg-muted lg:border-0 lg:px-0 lg:text-base lg:hover:bg-transparent lg:hover:text-foreground"
                 >
-                  <HStack as="span" gap={2} vAlign="center" className="w-full justify-between">
+                  <HStack as="span" gap={2} vAlign="center" className="justify-between lg:w-full">
                     {group.title}
                     <Text type="supporting" className="num">
                       {group.items.length}

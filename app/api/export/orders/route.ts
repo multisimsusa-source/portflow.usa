@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server"
 
 const HEADER = ["Order", "Placed", "Dealer", "Carrier", "Zip code", "Area code", "Quantity", "Delivered", "Refunded", "Price each", "Total", "Status"]
 const LIMIT = 10_000
+const PAGE = 1000
 
 /**
  * The owner's order list as Excel or CSV, with the same filters as /admin/orders. Order
@@ -22,18 +23,25 @@ export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams
   const f = parseOrderFilters(Object.fromEntries(sp.entries()))
   const supabase = await createClient()
-  const { data: orders, error } = await applyOrderFilters(
-    supabase
-      .from("orders")
-      .select("number, created_at, dealer_name, carrier_name, zip, area_code, quantity, delivered_count, refunded_count, unit_price_cents, total_cents, status")
-      .order("created_at", { ascending: false })
-      .limit(LIMIT),
-    f,
-    true
-  )
-  if (error) return new NextResponse("Could not export", { status: 500 })
+  // The API answers at most 1,000 rows at a time, so the export reads page by page.
+  const orders = []
+  for (let from = 0; from < LIMIT; from += PAGE) {
+    const { data, error } = await applyOrderFilters(
+      supabase
+        .from("orders")
+        .select("number, created_at, dealer_name, carrier_name, zip, area_code, quantity, delivered_count, refunded_count, unit_price_cents, total_cents, status")
+        .order("created_at", { ascending: false })
+        .order("number", { ascending: false })
+        .range(from, Math.min(from + PAGE, LIMIT) - 1),
+      f,
+      true
+    )
+    if (error) return new NextResponse("Could not export", { status: 500 })
+    orders.push(...data)
+    if (data.length < PAGE) break
+  }
 
-  const rows = (orders ?? []).map((o) => [
+  const rows = orders.map((o) => [
     orderRef(o.number),
     dateTime(o.created_at),
     o.dealer_name,

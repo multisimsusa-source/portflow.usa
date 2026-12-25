@@ -14,9 +14,6 @@ const NORTHEAST = 3
 const SOUTH = 4
 const MOUNTAIN = 5
 
-export const MAP_COLS = 11
-export const MAP_ROWS = 8
-
 export const stateTiles: StateTile[] = [
   { code: "AK", name: "Alaska", col: 0, row: 0, region: PACIFIC },
   { code: "ME", name: "Maine", col: 10, row: 0, region: NORTHEAST },

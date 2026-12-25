@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useRef } from "react"
+import { useActionState, useRef, useState } from "react"
 import { Card } from "@astryxdesign/core/Card"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -16,6 +16,7 @@ import { TextField } from "@/components/patterns/fields"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { useDoneToast } from "@/components/patterns/notify"
 import { SubmitButton } from "@/components/patterns/submit-button"
+import { withOfflineGuard } from "@/components/site/form-feedback"
 import type { ActionState } from "@/lib/actions/admin"
 import { money, parseDollars } from "@/lib/format"
 
@@ -39,7 +40,18 @@ export function FundsForm({
   dealerName?: string
   balanceCents?: number
 }) {
-  const [state, formAction] = useActionState(action, {})
+  // One idempotency key per intent. The server's id only seeds it: a router.refresh() (the
+  // console refreshes on every queue event) re-renders with a new prop, which must not turn a
+  // retry of the same "Add $500" into a second one. A new key only after the money moved.
+  const [rid, setRid] = useState(requestId)
+  const [state, formAction] = useActionState<ActionState, FormData>(
+    withOfflineGuard(async (previous, form) => {
+      const next = await action(previous, form)
+      if (next.done) setRid(crypto.randomUUID())
+      return next
+    }, ["amount", "reference", "note"]),
+    {}
+  )
   const key = useResultKey(state)
   const ref = useRef<HTMLFormElement>(null)
   useDoneToast(state)
@@ -72,7 +84,7 @@ export function FundsForm({
               }
         }}
       >
-        <input type="hidden" name="request_id" value={requestId} />
+        <input type="hidden" name="request_id" value={rid} />
         <VStack gap={4}>
           <VStack gap={0.5}>
             <Heading level={3}>{add ? "Add funds" : "Remove funds"}</Heading>

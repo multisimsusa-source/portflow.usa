@@ -39,19 +39,31 @@ export function setSoundOn(on: boolean) {
   }
 }
 
+/** "on", "off", or null when nobody has chosen in this browser yet. */
+function soundChoice() {
+  try {
+    return window.localStorage.getItem(KEY)
+  } catch {
+    return "off"
+  }
+}
+
+const subscribe = (change: () => void) => {
+  window.addEventListener(EVENT, change)
+  window.addEventListener("storage", change)
+  return () => {
+    window.removeEventListener(EVENT, change)
+    window.removeEventListener("storage", change)
+  }
+}
+
+/** True until someone in this browser has turned the sound on or off. False on the server. */
+export function useSoundUnchosen() {
+  return useSyncExternalStore(subscribe, () => soundChoice() === null, () => false)
+}
+
 export function useSoundOn() {
-  return useSyncExternalStore(
-    (change) => {
-      window.addEventListener(EVENT, change)
-      window.addEventListener("storage", change)
-      return () => {
-        window.removeEventListener(EVENT, change)
-        window.removeEventListener("storage", change)
-      }
-    },
-    isSoundOn,
-    () => false
-  )
+  return useSyncExternalStore(subscribe, isSoundOn, () => false)
 }
 
 /** Two soft sine notes, about a third of a second in all. */

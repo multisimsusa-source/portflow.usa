@@ -12,7 +12,7 @@ import { StepNumber } from "@/components/patterns/step-number"
 
 export const metadata: Metadata = {
   title: "Become a dealer",
-  description: "Apply for a Portflow USA dealer account to order port numbers by carrier, zip code and area code.",
+  description: "Apply for a PortFlow USA dealer account to order port numbers by carrier, zip code and area code.",
   alternates: { canonical: "/request-access" },
 }
 

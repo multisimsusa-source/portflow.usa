@@ -5,6 +5,17 @@
 --   dealer@portflow.test  dealer "Northside Wireless" with funds
 --   dealer2@portflow.test dealer "Bay Street Mobile", no funds
 
+-- Guard: stop here unless this is the local Supabase stack. The local database is set up with
+-- the CLI's well-known demo JWT secret; a hosted project never has it. Anywhere else this
+-- raises, so the seed (with its published password and admin account) cannot be loaded into
+-- production by `db reset --linked` or `db push --include-seed`.
+do $$
+begin
+  if coalesce(current_setting('app.settings.jwt_secret', true), '') <> 'super-secret-jwt-token-with-at-least-32-characters-long' then
+    raise exception 'seed.sql is for the local Supabase stack only; refusing to run here';
+  end if;
+end $$;
+
 do $$
 declare
   v_users jsonb := '[

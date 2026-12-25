@@ -4,21 +4,10 @@ import { useRef, useState } from "react"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Icon } from "@astryxdesign/core/Icon"
-import { useToast } from "@astryxdesign/core/Toast"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { CheckIcon, CopyIcon, DownloadIcon } from "lucide-react"
 
-/**
- * Portal toasts. Each kind of message keeps one card (uniqueID), so ten quick copies update one
- * toast in place instead of stacking ten.
- */
-export function usePortalToast() {
-  const show = useToast()
-  return {
-    info: (body: string, id = "portal-info") => show({ body, type: "info", uniqueID: id }),
-    error: (body: string, id = "portal-error") => show({ body, type: "error", uniqueID: id }),
-  }
-}
+import { useNotify } from "@/components/patterns/notify"
 
 /**
  * Copies text and says so twice: the icon turns to a check in place, and a toast names what
@@ -44,7 +33,7 @@ export function CopyAction({
   isIconOnly?: boolean
   isDisabled?: boolean
 }) {
-  const toast = usePortalToast()
+  const notify = useNotify()
   const [copied, setCopied] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -52,13 +41,14 @@ export function CopyAction({
     try {
       await navigator.clipboard.writeText(typeof text === "function" ? text() : text)
     } catch {
-      toast.error("Copy was blocked by the browser. Use Excel or CSV, or select the text and copy it.", "copy")
+      notify.error("Copy was blocked by the browser. Use Excel or CSV, or select the text and copy it.", { id: "copy" })
       return
     }
     setCopied(true)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setCopied(false), 1600)
-    toast.info(done, "copy")
+    // One toast for every copy: ten quick copies update it in place instead of stacking ten.
+    notify.success(done, { id: "copy" })
   }
 
   return (
@@ -87,7 +77,7 @@ const FileLink = (props: React.ComponentProps<"a">) => <a {...props} />
  * named in a toast.
  */
 export function ExportLinks({ number, isDisabled = false }: { number: number; isDisabled?: boolean }) {
-  const toast = usePortalToast()
+  const notify = useNotify()
   const [busy, setBusy] = useState<"xlsx" | "csv" | null>(null)
 
   async function download(event: React.MouseEvent, href: string, format: "xlsx" | "csv") {
@@ -107,11 +97,11 @@ export function ExportLinks({ number, isDisabled = false }: { number: number; is
       a.click()
       a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-      toast.info(`Downloaded ${name}`, "export")
+      notify.success(`Downloaded ${name}`, { id: "export" })
     } catch {
-      toast.error(
+      notify.error(
         navigator.onLine ? "The file could not be made. Try again, or copy the lines instead." : "You are offline. Reconnect and download again.",
-        "export"
+        { id: "export" }
       )
     } finally {
       setBusy(null)

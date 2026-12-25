@@ -4,11 +4,12 @@ import { after } from "next/server"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
-import type { ActionState } from "@/lib/actions/admin"
+import type { ActionState } from "@/lib/actions/shared"
 import { requireStaff } from "@/lib/auth"
 import { errorMessage } from "@/lib/errors"
 import { plural } from "@/lib/format"
-import { parsePaste, type FillLine } from "@/lib/lines"
+import { MAX_ORDER_QUANTITY } from "@/lib/limits"
+import { checkLines, type FillLine } from "@/lib/lines"
 import { notifyOrderSettled } from "@/lib/notify"
 import { createClient } from "@/lib/supabase/server"
 
@@ -41,7 +42,7 @@ function refresh(number: number) {
 /** Fills the order's next waiting lines. Any number up to what is waiting: 60 now, 40 later. */
 export async function fillOrder(number: number, lines: FillLine[]): Promise<ActionState> {
   await requireStaff()
-  const parsed = z.object({ number: orderNumber, lines: z.array(lineSchema).min(1, "Paste at least one line.").max(5000) }).safeParse({ number, lines })
+  const parsed = z.object({ number: orderNumber, lines: z.array(lineSchema).min(1, "Paste at least one line.").max(MAX_ORDER_QUANTITY) }).safeParse({ number, lines })
   if (!parsed.success) return { error: "Some lines are not in the right format. Paste them again." }
 
   const { supabase, order } = await openOrder(parsed.data.number)
@@ -49,8 +50,8 @@ export async function fillOrder(number: number, lines: FillLine[]): Promise<Acti
   const waiting = order.quantity - order.delivered_count - order.refunded_count
 
   // The same checks the screen ran, against the carrier's PIN length as it is now.
-  const recheck = parsePaste(
-    parsed.data.lines.map((l) => [l.phone, l.account_number, l.pin].join("\t")).join("\n"),
+  const recheck = checkLines(
+    parsed.data.lines.map((l, i) => ({ row: i + 1, ...l })),
     { pinMin: order.pin_min_length, pinMax: order.pin_max_length, waiting }
   )
   if (recheck.problems.length) return { error: `Line ${recheck.problems[0].row}: ${recheck.problems[0].text}.` }
@@ -78,14 +79,19 @@ export async function fillOrder(number: number, lines: FillLine[]): Promise<Acti
 
 /**
  * Marks the last `count` waiting lines as unavailable, which refunds them to the dealer's wallet
- * by rule. Delivered lines are never touched here; refunding those is the owner's call.
+ * by rule. The database picks the lines under the order lock, so the count never goes stale.
+ * Delivered lines are never touched here; refunding those is the owner's call.
  */
 export async function markUnavailable(number: number, count: number, reason: string): Promise<ActionState> {
   await requireStaff()
   const parsed = z
     .object({
       number: orderNumber,
-      count: z.number().int().min(1, "Enter how many lines to mark."),
+      count: z
+        .number()
+        .int("Enter a whole number of lines.")
+        .min(1, "Enter how many lines to mark.")
+        .max(MAX_ORDER_QUANTITY, `Enter at most ${MAX_ORDER_QUANTITY.toLocaleString("en-US")} lines.`),
       reason: z.string().trim().min(1, "Write a short reason.").max(200, "Keep the reason under 200 characters."),
     })
     .safeParse({ number, count, reason })
@@ -95,22 +101,10 @@ export async function markUnavailable(number: number, count: number, reason: str
   if (!order) return { error: "That order no longer exists." }
   if (order.status !== "processing") return { error: "This order is no longer waiting for numbers." }
 
-  const { data: waiting } = await supabase
-    .from("order_lines")
-    .select("id")
-    .eq("order_id", order.id)
-    .eq("status", "waiting")
-    .order("position", { ascending: false })
-    .limit(parsed.data.count)
-  if (!waiting?.length) return { error: "There is nothing left to refund on this order." }
-  if (waiting.length < parsed.data.count) return { error: `Only ${plural(waiting.length, "line")} still waiting. Enter that many or fewer.` }
-
-  const { data, error } = await supabase.rpc("refund_lines", {
+  const { data, error } = await supabase.rpc("refund_waiting", {
     p_order_id: order.id,
-    p_line_ids: waiting.map((l) => l.id),
+    p_count: parsed.data.count,
     p_reason: parsed.data.reason,
-    // Only lines still waiting: if one was filled since we read them, nothing is refunded.
-    p_waiting_only: true,
   })
   if (error) return { error: errorMessage(error) }
   const result = data?.[0]

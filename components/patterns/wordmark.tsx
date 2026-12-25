@@ -1,6 +1,9 @@
 import { HStack } from "@astryxdesign/core/HStack"
+import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 
+import { markGreen as green, markNavy as navy } from "@/lib/brand-mark"
 import { cn } from "@/lib/utils"
 
 /**
@@ -8,8 +11,6 @@ import { cn } from "@/lib/utils"
  * (the same shapes as public/brand/portflow-mark.svg). Navy parts take the ink colour,
  * so they turn light in dark mode; the emerald parts keep the logo's exact green.
  */
-const navy = ["0,0 36,0 43,7 36,14 34,12 12,12", "12,15 12,38 23,38 12,49 12,63 0,75 0,27", "53,18 53,33 36,50 14,50 26,38 33,38"]
-const green = ["53,0 86,0 74,12 56,12 35,33 35,18", "61,29 80,29 68,41 53,41 53,63 41,75 41,48"]
 
 export function BrandMark({ className }: { className?: string }) {
   return (
@@ -24,19 +25,42 @@ export function BrandMark({ className }: { className?: string }) {
   )
 }
 
-/** The logo lockup: the mark, then "PortFlow" in ink and "USA" in the logo's emerald, as in the client's logo. */
-export function Wordmark({ className, compact = false }: { className?: string; compact?: boolean }) {
+/**
+ * The logo lockup: the mark, then "PortFlow" in ink and "USA" in emerald, as in the client's
+ * logo. Read aloud as one name, "PortFlow USA". In dark mode "USA" takes the lighter emerald so
+ * it holds its contrast on the dark ground.
+ */
+export function Wordmark({ className }: { className?: string }) {
   return (
-    <HStack as="span" gap={2} align="center" className={cn("inline-flex text-foreground", className)}>
+    <HStack as="span" gap={2} align="center" role="img" aria-label="PortFlow USA" className={cn("inline-flex text-foreground", className)}>
       <BrandMark className="h-6 sm:h-7" />
       <Text color="inherit" className="type-title text-base leading-none sm:text-lg">
         PortFlow
-        {!compact && (
-          <Text color="inherit" weight="normal" className="text-logo">
-            USA
-          </Text>
-        )}
+        <Text color="inherit" weight="normal" className="text-logo-word">
+          USA
+        </Text>
       </Text>
     </HStack>
+  )
+}
+
+/**
+ * The wordmark at the head of the portal and console navs, with the surface it opens under it
+ * ("Dealer portal", "Owner console"). On the folded icon rail, the mark alone.
+ */
+export function ShellBrand({ href, surface, isCollapsed = false }: { href: string; surface: string; isCollapsed?: boolean }) {
+  return (
+    <Link href={href} color="inherit" label={`PortFlow USA ${surface}, home`} className="rounded-md">
+      {isCollapsed ? (
+        <BrandMark />
+      ) : (
+        <VStack as="span" gap={1}>
+          <Wordmark />
+          <Text type="supporting" size="sm">
+            {surface}
+          </Text>
+        </VStack>
+      )}
+    </Link>
   )
 }

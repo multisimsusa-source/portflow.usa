@@ -4,11 +4,10 @@ import { revalidatePath, updateTag } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 
-import type { ActionState } from "@/lib/actions/admin"
+import { dollars, fieldErrors, typed, validId, type ActionState } from "@/lib/actions/shared"
 import { requireAdmin } from "@/lib/auth"
 import { CATALOG_TAG } from "@/lib/data/public"
 import { errorMessage } from "@/lib/errors"
-import { parseDollars } from "@/lib/format"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 
@@ -22,35 +21,21 @@ const slugify = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60)
 
-const dollars = (label: string) =>
-  z.string().transform((v, ctx) => {
-    const cents = parseDollars(v)
-    if (cents === null) {
-      ctx.addIssue({ code: "custom", message: `Enter the ${label} in dollars.` })
-      return z.NEVER
-    }
-    return cents
-  })
-
 const carrierSchema = z.object({
-  name: z.string().trim().min(1, "Enter the carrier name.").max(60),
-  slug: z.string().trim().max(60),
-  line_type: z.string().trim().min(1, "Enter the line type.").max(60),
+  name: z.string().trim().min(1, "Enter the carrier name.").max(60, "Keep this under 60 characters."),
+  slug: z.string().trim().max(60, "Keep this under 60 characters."),
+  line_type: z.string().trim().min(1, "Enter the line type.").max(60, "Keep this under 60 characters."),
   validity_days: z.coerce.number({ error: "Enter the days as a number." }).int("Enter whole days.").min(1, "At least 1 day.").max(365, "At most 365 days."),
-  delivery_time: z.string().trim().min(1, "Enter the usual delivery time.").max(60),
-  default_price: dollars("dealer price"),
-  display_price: dollars("website price"),
+  delivery_time: z.string().trim().min(1, "Enter the usual delivery time.").max(60, "Keep this under 60 characters."),
+  default_price: dollars("Enter the dealer price in dollars."),
+  display_price: dollars("Enter the website price in dollars."),
   fulfilment: z.enum(["automatic", "manual"]),
   // Every PIN filled for this carrier must have this many digits; the database refuses others.
   pin_min_length: z.coerce.number({ error: "Enter the digits as a number." }).int("Enter a whole number.").min(1, "At least 1 digit.").max(20, "At most 20 digits."),
   pin_max_length: z.coerce.number({ error: "Enter the digits as a number." }).int("Enter a whole number.").min(1, "At least 1 digit.").max(20, "At most 20 digits."),
 }).refine((d) => d.pin_max_length >= d.pin_min_length, { path: ["pin_max_length"], message: "Must be at least the shortest PIN length." })
 
-/** Ids bound into actions come from the page, but a Server Action is a public endpoint: check the shape first. */
-const validId = (value: unknown) => z.uuid().safeParse(value).success
 const badId: ActionState = { error: "That carrier no longer exists. Reload the page." }
-
-const typed = (form: FormData) => Object.fromEntries([...form.entries()].filter(([k, v]) => typeof v === "string" && !k.startsWith("$")).map(([k, v]) => [k, String(v)]))
 
 function done(path?: string) {
   updateTag(CATALOG_TAG)
@@ -62,11 +47,7 @@ export async function saveCarrier(id: string | null, _: ActionState, form: FormD
   await requireAdmin()
   if (id !== null && !validId(id)) return badId
   const parsed = carrierSchema.safeParse(Object.fromEntries(form))
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {}
-    for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message
-    return { fieldErrors, values: typed(form) }
-  }
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values: typed(form) }
   const d = parsed.data
   const slug = slugify(d.slug || d.name)
   if (!slug) return { fieldErrors: { slug: "Use letters or numbers in the web address." }, values: typed(form) }

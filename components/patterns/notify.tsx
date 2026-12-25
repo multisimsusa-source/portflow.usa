@@ -6,18 +6,19 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Icon } from "@astryxdesign/core/Icon"
 import { Text } from "@astryxdesign/core/Text"
 import { useToast } from "@astryxdesign/core/Toast"
-import { CircleAlertIcon, CircleCheckIcon, InfoIcon, type LucideIcon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, type LucideIcon } from "lucide-react"
 
 /*
  * Portflow's feedback rules (DESIGN.md, Feedback):
  * - Toast: the transient result of an action that worked or failed with nothing to fix in a
  *   field (saved, copied, sent, exported, delivered). Success and info leave by themselves
- *   after 5 seconds; errors stay until closed.
+ *   after 5 seconds; errors and warnings stay until closed. A warning is an action that worked
+ *   with a part that didn't (the account was made, its invite email was not sent).
  * - Never a toast for a field problem (inline under the field) or a failed form submit
  *   (FormAlert above the form), and never with a PIN or account number in it.
  */
 
-export type NotifyTone = "success" | "error" | "info"
+export type NotifyTone = "success" | "error" | "warning" | "info"
 export type NotifyOptions = {
   /** One follow-up, for example "Open queue". A link when `href` is set. */
   action?: { label: string; href?: string; onClick?: () => void }
@@ -32,9 +33,10 @@ export type NotifyOptions = {
   isPersistent?: boolean
 }
 
-const glyph: Record<NotifyTone, { icon: LucideIcon; color: "success" | "error" | "inherit" }> = {
+const glyph: Record<NotifyTone, { icon: LucideIcon; color: "success" | "error" | "warning" | "inherit" }> = {
   success: { icon: CircleCheckIcon, color: "success" },
   error: { icon: CircleAlertIcon, color: "error" },
+  warning: { icon: TriangleAlertIcon, color: "warning" },
   info: { icon: InfoIcon, color: "inherit" },
 }
 
@@ -53,7 +55,8 @@ function ToastBody({ tone, children }: { tone: NotifyTone; children: React.React
 
 /**
  * Short confirmations and failures after an action: `notify.success("Saved.")`.
- * `notify.error(...)` stays until closed; `notify.info(...)` for neutral news (a new order arrived).
+ * `notify.error(...)` and `notify.warning(...)` stay until closed; `notify.info(...)` for neutral
+ * news (a new order arrived).
  */
 export function useNotify() {
   const show = useToast()
@@ -69,7 +72,7 @@ export function useNotify() {
     dismiss = showRef.current({
       body: <ToastBody tone={tone}>{body}</ToastBody>,
       type: tone === "error" ? "error" : "info",
-      isAutoHide: tone !== "error" && !isPersistent,
+      isAutoHide: tone !== "error" && tone !== "warning" && !isPersistent,
       uniqueID: id ?? (typeof body === "string" ? `${tone}:${body}` : undefined),
       endContent: action ? (
         <Button
@@ -91,6 +94,7 @@ export function useNotify() {
     () => ({
       success: (body: React.ReactNode, options?: NotifyOptions) => toast("success", body, options),
       error: (body: React.ReactNode, options?: NotifyOptions) => toast("error", body, options),
+      warning: (body: React.ReactNode, options?: NotifyOptions) => toast("warning", body, options),
       info: (body: React.ReactNode, options?: NotifyOptions) => toast("info", body, options),
     }),
     [toast]
@@ -101,7 +105,7 @@ export function useNotify() {
  * For `useActionState` forms: shows `state.done` as a success toast once per new result, and
  * runs `onDone` (reset fields, close a panel). Errors stay on the form (FormAlert, field errors).
  */
-export function useDoneToast(state: { done?: string }, onDone?: () => void) {
+export function useDoneToast(state: { done?: string; warning?: string }, onDone?: () => void) {
   const notify = useNotify()
   const seen = useRef(state)
   const onDoneRef = useRef(onDone)
@@ -111,7 +115,10 @@ export function useDoneToast(state: { done?: string }, onDone?: () => void) {
   useEffect(() => {
     if (seen.current === state) return
     seen.current = state
-    if (state.done) {
+    if (state.warning) {
+      notify.warning(state.warning)
+      onDoneRef.current?.()
+    } else if (state.done) {
       notify.success(state.done)
       onDoneRef.current?.()
     }

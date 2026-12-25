@@ -17,7 +17,7 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { ActionButton } from "@/components/patterns/action-button"
-import { CarrierMark } from "@/components/patterns/carrier-mark"
+import { CarrierMark, CarrierName } from "@/components/patterns/carrier-mark"
 import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
 import { ActiveTag } from "@/components/patterns/status-tag"
@@ -94,7 +94,7 @@ export default async function CarriersPage() {
                         weight="semibold"
                         type="inherit"
                       >
-                        {c.name}
+                        <CarrierName name={c.name} />
                       </Link>
                     </HStack>
                   </TableCell>

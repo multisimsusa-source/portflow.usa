@@ -1,6 +1,7 @@
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { SiteFooter } from "@/components/site/site-footer"
+import { ScrollReveal } from "@/components/site/scroll-reveal"
 import { SiteHeader } from "@/components/site/site-header"
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <SiteFooter />
+      <ScrollReveal />
     </VStack>
   )
 }

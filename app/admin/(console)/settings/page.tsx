@@ -3,6 +3,9 @@ import { Divider } from "@astryxdesign/core/Divider"
 import { Heading } from "@astryxdesign/core/Heading"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { Text } from "@astryxdesign/core/Text"
+
+import { Authenticators } from "@/components/admin/authenticators"
 import { SettingsForm } from "@/components/admin/settings-form"
 import { ChangePasswordForm } from "@/components/auth/change-password-form"
 import { PageHeader } from "@/components/patterns/page-header"
@@ -20,6 +23,8 @@ export default async function SettingsPage() {
       "whatsapp_number, contact_email, supplier_timeout_minutes, max_order_quantity"
     )
     .single()
+  const { data: mfa } = await supabase.auth.mfa.listFactors()
+  const factors = (mfa?.totp ?? []).map((f) => ({ id: f.id, addedAt: f.created_at }))
 
   return (
     <VStack gap={8}>
@@ -41,6 +46,21 @@ export default async function SettingsPage() {
             Password
           </Heading>
           <ChangePasswordForm email={session.email} />
+        </VStack>
+      </section>
+      <Divider />
+      <section aria-labelledby="two-step-heading" className="max-w-2xl">
+        <VStack gap={4}>
+          <VStack gap={1}>
+            <Heading level={2} id="two-step-heading">
+              Two-step sign-in
+            </Heading>
+            <Text type="supporting" as="p">
+              Codes from any of these apps sign in the owner account. Add a second phone so losing one doesn&apos;t lock
+              you out.
+            </Text>
+          </VStack>
+          <Authenticators factors={factors} />
         </VStack>
       </section>
     </VStack>

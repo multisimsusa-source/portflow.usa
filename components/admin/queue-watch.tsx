@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { Banner } from "@astryxdesign/core/Banner"
+import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Switch } from "@astryxdesign/core/Switch"
 
 import {
@@ -10,8 +13,10 @@ import {
   setSoundOn,
   unlockAudioOnFirstClick,
   useSoundOn,
+  useSoundUnchosen,
 } from "@/components/admin/queue-sound"
 import { useNotify } from "@/components/patterns/notify"
+import { orderRef } from "@/lib/format"
 import { getRealtimeClient } from "@/lib/supabase/browser"
 
 export type LiveState = "connecting" | "live" | "lost"
@@ -50,13 +55,17 @@ export function useQueueWatch(): LiveState {
         const channel = supabase
           .channel("queue", { config: { private: true } })
           .on("broadcast", { event: "queue_changed" }, ({ payload }) => {
-            if ((payload as { arrived?: boolean })?.arrived) {
+            const { arrived, number } = (payload ?? {}) as { arrived?: boolean; number?: number }
+            if (arrived) {
               if (isSoundOn()) playChime()
-              notify.info("A new order is waiting in the queue.", {
+              // Names the order and opens its fill screen; without a number, the queue.
+              notify.info(number ? `${orderRef(number)} joined the queue.` : "A new order is waiting in the queue.", {
                 id: "queue-arrived",
-                action: onQueue.current
-                  ? undefined
-                  : { label: "Open queue", href: "/admin/queue" },
+                action: number
+                  ? { label: "Open", href: `/admin/queue/${number}` }
+                  : onQueue.current
+                    ? undefined
+                    : { label: "Open queue", href: "/admin/queue" },
               })
             }
             clearTimeout(timer.current)
@@ -96,6 +105,31 @@ export function useQueueWatch(): LiveState {
   }, [state, router, notify])
 
   return state
+}
+
+/**
+ * Until someone chooses, a one-line prompt above the queue: the sound is off by default
+ * (browsers need a click before audio can play), and a night agent should not have to find
+ * the switch to hear new orders.
+ */
+export function QueueSoundPrompt() {
+  const unchosen = useSoundUnchosen()
+  if (!unchosen) return null
+  return (
+    <Banner
+      className="motion-enter"
+      status="info"
+      title="Turn on sound so you hear new orders"
+      description="A short chime plays in this browser when an order joins the queue."
+      collapsible={false}
+      endContent={
+        <HStack gap={2} vAlign="center">
+          <Button size="sm" variant="ghost" label="Not now" onClick={() => setSoundOn(false)} />
+          <Button size="sm" variant="secondary" label="Turn on sound" onClick={() => setSoundOn(true)} />
+        </HStack>
+      }
+    />
+  )
 }
 
 /** The on/off switch for the new-order sound. Off until someone turns it on in this browser. */

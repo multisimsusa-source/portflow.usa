@@ -9,11 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 
 import { FormAlert } from "@/components/patterns/form-alert"
 
-/*
- * Website form pieces. Fields come from components/patterns/fields; TextField is re-exported
- * here so older imports of "@/components/site/form-parts" keep resolving.
- */
-export { TextField } from "@/components/patterns/fields"
+/* Website form pieces. Fields themselves come from components/patterns/fields. */
 
 /** One named group of fields in a website form: a fieldset with a quiet legend and optional note. */
 export function FormGroup({

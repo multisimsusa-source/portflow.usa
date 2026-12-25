@@ -22,9 +22,9 @@ import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { placeOrder, type OrderFormState } from "@/lib/actions/orders"
-import { isAreaCode, stateOfAreaCode } from "@/lib/area-codes"
+import { checkAreaCode } from "@/lib/area-codes"
 import { money, plural } from "@/lib/format"
-import { stateTiles } from "@/lib/us-map"
+import { MAX_ORDER_QUANTITY } from "@/lib/limits"
 import { cn } from "@/lib/utils"
 
 export type OrderCarrier = {
@@ -38,7 +38,6 @@ export type OrderCarrier = {
   lineType: string
 }
 
-const stateName = Object.fromEntries(stateTiles.map((t) => [t.code, t.name]))
 const digits = (value: string, max: number) =>
   value.replace(/\D/g, "").slice(0, max)
 const errorOf = (message?: string) =>
@@ -46,7 +45,7 @@ const errorOf = (message?: string) =>
 
 export function OrderForm({
   requestId,
-  carriers,
+  carriers: listed,
   balanceCents,
   whatsapp,
   initialCarrier,
@@ -57,17 +56,31 @@ export function OrderForm({
   whatsapp: string
   initialCarrier?: string
 }) {
+  // The server's id seeds the key once; a router.refresh() re-renders with a new prop that must
+  // not change it, or a retry after a dropped connection would place a second order. Success
+  // navigates to the order, and the next visit to this page brings a fresh id.
+  const [rid] = useState(requestId)
+  // A price the server reported as changed since this page loaded, by carrier id. The cards,
+  // the summary and the next submit all use it, so the dealer confirms the price they now see.
+  const [repriced, setRepriced] = useState<Record<string, number>>({})
+  const carriers = listed.map((c) =>
+    repriced[c.id] === undefined ? c : { ...c, priceCents: repriced[c.id]! }
+  )
   const [state, action] = useActionState<OrderFormState, FormData>(
     async (previous, form) => {
       try {
-        return await placeOrder(previous, form)
+        const result = await placeOrder(previous, form)
+        const changed = result.priceChanged
+        if (changed)
+          setRepriced((r) => ({ ...r, [changed.carrierId]: changed.unitCents }))
+        return result
       } catch (error) {
         // A dropped connection: the request id stays the same, so placing it again can never
         // charge twice. Anything else (the redirect to the new order) carries on as normal.
         if (error instanceof TypeError || !navigator.onLine)
           return {
             error:
-              "The connection dropped before Portflow answered. Place the order again: if the first one went through, you are taken to it and charged once.",
+              "The connection dropped before PortFlow USA answered. Place the order again: if the first one went through, you are taken to it and charged once.",
           }
         throw error
       }
@@ -80,7 +93,9 @@ export function OrderForm({
   useEffect(() => {
     const form = formRef.current
     if (!form || (!state.error && !state.fieldErrors)) return
-    const first = ["carrier_id", "zip", "area_code", "quantity"].find((f) => state.fieldErrors?.[f])
+    const first = ["carrier_id", "zip", "area_code", "quantity"].find(
+      (f) => state.fieldErrors?.[f]
+    )
     const target = first
       ? first === "carrier_id"
         ? form.querySelector<HTMLElement>("input[type=radio]")
@@ -101,32 +116,58 @@ export function OrderForm({
   const total = carrier ? carrier.priceCents * qty : 0
   const after = balanceCents - total
   const short = after < 0
-  const areaState = isAreaCode(areaCode) ? stateOfAreaCode[areaCode] : undefined
-  const areaHint = areaState
-    ? stateName[areaState]
-    : areaCode.length === 3
-      ? "Not a US area code"
+  // Field problems read as errors (the field's error status, danger ink) once the field has
+  // been left or its length is complete; while the dealer is still typing, the hint just counts.
+  const [left, setLeft] = useState<Set<string>>(new Set())
+  const leave = (field: string) =>
+    !left.has(field) && setLeft((x) => new Set(x).add(field))
+  // The same check and words as the home page's area code map.
+  const area = checkAreaCode(areaCode)
+  const areaValid = area.status === "valid"
+  const areaProblem =
+    area.status === "invalid"
+      ? area.message
+      : area.status === "incomplete" &&
+          areaCode.length > 0 &&
+          left.has("area_code")
+        ? "Enter all 3 digits"
+        : undefined
+  const areaHint =
+    area.status === "valid"
+      ? (area.place ?? "US area code")
       : "3-digit US area code"
+  const zipProblem =
+    zip.length > 0 && zip.length < 5 && left.has("zip")
+      ? "Enter all 5 digits"
+      : undefined
   const zipHint =
-    zip.length === 0
-      ? "5-digit US zip code"
-      : zip.length < 5
-        ? `${5 - zip.length} more ${5 - zip.length === 1 ? "digit" : "digits"}`
-        : "Zip code entered"
+    zip.length > 0 && zip.length < 5
+      ? `${5 - zip.length} more ${5 - zip.length === 1 ? "digit" : "digits"}`
+      : "5-digit US zip code"
   // What still stands between the dealer and the button, in form order.
   const missing = [
     !carrier && "pick a carrier",
     zip.length !== 5 && "enter a 5-digit zip code",
-    !isAreaCode(areaCode) && "enter a 3-digit area code",
+    !areaValid && "enter a US area code",
     qty < 1 && "enter a quantity",
+    qty > MAX_ORDER_QUANTITY &&
+      `lower the quantity (up to ${MAX_ORDER_QUANTITY.toLocaleString("en-US")} numbers per order)`,
   ].filter((m): m is string => !!m)
   const ready = missing.length === 0 && !short
   // A field's error clears as soon as it is edited; the next submit checks it again.
-  const [edited, setEdited] = useState<{ for: OrderFormState; fields: Set<string> }>({ for: state, fields: new Set() })
+  const [edited, setEdited] = useState<{
+    for: OrderFormState
+    fields: Set<string>
+  }>({ for: state, fields: new Set() })
   if (edited.for !== state) setEdited({ for: state, fields: new Set() })
   const touch = (field: string) =>
-    !edited.fields.has(field) && setEdited((x) => ({ ...x, fields: new Set(x.fields).add(field) }))
-  const e = Object.fromEntries(Object.entries(state.fieldErrors ?? {}).filter(([k]) => !edited.fields.has(k)))
+    !edited.fields.has(field) &&
+    setEdited((x) => ({ ...x, fields: new Set(x.fields).add(field) }))
+  const e = Object.fromEntries(
+    Object.entries(state.fieldErrors ?? {}).filter(
+      ([k]) => !edited.fields.has(k)
+    )
+  )
 
   return (
     <form
@@ -135,10 +176,15 @@ export function OrderForm({
       noValidate
       className="grid gap-8 lg:grid-cols-12 lg:gap-10"
     >
-      <input type="hidden" name="request_id" value={requestId} />
+      <input type="hidden" name="request_id" value={rid} />
+      {carrier && <input type="hidden" name="unit_cents" value={carrier.priceCents} />}
       <VStack gap={8} className="lg:col-span-7">
         {state.error && (
-          <VStack data-form-alert tabIndex={-1} className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <VStack
+            data-form-alert
+            tabIndex={-1}
+            className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <FormAlert>{state.error}</FormAlert>
           </VStack>
         )}
@@ -211,12 +257,15 @@ export function OrderForm({
                 setZip(digits(v, 5))
                 touch("zip")
               }}
-              status={errorOf(e.zip)}
+              onBlur={() => leave("zip")}
+              status={errorOf(e.zip ?? zipProblem)}
               containerClassName="num-field"
             />
-            <Text type="supporting" as="p" aria-live="polite">
-              {zipHint}
-            </Text>
+            {!(e.zip ?? zipProblem) && (
+              <Text type="supporting" as="p" aria-live="polite">
+                {zipHint}
+              </Text>
+            )}
           </VStack>
           <VStack gap={1}>
             <TextInput
@@ -229,12 +278,15 @@ export function OrderForm({
                 setAreaCode(digits(v, 3))
                 touch("area_code")
               }}
-              status={errorOf(e.area_code)}
+              onBlur={() => leave("area_code")}
+              status={errorOf(e.area_code ?? areaProblem)}
               containerClassName="num-field"
             />
-            <Text type="supporting" as="p" aria-live="polite">
-              {areaHint}
-            </Text>
+            {!(e.area_code ?? areaProblem) && (
+              <Text type="supporting" as="p" aria-live="polite">
+                {areaHint}
+              </Text>
+            )}
           </VStack>
           <VStack gap={1.5}>
             {/* The input keeps the accessible label; this one sits over the whole stepper. */}
@@ -260,7 +312,7 @@ export function OrderForm({
                 autoComplete="off"
                 value={quantity}
                 onChange={(v) => {
-                  setQuantity(digits(v, 6))
+                  setQuantity(digits(v, String(MAX_ORDER_QUANTITY).length))
                   touch("quantity")
                 }}
                 status={e.quantity ? { type: "error" } : undefined}
@@ -270,6 +322,7 @@ export function OrderForm({
                 label="Add one"
                 isIconOnly
                 icon={<Icon icon={PlusIcon} />}
+                isDisabled={qty >= MAX_ORDER_QUANTITY}
                 onClick={() => {
                   setQuantity(String(qty + 1))
                   touch("quantity")
@@ -303,11 +356,15 @@ export function OrderForm({
               <Row label="Carrier">
                 {carrier?.name ?? <Text color="secondary">Not selected</Text>}
               </Row>
-              <Row label="Price per number" mono>
-                {carrier ? money(carrier.priceCents) : "-"}
+              <Row label="Price per number" mono={!!carrier}>
+                {carrier ? (
+                  money(carrier.priceCents)
+                ) : (
+                  <Text color="secondary">Pick a carrier</Text>
+                )}
               </Row>
-              <Row label="Quantity" mono>
-                {qty || "-"}
+              <Row label="Quantity" mono={qty > 0}>
+                {qty || <Text color="secondary">Not set</Text>}
               </Row>
             </MetadataList>
             <Divider />
@@ -324,28 +381,35 @@ export function OrderForm({
             </MetadataList>
 
             {short ? (
-              <VStack gap={3} hAlign="start">
+              <VStack
+                gap={3}
+                hAlign="start"
+                className="max-lg:[&>*:last-child]:hidden"
+              >
                 <FormAlert>
                   Your balance is {money(-after)} short for this order. Lower
                   the quantity or add funds.
                 </FormAlert>
                 <WhatsAppButton
                   number={whatsapp}
-                  message="Hi, I'd like to add funds to my Portflow wallet."
+                  message="Hi, I'd like to add funds to my PortFlow USA wallet."
                 />
               </VStack>
             ) : (
               <VStack gap={2}>
-                <SubmitButton
-                  size="lg"
-                  width="100%"
-                  disabled={!ready}
-                  pendingLabel="Placing order"
-                >
-                  {carrier && qty
-                    ? `Place order for ${money(total)}`
-                    : "Place order"}
-                </SubmitButton>
+                {/* Below lg the bar at the foot of the screen holds the button. */}
+                <VStack className="max-lg:hidden">
+                  <SubmitButton
+                    size="lg"
+                    width="100%"
+                    disabled={!ready}
+                    pendingLabel="Placing order"
+                  >
+                    {carrier && qty
+                      ? `Place order for ${money(total)}`
+                      : "Place order"}
+                  </SubmitButton>
+                </VStack>
                 {!ready && (
                   <Text type="supporting" as="p" aria-live="polite">
                     To place the order, {listOf(missing)}.
@@ -361,6 +425,62 @@ export function OrderForm({
             </Text>
           </VStack>
         </Card>
+      </VStack>
+
+      {/* Below lg the summary sits under every field, so the money and the button ride along
+          at the foot of the screen: total, balance after (danger when short) and the one
+          emerald action, or the way to add funds. The summary card keeps the details. */}
+      <VStack
+        aria-label="Order total"
+        role="region"
+        className="sticky bottom-0 z-10 -mx-4 -mb-6 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:-mb-8 md:px-8 lg:hidden"
+      >
+        <HStack gap={4} justify="between" align="center">
+          <VStack gap={0} className="min-w-0">
+            <Text weight="semibold" size="lg" className="num">
+              {money(total)}
+            </Text>
+            <Text
+              type="supporting"
+              color={short ? "inherit" : "secondary"}
+              className={cn(short && "text-danger-ink")}
+            >
+              {short ? (
+                <>
+                  <Text type="inherit" className="num">
+                    {money(-after)}
+                  </Text>{" "}
+                  short
+                </>
+              ) : (
+                <>
+                  Balance after{" "}
+                  <Text type="inherit" className="num">
+                    {money(after)}
+                  </Text>
+                </>
+              )}
+            </Text>
+          </VStack>
+          {short ? (
+            <WhatsAppButton
+              number={whatsapp}
+              message="Hi, I'd like to add funds to my PortFlow USA wallet."
+            />
+          ) : (
+            <SubmitButton
+              disabled={!ready}
+              disabledReason={
+                missing.length
+                  ? `To place the order, ${listOf(missing)}.`
+                  : undefined
+              }
+              pendingLabel="Placing order"
+            >
+              Place order
+            </SubmitButton>
+          )}
+        </HStack>
       </VStack>
     </form>
   )

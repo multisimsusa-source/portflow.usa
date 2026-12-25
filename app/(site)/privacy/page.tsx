@@ -32,7 +32,7 @@ export default async function PrivacyPage() {
       <LegalText>The account numbers and PINs of delivered lines are shown only inside your signed-in portal and to our staff who fill orders. They are never sent by email.</LegalText>
 
       <LegalHeading>4. Who we share it with</LegalHeading>
-      <LegalText>Only the services we need to run Portflow USA: our hosting and database providers, our email provider, and the number suppliers who fill your orders (who receive the order details, not your personal contact details unless needed).</LegalText>
+      <LegalText>Only the services we need to run PortFlow USA: our hosting and database providers, our email provider, and the number suppliers who fill your orders (who receive the order details, not your personal contact details unless needed).</LegalText>
 
       <LegalHeading>5. Cookies</LegalHeading>
       <LegalText>We use only the cookies needed to keep you signed in to the portal. We do not use advertising or tracking cookies.</LegalText>

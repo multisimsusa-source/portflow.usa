@@ -100,6 +100,21 @@ export const portflowTheme = defineTheme({
     "--color-text-orange": ["oklch(0.47 0.13 50)", "oklch(0.86 0.1 65)"],
     "--color-icon-orange": ["oklch(0.74 0.16 58)", "oklch(0.76 0.15 60)"],
     "--color-border-orange": ["oklch(0.74 0.16 58)", "oklch(0.76 0.15 60)"],
+
+    // Toasts and tooltips sit on the logo's navy (a raised navy in dark mode), not a neutral
+    // black slab; the tone glyph, not the ground, says success or error.
+    "--color-background-inverted": ["oklch(0.255 0.018 242)", "oklch(0.3 0.022 242)"],
+    "--color-background-error-inverted": ["oklch(0.255 0.018 242)", "oklch(0.3 0.022 242)"],
+
+    // The Hairline Rule, for the parts that float (menus, popovers, the mega menu, toasts,
+    // dialogs): a 1px navy-tinted hairline carries the edge, and only a very soft, low shadow
+    // lifts it off the page. Nothing else in the product has a shadow.
+    "--shadow-low":
+      "0 0 0 1px light-dark(oklch(0.255 0.018 242 / 8%), oklch(1 0 0 / 8%)), 0 1px 2px light-dark(oklch(0.255 0.018 242 / 6%), oklch(0 0 0 / 30%))",
+    "--shadow-med":
+      "0 0 0 1px light-dark(oklch(0.255 0.018 242 / 10%), oklch(1 0 0 / 10%)), 0 8px 20px -10px light-dark(oklch(0.255 0.018 242 / 22%), oklch(0 0 0 / 55%))",
+    "--shadow-high":
+      "0 0 0 1px light-dark(oklch(0.255 0.018 242 / 10%), oklch(1 0 0 / 12%)), 0 16px 32px -16px light-dark(oklch(0.255 0.018 242 / 28%), oklch(0 0 0 / 60%))",
   },
   components: {
     // Actions: 14px semibold, the weight Portflow's buttons have always had.

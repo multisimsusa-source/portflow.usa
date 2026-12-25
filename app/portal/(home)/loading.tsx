@@ -6,7 +6,7 @@ export default function Loading() {
   return (
     <PageSkeleton label="Loading your dashboard">
       <HeaderSkeleton hasAction />
-      <StatsSkeleton />
+      <StatsSkeleton count={3} />
       <VStack gap={8} className="xl:grid xl:grid-cols-3">
         <VStack className="xl:col-span-2">
           <TableSkeleton />

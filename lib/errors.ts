@@ -8,17 +8,19 @@
 /** The generic sentence for anything not recognised. Says nothing about the cause on purpose. */
 export const GENERIC_ERROR = "Something went wrong. Nothing was changed. Try again."
 /** A server action that could not be reached (offline, deploy in progress, timeout). */
-export const NETWORK_ERROR = "Couldn't reach Portflow. Check your connection and try again."
+const NETWORK_ERROR = "Couldn't reach PortFlow USA. Check your connection and try again."
 
 /** Keys raised by the database functions (`raise exception 'key'`), one sentence each. */
 const messages: Record<string, string> = {
   not_allowed: "You don't have access to do that. Sign in again if this keeps happening.",
   insufficient_funds: "Your balance is too low for this order. Contact us to add funds.",
+  price_changed: "The price for this carrier changed. Reload the page, check the total and place the order again.",
   carrier_unavailable: "This carrier is not available right now. Pick another one.",
   invalid_zip: "Enter a 5-digit zip code.",
   invalid_area_code: "Enter a 3-digit US area code.",
   invalid_quantity: "Enter a quantity of 1 or more.",
-  quantity_over_limit: "That quantity is above the current limit per order.",
+  quantity_over_limit: "That quantity is above the limit per order.",
+  too_few_waiting: "Fewer lines are still waiting than that. Check the order and try again.",
   order_not_open: "This order is no longer waiting for numbers.",
   too_many_lines: "There are more lines than this order is still waiting for.",
   no_lines: "Paste at least one line.",
@@ -62,6 +64,10 @@ export function errorMessage(error: ErrorLike, fallback = GENERIC_ERROR) {
   const [key, detail] = raw.split(":")
   if (key === "invalid_pin" && detail)
     return `Line ${detail.trim()} has a PIN that doesn't match this carrier's PIN format. Check it and paste again.`
+  if (key === "quantity_over_limit" && /^\d+$/.test(detail?.trim() ?? ""))
+    return `You can order up to ${Number(detail).toLocaleString("en-US")} numbers per order.`
+  if (key === "too_few_waiting" && /^\d+$/.test(detail?.trim() ?? ""))
+    return `Only ${Number(detail).toLocaleString("en-US")} ${Number(detail) === 1 ? "line is" : "lines are"} still waiting. Enter that many or fewer.`
   if (key === "duplicate_number" && detail)
     return `${detail.trim().replace(/(\d{3})(\d{3})(\d{4})/, "($1) $2-$3")} was already delivered on another order.`
   if (key && messages[key]) return messages[key]

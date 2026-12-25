@@ -32,7 +32,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
   return (
     <VStack minHeight="100dvh" className="px-5 sm:px-8">
       <HStack as="header" vAlign="center" className="h-16 sm:h-20">
-        <Link href="/" label="Portflow USA home" color="inherit">
+        <Link href="/" label="PortFlow USA home" color="inherit">
           <Wordmark />
         </Link>
       </HStack>

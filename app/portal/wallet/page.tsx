@@ -50,7 +50,7 @@ export default async function WalletPage({
           </Text>
           <WhatsAppButton
             number={contact.whatsapp}
-            message="Hi, I've sent a payment for my Portflow wallet. Reference: "
+            message="Hi, I've sent a payment for my PortFlow USA wallet. Reference: "
             label="Send a payment reference"
           />
         </VStack>

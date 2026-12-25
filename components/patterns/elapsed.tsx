@@ -7,7 +7,7 @@ import { dateTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /** "Just now", "12 min", "1 h 05 min", "2 d 3 h": short enough for a dense row. */
-export function elapsedLabel(fromIso: string, now = Date.now()) {
+function elapsedLabel(fromIso: string, now = Date.now()) {
   const minutes = Math.max(
     0,
     Math.floor((now - new Date(fromIso).getTime()) / 60_000)

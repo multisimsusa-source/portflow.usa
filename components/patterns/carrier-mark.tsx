@@ -1,4 +1,5 @@
 import { HStack } from "@astryxdesign/core/HStack"
+import { Text } from "@astryxdesign/core/Text"
 
 import { cn } from "@/lib/utils"
 
@@ -11,7 +12,7 @@ const fields = [
   "bg-map-5 text-map-ink-5",
 ] as const
 
-export const mapField = (index: number) => fields[index % fields.length]
+const mapField = (index: number) => fields[index % fields.length]
 
 const initials = (name: string) =>
   name
@@ -69,5 +70,21 @@ export function CarrierMark({
     >
       {initials(name)}
     </HStack>
+  )
+}
+
+/**
+ * A carrier's name that never breaks at its own hyphen ("T-" / "Mobile"): hyphenated words
+ * stay whole, and the name still wraps between words in a narrow column.
+ */
+export function CarrierName({ name }: { name: string }) {
+  return name.split(/(\s+)/).map((part, i) =>
+    part.includes("-") ? (
+      <Text key={i} type="inherit" color="inherit" className="whitespace-nowrap">
+        {part}
+      </Text>
+    ) : (
+      part
+    )
   )
 }

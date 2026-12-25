@@ -22,11 +22,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </a>
       <VStack minHeight="100dvh" className="px-5 sm:px-8 lg:px-12">
         <HStack as="header" gap={4} hAlign="between" vAlign="center" className="h-16 sm:h-20">
-          <Link href="/" label="Portflow USA home" color="inherit">
+          <Link href="/" label="PortFlow USA home" color="inherit">
             <Wordmark />
           </Link>
           <HStack gap={3} vAlign="center">
-            <Link href="/" color="secondary" size="sm" className="hover:text-foreground">
+            <Link href="/" color="secondary" size="sm" className="inline-flex min-h-11 items-center hover:text-foreground">
               Back to the website
             </Link>
             <ThemeToggle />
@@ -37,9 +37,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             {children}
           </VStack>
         </main>
-        <HStack as="footer" gap={5} wrap="wrap" className="pb-6">
+        <HStack as="footer" gap={5} wrap="wrap" className="pb-3">
           {legalNav.map((item) => (
-            <Link key={item.href} href={item.href} color="secondary" size="sm" className="hover:text-foreground">
+            <Link key={item.href} href={item.href} color="secondary" size="sm" className="inline-flex min-h-11 items-center hover:text-foreground">
               {item.label}
             </Link>
           ))}

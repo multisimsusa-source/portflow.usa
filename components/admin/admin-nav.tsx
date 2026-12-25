@@ -99,7 +99,7 @@ const sections: { title: string; items: Item[] }[] = [
 export type NavCounts = { queue: number; queueOrders: number; requests: number }
 
 /** Whether `href` is the place the person is now: Overview only on its own path, lists with their records. */
-export function isCurrent(pathname: string, href: string) {
+function isCurrent(pathname: string, href: string) {
   return href === "/admin"
     ? pathname === "/admin"
     : pathname === href || pathname.startsWith(`${href}/`)

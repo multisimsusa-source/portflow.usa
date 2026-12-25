@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { createContext, use, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Card } from "@astryxdesign/core/Card"
 import { Heading } from "@astryxdesign/core/Heading"
@@ -13,9 +13,11 @@ import { Text } from "@astryxdesign/core/Text"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { LineStatusTag } from "@/components/patterns/status-tag"
+import { useNotify } from "@/components/patterns/notify"
+import { Stat, StatGrid } from "@/components/patterns/stat"
+import { LineStatusTag, OrderStatusTag } from "@/components/patterns/status-tag"
 import { CopyAction, ExportLinks } from "@/components/portal/feedback"
-import { calendarDate, phone, plural } from "@/lib/format"
+import { calendarDate, money, phone, plural } from "@/lib/format"
 import { deliveredRows, LINE_HEADER, toTsv, type ExportLine } from "@/lib/line-export"
 import { getRealtimeClient } from "@/lib/supabase/browser"
 import { cn } from "@/lib/utils"
@@ -24,14 +26,27 @@ export type Line = ExportLine & { id: number; refund_reason: string | null }
 
 type Link = "connecting" | "live" | "reconnecting"
 
+type OrderStatus = "processing" | "completed" | "partly_completed" | "refunded"
+type LiveOrderValue = { lines: Line[]; arrived: Set<number>; announce: string; link: Link }
+
+const LiveOrderContext = createContext<LiveOrderValue | null>(null)
+
+function useLiveOrder() {
+  const value = use(LiveOrderContext)
+  if (!value) throw new Error("Wrap the order page in <LiveOrder>.")
+  return value
+}
+
 /**
- * The lines of one order, kept live: each line changes in place the moment it is filled or
- * refunded, and the page data (status, balance) refreshes once things settle. While numbers
- * are waiting, the heading says whether the live connection is up; after a drop, or when a
- * phone wakes the tab, the page catches up on anything it missed.
+ * One order, kept live: each line changes in place the moment it is filled or refunded, and
+ * the status tag, the figures and the lines all read the same live state, so they change in
+ * the same frame. The page data (balance, status) refreshes once things settle. After a drop,
+ * or when a phone wakes the tab, the page catches up on anything it missed. When the last
+ * waiting number lands, a toast says the order is done.
  */
-export function OrderLines({ orderId, number, initial }: { orderId: string; number: number; initial: Line[] }) {
+export function LiveOrder({ orderId, initial, children }: { orderId: string; initial: Line[]; children: React.ReactNode }) {
   const router = useRouter()
+  const notify = useNotify()
   const [lines, setLines] = useState(initial)
   const [arrived, setArrived] = useState<Set<number>>(new Set())
   const [announce, setAnnounce] = useState("")
@@ -100,7 +115,9 @@ export function OrderLines({ orderId, number, initial }: { orderId: string; numb
           .subscribe((status) => {
             if (status === "SUBSCRIBED") {
               setLink("live")
-              if (lost.current) refreshSoon(0)
+              // Every join, the first included: a fill between the server render (or the drop)
+              // and now sent no event this channel heard, so read the order again.
+              refreshSoon(0)
               lost.current = false
             } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
               if (cancelled) return
@@ -123,6 +140,61 @@ export function OrderLines({ orderId, number, initial }: { orderId: string; numb
     }
   }, [orderId, router])
 
+  // The last waiting number landed while the page was open: say the order is done.
+  const waitingCount = lines.filter((l) => l.status === "waiting").length
+  const wasWaiting = useRef(waitingCount)
+  useEffect(() => {
+    const before = wasWaiting.current
+    wasWaiting.current = waitingCount
+    if (before === 0 || waitingCount > 0) return
+    const delivered = lines.filter((l) => l.status === "delivered").length
+    const refunded = lines.length - delivered
+    notify.success(
+      refunded === 0
+        ? `All ${plural(delivered, "number")} delivered.`
+        : delivered === 0
+          ? `Order refunded. ${plural(refunded, "number")} went back to your wallet.`
+          : `Order done: ${delivered} delivered, ${refunded} refunded to your wallet.`,
+      { id: "order-done" }
+    )
+  }, [waitingCount, lines, notify])
+
+  const value = useMemo(() => ({ lines, arrived, announce, link }), [lines, arrived, announce, link])
+  return <LiveOrderContext value={value}>{children}</LiveOrderContext>
+}
+
+/** The order's status tag, from the live lines once all of them are known. */
+export function LiveOrderStatus({ status, quantity }: { status: OrderStatus; quantity: number }) {
+  const { lines } = useLiveOrder()
+  if (lines.length !== quantity) return <OrderStatusTag status={status} />
+  const waiting = lines.some((l) => l.status === "waiting")
+  const refunded = lines.filter((l) => l.status === "refunded").length
+  const live: OrderStatus = waiting ? "processing" : refunded === 0 ? "completed" : refunded === lines.length ? "refunded" : "partly_completed"
+  return <OrderStatusTag status={live} />
+}
+
+/** Delivered, waiting, refunded and paid, counted from the same live lines as the table. */
+export function LiveOrderStats({ quantity, unitPriceCents, totalCents }: { quantity: number; unitPriceCents: number; totalCents: number }) {
+  const { lines } = useLiveOrder()
+  const delivered = lines.filter((l) => l.status === "delivered").length
+  const refunded = lines.filter((l) => l.status === "refunded").length
+  const waiting = quantity - delivered - refunded
+  return (
+    <StatGrid>
+      <Stat label="Delivered" value={delivered} of={quantity} />
+      <Stat label="Waiting" value={waiting} tone={waiting > 0 ? "live" : undefined} />
+      <Stat label="Refunded" value={refunded} sub={refunded ? `${money(refunded * unitPriceCents)} refunded to your wallet` : undefined} />
+      <Stat label="Total paid" value={money(totalCents)} sub={`${money(unitPriceCents)} each`} />
+    </StatGrid>
+  )
+}
+
+/**
+ * The lines of one order, from <LiveOrder>. While numbers are waiting, the heading says
+ * whether the live connection is up.
+ */
+export function OrderLines({ number }: { number: number }) {
+  const { lines, arrived, announce, link } = useLiveOrder()
   const rows = useMemo(() => deliveredRows(lines), [lines])
   const waiting = lines.some((l) => l.status === "waiting")
   const column = (i: number) => () => rows.map((r) => r[i]).join("\n")

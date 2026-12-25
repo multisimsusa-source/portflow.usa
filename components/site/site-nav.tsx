@@ -26,7 +26,7 @@ export function SiteNav({ carriers }: { carriers: NavCarrier[] }) {
       label="Main"
       className="mx-auto h-16 max-w-6xl flex-nowrap gap-0 px-5 md:px-8 lg:gap-3"
       heading={
-        <Link href="/" label="Portflow USA home" color="inherit" className="rounded-md">
+        <Link href="/" label="PortFlow USA home" color="inherit" className="rounded-md">
           <Wordmark />
         </Link>
       }
@@ -45,8 +45,13 @@ export function SiteNav({ carriers }: { carriers: NavCarrier[] }) {
           </HStack>
           <HStack as="span" className="hidden sm:contents">
             <TopNavItem label="Portal login" href="/login" />
+            <Button href="/request-access" variant="secondary" label="Become a dealer" />
           </HStack>
-          <Button href="/request-access" variant="secondary" label="Become a dealer" />
+          {/* On phones returning dealers (the most frequent visitors) sign in with one tap;
+              "Become a dealer" is the page's own emerald button and sits in the menu. */}
+          <HStack as="span" className="contents sm:hidden">
+            <Button href="/login" variant="secondary" label="Portal login" />
+          </HStack>
           <HStack as="span" className="contents lg:hidden">
             <MobileNav carriers={carriers} />
           </HStack>

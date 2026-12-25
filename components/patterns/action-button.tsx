@@ -8,7 +8,8 @@ import { Button } from "@astryxdesign/core/Button"
 import { useNotify } from "@/components/patterns/notify"
 import { thrownMessage } from "@/lib/errors"
 
-export type ActionResult = { error?: string; done?: string }
+/** `warning`: it worked, with a part that didn't (shown as a warning toast that stays). */
+export type ActionResult = { error?: string; done?: string; warning?: string }
 export type Confirm = {
   title: string
   /** The consequence, spelled out: what changes, who is told, whether it can be undone. */
@@ -65,7 +66,8 @@ export function ActionButton({
       setOpen(false)
       if (result.error) notify.error(result.error)
       else {
-        if (result.done) notify.success(result.done)
+        if (result.warning) notify.warning(result.warning)
+        else if (result.done) notify.success(result.done)
         onDone?.()
       }
       router.refresh()

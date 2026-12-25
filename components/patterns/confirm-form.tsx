@@ -47,13 +47,15 @@ export function ConfirmForm({
             approved.current = false
             return
           }
-          e.preventDefault()
           const c =
             typeof confirm === "function"
               ? confirm(new FormData(e.currentTarget))
               : confirm
-          if (c) setAsking(c)
-          else submit()
+          // Nothing to confirm: let this submit go through. (requestSubmit() from inside the
+          // form's own submit event is ignored by browsers, so it can't be re-sent here.)
+          if (!c) return
+          e.preventDefault()
+          setAsking(c)
         }}
       >
         {children}

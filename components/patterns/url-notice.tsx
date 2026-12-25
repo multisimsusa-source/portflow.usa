@@ -10,7 +10,7 @@ import { useNotify } from "@/components/patterns/notify"
  * dealer's page with `?created=1`). Shows once, then takes the flag out of the address so a
  * reload or a shared link doesn't repeat it.
  */
-export function UrlNotice({ param, message }: { param: string; message: string }) {
+export function UrlNotice({ param, message, tone = "success" }: { param: string; message: string; tone?: "success" | "warning" }) {
   const notify = useNotify()
   const router = useRouter()
   const pathname = usePathname()
@@ -21,12 +21,12 @@ export function UrlNotice({ param, message }: { param: string; message: string }
   useEffect(() => {
     if (!present || shown.current) return
     shown.current = true
-    notify.success(message)
+    notify[tone](message)
     const next = new URLSearchParams(params.toString())
     next.delete(param)
     const query = next.toString()
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
-  }, [present, message, notify, param, params, pathname, router])
+  }, [present, message, tone, notify, param, params, pathname, router])
 
   return null
 }

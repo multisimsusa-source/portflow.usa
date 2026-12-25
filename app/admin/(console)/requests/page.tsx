@@ -90,14 +90,14 @@ export default async function RequestsPage({
                           <Text>{r.name}</Text>
                         </MetadataListItem>
                         <MetadataListItem label="Email">
-                          <Text wordBreak="break-all">
+                          <Text className="wrap-anywhere">
                             <Link href={`mailto:${r.email}`} type="inherit">
                               {r.email}
                             </Link>
                           </Text>
                         </MetadataListItem>
                         <MetadataListItem label="Phone">
-                          <Text className="num">
+                          <Text className="num whitespace-nowrap">
                             {wa ? (
                               <Link
                                 href={wa}

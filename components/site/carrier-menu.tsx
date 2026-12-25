@@ -26,7 +26,7 @@ export type NavCarrier = {
  * panel on keyboard and touch picks; with client-side navigation the page does not reload,
  * so a mouse pick has to close it too.
  */
-export function closeMenuFrom(node: Element | null) {
+function closeMenuFrom(node: Element | null) {
   const panel = node?.closest<HTMLElement>("[popover]")
   if (!panel?.matches(":popover-open")) return
   const trigger = panel.id ? document.querySelector<HTMLElement>(`[aria-controls="${panel.id}"]`) : null
@@ -39,7 +39,7 @@ export function closeMenuFrom(node: Element | null) {
  * number in mono. In the desktop panel it is a compact row in a two-column grid; in the
  * phone menu it is a full-width row under the Carriers heading.
  */
-export function CarrierMenuItem({ carrier, index, onPick }: { carrier: NavCarrier; index: number; onPick?: () => void }) {
+function CarrierMenuItem({ carrier, index, onPick }: { carrier: NavCarrier; index: number; onPick?: () => void }) {
   const mode = useTopNavRenderMode()
   const drawer = mode === "drawer"
   return (
@@ -74,7 +74,7 @@ export function CarrierMenuItem({ carrier, index, onPick }: { carrier: NavCarrie
  * The panel's last row: what the full rate card adds, and the link to it. The rate card lives
  * on the home page, so this is the one way from the menu to every carrier side by side.
  */
-export function CarrierMenuFooter({ onPick }: { onPick?: () => void }) {
+function CarrierMenuFooter({ onPick }: { onPick?: () => void }) {
   const drawer = useTopNavRenderMode() === "drawer"
   return (
     <HStack

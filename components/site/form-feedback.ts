@@ -6,7 +6,7 @@ import { unstable_rethrow } from "next/navigation"
 type Result = { error?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> }
 
 /** Said when the request never reached the server: offline, or the connection dropped. */
-export const offlineMessage = "We could not reach Portflow. Check your connection and try again; what you typed is still here."
+const offlineMessage = "We could not reach PortFlow USA. Check your connection and try again; what you typed is still here."
 
 /**
  * Wrap a Server Action for useActionState so a dropped connection comes back as a form message

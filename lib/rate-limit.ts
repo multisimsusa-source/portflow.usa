@@ -4,13 +4,24 @@ import { headers } from "next/headers"
 
 import { createAdminClient } from "@/lib/supabase/admin"
 
-/** The visitor's IP as the host reports it: first x-forwarded-for entry, else x-real-ip. */
+/**
+ * The visitor's IP, from headers the host sets and a visitor cannot forge. On Vercel that is
+ * `x-vercel-forwarded-for` (then `x-real-ip`), which the edge overwrites on every request.
+ * Anywhere else (local development) every header is whatever the client sent, so all visitors
+ * share one bucket rather than letting a made-up `X-Forwarded-For` buy a fresh one.
+ */
 export async function clientIp() {
+  if (!process.env.VERCEL) return "local"
   const h = await headers()
-  return (h.get("x-forwarded-for")?.split(",")[0] || h.get("x-real-ip") || "unknown").trim()
+  const ip = h.get("x-vercel-forwarded-for")?.split(",")[0] || h.get("x-real-ip")
+  return ip?.trim() || "unknown"
 }
 
-/** True while `key` has been hit fewer than `max` times in the window. Fails open if the check errors. */
+/**
+ * Counts a hit on `key` and says whether it is still within `max` hits per window. The check and
+ * the count are one statement in SQL, so parallel calls cannot all slip under the limit.
+ * Fails open if the check errors.
+ */
 export async function allow(key: string, max: number, windowSeconds: number) {
   const { data, error } = await createAdminClient().rpc("hit_rate_limit", {
     p_key: key,
@@ -25,17 +36,17 @@ export async function allow(key: string, max: number, windowSeconds: number) {
 }
 
 /**
- * True when `key` already has `max` hits in the current window, without counting a new hit.
- * For limits that count only failures: check with this first, then `allow()` on a failure.
- * Fails open if the check errors.
+ * Hands back one hit taken by `allow()`, for limits that count only failures: take the hit before
+ * the attempt (so a burst is counted atomically), then return it when the attempt did not fail.
+ * A compare-and-swap on the count, so a concurrent hit is never lost; on contention the hit
+ * simply stays counted, which errs on the safe side.
  */
-export async function isLimited(key: string, max: number, windowSeconds: number) {
-  const { data, error } = await createAdminClient().from("rate_limits").select("hits, window_start").eq("key", key).maybeSingle()
-  if (error) {
-    console.error("[rate-limit]", error.message)
-    return false
+export async function refund(key: string) {
+  const db = createAdminClient()
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, error } = await db.from("rate_limits").select("hits").eq("key", key).maybeSingle()
+    if (error || !data || data.hits <= 0) return
+    const { data: updated } = await db.from("rate_limits").update({ hits: data.hits - 1 }).eq("key", key).eq("hits", data.hits).select("key")
+    if (updated?.length) return
   }
-  if (!data) return false
-  const fresh = Date.parse(data.window_start) > Date.now() - windowSeconds * 1000
-  return fresh && data.hits >= max
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useRef, useState, useTransition } from "react"
+import { useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
@@ -59,6 +59,13 @@ export function FillLines({
   const [pending, start] = useTransition()
   const box = useRef<HTMLElement>(null)
 
+  // The paste box takes focus on arrival without scrolling the order's number, status and
+  // counts out of view. Not on touch screens: that would also open the keyboard over them.
+  useEffect(() => {
+    if (window.matchMedia("(pointer: coarse)").matches) return
+    box.current?.querySelector("textarea")?.focus({ preventScroll: true })
+  }, [])
+
   const parsed = useMemo(
     () => parsePaste(text, { pinMin, pinMax, waiting }),
     [text, pinMin, pinMax, waiting]
@@ -102,7 +109,7 @@ export function FillLines({
       router.refresh()
       // Ready for the next paste: back to the box, which stays while lines are still waiting.
       requestAnimationFrame(() =>
-        box.current?.querySelector("textarea")?.focus()
+        box.current?.querySelector("textarea")?.focus({ preventScroll: true })
       )
     })
 
@@ -139,7 +146,6 @@ export function FillLines({
               setError(undefined)
             }}
             rows={8}
-            hasAutoFocus
             placeholder={
               "2125550147\t88401234\t5521\n2125550148\t88401235\t0193"
             }
@@ -150,17 +156,6 @@ export function FillLines({
             containerClassName="num-field num-example"
           />
         </VStack>
-
-        <FileInput
-          label="Or upload a file"
-          description="Excel (.xlsx) or CSV with the same columns. The first sheet is loaded above for review."
-          value={file}
-          onChange={upload}
-          accept=".xlsx,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          maxSize={5 * 1024 * 1024}
-          isLoading={reading}
-          status={fileError ? { type: "error", message: fileError } : undefined}
-        />
 
         {text.trim() && (
           <VStack gap={3} aria-live="polite">
@@ -218,6 +213,17 @@ export function FillLines({
             )}
           </VStack>
         )}
+
+        <FileInput
+          label="Or upload a file"
+          description="Excel (.xlsx) or CSV with the same columns. The first sheet is loaded above for review."
+          value={file}
+          onChange={upload}
+          accept=".xlsx,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          maxSize={5 * 1024 * 1024}
+          isLoading={reading}
+          status={fileError ? { type: "error", message: fileError } : undefined}
+        />
 
         <HStack gap={3} align="center" justify="between" wrap="wrap">
           <Text type="supporting">

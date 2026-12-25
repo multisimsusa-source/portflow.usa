@@ -76,4 +76,11 @@ describe("carrier rules", () => {
     expect(pinProblem("0042", 4, 8)).toBeNull()
     expect(pinProblem("123", 4, 8)).toBe("PIN has 3 digits, this carrier uses 4 to 8")
   })
+
+  test("names every problem on a line at once, with the real reason", () => {
+    const { problems } = parsePaste("0125550199  7766  48", { pinMin: 4, pinMax: 8 })
+    expect(problems).toEqual([
+      { row: 1, text: '"0125550199" starts with 0, US area codes start with 2 to 9; PIN has 2 digits, this carrier uses 4 to 8' },
+    ])
+  })
 })

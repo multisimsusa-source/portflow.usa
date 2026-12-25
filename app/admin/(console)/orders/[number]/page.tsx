@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
@@ -12,19 +12,21 @@ import { RefundLines, type AdminLine } from "@/components/admin/refund-lines"
 import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
 import { requireAdmin } from "@/lib/auth"
-import { dateTime, money, orderRef, plural } from "@/lib/format"
+import { dateTime, money, orderRef, orderTitle, parseOrderRef, plural } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
 type Props = { params: Promise<{ number: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Order ${orderRef(Number((await params).number))}` }
+  return { title: orderTitle((await params).number) }
 }
 
 export default async function AdminOrderPage({ params }: Props) {
   await requireAdmin()
   const { number } = await params
-  if (!/^\d{1,12}$/.test(number)) notFound()
+  const ref = parseOrderRef(number)
+  if (!ref) notFound()
+  if (!ref.isCanonical) redirect(`/admin/orders/${ref.number}`)
 
   const supabase = await createClient()
   const { data: order } = await supabase
@@ -32,16 +34,23 @@ export default async function AdminOrderPage({ params }: Props) {
     .select(
       "id, number, dealer_id, dealer_name, carrier_name, zip, area_code, quantity, unit_price_cents, total_cents, status, fulfilment, delivered_count, refunded_count, validity_days, created_at, completed_at, queued_at"
     )
-    .eq("number", Number(number))
+    .eq("number", ref.number)
     .maybeSingle()
   if (!order) notFound()
-  const { data: lines } = await supabase
-    .from("order_lines")
-    .select(
-      "id, position, status, phone, account_number, pin, valid_until, refund_reason"
-    )
-    .eq("order_id", order.id)
-    .order("position")
+  // A refunded delivered line keeps its account number and PIN only in the owner's table.
+  const [{ data: rows }, { data: kept }] = await Promise.all([
+    supabase
+      .from("order_lines")
+      .select("id, position, status, phone, account_number, pin, valid_until, refund_reason")
+      .eq("order_id", order.id)
+      .order("position"),
+    supabase.from("refunded_line_credentials").select("line_id, account_number, pin").eq("order_id", order.id),
+  ])
+  const keptBy = new Map((kept ?? []).map((k) => [k.line_id, k]))
+  const lines: AdminLine[] = (rows ?? []).map((l) => {
+    const k = keptBy.get(l.id)
+    return k ? { ...l, account_number: k.account_number, pin: k.pin } : l
+  })
 
   const waiting = order.quantity - order.delivered_count - order.refunded_count
   const refundedCents = order.refunded_count * order.unit_price_cents
@@ -147,7 +156,8 @@ export default async function AdminOrderPage({ params }: Props) {
       <RefundLines
         key={`${order.delivered_count}-${order.refunded_count}`}
         orderId={order.id}
-        lines={(lines ?? []) as AdminLine[]}
+        number={order.number}
+        lines={lines}
         unitCents={order.unit_price_cents}
       />
     </VStack>

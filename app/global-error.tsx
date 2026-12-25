@@ -12,7 +12,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="en" suppressHydrationWarning className="antialiased">
       <head>
-        <title>Something went wrong | Portflow USA</title>
+        <title>Something went wrong | PortFlow USA</title>
       </head>
       <body className="min-h-dvh">
         <ThemeProvider>

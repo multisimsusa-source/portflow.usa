@@ -9,7 +9,7 @@ export function StepNumber({ n, size = "md", className }: { n: number; size?: "m
     <span
       aria-hidden
       className={cn(
-        "surface-navy cut-sm grid shrink-0 place-items-center rounded-sm font-semibold",
+        "surface-navy step-tile cut-sm grid shrink-0 place-items-center rounded-sm font-semibold",
         size === "lg" ? "size-11 text-base md:size-12" : "size-9 text-sm",
         className,
       )}

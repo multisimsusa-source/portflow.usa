@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
@@ -22,13 +22,13 @@ import { Elapsed } from "@/components/patterns/elapsed"
 import { Stat, StatGrid } from "@/components/patterns/stat"
 import { LineStatusTag, OrderStatusTag } from "@/components/patterns/status-tag"
 import { requireStaff } from "@/lib/auth"
-import { dateTime, orderRef, phone, plural, renderedAt } from "@/lib/format"
+import { dateTime, orderRef, orderTitle, parseOrderRef, phone, plural, renderedAt } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
 type Props = { params: Promise<{ number: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Fill ${orderRef(Number((await params).number))}` }
+  return { title: orderTitle((await params).number, "Fill") }
 }
 
 /** One queued order: paste or upload its numbers, or mark what can't be found. No prices here. */
@@ -36,11 +36,13 @@ export default async function FillOrderPage({ params }: Props) {
   const session = await requireStaff()
   const owner = session.role === "admin"
   const { number } = await params
-  if (!/^\d{1,12}$/.test(number)) notFound()
+  const ref = parseOrderRef(number)
+  if (!ref) notFound()
+  if (!ref.isCanonical) redirect(`/admin/queue/${ref.number}`)
 
   const supabase = await createClient()
   const { data } = await supabase.rpc("staff_order", {
-    p_number: Number(number),
+    p_number: ref.number,
   })
   const order = data?.[0]
   // Agents open only orders waiting in the queue (their lines carry PINs). One they just
@@ -49,8 +51,8 @@ export default async function FillOrderPage({ params }: Props) {
     return (
       <VStack gap={8}>
         <PageHeader
-          breadcrumbs={[{ href: "/admin/queue", label: "Queue" }, { label: orderRef(Number(number)), isMono: true }]}
-          title={orderRef(Number(number))}
+          breadcrumbs={[{ href: "/admin/queue", label: "Queue" }, { label: orderRef(ref.number), isMono: true }]}
+          title={orderRef(ref.number)}
           isTitleMono
         />
         <Banner
@@ -140,7 +142,6 @@ export default async function FillOrderPage({ params }: Props) {
             pinMax={order.pin_max_length}
           />
           <MarkUnavailable
-            key={waiting}
             number={order.number}
             waiting={waiting}
           />

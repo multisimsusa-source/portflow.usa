@@ -15,7 +15,7 @@ import { getContactDetails } from "@/lib/data/public"
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Portflow USA supplies port numbers to approved US wireless dealers through a dealer portal with a prepaid wallet.",
+  description: "PortFlow USA supplies port numbers to approved US wireless dealers through a dealer portal with a prepaid wallet.",
   alternates: { canonical: "/about" },
 }
 
@@ -63,7 +63,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageIntro
-        title="About Portflow USA"
+        title="About PortFlow USA"
         lead="We supply port numbers to US wireless dealers. Each number comes with its account number and PIN, in the area code you order."
         aside={<Photo src="/images/about.jpg" alt="A phone store display wall with phones and cases on oak shelves" isPriority className="aspect-[4/3] lg:aspect-[5/4]" />}
       >
@@ -90,20 +90,14 @@ export default async function AboutPage() {
       </Section>
 
       <Section band>
-        <Split className="items-center">
-          <Photo
-            src="/images/hero-store.jpg"
-            alt="A dealer checking an order on a tablet while a customer holds a phone"
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            className="aspect-[4/3] lg:col-span-5 lg:aspect-[4/5]"
-          />
-          <VStack gap={8} className="lg:col-span-6 lg:col-start-7">
-            <VStack gap={4}>
-              <SectionTitle>How dealers are approved</SectionTitle>
-              <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
-                Every account is approved by us before it can order.
-              </Text>
-            </VStack>
+        <Split className="gap-8">
+          <VStack gap={4} className="lg:col-span-5">
+            <SectionTitle>How dealers are approved</SectionTitle>
+            <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
+              Every account is approved by us before it can order.
+            </Text>
+          </VStack>
+          <VStack className="lg:col-span-7">
             <ol className="flex flex-col gap-6">
               {approval.map((item, i) => (
                 <li key={item.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4">

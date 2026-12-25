@@ -18,7 +18,7 @@ import { ClosingCta } from "@/components/site/closing-cta"
 export const metadata: Metadata = {
   title: "How it works",
   description:
-    "How Portflow USA dealers get approved, add funds, order port numbers by zip code and area code, and get refunds.",
+    "How PortFlow USA dealers get approved, add funds, order port numbers by zip code and area code, and get refunds.",
   alternates: { canonical: "/how-it-works" },
 }
 

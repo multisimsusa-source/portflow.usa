@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { AlertDialog } from "@astryxdesign/core/AlertDialog"
 import { Button } from "@astryxdesign/core/Button"
@@ -15,7 +15,7 @@ import { FormAlert } from "@/components/patterns/form-alert"
 import { useNotify } from "@/components/patterns/notify"
 import { markUnavailable } from "@/lib/actions/queue"
 import { thrownMessage } from "@/lib/errors"
-import { plural } from "@/lib/format"
+import { orderRef, plural } from "@/lib/format"
 
 /**
  * When numbers can't be found: mark some or all of the waiting lines unavailable. The dealer is
@@ -39,6 +39,24 @@ export function MarkUnavailable({
   }>({})
   const [confirming, setConfirming] = useState(false)
   const [pending, start] = useTransition()
+  // Another agent or the supplier filled lines while this was open: the page refreshes with a
+  // new count. Keep the form (and the reason typed) and reset the count to what is waiting now;
+  // if the dialog was asking about the old count, close it and say why.
+  const [seenWaiting, setSeenWaiting] = useState(waiting)
+  const [interrupted, setInterrupted] = useState(0)
+  if (seenWaiting !== waiting) {
+    setSeenWaiting(waiting)
+    setCount(String(waiting))
+    setFieldErrors((f) => ({ ...f, count: undefined }))
+    if (confirming && !pending && waiting < seenWaiting) {
+      setConfirming(false)
+      setInterrupted((i) => i + 1)
+    }
+  }
+  useEffect(() => {
+    if (interrupted)
+      notify.warning("Someone filled lines on this order. Check the count and try again.", { id: "lines-changed" })
+  }, [interrupted, notify])
 
   const n = Number(count)
   const valid = /^\d+$/.test(count) && n >= 1 && n <= waiting
@@ -135,7 +153,7 @@ export function MarkUnavailable({
 
       <AlertDialog
         isOpen={confirming}
-        title={`Mark ${plural(n, "line")} unavailable?`}
+        title={`Mark ${plural(n, "line")} of ${orderRef(number)} unavailable?`}
         description={`${n === 1 ? "The line leaves" : "The lines leave"} the queue as refunded, and the dealer gets the money back in their wallet with your reason beside each one. This can't be undone.`}
         actionLabel="Mark unavailable"
         actionVariant="destructive"
