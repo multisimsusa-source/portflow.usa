@@ -12,6 +12,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { HStack } from "@astryxdesign/core/HStack"
 import { ExternalLinkIcon } from "lucide-react"
 
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
 import { CopyButton } from "@/components/patterns/copy-button"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { verifyTotp } from "@/lib/actions/mfa"
@@ -147,6 +148,7 @@ export function CodeForm({
   const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [pending, start] = useTransition()
+  useLoadSignal(pending)
 
   function submit(value: string) {
     if (pending) return

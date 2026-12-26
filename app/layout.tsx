@@ -5,6 +5,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
+import { TopLoadBar } from "@/components/patterns/top-load-bar"
 
 // Public Sans for words (the US Web Design System face: plain, trusted, readable); Roboto Mono
 // for every number a dealer reads, compares or copies.
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <body className="min-h-dvh">
         <ThemeProvider>
+          <TopLoadBar />
           {children}
         </ThemeProvider>
       </body>

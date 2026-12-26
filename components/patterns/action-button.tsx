@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { AlertDialog } from "@astryxdesign/core/AlertDialog"
 import { Button } from "@astryxdesign/core/Button"
 
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
 import { useNotify } from "@/components/patterns/notify"
 import { thrownMessage } from "@/lib/errors"
 
@@ -53,6 +54,7 @@ export function ActionButton({
   const router = useRouter()
   const notify = useNotify()
   const [pending, start] = useTransition()
+  useLoadSignal(pending)
   const [open, setOpen] = useState(false)
 
   const run = () =>

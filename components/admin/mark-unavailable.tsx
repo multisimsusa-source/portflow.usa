@@ -11,6 +11,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { useNotify } from "@/components/patterns/notify"
 import { markUnavailable } from "@/lib/actions/queue"
@@ -39,6 +40,7 @@ export function MarkUnavailable({
   }>({})
   const [confirming, setConfirming] = useState(false)
   const [pending, start] = useTransition()
+  useLoadSignal(pending)
   // Another agent or the supplier filled lines while this was open: the page refreshes with a
   // new count. Keep the form (and the reason typed) and reset the count to what is waiting now;
   // if the dialog was asking about the old count, close it and say why.

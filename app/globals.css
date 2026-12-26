@@ -435,6 +435,50 @@ html:not(.dark) .surface-navy {
   }
 }
 
+/* The top load bar (components/patterns/top-load-bar.tsx): 3px of emerald across the top of the
+   window while a page loads or an action runs. It grows from the left by transform only, then
+   runs to the end and fades. Above the sticky header and the skip link (z 50); under Reduce
+   Motion it does not travel: it shows full width and fades. */
+@layer components {
+  .top-load-bar {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 60;
+    height: 3px;
+    background: var(--color-accent);
+    transform-origin: left;
+    transform: scaleX(var(--load-progress, 0));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--duration-medium-max) var(--ease-standard),
+      opacity var(--duration-medium-min) var(--ease-exit);
+  }
+  .top-load-bar[data-phase="running"] {
+    opacity: 1;
+    transition:
+      transform var(--duration-medium-max) var(--ease-standard),
+      opacity var(--duration-fast-min) var(--ease-entrance);
+  }
+  /* Runs to the end first, then fades once it is full. */
+  .top-load-bar[data-phase="finishing"] {
+    opacity: 0;
+    transition:
+      transform var(--duration-fast-max) var(--ease-standard),
+      opacity var(--duration-medium-min) var(--ease-exit) var(--duration-fast-max);
+  }
+  /* Reset out of sight without travelling back. */
+  .top-load-bar[data-phase="idle"] {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .top-load-bar {
+      transform: none;
+    }
+  }
+}
+
 /* Motion runs on Astryx's motion tokens (--duration-*, --ease-*), which the theme tunes with
    `motion: { tempo, character }`, so the app's own motion and Astryx's parts move as one.
    Only transform and opacity travel; the one colour animation is the tangerine wash.

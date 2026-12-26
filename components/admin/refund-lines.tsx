@@ -21,6 +21,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { Text } from "@astryxdesign/core/Text"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { useNotify } from "@/components/patterns/notify"
 import { LineStatusTag } from "@/components/patterns/status-tag"
@@ -61,6 +62,7 @@ export function RefundLines({
   const [reasonError, setReasonError] = useState<string>()
   const [confirming, setConfirming] = useState(false)
   const [pending, start] = useTransition()
+  useLoadSignal(pending)
 
   const refundable = lines.filter((l) => l.status !== "refunded")
   const waiting = lines.filter((l) => l.status === "waiting")

@@ -14,6 +14,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { TextArea } from "@astryxdesign/core/TextArea"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { useNotify } from "@/components/patterns/notify"
 import { fillOrder } from "@/lib/actions/queue"
@@ -57,6 +58,7 @@ export function FillLines({
   const [reading, setReading] = useState(false)
   const [error, setError] = useState<string>()
   const [pending, start] = useTransition()
+  useLoadSignal(pending)
   const box = useRef<HTMLElement>(null)
 
   // The paste box takes focus on arrival without scrolling the order's number, status and

@@ -8,6 +8,7 @@ import { Item } from "@astryxdesign/core/Item"
 import { ChevronsUpDownIcon, LogOutIcon, MoonIcon, SunIcon, type LucideIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
 import { signOut } from "@/lib/actions/auth"
 import { cn } from "@/lib/utils"
 
@@ -31,6 +32,7 @@ export function AccountMenu({
 }) {
   const { resolvedTheme, setTheme } = useTheme()
   const [leaving, start] = useTransition()
+  useLoadSignal(leaving)
   const dark = resolvedTheme === "dark"
   const items = [
     {

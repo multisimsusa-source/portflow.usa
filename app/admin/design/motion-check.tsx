@@ -14,6 +14,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { Stat, StatGrid } from "@/components/patterns/stat"
 import { LineStatusTag } from "@/components/patterns/status-tag"
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
 import { ValueChange } from "@/components/patterns/value-change"
 import { MoreLink } from "@/components/site/more-link"
 import { money } from "@/lib/format"
@@ -57,6 +58,8 @@ export function MotionCheck() {
             and curve is an Astryx token, and Reduce Motion is honoured (turn it on in the OS to compare). Demo values throughout.
           </Text>
         </VStack>
+
+        <LoadBarDemo />
 
         <VStack gap={3}>
           <Heading level={3}>Tokens (theme motion: tempo 0.9, crisp)</Heading>
@@ -173,5 +176,35 @@ export function MotionCheck() {
         </VStack>
       </VStack>
     </Card>
+  )
+}
+
+/**
+ * TopLoadBar (components/patterns/top-load-bar.tsx): runs the bar for two seconds, as a page
+ * load or an action would. Links start it on their own; actions call useLoadSignal(pending).
+ */
+function LoadBarDemo() {
+  const [running, setRunning] = useState(false)
+  useLoadSignal(running)
+  return (
+    <VStack gap={3}>
+      <Heading level={3}>Top load bar</Heading>
+      <Text type="supporting" as="p">
+        3px of emerald across the top of the window while a page loads or an action runs. It
+        waits 150ms, so instant pages never flash it, creeps towards the end, then runs out and
+        fades. Under Reduce Motion it shows full width and fades.
+      </Text>
+      <HStack>
+        <Button
+          variant="secondary"
+          label={running ? "Loading" : "Run the load bar"}
+          isDisabled={running}
+          onClick={() => {
+            setRunning(true)
+            setTimeout(() => setRunning(false), 2000)
+          }}
+        />
+      </HStack>
+    </VStack>
   )
 }

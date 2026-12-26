@@ -4,6 +4,8 @@ import { useFormStatus } from "react-dom"
 import { Button } from "@astryxdesign/core/Button"
 import { Spinner } from "@astryxdesign/core/Spinner"
 
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
+
 type Props = {
   children: string
   /** Shown while the action runs, for example "Saving". */
@@ -25,6 +27,7 @@ type Props = {
  */
 export function SubmitButton({ children, pendingLabel, variant = "primary", size, width, disabled, disabledReason, icon }: Props) {
   const { pending } = useFormStatus()
+  useLoadSignal(pending)
   return (
     <Button
       type="submit"

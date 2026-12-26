@@ -10,6 +10,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { SmartphoneIcon } from "lucide-react"
 
+import { useLoadSignal } from "@/components/patterns/top-load-bar"
 import { CodeForm, EnrolSteps, forgetEnrolment, startEnrolment, type Enrolment } from "@/components/auth/verify-code"
 import { ActionButton } from "@/components/patterns/action-button"
 import { FormAlert } from "@/components/patterns/form-alert"
@@ -30,6 +31,7 @@ export function Authenticators({ factors }: { factors: Authenticator[] }) {
   const [setup, setSetup] = useState<Enrolment | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [starting, start] = useTransition()
+  useLoadSignal(starting)
   const only = factors.length <= 1
 
   const add = () =>
