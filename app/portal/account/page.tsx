@@ -27,7 +27,7 @@ export default async function AccountPage() {
   const mono = new Set(["Phone or WhatsApp"])
 
   return (
-    <VStack gap={10}>
+    <VStack gap={8}>
       <PageHeader title="Account" />
       <section aria-labelledby="details" className="grid gap-6 lg:grid-cols-12">
         <VStack gap={2} className="lg:col-span-4">

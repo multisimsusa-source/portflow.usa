@@ -65,7 +65,7 @@ export default async function RequestsPage({
             const wa = whatsappLink(r.phone)
             return (
               <VStack as="li" key={r.id}>
-                <Card padding={4}>
+                <Card>
                   <VStack
                     gap={4}
                     className="md:flex-row md:items-start md:justify-between"

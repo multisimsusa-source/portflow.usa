@@ -115,7 +115,7 @@ export function CarrierForm({
           <TextField
             name="default_price"
             label="Default price ($)"
-            hint="Applies unless a dealer has their own price"
+            hint="Unless a dealer has their own price"
             inputMode="decimal"
             mono
             defaultValue={v.default_price}
@@ -124,7 +124,7 @@ export function CarrierForm({
           <TextField
             name="display_price"
             label="Website price ($)"
-            hint="Shown on the website as the starting price"
+            hint="The starting price on the website"
             inputMode="decimal"
             mono
             defaultValue={v.display_price}

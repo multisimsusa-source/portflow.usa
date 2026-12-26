@@ -49,7 +49,7 @@ export function PortalShell({
 
   return (
     <AppShell sideNav={nav} variant="section" height="auto" mobileNav={{ breakpoint: "lg", defaultIsMobile: isPhone }}>
-      <VStack className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">{children}</VStack>
+      <VStack className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 md:px-8 md:pt-8">{children}</VStack>
     </AppShell>
   )
 }

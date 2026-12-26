@@ -74,7 +74,7 @@ export function Authenticators({ factors }: { factors: Authenticator[] }) {
       </VStack>
 
       {setup ? (
-        <Card padding={5}>
+        <Card>
           <VStack gap={6}>
             <EnrolSteps setup={setup} />
             <CodeForm

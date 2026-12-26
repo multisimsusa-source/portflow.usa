@@ -54,7 +54,7 @@ export function SettingsForm({ values }: { values: Values }) {
               optional
               type="tel"
               mono
-              hint="With country code, for example +1 312 555 0182"
+              hint="With country code: +1 312 555 0182"
               defaultValue={v.whatsapp_number}
               error={e.whatsapp_number}
             />
@@ -63,7 +63,7 @@ export function SettingsForm({ values }: { values: Values }) {
               label="Contact email"
               optional
               type="email"
-              hint="Shown in the footer and on the Contact page"
+              hint="Shown in the footer and Contact page"
               defaultValue={v.contact_email}
               error={e.contact_email}
             />
@@ -81,7 +81,7 @@ export function SettingsForm({ values }: { values: Values }) {
               optional
               inputMode="numeric"
               mono
-              hint={`Up to ${MAX_ORDER_QUANTITY.toLocaleString("en-US")} numbers per order. Leave empty for ${MAX_ORDER_QUANTITY.toLocaleString("en-US")}.`}
+              hint={`1 to ${MAX_ORDER_QUANTITY.toLocaleString("en-US")}. Empty means ${MAX_ORDER_QUANTITY.toLocaleString("en-US")}`}
               defaultValue={v.max_order_quantity}
               error={e.max_order_quantity}
             />
@@ -90,7 +90,7 @@ export function SettingsForm({ values }: { values: Values }) {
               label="Supplier timeout (minutes)"
               inputMode="numeric"
               mono
-              hint="Time before an automatic order moves to the queue"
+              hint="Wait before an order goes to the queue"
               defaultValue={v.supplier_timeout_minutes}
               error={e.supplier_timeout_minutes}
             />

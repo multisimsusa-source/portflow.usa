@@ -74,17 +74,17 @@ typography:
     lineHeight: 1.625
   small:
     fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.375rem
+    lineHeight: 1.5rem
   label:
     fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.8125rem"
+    fontSize: "0.875rem"
     fontWeight: 600
-    lineHeight: 1.125rem
+    lineHeight: 1.25rem
   action:
     fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.875rem"
+    fontSize: "0.9375rem"
     fontWeight: 600
   number:
     fontFamily: "Roboto Mono, ui-monospace, SFMono-Regular, monospace"
@@ -108,7 +108,7 @@ spacing:
   container-max: "72rem"
   control-height: "44px"
   control-height-lg: "48px"
-  control-height-dense: "36px"
+  control-height-dense: "40px"
 components:
   button-primary:
     backgroundColor: "{colors.emerald}"
@@ -171,7 +171,7 @@ components:
 
 The page is drawn from the client's PF logo. Its navy (#1B242B) carries every word and tints every neutral; its emerald (#10856A) is the one action colour (primary buttons, the lit area code, the selected state, the focus ring). The mark is built from bars that each end in a 45 degree cut at the bottom right, and that cut is the website's one motif: photographs, the navy closing panel, the sign-in panel, step numbers and the lit map tile all end the same way. Navy also appears once per page as a ground, in the closing panel, so the logo's two colours read as a pair: navy panel, emerald button. Everything else stays a white page with 1px hairlines and a lot of space, answering one question (can I get numbers in this area code, on this carrier, at what price). Other colour comes only from carrier logos and photographs; tangerine says only that something is waiting or arriving.
 
-Density is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 36px). Type is one family, Public Sans, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Roboto Mono with tabular figures. Motion is small and short: things rise 8px into place and settle (see Motion).
+Density is low on the website and rises in the dealer and owner portals, which inherit the same tokens at smaller volume (the owner console tightens controls from 44px to 40px). Type is one family, Public Sans, in a strict four-step heading scale; every number a dealer reads, compares or copies is set in Roboto Mono with tabular figures. Motion is small and short: things rise 8px into place and settle (see Motion).
 
 **Key Characteristics:**
 - White ground, navy text, hairline borders, no shadows.
@@ -232,9 +232,9 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 - **Block heading** (`.heading-block`; 600, 1.375rem / 1.625rem, 1.25): sub-areas such as "Other carriers".
 - **Item heading** (`.heading-item`; 600, 1.1875rem / 1.375rem, 1.32 / 1.3): step titles and list item titles.
 - **Lead** (400, 1.125rem / 1.25rem, relaxed): the sentence under an h1 or h2, secondary text, 40 to 60ch.
-- **Body** (400, 16px, relaxed): paragraphs, max about 56 to 62ch. The readable floor is 13px captions, 14px small, 16px body.
-- **Label** (600, 13px, secondary text): table headers, field captions. Form field labels are 14px semibold ink, part of the question.
-- **Action** (600, 14px): every button.
+- **Body** (400, 16px, relaxed): paragraphs, max about 56 to 62ch. The readable floor is 13px captions (Astryx `xs`), 14px labels, 15px small and supporting text, 16px body. Portal and console headings step 20, 24, 30px (h3, h2, h1); the steps are set one by one in the theme (`--font-size-*`), not from a ratio, because a wider Astryx ratio shrinks the small steps.
+- **Label** (600, 14px, secondary text): table headers, field captions. Form field labels are 15px semibold ink, part of the question.
+- **Action** (600, 15px): every button.
 - **Number** (Roboto Mono, tabular figures, no tracking): phone numbers, area codes, account numbers, PINs, prices, order numbers and totals, in text and inside inputs that take them.
 
 ### Named Rules
@@ -246,7 +246,7 @@ Navy and emerald from the logo; a cool neutral ramp tinted toward the navy (hue 
 
 ## Layout
 
-A single centred container of 72rem with 20px gutters on phones and 32px from 768px (`Container` in `components/site/layout.tsx`; the 12-column split is `Split` in the same file, because Astryx Grid has no asymmetric spans). Text measures are three tokens, not per-page `ch` values: `max-w-measure-title` (18ch, headings), `max-w-measure-lead` (46ch, leads and short paragraphs), `max-w-measure-body` (60ch, section intros and long text). Sections breathe at 80px vertical padding, 112px from 768px; a section title block sits 48px (64px) above its content and caps at 60ch. Alternate sections may be banded: canvas ground between top and bottom hairlines. Inner pages open with PageIntro: h1, lead, the button pair, and an optional aside (a photo or a small live element) on the right half from 1024px, below on phones. Layouts use a 12-column grid at large widths (text 6 + visual 6, or title 4 + content 8). The sticky header is 64px tall on a translucent paper ground with a backdrop blur and a hairline bottom edge. Controls are 44px touch targets on the site and dealer portal, 48px for large actions, 36px in the owner console. Design mobile first at 375px, then desktop, in light and dark.
+A single centred container of 72rem with 20px gutters on phones and 32px from 768px (`Container` in `components/site/layout.tsx`; the 12-column split is `Split` in the same file, because Astryx Grid has no asymmetric spans). Text measures are three tokens, not per-page `ch` values: `max-w-measure-title` (18ch, headings), `max-w-measure-lead` (46ch, leads and short paragraphs), `max-w-measure-body` (60ch, section intros and long text). Sections breathe at 80px vertical padding, 112px from 768px; a section title block sits 48px (64px) above its content and caps at 60ch. Alternate sections may be banded: canvas ground between top and bottom hairlines. Inner pages open with PageIntro: h1, lead, the button pair, and an optional aside (a photo or a small live element) on the right half from 1024px, below on phones. Layouts use a 12-column grid at large widths (text 6 + visual 6, or title 4 + content 8). The sticky header is 64px tall on a translucent paper ground with a backdrop blur and a hairline bottom edge. Controls are 44px touch targets on the site and dealer portal, 48px for large actions, 40px in the owner console. Design mobile first at 375px, then desktop, in light and dark.
 
 ## Elevation & Depth
 
@@ -278,7 +278,7 @@ Bordered shapes (cards, inputs, the rate card, the map card) never take the cut,
 ## Components
 
 ### Buttons
-Quiet and solid. 14px semibold Public Sans.
+Quiet and solid. 15px semibold Public Sans.
 - **Shape:** control radius (8px), 44px tall, 48px for page-level actions.
 - **Primary:** emerald fill, white text (navy text in dark mode). Used once per view.
 - **Secondary (outline):** white card fill with an inset 1px control-edge line, ink text. Holds up on canvas and on photographs.
@@ -372,11 +372,11 @@ Astryx's rule, for ours too: nothing travels. With a mouse, things appear at onc
 
 ## Consoles (dealer portal and owner console)
 
-The portal and the console are Operate surfaces: the same tokens, quieter. No photographs, no navy panel, no cut; brand shows only in the wordmark, the emerald selected state and the one emerald action. Density rises: tables at 14px, controls 44px in the portal and 36px in the console (`SizeProvider "sm"`).
+The portal and the console are Operate surfaces: the same tokens, quieter. No photographs, no navy panel, no cut; brand shows only in the wordmark, the emerald selected state and the one emerald action. Density rises: tables at 15px, controls 44px in the portal and 40px in the console (`SizeProvider "sm"`). Every Card has one 20px inset (set in the theme, never per card); rows in a card are `ListCard` (`components/patterns/list-card.tsx`): the card keeps its 20px side inset, rows bleed to its edges (`List edge="bleed"`), so row text, headings and every other card's content share one line. Both frames pad pages 24px top (32px from 768px) and 64px bottom; list pages space their sections 24px apart, detail pages 32px.
 
 ### Shells
-- **Portal:** the same Astryx AppShell and SideNav as the console, so both apps read as one product. The header carries the wordmark, then a balance card (mono; danger ink with "Add funds to order" at zero or below; opens the wallet). Destinations: Home, New order, Orders, Wallet, Account, 14px medium rows with lucide icons; Orders carries a tangerine count of numbers waiting. The footer is the account menu (`components/patterns/account-menu.tsx`, shared with the console): avatar, name and business, opening theme, account and sign out. The brand block is `ShellBrand` (wordmark over "Dealer portal"; the mark alone when the rail is collapsed). The nav folds to an icon rail on desktop and is a drawer below 1024px, where the balance moves into the phone bar so it is always visible. The emerald "New order" button lives in the page header, not the shell.
-- **Console:** an Astryx AppShell with a SideNav on the canvas ground (a step back from the work). The SideNavHeading is `ShellBrand`: the wordmark over "Owner console" or "Agent console". Destinations sit in three titled sections: Operations (Overview, Queue, Orders), Accounts (Dealers, Access requests, Agents) and Setup (Carriers, Settings), 14px medium rows with lucide icons. Counts ride on the rows: waiting numbers in tangerine, pending access requests in the navy info tint. The nav collapses to an icon rail on desktop (counts become a dot on the icon) and is a drawer below 1024px. The footer is the account menu: avatar, name and role, opening theme, settings, the design system (development) and sign out. Agents see Operations with the Queue only. When live queue updates stop, a warning Banner spans the top of every console page until they are back (then a toast says so).
+- **Portal:** the same Astryx AppShell and SideNav as the console, so both apps read as one product. The header carries the wordmark, then a balance card (mono; danger ink with "Add funds to order" at zero or below; opens the wallet). Destinations: Home, New order, Orders, Wallet, Account, 15px medium rows with lucide icons; Orders carries a tangerine count of numbers waiting. The footer is the account menu (`components/patterns/account-menu.tsx`, shared with the console): avatar, name and business, opening theme, account and sign out. The brand block is `ShellBrand` (wordmark over "Dealer portal"; the mark alone when the rail is collapsed). The wordmark, the section labels and every item icon sit on the side nav's one 16px content line (the theme pads `side-nav-item` 8px inside its 8px gutter); only hover and selected fills reach past it. The nav folds to an icon rail on desktop and is a drawer below 1024px, where the balance moves into the phone bar so it is always visible. The emerald "New order" button lives in the page header, not the shell.
+- **Console:** an Astryx AppShell with a SideNav on the canvas ground (a step back from the work). The SideNavHeading is `ShellBrand`: the wordmark over "Owner console" or "Agent console". Destinations sit in three titled sections: Operations (Overview, Queue, Orders), Accounts (Dealers, Access requests, Agents) and Setup (Carriers, Settings), 15px medium rows with lucide icons. Counts ride on the rows: waiting numbers in tangerine, pending access requests in the navy info tint. The nav collapses to an icon rail on desktop (counts become a dot on the icon) and is a drawer below 1024px. The footer is the account menu: avatar, name and role, opening theme, settings, the design system (development) and sign out. Agents see Operations with the Queue only. When live queue updates stop, a warning Banner spans the top of every console page until they are back (then a toast says so).
 - **Selected:** the current destination in both shells is lit with the emerald tint (accent-muted) and ink text, set in the theme (`side-nav-item`, `top-nav-item`).
 
 ### Page Header (components/patterns/page-header.tsx)
@@ -384,7 +384,7 @@ Every portal and console page opens with PageHeader: an optional way back ("Orde
 
 ### Figures: StatGrid, Stat, FactList (components/patterns/stat.tsx)
 - **StatGrid** is one bordered strip split by hairlines, 2 columns on phones and 4 from 1024px (or 2 or 3). The portal home has three (waiting, this month's orders, this month's spend): the balance lives in the shell, so it is never shown twice; on phones the first figure spans both columns. A dealer with no money sees "Send a payment reference" (WhatsApp) as the page's action, and New order only once funded.
-- **Stat** is a label (13px secondary), the figure (24px semibold Roboto Mono) and an optional line under it. `of` renders progress as "3 of 8" with the whole in small secondary text; `tone="live"` (tangerine) only for waiting work; `tone="danger"` for an empty balance; `href` makes the whole cell a link with a canvas hover (overview figures open their lists).
+- **Stat** is a label (15px secondary), the figure (30px semibold Roboto Mono) and an optional line under it. `of` renders progress as "3 of 8" with the whole in small secondary text; `tone="live"` (tangerine) only for waiting work; `tone="danger"` for an empty balance; `href` makes the whole cell a link with a canvas hover (overview figures open their lists).
 - Words that are not figures (supplied by, valid for, finished) never go in a StatGrid: they go in **FactList**, label over value with no box, or in the header line.
 Used on portal home (balance, numbers on the way), wallet, both order pages, the overview and the fill screen.
 
@@ -404,7 +404,7 @@ One way to tell people what happened, the same in the portal, the console and th
 - **Loading, failure, missing**: console routes draw their shape in Skeletons while loading (`loading.tsx`); a page that fails shows an EmptyState with "Try again" inside the shell (`error.tsx`); a record that doesn't exist says so inside the shell (`not-found.tsx`). A redirect that finished an action ("Dealer created") shows its toast once through `UrlNotice` and drops the flag from the address.
 
 ### Lists and tables
-- One Astryx Table in a Card with `padding={0}`, header row 13px semibold secondary, body 14px whatever is inside (a rule in `app/globals.css` makes body Text in a cell take the cell size), first and last columns 16px in from the card edge. Rows that open a record are links covering the whole row, with hover.
+- One Astryx Table in a Card with `padding={0}`, header row 14px semibold secondary, body 15px whatever is inside (a rule in `app/globals.css` makes body Text in a cell take the cell size), first and last columns 16px in from the card edge. Rows that open a record are links covering the whole row, with hover.
 - Order numbers, phone, account numbers, PINs, prices, zip and area codes are mono with tabular figures, including inside links (`.num` passes the face to Astryx's inner text span). Dates and words stay sans; Elapsed sets only its digits in mono ("12 min", "Just now").
 - Line tables with many rows (fill screen, refunds) use `density="compact"`; the dealer's own Numbers table keeps default rows so the copy buttons sit evenly.
 - Below the table width a list becomes stacked rows (List with dividers): order number and status on top, what and total, then date and progress.

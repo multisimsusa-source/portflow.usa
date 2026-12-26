@@ -13,11 +13,12 @@ function elapsedLabel(fromIso: string, now = Date.now()) {
     Math.floor((now - new Date(fromIso).getTime()) / 60_000)
   )
   if (minutes < 1) return "Just now"
-  if (minutes < 60) return `${minutes} min`
+  // A no-break space inside each unit, so a narrow space breaks "20 h / 21 min", never "20 / h".
+  if (minutes < 60) return `${minutes}\u00a0min`
   const hours = Math.floor(minutes / 60)
   if (hours < 24)
-    return `${hours} h ${String(minutes % 60).padStart(2, "0")} min`
-  return `${Math.floor(hours / 24)} d ${hours % 24} h`
+    return `${hours}\u00a0h ${String(minutes % 60).padStart(2, "0")}\u00a0min`
+  return `${Math.floor(hours / 24)}\u00a0d ${hours % 24}\u00a0h`
 }
 
 /**
@@ -53,7 +54,7 @@ export function Elapsed({
       <Text
         type="inherit"
         color="inherit"
-        className={cn("whitespace-nowrap", tone === "live" && "text-live-ink")}
+        className={cn(tone === "live" && "text-live-ink")}
       >
         {/* Only the figures are mono, so "12 min" and "Just now" share the sentence's face. */}
         {label.split(/(\d+)/).map((part, i) =>

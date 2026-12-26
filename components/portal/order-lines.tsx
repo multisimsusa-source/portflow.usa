@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Card } from "@astryxdesign/core/Card"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
-import { List, ListItem } from "@astryxdesign/core/List"
+import { ListItem } from "@astryxdesign/core/List"
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { StatusDot } from "@astryxdesign/core/StatusDot"
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
@@ -13,6 +13,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ListCard } from "@/components/patterns/list-card"
 import { useNotify } from "@/components/patterns/notify"
 import { Stat, StatGrid } from "@/components/patterns/stat"
 import { LineStatusTag, OrderStatusTag } from "@/components/patterns/status-tag"
@@ -201,7 +202,9 @@ export function OrderLines({ number }: { number: number }) {
   const lineText = (l: Line) => toTsv([[l.phone!, l.account_number!, l.pin!]])
   const validUntil = (l: Line) => (l.valid_until ? calendarDate(l.valid_until) : "-")
   const columnHead = (label: string, i: number, copyLabel: string, what: string) => (
-    <HStack gap={1} align="center">
+    // -my-2: the 40px copy button overhangs the header's padding, so this header row stays as
+    // tall as every other table's.
+    <HStack gap={1} align="center" className="-my-2">
       {label}
       <CopyAction text={column(i)} label={copyLabel} done={`Copied ${plural(rows.length, what)}`} isIconOnly variant="ghost" size="sm" isDisabled={!rows.length} />
     </HStack>
@@ -228,54 +231,52 @@ export function OrderLines({ number }: { number: number }) {
         </HStack>
       </VStack>
 
-      <Card padding={0} className="md:hidden">
-        <List hasDividers>
-          {lines.map((l) => (
-            <ListItem
-              key={l.id}
-              className={cn(arrived.has(l.id) && "motion-wash")}
-              label={
-                <HStack gap={3} justify="between" align="center">
-                  <Text type="supporting">
-                    Line{" "}
-                    <Text type="inherit" className="num">
-                      {l.position}
-                    </Text>
+      <ListCard className="md:hidden">
+        {lines.map((l) => (
+          <ListItem
+            key={l.id}
+            className={cn(arrived.has(l.id) && "motion-wash")}
+            label={
+              <HStack gap={3} justify="between" align="center">
+                <Text type="supporting">
+                  Line{" "}
+                  <Text type="inherit" className="num">
+                    {l.position}
                   </Text>
-                  <LineStatusTag status={l.status as "waiting"} />
-                </HStack>
-              }
-              description={
-                l.status === "delivered" ? (
-                  <VStack gap={3} paddingBlockStart={2}>
-                    <MetadataList label={{ width: "8.5rem" }}>
-                      <MetadataListItem label="Phone number">
-                        <Text weight="semibold" className="num">
-                          {phone(l.phone!)}
-                        </Text>
-                      </MetadataListItem>
-                      <MetadataListItem label="Account number">
-                        <Text className="num">{l.account_number}</Text>
-                      </MetadataListItem>
-                      <MetadataListItem label="PIN">
-                        <Text className="num">{l.pin}</Text>
-                      </MetadataListItem>
-                      <MetadataListItem label="Valid until">
-                        <Text>{validUntil(l)}</Text>
-                      </MetadataListItem>
-                    </MetadataList>
-                    <CopyAction text={lineText(l)} label="Copy line" done={`Copied line ${l.position}`} />
-                  </VStack>
-                ) : l.status === "refunded" ? (
-                  <Text type="supporting" as="p">
-                    {l.refund_reason ?? "Refunded to your wallet."}
-                  </Text>
-                ) : undefined
-              }
-            />
-          ))}
-        </List>
-      </Card>
+                </Text>
+                <LineStatusTag status={l.status as "waiting"} />
+              </HStack>
+            }
+            description={
+              l.status === "delivered" ? (
+                <VStack gap={3} paddingBlockStart={2}>
+                  <MetadataList label={{ width: "8.5rem" }}>
+                    <MetadataListItem label="Phone number">
+                      <Text weight="semibold" className="num">
+                        {phone(l.phone!)}
+                      </Text>
+                    </MetadataListItem>
+                    <MetadataListItem label="Account number">
+                      <Text className="num">{l.account_number}</Text>
+                    </MetadataListItem>
+                    <MetadataListItem label="PIN">
+                      <Text className="num">{l.pin}</Text>
+                    </MetadataListItem>
+                    <MetadataListItem label="Valid until">
+                      <Text>{validUntil(l)}</Text>
+                    </MetadataListItem>
+                  </MetadataList>
+                  <CopyAction text={lineText(l)} label="Copy line" done={`Copied line ${l.position}`} />
+                </VStack>
+              ) : l.status === "refunded" ? (
+                <Text type="supporting" as="p">
+                  {l.refund_reason ?? "Refunded to your wallet."}
+                </Text>
+              ) : undefined
+            }
+          />
+        ))}
+      </ListCard>
 
       <Card padding={0} className="hidden md:block">
         <Table>

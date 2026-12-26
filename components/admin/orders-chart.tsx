@@ -82,10 +82,10 @@ export function OrdersChart({ days }: { days: DayCount[] }) {
               )}
             >
               <Text
-                type="supporting"
+                size="xsm"
                 color={i === last ? "primary" : "secondary"}
                 weight={i === last ? "semibold" : "normal"}
-                className="num text-xs"
+                className="num whitespace-nowrap"
               >
                 {d.label.split(" ")[1]}
               </Text>

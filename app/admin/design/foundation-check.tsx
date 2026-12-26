@@ -7,6 +7,7 @@ import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
+import { ListItem } from "@astryxdesign/core/List"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Table } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
@@ -26,6 +27,7 @@ import {
   LedgerTable,
   type LedgerEntry,
 } from "@/components/patterns/ledger-table"
+import { ListCard } from "@/components/patterns/list-card"
 import { OrderFilters } from "@/components/patterns/order-filters"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager } from "@/components/patterns/pager"
@@ -274,7 +276,7 @@ export function FoundationCheck() {
       <Card>
         <VStack gap={4}>
           <Heading level={2}>Figures</Heading>
-          {/* StatGrid + Stat (components/patterns/stat.tsx): figures only, mono, 24px. Demo values. */}
+          {/* StatGrid + Stat (components/patterns/stat.tsx): figures only, mono, 30px. Demo values. */}
           <StatGrid>
             <Stat
               label="Balance"
@@ -297,8 +299,8 @@ export function FoundationCheck() {
             />
           </StatGrid>
           <Text type="supporting">
-            Words that are not figures go in FactList, plain label over value,
-            no box:
+            Words that are not figures go in FactList (Astryx MetadataList), plain
+            label over value, no box:
           </Text>
           <FactList
             facts={[
@@ -307,6 +309,15 @@ export function FoundationCheck() {
               { label: "Area code", value: "312", isMono: true },
             ]}
           />
+          <Text type="supporting">
+            Rows in a card (the phone form of every table) are ListCard
+            (components/patterns/list-card.tsx): the card&apos;s 20px inset is the row
+            text&apos;s line, and hover and dividers run edge to edge. Demo rows.
+          </Text>
+          <ListCard>
+            <ListItem href="#" label={<Text weight="semibold" className="num">PF-1042</Text>} description="12 Verizon in 312" />
+            <ListItem href="#" label={<Text weight="semibold" className="num">PF-1041</Text>} description="3 T-Mobile in 212" />
+          </ListCard>
           <Text type="supporting">
             PageHeader (components/patterns/page-header.tsx) opens every portal
             and console page: way back, h1 (mono for order numbers), status tag,

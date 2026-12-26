@@ -62,7 +62,7 @@ export function FundsForm({
   const add = kind === "add"
   const who = dealerName ?? "the dealer"
   return (
-    <Card padding={4}>
+    <Card>
       <ConfirmForm
         formRef={ref}
         action={formAction}

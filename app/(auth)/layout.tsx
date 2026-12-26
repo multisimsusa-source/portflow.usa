@@ -26,8 +26,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <Wordmark />
           </Link>
           <HStack gap={3} vAlign="center">
-            <Link href="/" color="secondary" size="sm" className="inline-flex min-h-11 items-center hover:text-foreground">
-              Back to the website
+            {/* The full phrase from 640px; on a phone it would wrap beside the wordmark. */}
+            <Link href="/" color="secondary" size="sm" label="Back to the website" className="inline-flex min-h-11 items-center whitespace-nowrap hover:text-foreground">
+              <span className="sm:hidden">Website</span>
+              <span className="max-sm:hidden">Back to the website</span>
             </Link>
             <ThemeToggle />
           </HStack>
@@ -37,7 +39,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             {children}
           </VStack>
         </main>
-        <HStack as="footer" gap={5} wrap="wrap" className="pb-3">
+        {/* Links are 44px tall already, so wrapped rows need no gap of their own. */}
+        <HStack as="footer" gap={5} wrap="wrap" className="gap-y-0 pb-3">
           {legalNav.map((item) => (
             <Link key={item.href} href={item.href} color="secondary" size="sm" className="inline-flex min-h-11 items-center hover:text-foreground">
               {item.label}

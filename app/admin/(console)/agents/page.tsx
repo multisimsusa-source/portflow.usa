@@ -4,7 +4,6 @@ import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Item } from "@astryxdesign/core/Item"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
@@ -45,22 +44,21 @@ export default async function AgentsPage() {
                   as="li"
                   key={a.id}
                   gap={3}
-                  paddingInline={4}
-                  paddingBlock={3}
+                  paddingInline={5}
+                  paddingBlock={4}
                   className="sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <Item
-                    label={
-                      <HStack gap={2} align="center" wrap="wrap">
-                        <Text type="inherit" weight="semibold">
-                          {a.full_name}
-                        </Text>
-                        <ActiveTag isActive={a.active} />
-                      </HStack>
-                    }
-                    description={`${a.email}, added ${date(a.created_at)}`}
-                    descriptionLines={2}
-                  />
+                  {/* Plain text (no Item inset), so the name, the email and the buttons all sit
+                      on the card's 20px content line. */}
+                  <VStack gap={1} className="min-w-0">
+                    <HStack gap={2} align="center" wrap="wrap">
+                      <Text weight="semibold">{a.full_name}</Text>
+                      <ActiveTag isActive={a.active} />
+                    </HStack>
+                    <Text type="supporting" className="wrap-anywhere">
+                      {a.email}, added {date(a.created_at)}
+                    </Text>
+                  </VStack>
                   <HStack gap={2} wrap="wrap">
                     <ActionButton
                       label="Send set-password link"

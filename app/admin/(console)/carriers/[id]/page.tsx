@@ -109,7 +109,7 @@ export default async function CarrierPage({ params, searchParams }: Props) {
       {sp.created && <UrlNotice param="created" message="Carrier created. Add a logo, then switch it on to list it." />}
 
       <section aria-labelledby="logo-heading">
-        <Card padding={5}>
+        <Card>
           <VStack gap={4}>
             <HStack justify="between" align="center" gap={4}>
               <Heading level={2} id="logo-heading">

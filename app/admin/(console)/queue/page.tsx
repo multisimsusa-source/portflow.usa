@@ -3,12 +3,13 @@ import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { List, ListItem } from "@astryxdesign/core/List"
+import { ListItem } from "@astryxdesign/core/List"
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { QueueSoundPrompt, QueueSoundSwitch } from "@/components/admin/queue-watch"
+import { ListCard } from "@/components/patterns/list-card"
 import { Elapsed } from "@/components/patterns/elapsed"
 import { PageHeader } from "@/components/patterns/page-header"
 import { requireStaff } from "@/lib/auth"
@@ -32,9 +33,9 @@ export default async function QueuePage() {
   const fresh = (o: (typeof orders)[number]) => (o.queued_at && now - Date.parse(o.queued_at) < 60_000 ? "motion-arrive" : undefined)
   const source = (o: (typeof orders)[number]) => (o.fulfilment === "automatic" ? "Supplier timeout" : "By hand")
 
-  // Room under the list for the arrival toast, so it never sits on the newest (last) row.
+  // Room under the list (with the frame's own 64px) for the arrival toast, so it never sits on the newest (last) row.
   return (
-    <VStack gap={6} className="pb-16">
+    <VStack gap={6} className="pb-8">
       <PageHeader
         title="Queue"
         description={orders.length ? `${plural(waiting, "number")} waiting in ${plural(orders.length, "order")}. Oldest first.` : "Orders that need filling by hand appear here."}
@@ -51,48 +52,46 @@ export default async function QueuePage() {
         </Card>
       ) : (
         <>
-          <Card padding={0} className="overflow-hidden lg:hidden">
-            <List hasDividers>
-              {orders.map((o) => (
-                <ListItem
-                  key={o.id}
-                  className={fresh(o)}
-                  href={`/admin/queue/${o.number}`}
-                  label={
+          <ListCard className="overflow-hidden lg:hidden">
+            {orders.map((o) => (
+              <ListItem
+                key={o.id}
+                className={fresh(o)}
+                href={`/admin/queue/${o.number}`}
+                label={
+                  <HStack gap={3} justify="between" align="center">
+                    <Text weight="semibold" className="num">
+                      {orderRef(o.number)}
+                    </Text>
+                    <Text type="supporting">
+                      <Elapsed since={o.queued_at} now={now} tone="live" />
+                    </Text>
+                  </HStack>
+                }
+                description={
+                  <VStack gap={1}>
                     <HStack gap={3} justify="between" align="center">
-                      <Text weight="semibold" className="num">
-                        {orderRef(o.number)}
+                      <Text>
+                        {o.carrier_name} <Text type="inherit" color="secondary">in</Text> <Text type="inherit" className="num">{o.area_code}</Text>
+                        <Text type="inherit" color="secondary">, zip </Text>
+                        <Text type="inherit" className="num">{o.zip}</Text>
                       </Text>
-                      <Text type="supporting">
-                        <Elapsed since={o.queued_at} now={now} tone="live" />
+                      <Text color="secondary" className="whitespace-nowrap">
+                        <Text type="inherit" weight="semibold" color="inherit" className="num text-live-ink">
+                          {o.waiting}
+                        </Text>{" "}
+                        of <Text type="inherit" className="num">{o.quantity}</Text>
                       </Text>
                     </HStack>
-                  }
-                  description={
-                    <VStack gap={1}>
-                      <HStack gap={3} justify="between" align="center">
-                        <Text>
-                          {o.carrier_name} <Text type="inherit" color="secondary">in</Text> <Text type="inherit" className="num">{o.area_code}</Text>
-                          <Text type="inherit" color="secondary">, zip </Text>
-                          <Text type="inherit" className="num">{o.zip}</Text>
-                        </Text>
-                        <Text color="secondary" className="whitespace-nowrap">
-                          <Text type="inherit" weight="semibold" color="inherit" className="num text-live-ink">
-                            {o.waiting}
-                          </Text>{" "}
-                          of <Text type="inherit" className="num">{o.quantity}</Text>
-                        </Text>
-                      </HStack>
-                      <Text type="supporting">
-                        {source(o)}
-                        {owner ? `, ${o.dealer_name}` : ""}
-                      </Text>
-                    </VStack>
-                  }
-                />
-              ))}
-            </List>
-          </Card>
+                    <Text type="supporting">
+                      {source(o)}
+                      {owner ? `, ${o.dealer_name}` : ""}
+                    </Text>
+                  </VStack>
+                }
+              />
+            ))}
+          </ListCard>
 
           <Card padding={0} className="hidden overflow-hidden lg:block">
             <Table hasHover>

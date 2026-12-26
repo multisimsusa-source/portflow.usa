@@ -50,7 +50,8 @@ export function Wordmark({ className }: { className?: string }) {
  */
 export function ShellBrand({ href, surface, isCollapsed = false }: { href: string; surface: string; isCollapsed?: boolean }) {
   return (
-    <Link href={href} color="inherit" label={`PortFlow USA ${surface}, home`} className="rounded-md">
+    // px-2 py-1 puts the wordmark on the side nav's 16px content line, with the nav icons.
+    <Link href={href} color="inherit" label={`PortFlow USA ${surface}, home`} className="rounded-md px-2 py-1">
       {isCollapsed ? (
         <BrandMark />
       ) : (

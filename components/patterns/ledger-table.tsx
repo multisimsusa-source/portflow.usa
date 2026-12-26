@@ -1,6 +1,6 @@
 import { Card } from "@astryxdesign/core/Card"
 import { Link } from "@astryxdesign/core/Link"
-import { List, ListItem } from "@astryxdesign/core/List"
+import { ListItem } from "@astryxdesign/core/List"
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -8,6 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { dateTime, money, orderRef } from "@/lib/format"
 import type { Database } from "@/lib/database.types"
 import { cn } from "@/lib/utils"
+import { ListCard } from "@/components/patterns/list-card"
 
 export type LedgerEntry = {
   id: number
@@ -50,26 +51,24 @@ export function LedgerTable({ entries, orderBase }: { entries: LedgerEntry[]; or
 
   return (
     <>
-      <Card padding={0} className="md:hidden">
-        <List hasDividers>
-          {entries.map((e) => (
-            <ListItem
-              key={e.id}
-              align="start"
-              label={what(e)}
-              description={<Text type="supporting">{dateTime(e.created_at)}</Text>}
-              endContent={
-                <VStack gap={0.5} hAlign="end">
-                  {amount(e)}
-                  <Text type="supporting" className="num">
-                    {money(e.balance_after_cents)}
-                  </Text>
-                </VStack>
-              }
-            />
-          ))}
-        </List>
-      </Card>
+      <ListCard className="md:hidden">
+        {entries.map((e) => (
+          <ListItem
+            key={e.id}
+            align="start"
+            label={what(e)}
+            description={<Text type="supporting">{dateTime(e.created_at)}</Text>}
+            endContent={
+              <VStack gap={0.5} hAlign="end">
+                {amount(e)}
+                <Text type="supporting" className="num">
+                  {money(e.balance_after_cents)}
+                </Text>
+              </VStack>
+            }
+          />
+        ))}
+      </ListCard>
       <Card padding={0} className="hidden md:block">
         <Table verticalAlign="top">
           <TableHeader>

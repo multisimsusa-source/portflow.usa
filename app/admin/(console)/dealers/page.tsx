@@ -4,7 +4,7 @@ import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { List, ListItem } from "@astryxdesign/core/List"
+import { ListItem } from "@astryxdesign/core/List"
 import {
   Table,
   TableBody,
@@ -17,6 +17,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { SearchForm } from "@/components/admin/search-form"
+import { ListCard } from "@/components/patterns/list-card"
 import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
 import { ActiveTag } from "@/components/patterns/status-tag"
@@ -81,34 +82,32 @@ export default async function DealersPage({
 
       {rows.length ? (
         <>
-          <Card padding={0} className="md:hidden">
-            <List hasDividers>
-              {rows.map((d) => (
-                <ListItem
-                  key={d.profile_id}
-                  href={`/admin/dealers/${d.profile_id}`}
-                  label={
-                    <HStack gap={3} justify="between" align="center">
-                      <Text weight="semibold" maxLines={1}>
-                        {d.business_name}
-                      </Text>
-                      <Text weight="medium" className="num shrink-0">
-                        {money(balanceOf.get(d.profile_id) ?? 0)}
-                      </Text>
-                    </HStack>
-                  }
-                  description={
-                    <HStack gap={3} justify="between" align="center">
-                      <Text type="supporting" maxLines={1}>
-                        {d.profiles.full_name}
-                      </Text>
-                      <ActiveTag isActive={d.profiles.active} />
-                    </HStack>
-                  }
-                />
-              ))}
-            </List>
-          </Card>
+          <ListCard className="md:hidden">
+            {rows.map((d) => (
+              <ListItem
+                key={d.profile_id}
+                href={`/admin/dealers/${d.profile_id}`}
+                label={
+                  <HStack gap={3} justify="between" align="center">
+                    <Text weight="semibold" maxLines={1}>
+                      {d.business_name}
+                    </Text>
+                    <Text weight="medium" className="num shrink-0">
+                      {money(balanceOf.get(d.profile_id) ?? 0)}
+                    </Text>
+                  </HStack>
+                }
+                description={
+                  <HStack gap={3} justify="between" align="center">
+                    <Text type="supporting" maxLines={1}>
+                      {d.profiles.full_name}
+                    </Text>
+                    <ActiveTag isActive={d.profiles.active} />
+                  </HStack>
+                }
+              />
+            ))}
+          </ListCard>
           <Card padding={0} className="hidden md:block">
             <Table hasHover>
               <TableHeader>
@@ -150,7 +149,7 @@ export default async function DealersPage({
                         the balance and the date never wrap. */}
                     <TableCell className="whitespace-nowrap">{d.profiles.full_name}</TableCell>
                     <TableCell className="hidden text-muted-foreground lg:table-cell">
-                      <Text type="inherit" color="inherit" maxLines={1} className="max-w-64">
+                      <Text type="inherit" color="inherit" maxLines={1} className="max-w-64 xl:max-w-80">
                         {d.profiles.email}
                       </Text>
                     </TableCell>

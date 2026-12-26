@@ -22,15 +22,15 @@ export const portflowTheme = {
     "--font-size-4xs": "0.375rem",
     "--font-size-3xs": "0.5rem",
     "--font-size-2xs": "0.5625rem",
-    "--font-size-xs": "0.6875rem",
-    "--font-size-sm": "0.8125rem",
+    "--font-size-xs": "0.8125rem",
+    "--font-size-sm": "0.9375rem",
     "--font-size-base": "1rem",
-    "--font-size-lg": "1.1875rem",
-    "--font-size-xl": "1.4375rem",
-    "--font-size-2xl": "1.75rem",
-    "--font-size-3xl": "2.0625rem",
-    "--font-size-4xl": "2.5rem",
-    "--font-size-5xl": "3rem",
+    "--font-size-lg": "1.25rem",
+    "--font-size-xl": "1.5rem",
+    "--font-size-2xl": "1.875rem",
+    "--font-size-3xl": "2.25rem",
+    "--font-size-4xl": "2.75rem",
+    "--font-size-5xl": "3.25rem",
     "--text-heading-1-size": "var(--font-size-2xl)",
     "--text-heading-1-weight": "var(--font-weight-semibold)",
     "--text-heading-1-leading": "1.4286",
@@ -278,7 +278,7 @@ export const portflowTheme = {
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
     "--ease-entrance": "cubic-bezier(0, 0, 0.2, 1)",
     "--ease-move": "cubic-bezier(0, 0, 0.2, 1)",
-    "--size-element-sm": "36px",
+    "--size-element-sm": "40px",
     "--size-element-md": "44px",
     "--size-element-lg": "48px",
     "--focus-outline-color": "light-dark(oklch(0.55 0.1 171), oklch(0.72 0.12 171))"
@@ -412,7 +412,7 @@ export const portflowTheme = {
         "color": "var(--color-on-error-muted)"
       },
       "base": {
-        "fontSize": "0.875rem",
+        "fontSize": "0.9375rem",
         "fontWeight": "600"
       },
       "variant:secondary": {
@@ -523,7 +523,7 @@ export const portflowTheme = {
     },
     "card": {
       "base": {
-        "padding": "var(--spacing-3)"
+        "padding": "var(--spacing-5)"
       },
       "variant:blue": {
         "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
@@ -565,7 +565,7 @@ export const portflowTheme = {
     },
     "table-cell": {
       "base": {
-        "fontSize": "0.875rem"
+        "fontSize": "0.9375rem"
       }
     },
     "selectable-card": {
@@ -580,8 +580,9 @@ export const portflowTheme = {
     },
     "side-nav-item": {
       "base": {
-        "fontSize": "0.875rem",
-        "fontWeight": "500"
+        "fontSize": "0.9375rem",
+        "fontWeight": "500",
+        "paddingInline": "var(--spacing-2)"
       },
       "selected": {
         "fontWeight": "600",
@@ -603,7 +604,7 @@ export const portflowTheme = {
     "table-header-cell": {
       "base": {
         "backgroundColor": "var(--canvas)",
-        "fontSize": "0.8125rem",
+        "fontSize": "0.875rem",
         "fontWeight": "600",
         "color": "var(--color-text-secondary)"
       }
@@ -611,7 +612,7 @@ export const portflowTheme = {
     "field-label": {
       "base": {
         "color": "var(--color-text-primary)",
-        "fontSize": "0.875rem",
+        "fontSize": "0.9375rem",
         "fontWeight": "600"
       }
     }

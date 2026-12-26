@@ -216,18 +216,22 @@ export function OrderForm({
                     logoUrl={c.logoUrl}
                     index={index}
                   />
+                  {/* Name and price share the first line, so the terms below get the tile's
+                      whole width and stay at two lines in a half-width column. */}
                   <VStack gap={0.5} className="min-w-0 flex-1">
-                    <Text weight="semibold" maxLines={1}>
-                      {c.name}
-                    </Text>
+                    <HStack gap={3} justify="between" align="start">
+                      <Text weight="semibold" maxLines={1}>
+                        {c.name}
+                      </Text>
+                      <Text weight="semibold" className="num shrink-0">
+                        {money(c.priceCents)}
+                      </Text>
+                    </HStack>
                     <Text type="supporting">
                       Valid for {plural(c.validityDays, "day")},{" "}
                       {c.deliveryTime.toLowerCase()}
                     </Text>
                   </VStack>
-                  <Text weight="semibold" size="sm" className="num">
-                    {money(c.priceCents)}
-                  </Text>
                 </HStack>
               </SelectableCard>
             ))}
@@ -288,7 +292,8 @@ export function OrderForm({
               </Text>
             )}
           </VStack>
-          <VStack gap={1.5}>
+          {/* gap 1 matches Astryx's own label-to-field gap, so the stepper lines up with Zip and Area code. */}
+          <VStack gap={1}>
             {/* The input keeps the accessible label; this one sits over the whole stepper. */}
             <Text weight="semibold" size="sm" aria-hidden>
               Quantity

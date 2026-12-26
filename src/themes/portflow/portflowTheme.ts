@@ -40,9 +40,22 @@ export const portflowTheme = defineTheme({
     "--radius-page": "16px",
     "--radius-chat": "8px",
 
+    // Type scale, set step by step: Astryx derives the small steps from the base and ratio,
+    // so a wider heading ratio would shrink captions. Floor: 13px captions, 15px supporting
+    // text, 16px body; headings step up a clear 1.2x so a page reads top-down at a glance.
+    "--font-size-xs": "0.8125rem",
+    "--font-size-sm": "0.9375rem",
+    "--font-size-base": "1rem",
+    "--font-size-lg": "1.25rem",
+    "--font-size-xl": "1.5rem",
+    "--font-size-2xl": "1.875rem",
+    "--font-size-3xl": "2.25rem",
+    "--font-size-4xl": "2.75rem",
+    "--font-size-5xl": "3.25rem",
+
     // Control heights. md is the 44px touch target of the site and dealer
-    // portal; the owner console wraps itself in size "sm" for 36px.
-    "--size-element-sm": "36px",
+    // portal; the owner console wraps itself in size "sm" for 40px, dense but not cramped.
+    "--size-element-sm": "40px",
     "--size-element-md": "44px",
     "--size-element-lg": "48px",
 
@@ -117,9 +130,11 @@ export const portflowTheme = defineTheme({
       "0 0 0 1px light-dark(oklch(0.255 0.018 242 / 10%), oklch(1 0 0 / 12%)), 0 16px 32px -16px light-dark(oklch(0.255 0.018 242 / 28%), oklch(0 0 0 / 60%))",
   },
   components: {
-    // Actions: 14px semibold, the weight Portflow's buttons have always had.
+    // One card inset everywhere (20px), so sibling cards on a page share a content line.
+    card: { base: { padding: "var(--spacing-5)" } },
+    // Actions: 15px semibold, the weight Portflow's buttons have always had.
     button: {
-      base: { fontSize: "0.875rem", fontWeight: "600" },
+      base: { fontSize: "0.9375rem", fontWeight: "600" },
       // Secondary reads as Portflow's outline button: an opaque card fill with a
       // control edge, so it holds up on photos and tinted grounds.
       "variant:secondary": {
@@ -149,7 +164,7 @@ export const portflowTheme = defineTheme({
     },
     // Fields sit on white (the card colour), so they read as places to type.
     "text-input": { base: { backgroundColor: "var(--color-background-card)" } },
-    "table-cell": { base: { fontSize: "0.875rem" } },
+    "table-cell": { base: { fontSize: "0.9375rem" } },
     // A chosen card is tinted emerald, not grey, so the choice reads at a glance.
     "selectable-card": {
       "selected:true": { backgroundColor: "var(--color-accent-muted)" },
@@ -158,9 +173,11 @@ export const portflowTheme = defineTheme({
     // and the place you are is lit with the logo's emerald tint (the "selected" colour),
     // the same in the dealer portal's top bar.
     "app-shell-sidenav": { base: { backgroundColor: "var(--canvas)" } },
-    // Nav rows read at the console's 14px, medium; the current one is semibold as well as lit.
+    // Nav rows read at 15px, medium; the current one is semibold as well as lit. The 8px
+    // inline padding puts every icon on the sidebar's 16px content line, with the wordmark
+    // and the section labels.
     "side-nav-item": {
-      base: { fontSize: "0.875rem", fontWeight: "500" },
+      base: { fontSize: "0.9375rem", fontWeight: "500", paddingInline: "var(--spacing-2)" },
       selected: {
         fontWeight: "600",
         backgroundColor: "var(--color-accent-muted)",
@@ -179,16 +196,16 @@ export const portflowTheme = defineTheme({
     "table-header-cell": {
       base: {
         backgroundColor: "var(--canvas)",
-        fontSize: "0.8125rem",
+        fontSize: "0.875rem",
         fontWeight: "600",
         color: "var(--color-text-secondary)",
       },
     },
-    // Labels read as part of the question, not as hints: dark, 14px, semibold.
+    // Labels read as part of the question, not as hints: dark, 15px, semibold.
     "field-label": {
       base: {
         color: "var(--color-text-primary)",
-        fontSize: "0.875rem",
+        fontSize: "0.9375rem",
         fontWeight: "600",
       },
     },

@@ -3,10 +3,11 @@ import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { HStack } from "@astryxdesign/core/HStack"
-import { List, ListItem } from "@astryxdesign/core/List"
+import { ListItem } from "@astryxdesign/core/List"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ListCard } from "@/components/patterns/list-card"
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
@@ -101,24 +102,22 @@ export default async function PortalHome() {
         <VStack as="section" aria-labelledby="prices" gap={3} className="min-w-0">
           <SectionHead id="prices" title="Your prices" />
           {carriers.length ? (
-            <Card padding={0}>
-              <List hasDividers>
-                {carriers.map((c, i) => (
-                  <ListItem
-                    key={c.id}
-                    href={`/portal/new?carrier=${c.slug}`}
-                    startContent={<CarrierMark name={c.name} slug={c.slug} logoUrl={logoUrl(c.logo_path)} index={i} size="sm" />}
-                    label={<Text weight="medium">{c.name}</Text>}
-                    description={<Text type="supporting">Valid for {plural(c.validity_days, "day")}</Text>}
-                    endContent={
-                      <Text weight="semibold" className="num">
-                        {money(c.price_cents)}
-                      </Text>
-                    }
-                  />
-                ))}
-              </List>
-            </Card>
+            <ListCard>
+              {carriers.map((c, i) => (
+                <ListItem
+                  key={c.id}
+                  href={`/portal/new?carrier=${c.slug}`}
+                  startContent={<CarrierMark name={c.name} slug={c.slug} logoUrl={logoUrl(c.logo_path)} index={i} size="sm" />}
+                  label={<Text weight="medium">{c.name}</Text>}
+                  description={<Text type="supporting">Valid for {plural(c.validity_days, "day")}</Text>}
+                  endContent={
+                    <Text weight="semibold" className="num">
+                      {money(c.price_cents)}
+                    </Text>
+                  }
+                />
+              ))}
+            </ListCard>
           ) : (
             <Card>
               <EmptyState title="No carriers open" headingLevel={3} isCompact description="No carrier is taking orders right now. Contact us for availability." />

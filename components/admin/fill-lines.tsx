@@ -114,7 +114,7 @@ export function FillLines({
     })
 
   return (
-    <Card padding={5}>
+    <Card>
       {/* Cmd or Ctrl + Enter delivers from the paste box, so a paste-and-send needs no mouse. */}
       <VStack
         gap={5}

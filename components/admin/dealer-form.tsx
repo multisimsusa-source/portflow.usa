@@ -62,7 +62,7 @@ export function DealerForm({
               name="email"
               label="Email"
               type="email"
-              hint="Used to sign in. The set-password link is sent here."
+              hint="For sign-in and the set-password link"
               defaultValue={v.email}
               error={e.email}
             />

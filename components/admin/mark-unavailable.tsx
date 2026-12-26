@@ -89,7 +89,7 @@ export function MarkUnavailable({
     })
 
   return (
-    <Card padding={5}>
+    <Card>
       <VStack gap={4}>
         <VStack gap={1}>
           <Heading level={2}>Mark lines unavailable</Heading>

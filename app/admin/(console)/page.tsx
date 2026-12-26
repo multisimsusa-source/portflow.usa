@@ -119,7 +119,7 @@ export default async function OverviewPage() {
       </StatGrid>
 
       <VStack gap={4} className="lg:grid lg:grid-cols-3 lg:items-start">
-        <Card padding={5} className="lg:col-span-2">
+        <Card className="lg:col-span-2">
           <VStack as="section" aria-labelledby="per-day" gap={5}>
             <HStack justify="between" align="start" gap={3} wrap="wrap">
               <VStack gap={0.5}>
@@ -138,9 +138,9 @@ export default async function OverviewPage() {
           </VStack>
         </Card>
 
-        <Card padding={0}>
-          <VStack as="section" aria-labelledby="longest">
-            <HStack justify="between" align="center" gap={3} className="px-4 pt-4 pb-2">
+        <Card>
+          <VStack as="section" aria-labelledby="longest" gap={2}>
+            <HStack justify="between" align="center" gap={3}>
               <Heading level={2} id="longest">
                 Waiting longest
               </Heading>
@@ -148,7 +148,7 @@ export default async function OverviewPage() {
             </HStack>
             {waitingOrders.length ? (
               <>
-                <List hasDividers>
+                <List hasDividers edge="bleed">
                   {waitingOrders.slice(0, 5).map((o) => (
                     <ListItem
                       key={o.id}
@@ -172,7 +172,7 @@ export default async function OverviewPage() {
                     />
                   ))}
                 </List>
-                <HStack className="border-t border-border px-4 py-3">
+                <HStack className="pt-2">
                   <MoreLink href="/admin/queue">{waitingOrders.length > 5 ? `All ${waitingOrders.length} in the queue` : "Open queue"}</MoreLink>
                 </HStack>
               </>

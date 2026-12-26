@@ -112,101 +112,104 @@ export function RefundLines({
 
   return (
     <section aria-labelledby="lines-heading">
-      <VStack gap={4}>
-        <HStack justify="between" align="end" gap={3} wrap="wrap">
-          <Heading level={2} id="lines-heading">
-            Lines
-          </Heading>
-          {waiting.length > 0 && (
-            <Button
-              variant="secondary"
-              label={`Select all waiting (${waiting.length})`}
-              onClick={() => setSelected(new Set(waiting.map((l) => l.id)))}
-            />
-          )}
-        </HStack>
+      {/* The table sits close under its heading; the refund form is a separate step, a section gap below. */}
+      <VStack gap={8}>
+        <VStack gap={4}>
+          <HStack justify="between" align="end" gap={3} wrap="wrap">
+            <Heading level={2} id="lines-heading">
+              Lines
+            </Heading>
+            {waiting.length > 0 && (
+              <Button
+                variant="secondary"
+                label={`Select all waiting (${waiting.length})`}
+                onClick={() => setSelected(new Set(waiting.map((l) => l.id)))}
+              />
+            )}
+          </HStack>
 
-        <Card padding={0}>
-          <Table density="compact">
-            <TableHeader>
-              <TableRow isHeaderRow>
-                <TableHeaderCell className="w-10 pl-4">
-                  <VisuallyHidden>Select</VisuallyHidden>
-                </TableHeaderCell>
-                <TableHeaderCell>Line</TableHeaderCell>
-                <TableHeaderCell>Status</TableHeaderCell>
-                <TableHeaderCell>Phone number</TableHeaderCell>
-                <TableHeaderCell className="hidden md:table-cell">
-                  Account number
-                </TableHeaderCell>
-                <TableHeaderCell className="hidden md:table-cell">
-                  PIN
-                </TableHeaderCell>
-                <TableHeaderCell className="hidden pr-4 lg:table-cell">
-                  Valid until or reason
-                </TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lines.map((l) => (
-                <TableRow
-                  key={l.id}
-                  className={selected.has(l.id) ? "bg-muted" : undefined}
-                >
-                  <TableCell className="pl-4">
-                    {l.status !== "refunded" && (
-                      <CheckboxInput
-                        label={`Select line ${l.position}`}
-                        isLabelHidden
-                        value={selected.has(l.id)}
-                        onChange={(on) => toggle(l.id, on)}
-                      />
-                    )}
-                  </TableCell>
-                  <TableCell className="num text-muted-foreground">
-                    {l.position}
-                  </TableCell>
-                  <TableCell>
-                    <LineStatusTag status={l.status} />
-                  </TableCell>
-                  {/* On narrow screens the columns that don't fit stack under the number,
-                      so nothing about a line is hidden. */}
-                  <TableCell>
-                    <VStack gap={0.5}>
-                      <Text type="inherit" weight="medium" className="num whitespace-nowrap">
-                        {l.phone ? phone(l.phone) : ""}
-                      </Text>
-                      {l.account_number && (
-                        <Text type="supporting" className="md:hidden">
-                          Account <Text type="inherit" className="num">{l.account_number}</Text>, PIN{" "}
-                          <Text type="inherit" className="num">{l.pin}</Text>
-                        </Text>
-                      )}
-                      {(l.status === "refunded" ? l.refund_reason : l.valid_until) && (
-                        <Text type="supporting" className="lg:hidden">
-                          {l.status === "refunded" ? l.refund_reason : `Valid until ${calendarDate(l.valid_until!)}`}
-                        </Text>
-                      )}
-                    </VStack>
-                  </TableCell>
-                  <TableCell className="num hidden md:table-cell">
-                    {l.account_number}
-                  </TableCell>
-                  <TableCell className="num hidden md:table-cell">
-                    {l.pin}
-                  </TableCell>
-                  <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
-                    {l.status === "refunded" ? (
-                      l.refund_reason
-                    ) : l.valid_until ? (
-                      <Text type="inherit">{calendarDate(l.valid_until)}</Text>
-                    ) : null}
-                  </TableCell>
+          <Card padding={0}>
+            <Table density="compact">
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell className="w-10 pl-4">
+                    <VisuallyHidden>Select</VisuallyHidden>
+                  </TableHeaderCell>
+                  <TableHeaderCell>Line</TableHeaderCell>
+                  <TableHeaderCell>Status</TableHeaderCell>
+                  <TableHeaderCell>Phone number</TableHeaderCell>
+                  <TableHeaderCell className="hidden md:table-cell">
+                    Account number
+                  </TableHeaderCell>
+                  <TableHeaderCell className="hidden md:table-cell">
+                    PIN
+                  </TableHeaderCell>
+                  <TableHeaderCell className="hidden pr-4 lg:table-cell">
+                    Valid until or reason
+                  </TableHeaderCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+              </TableHeader>
+              <TableBody>
+                {lines.map((l) => (
+                  <TableRow
+                    key={l.id}
+                    className={selected.has(l.id) ? "bg-muted" : undefined}
+                  >
+                    <TableCell className="pl-4">
+                      {l.status !== "refunded" && (
+                        <CheckboxInput
+                          label={`Select line ${l.position}`}
+                          isLabelHidden
+                          value={selected.has(l.id)}
+                          onChange={(on) => toggle(l.id, on)}
+                        />
+                      )}
+                    </TableCell>
+                    <TableCell className="num text-muted-foreground">
+                      {l.position}
+                    </TableCell>
+                    <TableCell>
+                      <LineStatusTag status={l.status} />
+                    </TableCell>
+                    {/* On narrow screens the columns that don't fit stack under the number,
+                        so nothing about a line is hidden. */}
+                    <TableCell>
+                      <VStack gap={0.5}>
+                        <Text type="inherit" weight="medium" className="num whitespace-nowrap">
+                          {l.phone ? phone(l.phone) : ""}
+                        </Text>
+                        {l.account_number && (
+                          <Text type="supporting" className="md:hidden">
+                            Account <Text type="inherit" className="num">{l.account_number}</Text>, PIN{" "}
+                            <Text type="inherit" className="num">{l.pin}</Text>
+                          </Text>
+                        )}
+                        {(l.status === "refunded" ? l.refund_reason : l.valid_until) && (
+                          <Text type="supporting" className="lg:hidden">
+                            {l.status === "refunded" ? l.refund_reason : `Valid until ${calendarDate(l.valid_until!)}`}
+                          </Text>
+                        )}
+                      </VStack>
+                    </TableCell>
+                    <TableCell className="num hidden md:table-cell">
+                      {l.account_number}
+                    </TableCell>
+                    <TableCell className="num hidden md:table-cell">
+                      {l.pin}
+                    </TableCell>
+                    <TableCell className="hidden pr-4 text-muted-foreground lg:table-cell">
+                      {l.status === "refunded" ? (
+                        l.refund_reason
+                      ) : l.valid_until ? (
+                        <Text type="inherit">{calendarDate(l.valid_until)}</Text>
+                      ) : null}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </VStack>
 
         {refundable.length > 0 && (
           <Card padding={5}>

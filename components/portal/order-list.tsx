@@ -1,11 +1,12 @@
 import { Card } from "@astryxdesign/core/Card"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { List, ListItem } from "@astryxdesign/core/List"
+import { ListItem } from "@astryxdesign/core/List"
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { ListCard } from "@/components/patterns/list-card"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
 import { date, money, orderRef } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -44,41 +45,44 @@ export function OrderList({
   return (
     <>
       {/* With the dealer column the table needs the console's xl width and the portal's lg width; narrower, it reads as rows. */}
-      <Card padding={0} className={showDealer ? "xl:hidden" : "lg:hidden"}>
-        <List hasDividers>
-          {orders.map((o) => (
-            <ListItem
-              key={o.number}
-              href={`${base}/${o.number}`}
-              label={
+      <ListCard className={showDealer ? "xl:hidden" : "lg:hidden"}>
+        {orders.map((o) => (
+          <ListItem
+            key={o.number}
+            href={`${base}/${o.number}`}
+            label={
+              <HStack gap={3} justify="between" align="center">
+                <Text weight="semibold" className="num">
+                  {orderRef(o.number)}
+                </Text>
+                <OrderStatusTag status={o.status} />
+              </HStack>
+            }
+            description={
+              <VStack gap={1}>
                 <HStack gap={3} justify="between" align="center">
-                  <Text weight="semibold" className="num">
-                    {orderRef(o.number)}
+                  <Text>
+                    {showDealer && <Text type="inherit" weight="medium">{o.dealer_name}: </Text>}
+                    {o.quantity} {o.carrier_name} <Text type="inherit" color="secondary">in</Text> <Text type="inherit" className="num">{o.area_code}</Text>
                   </Text>
-                  <OrderStatusTag status={o.status} />
+                  <Text weight="medium" className="num">
+                    {money(o.total_cents)}
+                  </Text>
                 </HStack>
-              }
-              description={
-                <VStack gap={1}>
-                  <HStack gap={3} justify="between" align="center">
-                    <Text>
-                      {showDealer && <Text type="inherit" weight="medium">{o.dealer_name}: </Text>}
-                      {o.quantity} {o.carrier_name} <Text type="inherit" color="secondary">in</Text> <Text type="inherit" className="num">{o.area_code}</Text>
-                    </Text>
-                    <Text weight="medium" className="num">
-                      {money(o.total_cents)}
-                    </Text>
-                  </HStack>
-                  <HStack gap={3} justify="between" align="center">
-                    <Text type="supporting">{date(o.created_at)}</Text>
+                {/* The date never splits; the progress takes the squeeze and wraps right-aligned. */}
+                <HStack gap={3} justify="between" align="start">
+                  <Text type="supporting" className="shrink-0 whitespace-nowrap">
+                    {date(o.created_at)}
+                  </Text>
+                  <Text type="inherit" className="min-w-0 text-right">
                     <Progress order={o} />
-                  </HStack>
-                </VStack>
-              }
-            />
-          ))}
-        </List>
-      </Card>
+                  </Text>
+                </HStack>
+              </VStack>
+            }
+          />
+        ))}
+      </ListCard>
 
       <Card padding={0} className={showDealer ? "hidden xl:block" : "hidden lg:block"}>
         <Table hasHover>

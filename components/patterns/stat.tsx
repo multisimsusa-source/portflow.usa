@@ -1,4 +1,5 @@
 import NextLink from "next/link"
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
@@ -61,13 +62,15 @@ export function Stat({
       <dt>
         <Text type="supporting">{label}</Text>
       </dt>
-      <dd className="flex items-baseline gap-1.5">
+      <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
         <Text
           size="2xl"
           weight="semibold"
           color={tone ? "inherit" : "primary"}
           className={cn(
-            "leading-tight",
+            // One step down on phones, where a figure has half the width; a long one (an elapsed
+            // time) wraps between its units rather than running past the cell.
+            "leading-tight max-sm:text-2xl",
             (typeof value === "string" || typeof value === "number") && "num",
             tone === "live" && "text-live-ink",
             tone === "danger" && "text-danger-ink"
@@ -112,8 +115,9 @@ export function Stat({
 }
 
 /**
- * Plain facts about a record (carrier, valid for, supplied by): label over value, no box,
- * laid out in a row that wraps. `isMono` for values people compare or copy.
+ * Plain facts about a record (carrier, valid for, supplied by): Astryx's MetadataList, label over
+ * value, in as many columns as fit; the same part the dealer's Account details use. `isMono` for
+ * values people compare or copy.
  */
 export function FactList({
   facts,
@@ -121,24 +125,15 @@ export function FactList({
   facts: { label: string; value: React.ReactNode; isMono?: boolean }[]
 }) {
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
+    <MetadataList columns="multi">
       {facts.map((f) => (
-        <VStack key={f.label} gap={0.5} className="min-w-0">
-          <dt>
-            <Text type="supporting">{f.label}</Text>
-          </dt>
-          <dd>
-            {/* Words wrap at any point only when they must (a long email); figures never split. */}
-            <Text
-              weight="medium"
-              size="sm"
-              className={f.isMono ? "num whitespace-nowrap" : "wrap-anywhere"}
-            >
-              {f.value}
-            </Text>
-          </dd>
-        </VStack>
+        <MetadataListItem key={f.label} label={f.label}>
+          {/* Words wrap at any point only when they must (a long email); figures never split. */}
+          <Text weight="medium" className={f.isMono ? "num whitespace-nowrap" : "wrap-anywhere"}>
+            {f.value}
+          </Text>
+        </MetadataListItem>
       ))}
-    </dl>
+    </MetadataList>
   )
 }

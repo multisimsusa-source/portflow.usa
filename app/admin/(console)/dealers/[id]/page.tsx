@@ -87,7 +87,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
   const base = `/admin/dealers/${id}`
 
   return (
-    <VStack gap={6}>
+    <VStack gap={8}>
       <PageHeader
         breadcrumbs={[{ href: "/admin/dealers", label: "Dealers" }, { label: dealer.business_name }]}
         title={dealer.business_name}

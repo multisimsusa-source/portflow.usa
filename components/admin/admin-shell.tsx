@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { AppShell } from "@astryxdesign/core/AppShell"
+import { AppShell, useAppShellMobile } from "@astryxdesign/core/AppShell"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
+import { Link } from "@astryxdesign/core/Link"
 import { SideNav } from "@astryxdesign/core/SideNav"
 import { SizeProvider } from "@astryxdesign/core/SizeContext"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -12,7 +13,7 @@ import { PaletteIcon, SettingsIcon } from "lucide-react"
 import { AdminNavItems, type NavCounts } from "@/components/admin/admin-nav"
 import { useQueueWatch } from "@/components/admin/queue-watch"
 import { AccountMenu, type AccountLink } from "@/components/patterns/account-menu"
-import { ShellBrand } from "@/components/patterns/wordmark"
+import { ShellBrand, Wordmark } from "@/components/patterns/wordmark"
 
 const ownerLinks: AccountLink[] = [
   { label: "Settings", href: "/admin/settings", icon: SettingsIcon },
@@ -43,7 +44,7 @@ export function AdminShell({
     <SideNav
       aria-label="Console"
       collapsible={{ isCollapsed: collapsed, onCollapsedChange: setCollapsed }}
-      header={<ShellBrand href={owner ? "/admin" : "/admin/queue"} surface={owner ? "Owner console" : "Agent console"} isCollapsed={collapsed} />}
+      header={<ConsoleBrand href={owner ? "/admin" : "/admin/queue"} surface={owner ? "Owner console" : "Agent console"} isCollapsed={collapsed} />}
       footer={<AccountMenu name={name} description={owner ? "Owner" : "Agent"} links={owner ? ownerLinks : []} isCollapsed={collapsed} />}
     >
       <AdminNavItems owner={owner} counts={counts} isCollapsed={collapsed} />
@@ -78,10 +79,24 @@ export function AdminShell({
           ) : undefined
         }
       >
-        <VStack className="mx-auto w-full max-w-7xl px-4 pt-5 pb-12 md:px-8 md:pt-7">
+        <VStack className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 md:px-8 md:pt-8">
           {children}
         </VStack>
       </AppShell>
     </SizeProvider>
+  )
+}
+
+/**
+ * The wordmark over the console's name in the side nav; in the phone and tablet bar (below
+ * 1024px) the wordmark alone, as in the dealer portal, so the bar's one line never clips it.
+ */
+function ConsoleBrand({ href, surface, isCollapsed }: { href: string; surface: string; isCollapsed: boolean }) {
+  const { isMobile } = useAppShellMobile()
+  if (!isMobile) return <ShellBrand href={href} surface={surface} isCollapsed={isCollapsed} />
+  return (
+    <Link href={href} color="inherit" label={`PortFlow USA ${surface}, home`} className="rounded-md">
+      <Wordmark />
+    </Link>
   )
 }
