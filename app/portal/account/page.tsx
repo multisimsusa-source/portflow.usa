@@ -73,8 +73,8 @@ export default async function AccountPage() {
             Password
           </Heading>
           <Text type="supporting" as="p">
-            Forgot your password? Sign out and choose Forgot password on the
-            sign-in page.
+            To reset a forgotten password, sign out and choose Reset password
+            on the sign-in page.
           </Text>
         </VStack>
         <VStack className="lg:col-span-8">

@@ -10,7 +10,7 @@ export const carriersLink = { href: "/#carriers", label: "Carriers" } as const
 
 /** The page links after Carriers, in header order. */
 export const pageNav = [
-  { href: "/how-it-works", label: "How it works" },
+  { href: "/how-it-works", label: "Process" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

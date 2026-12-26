@@ -73,7 +73,7 @@ export default async function AboutPage() {
 
       <Section>
         <Split className="gap-8">
-          <SectionTitle className="lg:col-span-5">Who we work with</SectionTitle>
+          <SectionTitle className="lg:col-span-5">Our dealers</SectionTitle>
           <VStack gap={5} className="lg:col-span-7">
             <Text as="p" className="max-w-measure-body text-lg leading-relaxed md:text-xl">
               Phone shops and wireless dealers in the US who use port numbers to sign customers up on port-in offers, often in large batches.
@@ -92,7 +92,7 @@ export default async function AboutPage() {
       <Section band>
         <Split className="gap-8">
           <VStack gap={4} className="lg:col-span-5">
-            <SectionTitle>How dealers are approved</SectionTitle>
+            <SectionTitle>Dealer approval</SectionTitle>
             <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
               Every account is approved by us before it can order.
             </Text>
@@ -117,7 +117,7 @@ export default async function AboutPage() {
         </Split>
       </Section>
 
-      <Section title="How we work with dealers">
+      <Section title="Our commitments">
         <dl className="grid grid-cols-1 gap-x-16 gap-y-10 md:grid-cols-2">
           {commitments.map((item) => (
             <VStack key={item.title} gap={2} className="max-w-measure-lead">

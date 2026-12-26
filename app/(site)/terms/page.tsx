@@ -58,7 +58,7 @@ export default async function TermsPage() {
       <LegalText>We may update these terms. The date at the top of this page shows when they last changed. Continuing to use the portal after a change means you accept the new terms.</LegalText>
 
       <LegalHeading>8. Contact</LegalHeading>
-      <LegalContact lead="Questions about these terms" email={email} />
+      <LegalContact lead="Enquiries about these terms" email={email} />
     </LegalPage>
   )
 }

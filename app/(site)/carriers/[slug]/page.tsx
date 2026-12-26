@@ -67,19 +67,19 @@ export default async function CarrierPage({ params }: Props) {
 
   const questions = [
     {
-      q: `How much does a ${carrier.name} port number cost?`,
+      q: "Price",
       a: `The standard price is ${money(carrier.display_price_cents)} per number. Approved dealers see their own price for each carrier in the portal before they order.`,
     },
     {
-      q: `How long is a ${carrier.name} port number valid?`,
+      q: "Validity",
       a: `${days} from delivery. Each delivered line shows its valid-until date, the last day it can be ported.`,
     },
     {
-      q: `Can I choose the area code for ${carrier.name} numbers?`,
-      a: "Yes. Every order includes a zip code and area code. If that area code isn't available, the unfilled numbers are refunded to your wallet automatically and you can order again with a different one.",
+      q: "Area code",
+      a: "Every order includes a zip code and area code. If that area code isn't available, the unfilled numbers are refunded to your wallet automatically and you can order again with a different one.",
     },
     {
-      q: `How fast do ${carrier.name} numbers arrive?`,
+      q: "Delivery time",
       a: `Usual delivery time: ${carrier.delivery_time}. Numbers appear in your portal as they're filled, so you can start porting before the whole order is done.`,
     },
   ]
@@ -173,11 +173,11 @@ export default async function CarrierPage({ params }: Props) {
 
             <section aria-labelledby="questions-title" className="pt-20 md:pt-28">
               <SectionTitle id="questions-title" className="mb-8">
-                {carrier.name} questions
+                {carrier.name} details
               </SectionTitle>
               <FaqList items={questions} />
               <MoreLink href="/faq" className="mt-6">
-                All questions
+                Dealer FAQ
               </MoreLink>
             </section>
           </VStack>

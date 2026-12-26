@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Refund policy", alternates: { canoni
 export default async function RefundPolicyPage() {
   const { email } = await getContactDetails()
   return (
-    <LegalPage title="Refund policy" updated={LEGAL_UPDATED} lead="You pay for the numbers you receive. Here is how refunds work.">
+    <LegalPage title="Refund policy" updated={LEGAL_UPDATED} lead="You pay only for the numbers you receive. Unfilled and faulty numbers are refunded to your wallet.">
       <LegalHeading>1. Numbers we cannot fill</LegalHeading>
       <LegalText>If we can&apos;t fill some or all of the numbers in an order, for example because the area code you asked for isn&apos;t available, the cost of those numbers goes back to your wallet automatically. Those lines are marked Refunded and the refund appears in your wallet history.</LegalText>
 
@@ -30,7 +30,7 @@ export default async function RefundPolicyPage() {
       />
 
       <LegalHeading>6. Contact</LegalHeading>
-      <LegalContact lead="Refund questions" email={email} />
+      <LegalContact lead="Refund enquiries" email={email} />
     </LegalPage>
   )
 }

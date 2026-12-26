@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Privacy policy", alternates: { canon
 export default async function PrivacyPage() {
   const { email } = await getContactDetails()
   return (
-    <LegalPage title="Privacy policy" updated={LEGAL_UPDATED} lead="What we collect, why, and who can see it.">
-      <LegalHeading>1. What we collect</LegalHeading>
+    <LegalPage title="Privacy policy" updated={LEGAL_UPDATED} lead="The data we collect, why we hold it and who can see it.">
+      <LegalHeading>1. Data we collect</LegalHeading>
       <LegalList
         items={[
           "From the website forms: your name, business name, email, phone or WhatsApp number, the carriers and quantities you mention, and your message.",
@@ -44,7 +44,7 @@ export default async function PrivacyPage() {
       <LegalText>You can ask us for a copy of your information, to correct it, or to delete it where we are not required to keep it.</LegalText>
 
       <LegalHeading>8. Contact</LegalHeading>
-      <LegalContact lead="Privacy questions" email={email} />
+      <LegalContact lead="Privacy enquiries" email={email} />
     </LegalPage>
   )
 }

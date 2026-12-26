@@ -60,7 +60,7 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
             />
           </FormGroup>
           <Divider />
-          <FormGroup legend="How to reach you">
+          <FormGroup legend="Contact details">
             <Grid columns={{ minWidth: 200, max: 2 }} gap={5}>
               <TextField
                 name="name"
@@ -115,7 +115,7 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
               optional
               multiline
               rows={4}
-              hint="For example, where you're based and how many numbers you order per week."
+              hint="Your location and typical weekly volume"
               defaultValue={v.message}
               error={e.message}
             />

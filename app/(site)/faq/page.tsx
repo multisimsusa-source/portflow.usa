@@ -15,33 +15,33 @@ import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails } from "@/lib/data/public"
 
 export const metadata: Metadata = {
-  title: "Port number questions",
+  title: "Port number FAQ",
   description:
-    "What a port number is, what you receive, how fast numbers arrive, how long they're valid, how to become a dealer and how the wallet works.",
+    "Port numbers explained: what each one includes, delivery times, validity, dealer approval and the wallet.",
   alternates: { canonical: "/faq" },
 }
 
-/** Topics for the questions in lib/faq.ts, matched by question; anything new lands in "More questions". */
+/** Topics for the questions in lib/faq.ts, matched by question; anything new lands in "Other topics". */
 const topics: { id: string; title: string; questions: string[] }[] = [
   {
     id: "port-numbers",
     title: "Port numbers",
-    questions: ["What is a port number?", "What do I receive for each number?", "How long is a number valid?"],
+    questions: ["Port numbers explained", "Included with each number", "Validity"],
   },
   {
     id: "ordering",
     title: "Ordering and delivery",
-    questions: ["Can I choose the area code?", "Is there a minimum or maximum order?", "How fast do numbers arrive?"],
+    questions: ["Choosing the area code", "Order size", "Delivery time"],
   },
   {
     id: "account",
     title: "Account and funds",
-    questions: ["How do I become a dealer?", "How do funds work?", "Can I pay on the website?"],
+    questions: ["Becoming a dealer", "Wallet and funds", "Payments"],
   },
   {
     id: "refunds",
     title: "Problems and refunds",
-    questions: ["What if a delivered number doesn't work?"],
+    questions: ["Faulty numbers"],
   },
 ]
 
@@ -52,7 +52,7 @@ function groupFaqs(items: Faq[]) {
   }))
   const placed = new Set(topics.flatMap((t) => t.questions))
   const rest = items.filter((f) => !placed.has(f.q))
-  if (rest.length) groups.push({ id: "more", title: "More questions", questions: [], items: rest })
+  if (rest.length) groups.push({ id: "more", title: "Other topics", questions: [], items: rest })
   return groups.filter((g) => g.items.length > 0)
 }
 
@@ -68,9 +68,9 @@ export default async function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <PageIntro title="Frequently asked questions" lead="Port numbers, ordering, funds and refunds. If your question isn't here, message us.">
+      <PageIntro title="Dealer FAQ" lead="Port numbers, ordering, funds and refunds. For anything else, message us.">
         <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
-        <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I have a question about port numbers." />
+        <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to know more about port numbers." />
       </PageIntro>
 
       <Container className="py-14 md:py-20">

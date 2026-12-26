@@ -75,7 +75,7 @@ export function ContactForm({ carriers }: { carriers: string[] }) {
             </Grid>
           </FormGroup>
           <Divider />
-          <FormGroup legend="What you need">
+          <FormGroup legend="Your request">
             <CarrierChoice
               legend="Carriers you need"
               carriers={carriers}
@@ -83,9 +83,9 @@ export function ContactForm({ carriers }: { carriers: string[] }) {
             />
             <TextField
               name="quantity"
-              label="How many numbers"
+              label="Expected volume"
               optional
-              hint="A rough figure is fine, for example 50 per week."
+              hint="An estimate, such as 50 per week"
               defaultValue={v.quantity}
               error={e.quantity}
             />

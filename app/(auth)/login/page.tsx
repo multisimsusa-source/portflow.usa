@@ -25,10 +25,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <LoginForm next={next} notice={link ? notices[link] : undefined} />
       <VStack className="mt-8 border-t pt-6">
         <Text as="p" type="supporting">
-          No account yet?{" "}
           <Link href="/request-access" type="inherit" weight="medium">
             Become a dealer
-          </Link>
+          </Link>{" "}
+          to request an account.
         </Text>
       </VStack>
     </>

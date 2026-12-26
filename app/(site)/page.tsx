@@ -110,7 +110,7 @@ export default async function HomePage() {
           />
           <VStack gap={10} className="lg:col-span-7">
             <VStack gap={4}>
-              <SectionTitle>What you get with each number</SectionTitle>
+              <SectionTitle>Included with every number</SectionTitle>
               <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
                 One row with everything the new carrier asks for, ready to copy.
               </Text>
@@ -165,7 +165,7 @@ export default async function HomePage() {
       <Section band>
         <Split>
           <VStack gap={5} hAlign="start" className="lg:col-span-4 lg:self-start">
-            <SectionTitle>How it works</SectionTitle>
+            <SectionTitle>Three steps to order</SectionTitle>
             <Text as="p" color="secondary" className="text-lg leading-relaxed">
               Get approved once, then order whenever you need numbers.
             </Text>
@@ -190,8 +190,8 @@ export default async function HomePage() {
       <Section>
         <Split className="gap-10">
           <VStack gap={5} hAlign="start" className="lg:col-span-4">
-            <SectionTitle>Common questions</SectionTitle>
-            <MoreLink href="/faq">All questions</MoreLink>
+            <SectionTitle>Before you order</SectionTitle>
+            <MoreLink href="/faq">All topics</MoreLink>
           </VStack>
           <VStack className="lg:col-span-8">
             <FaqList items={faqs.slice(0, 5)} />

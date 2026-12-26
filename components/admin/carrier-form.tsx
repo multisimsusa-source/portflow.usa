@@ -81,7 +81,7 @@ export function CarrierForm({
           <TextField
             name="line_type"
             label="Line type"
-            hint="For example, Prepaid mobile line"
+            hint="Such as Prepaid mobile line"
             defaultValue={v.line_type ?? "Mobile line"}
             error={e.line_type}
           />

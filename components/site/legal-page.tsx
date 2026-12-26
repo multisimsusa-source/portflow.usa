@@ -95,7 +95,7 @@ export function LegalPage({
         </Split>
       </Container>
       <ClosingCta
-        title="Questions about our policies?"
+        title="Help with our policies"
         body="Message us on WhatsApp or through the contact page."
       />
     </>
@@ -142,7 +142,7 @@ export function LegalList({ items }: { items: React.ReactNode[] }) {
   )
 }
 
-/** "Questions: email, or contact us." with the owner's address when it is set. */
+/** "Privacy enquiries: email, or contact us." with the owner's address when it is set. */
 export function LegalContact({
   lead,
   email,

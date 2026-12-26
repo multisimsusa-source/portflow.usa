@@ -16,9 +16,9 @@ import { getContactDetails } from "@/lib/data/public"
 import { ClosingCta } from "@/components/site/closing-cta"
 
 export const metadata: Metadata = {
-  title: "How it works",
+  title: "Ordering process",
   description:
-    "How PortFlow USA dealers get approved, add funds, order port numbers by zip code and area code, and get refunds.",
+    "The PortFlow USA process: dealer approval, wallet funding, ordering by zip code and area code, delivery and refunds.",
   alternates: { canonical: "/how-it-works" },
 }
 
@@ -62,7 +62,7 @@ export default async function HowItWorksPage() {
   return (
     <>
       <PageIntro
-        title="How it works"
+        title="The ordering process"
         lead="Get approved, add funds to your wallet, order by area code, and port the numbers into the new carrier."
         aside={
           <Photo

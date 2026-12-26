@@ -46,7 +46,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           <TextField name="password" label="Password" type="password" autoComplete="current-password" error={errors.password} />
           <HStack hAlign="end">
             <Link href="/forgot-password" size="sm" color="secondary" className="-my-3 inline-flex min-h-11 items-center hover:text-foreground">
-              Forgot password?
+              Reset password
             </Link>
           </HStack>
         </VStack>

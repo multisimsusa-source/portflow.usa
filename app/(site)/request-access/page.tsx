@@ -51,7 +51,7 @@ export default async function RequestAccessPage() {
       <VStack gap={10} className="lg:col-span-5 lg:self-start">
         <VStack gap={6}>
           <Heading level={2} className="heading-item">
-            What happens next
+            Next steps
           </Heading>
           <VStack as="ol" gap={6}>
             {next.map((step, index) => (
@@ -75,8 +75,8 @@ export default async function RequestAccessPage() {
     </Split>
     </Container>
     <ClosingCta
-      title="Questions before you apply?"
-      body="Ask about carriers, area codes, prices or how funds work."
+      title="Talk to us first"
+      body="Ask about carriers, area codes, prices or the wallet."
       action={{ href: "/contact", label: "Send a message" }}
     />
     </>
