@@ -29,31 +29,39 @@ export function PageIntro({
           aside && "lg:grid-cols-12 lg:items-center lg:gap-12"
         )}
       >
-        <VStack gap={6} className={cn("motion-rise", aside && "lg:col-span-6")}>
-          <Heading
-            level={1}
-            textWrap="balance"
-            className="heading-page max-w-measure-title"
-          >
-            {title}
-          </Heading>
-          {lead && (
-            <Text
-              as="p"
-              color="secondary"
-              className="max-w-measure-lead text-lg leading-relaxed md:text-xl"
+        <VStack gap={6} className={cn(aside && "lg:col-span-6")}>
+          <div data-hero-title>
+            <Heading
+              level={1}
+              textWrap="balance"
+              className="heading-page max-w-measure-title"
             >
-              {lead}
-            </Text>
+              {title}
+            </Heading>
+          </div>
+          {lead && (
+            <div data-hero-item>
+              <Text
+                as="p"
+                color="secondary"
+                className="max-w-measure-lead text-lg leading-relaxed md:text-xl"
+              >
+                {lead}
+              </Text>
+            </div>
           )}
           {children && (
-            <HStack gap={3} wrap="wrap" className="mt-2">
-              {children}
-            </HStack>
+            <div data-hero-item className="mt-2">
+              <HStack gap={3} wrap="wrap">
+                {children}
+              </HStack>
+            </div>
           )}
         </VStack>
         {aside && (
-          <VStack className="motion-rise-late lg:col-span-6">{aside}</VStack>
+          <div data-hero-item className="lg:col-span-6">
+            <VStack>{aside}</VStack>
+          </div>
         )}
       </Container>
     </section>

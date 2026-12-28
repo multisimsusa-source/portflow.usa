@@ -6,6 +6,7 @@ import { BrandMark, Wordmark } from "@/components/patterns/wordmark"
 import { Text } from "@astryxdesign/core/Text"
 import { legalNav } from "@/lib/site"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
+import { SiteMotion } from "@/components/site/motion/site-motion"
 
 /**
  * Sign-in pages: one task each. From lg up the form sits in a narrow left column and the
@@ -13,7 +14,10 @@ import { ThemeToggle } from "@/components/patterns/theme-toggle"
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
+    <SiteMotion className="grid min-h-dvh lg:grid-cols-2">
+      <noscript>
+        <style>{".site-motion [data-hero-title], .site-motion [data-hero-item] { visibility: visible !important; }"}</style>
+      </noscript>
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -34,7 +38,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <ThemeToggle />
           </HStack>
         </HStack>
-        <main id="main" tabIndex={-1} className="outline-none motion-rise flex flex-1 justify-center pt-10 pb-16 sm:items-center sm:pt-0 sm:pb-20">
+        <main id="main" tabIndex={-1} data-hero-item className="outline-none flex flex-1 justify-center pt-10 pb-16 sm:items-center sm:pt-0 sm:pb-20">
           <VStack width="100%" maxWidth="24rem">
             {children}
           </VStack>
@@ -51,12 +55,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* The brand's own ground: the logo's navy, cut like its bars, with the mark large and one line. */}
       <VStack className="hidden p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <VStack hAlign="start" className="surface-navy cut size-full justify-between rounded-2xl p-12 xl:p-16">
-          <BrandMark className="motion-rise h-auto w-40 xl:w-48" />
+          <div data-hero-item>
+            <BrandMark className="h-auto w-40 xl:w-48" />
+          </div>
           <Text as="p" className="heading-section max-w-measure-title">
             Port numbers by area code, delivered to your portal.
           </Text>
         </VStack>
       </VStack>
-    </div>
+    </SiteMotion>
   )
 }

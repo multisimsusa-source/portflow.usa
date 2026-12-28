@@ -9,12 +9,15 @@ import { cn } from "@/lib/utils"
 export function Container({
   className,
   children,
+  ...data
 }: {
   className?: string
   children: React.ReactNode
+  /** SiteMotion markers such as data-reveal or data-hero-item. */
+  [key: `data-${string}`]: string | boolean | undefined
 }) {
   return (
-    <div className={cn("mx-auto w-full max-w-6xl px-5 md:px-8", className)}>
+    <div {...data} className={cn("mx-auto w-full max-w-6xl px-5 md:px-8", className)}>
       {children}
     </div>
   )
@@ -24,12 +27,16 @@ export function Container({
 export function Split({
   className,
   children,
+  ...data
 }: {
   className?: string
   children: React.ReactNode
+  /** SiteMotion markers such as data-hero-item. */
+  [key: `data-${string}`]: string | boolean | undefined
 }) {
   return (
     <div
+      {...data}
       className={cn(
         "grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16",
         className

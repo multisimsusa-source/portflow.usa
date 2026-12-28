@@ -170,8 +170,8 @@ export function MotionCheck() {
           <Heading level={3}>Never animates</Heading>
           <Text type="supporting" as="p">
             Route changes inside the portal and console, nav item and table row hover beyond colour, anything typed (totals, hints,
-            the ready count), keyboard actions, and figures on first load. Page entrances (.motion-rise, .motion-reveal) are for the
-            website and sign-in screens only.
+            the ready count), keyboard actions, and figures on first load. Page entrances, scroll reveals and smooth scrolling (SiteMotion
+            with GSAP, and Lenis) are for the website and sign-in screens only.
           </Text>
         </VStack>
       </VStack>

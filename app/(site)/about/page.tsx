@@ -98,7 +98,7 @@ export default async function AboutPage() {
             </Text>
           </VStack>
           <VStack className="lg:col-span-7">
-            <ol className="flex flex-col gap-6">
+            <ol data-stagger className="flex flex-col gap-6">
               {approval.map((item, i) => (
                 <li key={item.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4">
                   <StepNumber n={i + 1} />
@@ -118,7 +118,7 @@ export default async function AboutPage() {
       </Section>
 
       <Section title="Our commitments">
-        <dl className="grid grid-cols-1 gap-x-16 gap-y-10 md:grid-cols-2">
+        <dl data-stagger className="grid grid-cols-1 gap-x-16 gap-y-10 md:grid-cols-2">
           {commitments.map((item) => (
             <VStack key={item.title} gap={2} className="max-w-measure-lead">
               <dt>

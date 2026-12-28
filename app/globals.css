@@ -607,3 +607,30 @@ html:not(.dark) .surface-navy {
     font-family: var(--font-mono);
   }
 }
+
+/* Lenis smooth scrolling on the website (SmoothScroll); the rules lenis.css ships. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* A page's opening block waits for SiteMotion to set it down, so it never flashes in twice.
+   Without script (noscript in the page) or under Reduce Motion it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-motion [data-hero-title],
+  .site-motion [data-hero-item] {
+    visibility: hidden;
+  }
+}

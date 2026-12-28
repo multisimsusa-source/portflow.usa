@@ -28,10 +28,10 @@ export async function ClosingCta({
   return (
     <section
       aria-label={title}
-      className="closing-cta motion-reveal pb-20 md:pb-28"
+      className="closing-cta pb-20 md:pb-28"
     >
       <Container>
-        <div className="surface-navy cut grid overflow-hidden rounded-2xl lg:grid-cols-12">
+        <div data-reveal className="surface-navy cut grid overflow-hidden rounded-2xl lg:grid-cols-12">
           <VStack
             gap={6}
             vAlign="center"

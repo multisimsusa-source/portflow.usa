@@ -33,7 +33,7 @@ export default async function RequestAccessPage() {
 
   return (
     <>
-    <Container className="motion-rise pt-12 pb-20 md:pt-20 md:pb-28">
+    <Container data-hero-item className="pt-12 pb-20 md:pt-20 md:pb-28">
     <Split className="lg:grid-rows-[auto_1fr] lg:gap-y-14">
       <VStack gap={5} className="lg:col-span-5">
         <Heading level={1} textWrap="balance" className="heading-page">
@@ -53,7 +53,7 @@ export default async function RequestAccessPage() {
           <Heading level={2} className="heading-item">
             Next steps
           </Heading>
-          <VStack as="ol" gap={6}>
+          <VStack as="ol" data-stagger gap={6}>
             {next.map((step, index) => (
               <li key={step.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4">
                 <StepNumber n={index + 1} />

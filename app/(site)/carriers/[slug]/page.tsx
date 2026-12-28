@@ -110,7 +110,7 @@ export default async function CarrierPage({ params }: Props) {
           <BreadcrumbItem isCurrent>{carrier.name}</BreadcrumbItem>
         </Breadcrumbs>
 
-        <Split className="motion-rise mt-10 md:mt-14 lg:gap-y-0">
+        <Split data-hero-item className="mt-10 md:mt-14 lg:gap-y-0">
           <VStack gap={6} className="lg:col-span-7">
             <CarrierMark name={carrier.name} slug={carrier.slug} logoUrl={logoUrl(carrier.logo_path)} index={index} size="lg" />
             <Heading level={1} textWrap="balance" className="heading-page max-w-measure-title">
@@ -154,7 +154,7 @@ export default async function CarrierPage({ params }: Props) {
                 {/* A non-breaking hyphen keeps names like T-Mobile on one line. */}
                 How to port a {carrier.name.replace(/-/g, "\u2011")} number
               </SectionTitle>
-              <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+              <ol data-stagger className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
                 {portSteps.map((step, i) => (
                   <li key={step.title}>
                     <VStack gap={3}>
@@ -190,7 +190,7 @@ export default async function CarrierPage({ params }: Props) {
             <Heading level={2} id="others-title" className="heading-block mb-8">
               Other carriers
             </Heading>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul data-stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((other) => (
                 <li key={other.id}>
                   <ClickableCard label={`${other.name} port numbers`} href={`/carriers/${other.slug}`} padding={4}>

@@ -41,7 +41,7 @@ export function LegalPage({
   return (
     <>
       <header className="border-b">
-        <Container className="motion-rise">
+        <Container data-hero-item>
           <VStack gap={5} className="pt-12 pb-12 md:pt-20 md:pb-16">
             <Heading level={1} textWrap="balance" className="heading-page">
               {title}

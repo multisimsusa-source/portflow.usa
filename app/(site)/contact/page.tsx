@@ -21,7 +21,7 @@ export default async function ContactPage() {
 
   return (
     <>
-    <Container className="motion-rise pt-12 pb-20 md:pt-20 md:pb-28">
+    <Container data-hero-item className="pt-12 pb-20 md:pt-20 md:pb-28">
     <Split>
       <VStack gap={10} className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         <VStack gap={5}>

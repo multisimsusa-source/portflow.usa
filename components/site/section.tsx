@@ -13,6 +13,7 @@ export function Section({
   children,
   className,
   band = false,
+  reveal = true,
 }: {
   id?: string
   title?: string
@@ -20,6 +21,8 @@ export function Section({
   children: React.ReactNode
   className?: string
   band?: boolean
+  /** Rise in as it reaches the screen (SiteMotion). Off where the page marks its own parts. */
+  reveal?: boolean
 }) {
   return (
     <section
@@ -31,7 +34,7 @@ export function Section({
         className
       )}
     >
-      <Container className="motion-reveal">
+      <Container data-reveal={reveal || undefined}>
         {title && (
           <VStack gap={4} className="mb-12 max-w-measure-body md:mb-16">
             <SectionTitle>{title}</SectionTitle>

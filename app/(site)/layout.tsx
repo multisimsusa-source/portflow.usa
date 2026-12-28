@@ -1,7 +1,8 @@
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { SiteFooter } from "@/components/site/site-footer"
-import { ScrollReveal } from "@/components/site/scroll-reveal"
+import { SiteMotion } from "@/components/site/motion/site-motion"
+import { SmoothScroll } from "@/components/site/motion/smooth-scroll"
 import { SiteHeader } from "@/components/site/site-header"
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -15,10 +16,13 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </a>
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
-        {children}
+        <noscript>
+          <style>{".site-motion [data-hero-title], .site-motion [data-hero-item] { visibility: visible !important; }"}</style>
+        </noscript>
+        <SiteMotion>{children}</SiteMotion>
       </main>
       <SiteFooter />
-      <ScrollReveal />
+      <SmoothScroll />
     </VStack>
   )
 }

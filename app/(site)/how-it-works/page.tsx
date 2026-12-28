@@ -86,7 +86,7 @@ export default async function HowItWorksPage() {
             </Text>
           </VStack>
 
-          <ol className="relative lg:col-span-7 lg:col-start-6">
+          <ol data-stagger className="relative lg:col-span-7 lg:col-start-6">
             {steps.map((step, i) => (
               <li key={step.title} className="relative grid grid-cols-[2.75rem_1fr] gap-x-5 pb-12 last:pb-0 md:grid-cols-[3rem_1fr] md:gap-x-6">
                 {i < steps.length - 1 && <span aria-hidden className="absolute top-14 bottom-2 left-[1.375rem] w-px bg-border md:top-15 md:left-6" />}
@@ -130,7 +130,7 @@ export default async function HowItWorksPage() {
           <Heading level={3} className="heading-item">
             Order statuses in your portal
           </Heading>
-          <dl className="grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+          <dl data-stagger className="grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
             {statuses.map((status) => (
               <VStack key={status.label} gap={2} hAlign="start" className="sm:flex-row sm:gap-4">
                 <dt className="shrink-0 sm:w-36">
