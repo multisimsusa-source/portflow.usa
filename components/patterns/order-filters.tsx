@@ -106,7 +106,7 @@ export function OrderFilters({
           onChange={setFrom}
           max={to}
           hasClear
-          containerClassName={cn("w-full sm:w-40", fold)}
+          containerClassName={cn("w-full sm:w-48", fold)}
         />
         <DateInput
           label="To"
@@ -117,7 +117,7 @@ export function OrderFilters({
           onChange={setTo}
           min={from}
           hasClear
-          containerClassName={cn("w-full sm:w-40", fold)}
+          containerClassName={cn("w-full sm:w-48", fold)}
         />
         <HStack gap={2} className={fold}>
           <Button type="submit" variant="secondary" label="Filter" icon={<Icon icon={SearchIcon} size="sm" />} />
