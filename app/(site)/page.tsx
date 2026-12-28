@@ -21,6 +21,7 @@ import {
 } from "@/lib/data/public"
 import { faqs } from "@/lib/faq"
 import { site } from "@/lib/site"
+import { cn } from "@/lib/utils"
 import { Glyph, type GlyphName } from "@/components/patterns/glyph"
 import { StepNumber } from "@/components/patterns/step-number"
 
@@ -169,7 +170,10 @@ export default async function HomePage() {
           </VStack>
           <dl
             data-hero-item
-            className="mx-auto mt-14 grid max-w-3xl grid-cols-3 divide-x border-y md:mt-16"
+            className={cn(
+              "mx-auto mt-14 grid divide-x border-y md:mt-16",
+              facts.length === 3 ? "max-w-3xl grid-cols-3" : "max-w-xl grid-cols-2"
+            )}
           >
             {facts.map((fact) => (
               <VStack
