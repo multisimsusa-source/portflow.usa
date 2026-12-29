@@ -230,6 +230,13 @@ html:not(.dark) .surface-navy {
   a {
     text-underline-offset: 0.2em;
   }
+  /* Breadcrumb links never underline on hover, like every other link (the theme's link and
+     breadcrumb-item overrides). The underline sits on an inner anchor with no theme class,
+     behind Astryx's boosted hover rule, so it is cleared here; hover darkens it instead. */
+  .astryx-breadcrumb-item a:hover {
+    text-decoration-line: none !important;
+    color: var(--color-text-primary);
+  }
   h1,
   h2,
   h3 {

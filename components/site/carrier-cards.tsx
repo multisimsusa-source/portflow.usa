@@ -84,7 +84,7 @@ export function CarrierCards({ carriers }: { carriers: PublicCarrier[] }) {
 
               <Link
                 href={`/carriers/${carrier.slug}`}
-                className="group mt-auto inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-xl hover:underline"
+                className="group mt-auto inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-xl transition-colors hover:text-primary"
               >
                 <Text type="inherit" color="inherit" className="sr-only">{carrier.name} port numbers: </Text>
                 Prices and details

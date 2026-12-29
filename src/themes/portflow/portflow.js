@@ -558,6 +558,22 @@ export const portflowTheme = {
         "padding": "var(--spacing-3)"
       }
     },
+    "link": {
+      "base": {
+        "textDecorationLine": "none",
+        ":hover": {
+          "textDecorationLine": "none"
+        }
+      }
+    },
+    "breadcrumb-item": {
+      "base": {
+        "textDecorationLine": "none",
+        ":hover": {
+          "textDecorationLine": "none"
+        }
+      }
+    },
     "text-input": {
       "base": {
         "backgroundColor": "var(--color-background-card)"

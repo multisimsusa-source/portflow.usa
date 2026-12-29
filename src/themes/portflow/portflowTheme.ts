@@ -162,6 +162,14 @@ export const portflowTheme = defineTheme({
         color: "var(--color-on-info-muted)",
       },
     },
+    // Links never underline, at rest or on hover: hover is a colour change, and a standalone
+    // link carries its own arrow. Inline links in running text keep hasUnderline.
+    link: {
+      base: { textDecorationLine: "none", ":hover": { textDecorationLine: "none" } },
+    },
+    "breadcrumb-item": {
+      base: { textDecorationLine: "none", ":hover": { textDecorationLine: "none" } },
+    },
     // Fields sit on white (the card colour), so they read as places to type.
     "text-input": { base: { backgroundColor: "var(--color-background-card)" } },
     "table-cell": { base: { fontSize: "0.9375rem" } },

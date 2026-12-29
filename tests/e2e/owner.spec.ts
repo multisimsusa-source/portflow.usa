@@ -57,6 +57,24 @@ test.describe("owner console", () => {
     await expect(page.locator("form").filter({ has: page.getByRole("heading", { name: "Add funds" }) })).toBeVisible()
   })
 
+  test("clicking a carrier row opens the carrier, and its move buttons stay clickable", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/admin/carriers")
+    const row = page.locator("tbody tr").first()
+    // The move button cell sits above the row overlay: the topmost element there is the button.
+    const button = row.getByRole("button", { name: /down$/ })
+    const target = await button.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      return el.contains(hit)
+    })
+    expect(target).toBe(true)
+    const box = await row.locator("td").nth(1).boundingBox()
+    expect(box).not.toBeNull()
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await expect(page).toHaveURL(/\/admin\/carriers\/[0-9a-f-]{36}$/)
+  })
+
   test("a dealer price change applies to new orders only", async ({ browser, page }) => {
     ensureBalance(ids.dealer, 30_000)
     const verizon = carrierId("verizon")

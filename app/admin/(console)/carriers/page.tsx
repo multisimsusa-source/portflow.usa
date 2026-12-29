@@ -57,7 +57,7 @@ export default async function CarriersPage() {
       />
       {carriers.length ? (
         <Card padding={0}>
-          <Table>
+          <Table hasHover>
             <TableHeader>
               <TableRow isHeaderRow>
                 <TableHeaderCell className="pl-4">Carrier</TableHeaderCell>
@@ -78,7 +78,7 @@ export default async function CarriersPage() {
             </TableHeader>
             <TableBody>
               {carriers.map((c, i) => (
-                <TableRow key={c.id}>
+                <TableRow key={c.id} className="relative">
                   <TableCell className="pl-4">
                     <HStack as="span" gap={3} align="center">
                       <CarrierMark
@@ -93,6 +93,7 @@ export default async function CarriersPage() {
                         color="primary"
                         weight="semibold"
                         type="inherit"
+                        className="after:absolute after:inset-0"
                       >
                         <CarrierName name={c.name} />
                       </Link>
@@ -110,7 +111,8 @@ export default async function CarriersPage() {
                   <TableCell>
                     <ActiveTag isActive={c.active} />
                   </TableCell>
-                  <TableCell className="pr-4">
+                  {/* Sits above the row link's overlay so the move buttons stay clickable. */}
+                  <TableCell className="relative z-10 pr-4">
                     <HStack hAlign="end">
                       <Grid columns={2} gap={1}>
                         {i > 0 ? (
