@@ -114,10 +114,13 @@ export const portflowTheme = defineTheme({
     "--color-icon-orange": ["oklch(0.74 0.16 58)", "oklch(0.76 0.15 60)"],
     "--color-border-orange": ["oklch(0.74 0.16 58)", "oklch(0.76 0.15 60)"],
 
-    // Toasts and tooltips sit on the logo's navy (a raised navy in dark mode), not a neutral
-    // black slab; the tone glyph, not the ground, says success or error.
-    "--color-background-inverted": ["oklch(0.255 0.018 242)", "oklch(0.3 0.022 242)"],
-    "--color-background-error-inverted": ["oklch(0.255 0.018 242)", "oklch(0.3 0.022 242)"],
+    // Toasts and tooltips are inverted, as in Astryx and Material's inverse surface: the logo's
+    // navy on a light page, a pale navy-tinted paper on a dark one, so they stand off the page in
+    // both themes and Astryx sets dark text on the paper. Error toasts keep Astryx's own error
+    // surface, a deep red in both themes with light text (Astryx always gives errors the light
+    // side, and announces them at once).
+    "--color-background-inverted": ["oklch(0.255 0.018 242)", "oklch(0.95 0.008 242)"],
+    "--color-background-error-inverted": ["oklch(0.4 0.13 27)", "oklch(0.4 0.13 27)"],
 
     // The Hairline Rule, for the parts that float (menus, popovers, the mega menu, toasts,
     // dialogs): a 1px navy-tinted hairline carries the edge, and only a very soft, low shadow

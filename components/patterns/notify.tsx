@@ -35,7 +35,8 @@ export type NotifyOptions = {
 
 const glyph: Record<NotifyTone, { icon: LucideIcon; color: "success" | "error" | "warning" | "inherit" }> = {
   success: { icon: CircleCheckIcon, color: "success" },
-  error: { icon: CircleAlertIcon, color: "error" },
+  // On the red error surface the glyph takes the text colour; the ground already says error.
+  error: { icon: CircleAlertIcon, color: "inherit" },
   warning: { icon: TriangleAlertIcon, color: "warning" },
   info: { icon: InfoIcon, color: "inherit" },
 }
