@@ -34,6 +34,7 @@ import { Pager } from "@/components/patterns/pager"
 import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
 import { ActiveTag, StatusTag } from "@/components/patterns/status-tag"
 import { Count } from "@/components/patterns/count"
+import { SettingsSection } from "@/components/patterns/settings-section"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
 import { StepNumber } from "@/components/patterns/step-number"
@@ -331,6 +332,23 @@ export function FoundationCheck() {
             status={<StatusTag tone="live">Processing</StatusTag>}
             description="12 numbers of Verizon in area code 312. Demo order."
           />
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Settings section</Heading>
+          <Text type="supporting">
+            SettingsSection (components/patterns/settings-section.tsx) lays out Settings and Account:
+            name and purpose on the left third from 1024px, fields on the right, stacked on phones.
+          </Text>
+          <SettingsSection
+            id="design-settings-demo"
+            title="Orders"
+            description="Limits for every dealer order."
+          >
+            <Text>Fields go here.</Text>
+          </SettingsSection>
         </VStack>
       </Card>
 

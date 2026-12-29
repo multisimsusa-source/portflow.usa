@@ -2,9 +2,7 @@
 
 import { useActionState, useRef } from "react"
 import { Grid } from "@astryxdesign/core/Grid"
-import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
-import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { useResultKey } from "@/components/patterns/use-result-key"
@@ -16,6 +14,7 @@ import { SubmitButton } from "@/components/patterns/submit-button"
 import type { ActionState } from "@/lib/actions/admin"
 import { MAX_ORDER_QUANTITY } from "@/lib/limits"
 import { saveSettings } from "@/lib/actions/admin"
+import { SettingsSection } from "@/components/patterns/settings-section"
 
 type Values = {
   whatsapp_number: string
@@ -33,21 +32,16 @@ export function SettingsForm({ values }: { values: Values }) {
   const e = state.fieldErrors ?? {}
   const v = (state.values as Values | undefined) ?? values
   return (
-    <form ref={ref} action={formAction} noValidate className="max-w-2xl">
+    <form ref={ref} action={formAction} noValidate>
       <VStack gap={8} key={key}>
         {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}
 
-        <VStack as="section" aria-labelledby="contact-heading" gap={4}>
-          <VStack gap={1}>
-            <Heading level={2} id="contact-heading">
-              Contact details
-            </Heading>
-            <Text type="supporting" as="p">
-              Shown on the website and in the dealer portal. Leave a field empty
-              to hide it.
-            </Text>
-          </VStack>
-          <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
+        <SettingsSection
+          id="contact-heading"
+          title="Contact details"
+          description="Shown on the website and in the dealer portal. Leave a field empty to hide it."
+        >
+          <Grid columns={{ minWidth: 240, max: 2 }} gap={5}>
             <TextField
               name="whatsapp_number"
               label="WhatsApp number"
@@ -68,13 +62,14 @@ export function SettingsForm({ values }: { values: Values }) {
               error={e.contact_email}
             />
           </Grid>
-        </VStack>
+        </SettingsSection>
 
-        <VStack as="section" aria-labelledby="orders-heading" gap={4}>
-          <Heading level={2} id="orders-heading">
-            Orders
-          </Heading>
-          <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>
+        <SettingsSection
+          id="orders-heading"
+          title="Orders"
+          description="Limits for every dealer order, and how long an order waits on the supplier before it joins the queue."
+        >
+          <Grid columns={{ minWidth: 240, max: 2 }} gap={5}>
             <TextField
               name="max_order_quantity"
               label="Maximum quantity per order"
@@ -95,11 +90,10 @@ export function SettingsForm({ values }: { values: Values }) {
               error={e.supplier_timeout_minutes}
             />
           </Grid>
-        </VStack>
-
-        <HStack>
-          <SubmitButton pendingLabel="Saving">Save settings</SubmitButton>
-        </HStack>
+          <HStack>
+            <SubmitButton pendingLabel="Saving">Save settings</SubmitButton>
+          </HStack>
+        </SettingsSection>
       </VStack>
     </form>
   )

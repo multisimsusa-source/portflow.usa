@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Card } from "@astryxdesign/core/Card"
 import { Divider } from "@astryxdesign/core/Divider"
-import { Heading } from "@astryxdesign/core/Heading"
 import { Link } from "@astryxdesign/core/Link"
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Text } from "@astryxdesign/core/Text"
@@ -12,6 +11,7 @@ import { PageHeader } from "@/components/patterns/page-header"
 import { requireDealer } from "@/lib/auth"
 import { getDealer } from "@/lib/data/portal"
 import { phone } from "@/lib/format"
+import { SettingsSection } from "@/components/patterns/settings-section"
 
 export const metadata: Metadata = { title: "Account" }
 
@@ -29,20 +29,20 @@ export default async function AccountPage() {
   return (
     <VStack gap={8}>
       <PageHeader title="Account" />
-      <section aria-labelledby="details" className="grid gap-6 lg:grid-cols-12">
-        <VStack gap={2} className="lg:col-span-4">
-          <Heading level={2} id="details">
-            Details
-          </Heading>
-          <Text type="supporting" as="p">
+      <SettingsSection
+        id="details"
+        title="Details"
+        description={
+          <>
             To change these details,{" "}
             <Link href="/contact" type="inherit" weight="medium">
               contact us
             </Link>
             .
-          </Text>
-        </VStack>
-        <Card className="lg:col-span-8">
+          </>
+        }
+      >
+        <Card>
           {/* Label over value, so a long email keeps the card's full width and wraps only at
               its own breaks; a phone number never splits across lines. */}
           <MetadataList columns="multi">
@@ -62,25 +62,15 @@ export default async function AccountPage() {
             ))}
           </MetadataList>
         </Card>
-      </section>
+      </SettingsSection>
       <Divider />
-      <section
-        aria-labelledby="password"
-        className="grid gap-6 lg:grid-cols-12"
+      <SettingsSection
+        id="password"
+        title="Password"
+        description="To reset a forgotten password, sign out and choose Reset password on the sign-in page."
       >
-        <VStack gap={2} className="lg:col-span-4">
-          <Heading level={2} id="password">
-            Password
-          </Heading>
-          <Text type="supporting" as="p">
-            To reset a forgotten password, sign out and choose Reset password
-            on the sign-in page.
-          </Text>
-        </VStack>
-        <VStack className="lg:col-span-8">
-          <ChangePasswordForm email={session.email} />
-        </VStack>
-      </section>
+        <ChangePasswordForm email={session.email} />
+      </SettingsSection>
     </VStack>
   )
 }

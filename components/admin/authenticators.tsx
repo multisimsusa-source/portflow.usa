@@ -56,21 +56,24 @@ export function Authenticators({ factors }: { factors: Authenticator[] }) {
                 <Text type="supporting">Added {added.format(new Date(f.addedAt))}</Text>
               </VStack>
             </HStack>
-            <ActionButton
-              label="Remove"
-              variant="ghost"
-              size="sm"
-              isDisabled={only}
-              disabledReason="Keep at least one authenticator app, or you could not sign in"
-              action={() => removeAuthenticator(f.id)}
-              confirm={{
-                title: "Remove this authenticator app?",
-                description:
-                  "Its codes stop working for the owner account at once. Your other authenticator app keeps working.",
-                action: "Remove app",
-                destructive: true,
-              }}
-            />
+            {/* Keeps its full label when the row is narrow. */}
+            <HStack className="shrink-0">
+              <ActionButton
+                label="Remove"
+                variant="ghost"
+                size="sm"
+                isDisabled={only}
+                disabledReason="Keep at least one authenticator app, or you could not sign in"
+                action={() => removeAuthenticator(f.id)}
+                confirm={{
+                  title: "Remove this authenticator app?",
+                  description:
+                    "Its codes stop working for the owner account at once. Your other authenticator app keeps working.",
+                  action: "Remove app",
+                  destructive: true,
+                }}
+              />
+            </HStack>
           </HStack>
         ))}
       </VStack>

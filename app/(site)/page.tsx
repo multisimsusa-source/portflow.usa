@@ -355,7 +355,7 @@ export default async function HomePage() {
         </ul>
       </Section>
 
-      <Section band reveal={false} className="mb-20 md:mb-28">
+      <Section band reveal={false}>
         <VStack
           data-reveal
           gap={4}

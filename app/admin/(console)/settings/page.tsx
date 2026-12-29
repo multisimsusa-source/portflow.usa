@@ -1,9 +1,7 @@
 import type { Metadata } from "next"
 import { Divider } from "@astryxdesign/core/Divider"
-import { Heading } from "@astryxdesign/core/Heading"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { Text } from "@astryxdesign/core/Text"
 
 import { Authenticators } from "@/components/admin/authenticators"
 import { SettingsForm } from "@/components/admin/settings-form"
@@ -11,6 +9,7 @@ import { ChangePasswordForm } from "@/components/auth/change-password-form"
 import { PageHeader } from "@/components/patterns/page-header"
 import { requireAdmin } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/server"
+import { SettingsSection } from "@/components/patterns/settings-section"
 
 export const metadata: Metadata = { title: "Settings" }
 
@@ -40,29 +39,21 @@ export default async function SettingsPage() {
         }}
       />
       <Divider />
-      <section aria-labelledby="password-heading" className="max-w-2xl">
-        <VStack gap={4}>
-          <Heading level={2} id="password-heading">
-            Password
-          </Heading>
-          <ChangePasswordForm email={session.email} />
-        </VStack>
-      </section>
+      <SettingsSection
+        id="password-heading"
+        title="Password"
+        description="For the owner account. To reset a forgotten password, sign out and choose Reset password on the sign-in page."
+      >
+        <ChangePasswordForm email={session.email} />
+      </SettingsSection>
       <Divider />
-      <section aria-labelledby="two-step-heading" className="max-w-2xl">
-        <VStack gap={4}>
-          <VStack gap={1}>
-            <Heading level={2} id="two-step-heading">
-              Two-step sign-in
-            </Heading>
-            <Text type="supporting" as="p">
-              Codes from any of these apps sign in the owner account. Add a second phone so losing one doesn&apos;t lock
-              you out.
-            </Text>
-          </VStack>
-          <Authenticators factors={factors} />
-        </VStack>
-      </section>
+      <SettingsSection
+        id="two-step-heading"
+        title="Two-step sign-in"
+        description="Codes from any of these apps sign in the owner account. Add a second phone so losing one doesn't lock you out."
+      >
+        <Authenticators factors={factors} />
+      </SettingsSection>
     </VStack>
   )
 }
