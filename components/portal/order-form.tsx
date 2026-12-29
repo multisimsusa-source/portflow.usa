@@ -109,7 +109,7 @@ export function OrderForm({
   )
   const [zip, setZip] = useState("")
   const [areaCode, setAreaCode] = useState("")
-  const [quantity, setQuantity] = useState("10")
+  const [quantity, setQuantity] = useState("1")
 
   const carrier = carriers.find((c) => c.id === carrierId)
   const qty = Number(quantity) || 0
