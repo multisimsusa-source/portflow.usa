@@ -8,7 +8,7 @@ import { List, ListItem } from "@astryxdesign/core/List"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { OrdersChart, type DayCount } from "@/components/admin/orders-chart"
+import { ColumnChart, TrendChart, dollarTick, type ChartPoint } from "@/components/patterns/charts"
 import { Count } from "@/components/patterns/count"
 import { Elapsed } from "@/components/patterns/elapsed"
 import { Glyph } from "@/components/patterns/glyph"
@@ -24,7 +24,9 @@ import { createClient } from "@/lib/supabase/server"
 // A layout's title template skips the page in its own segment, so this title is written in full.
 export const metadata: Metadata = { title: { absolute: "Overview | PortFlow USA console" } }
 
-const DAYS = 14
+// One call for both charts: orders for the last 14 days, sales for the last 30.
+const ORDER_DAYS = 14
+const SALES_DAYS = 30
 const dayLabel = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" })
 const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" })
 const longDate = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, weekday: "long", month: "long", day: "numeric" })
@@ -42,7 +44,7 @@ export default async function OverviewPage() {
   const supabase = await createClient()
   const [queue, { data: daily }, { data: totalsRow }, { count: pending }, { data: latest }] = await Promise.all([
     getQueue(),
-    supabase.rpc("admin_daily_orders", { p_days: DAYS }),
+    supabase.rpc("admin_daily_orders", { p_days: SALES_DAYS }),
     supabase.rpc("admin_totals"),
     supabase.from("access_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase
@@ -65,11 +67,35 @@ export default async function OverviewPage() {
     salesMonth: Number(totalsRow?.[0]?.sales_month_cents ?? 0),
     held: Number(totalsRow?.[0]?.held_cents ?? 0),
   }
-  const chart: DayCount[] = (daily ?? []).map((d) => {
+  const days = (daily ?? []).map((d) => {
     const at = new Date(`${d.day}T12:00:00Z`)
-    return { day: d.day, label: dayLabel.format(at), weekday: weekday.format(at), orders: Number(d.orders), numbers: Number(d.numbers) }
+    return {
+      day: d.day,
+      label: dayLabel.format(at),
+      title: `${weekday.format(at)} ${dayLabel.format(at)}`,
+      orders: Number(d.orders),
+      numbers: Number(d.numbers),
+      net: Number(d.net_cents),
+    }
   })
-  const fortnight = chart.reduce((n, d) => n + d.orders, 0)
+  const orderPoints: ChartPoint[] = days.slice(-ORDER_DAYS).map((d) => ({
+    key: d.day,
+    tick: d.label.split(" ")[1]!,
+    title: d.title,
+    value: d.orders,
+    valueText: plural(d.orders, "order"),
+    detail: plural(d.numbers, "number"),
+  }))
+  const salesPoints: ChartPoint[] = days.map((d) => ({
+    key: d.day,
+    tick: d.label,
+    title: d.title,
+    value: d.net,
+    valueText: money(d.net),
+    detail: plural(d.orders, "order"),
+  }))
+  const fortnight = orderPoints.reduce((n, d) => n + d.value, 0)
+  const salesTotal = salesPoints.reduce((n, d) => n + d.value, 0)
   const requests = pending ?? 0
 
   return (
@@ -134,7 +160,7 @@ export default async function OverviewPage() {
                 </Text>
               </VStack>
             </HStack>
-            <OrdersChart days={chart} />
+            <ColumnChart data={orderPoints} caption="Orders per day, last 14 days" valueLabel="Orders" detailLabel="Numbers" />
           </VStack>
         </Card>
 
@@ -187,6 +213,31 @@ export default async function OverviewPage() {
           </VStack>
         </Card>
       </VStack>
+
+      <Card>
+        <VStack as="section" aria-labelledby="sales-per-day" gap={5}>
+          <VStack gap={0.5}>
+            <Heading level={3} accessibilityLevel={2} id="sales-per-day">
+              Sales per day
+            </Heading>
+            <Text type="supporting">
+              <Text type="inherit" className="num">
+                {money(salesTotal)}
+              </Text>{" "}
+              in the last 30 days, after refunds.
+            </Text>
+          </VStack>
+          <TrendChart
+            data={salesPoints}
+            caption="Sales per day after refunds, last 30 days"
+            valueLabel="Sales"
+            detailLabel="Orders"
+            formatTick={dollarTick}
+            isMoney
+            minHeight={224}
+          />
+        </VStack>
+      </Card>
 
       <VStack as="section" aria-labelledby="latest" gap={4}>
         <HStack justify="between" align="center">

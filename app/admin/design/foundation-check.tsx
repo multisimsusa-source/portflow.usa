@@ -34,11 +34,28 @@ import { Pager } from "@/components/patterns/pager"
 import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
 import { ActiveTag, StatusTag } from "@/components/patterns/status-tag"
 import { Count } from "@/components/patterns/count"
+import { ColumnChart, TrendChart, dollarTick, type ChartPoint } from "@/components/patterns/charts"
 import { SettingsSection } from "@/components/patterns/settings-section"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
 import { StepNumber } from "@/components/patterns/step-number"
 import { BrandMark, ShellBrand, Wordmark } from "@/components/patterns/wordmark"
+
+// Sample figures for the chart demo only, labelled as such on the page.
+const sampleCounts: ChartPoint[] = [3, 5, 2, 0, 4, 7, 6, 8, 5, 3, 9, 6, 4, 11].map((n, i) => ({
+  key: `c${i}`,
+  tick: String(i + 16),
+  title: `Sample day ${i + 1}`,
+  value: n,
+  valueText: `${n} orders`,
+}))
+const sampleSales: ChartPoint[] = [4200, 6100, 3800, 0, 5300, 9100, 7700, 10400, 6200, 4100, 11800, 8000, 5200, 13900].map((c, i) => ({
+  key: `s${i}`,
+  tick: `Dec ${i + 16}`,
+  title: `Sample day ${i + 1}`,
+  value: c * 10,
+  valueText: `$${(c / 10).toFixed(2)}`,
+}))
 
 const rows = [
   {
@@ -332,6 +349,21 @@ export function FoundationCheck() {
             status={<StatusTag tone="live">Processing</StatusTag>}
             description="12 numbers of Verizon in area code 312. Demo order."
           />
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Charts</Heading>
+          <Text type="supporting">
+            ColumnChart and TrendChart (components/patterns/charts.tsx) run on Recharts with theme
+            tokens: one series in the brand ink, today in the primary emerald, hairline grid, a
+            hover tooltip and a screen-reader table. Sample data below, not real orders.
+          </Text>
+          <Grid columns={{ minWidth: 320, max: 2 }} gap={6}>
+            <ColumnChart data={sampleCounts} caption="Sample: orders per day" valueLabel="Orders" />
+            <TrendChart data={sampleSales} caption="Sample: sales per day" valueLabel="Sales" formatTick={dollarTick} isMoney />
+          </Grid>
         </VStack>
       </Card>
 

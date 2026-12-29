@@ -392,7 +392,9 @@ Every portal and console page opens with PageHeader: an optional way back ("Orde
 Used on portal home (balance, numbers on the way), wallet, both order pages, the overview and the fill screen.
 
 ### Overview dashboard (app/admin/(console)/page.tsx)
-The owner's first screen, real figures only: a StatGrid of eight (numbers waiting, waiting longest, orders today, sales today; access requests, orders this month, sales this month, held in wallets), each opening its list. Below, a two-thirds card with orders per day for 14 days (OrdersChart: one series, emerald ink columns, today lit in the primary emerald, a tooltip per day and a hidden table for screen readers) beside "Waiting longest", the five oldest queued orders with their wait in tangerine. Then the latest orders.
+The owner's first screen, real figures only: a StatGrid of eight (numbers waiting, waiting longest, orders today, sales today; access requests, orders this month, sales this month, held in wallets), each opening its list. Below, a two-thirds card with orders per day for 14 days (ColumnChart) beside "Waiting longest", the five oldest queued orders with their wait in tangerine. Then sales per day after refunds for 30 days (TrendChart), then the latest orders.
+
+Charts run on Recharts through `components/patterns/charts.tsx`, never Recharts directly in a page. One series per chart, one y-axis: a second measure gets its own chart. Colours are theme tokens: the series in the brand ink, the point that matters (today) in the primary emerald, lines 2px with a 10% wash, columns at most 24px wide with 4px rounded tops. Grid lines are solid hairlines, ticks are quiet mono figures on round steps (whole dollars for money). Every chart has a hover tooltip on the popover surface and a hidden table with the same figures. Tangerine never colours data.
 
 ### Feedback
 One way to tell people what happened, the same in the portal, the console and the website. Where a message goes depends on what the person has to do next. Every state is live on `/admin/design`.
