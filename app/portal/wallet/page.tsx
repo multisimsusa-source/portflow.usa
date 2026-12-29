@@ -35,7 +35,7 @@ export default async function WalletPage({
 
   return (
     <VStack gap={8}>
-      <PageHeader title="Wallet" />
+      <PageHeader title="Wallet" description="Your balance and every charge, refund and payment." />
       <StatGrid columns={2}>
         <Stat
           label="Balance"

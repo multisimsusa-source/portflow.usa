@@ -60,9 +60,9 @@ export function OrderFilters({
           placeholder={searchPlaceholder}
           value={q}
           onChange={setQ}
-          // The search takes what the row has left (down to 10rem), so the filters and the
-          // Filter button stay on one line beside it at 1440px, with the console's dealer picker.
-          containerClassName="min-w-0 flex-1 sm:min-w-40 sm:max-w-md"
+          // The search takes what the row has left (down to 10rem), so the row ends at the
+          // table's edge and the filters and Filter button stay on one line beside it.
+          containerClassName="min-w-0 flex-1 sm:min-w-40"
         />
         <Button
           variant="secondary"

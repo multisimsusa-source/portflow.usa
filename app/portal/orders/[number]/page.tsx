@@ -68,7 +68,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
     <LiveOrder orderId={order.id} initial={(lines ?? []) as Line[]}>
       <VStack gap={8}>
         <PageHeader
-          back={{ href: "/portal/orders", label: "Orders" }}
+          breadcrumbs={[{ href: "/portal/orders", label: "Orders" }, { label: orderRef(order.number) }]}
           title={orderRef(order.number)}
           isTitleMono
           status={
