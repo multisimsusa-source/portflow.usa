@@ -46,6 +46,17 @@ test.describe("owner console", () => {
     await expect.poll(() => balance(dealerId)).toBe(2500)
   })
 
+  test("clicking anywhere on a dealer row opens the dealer", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/admin/dealers")
+    // The balance cell, away from the name link: the row's overlay must carry the click.
+    const box = await page.locator("tbody tr").first().locator("td").nth(3).boundingBox()
+    expect(box).not.toBeNull()
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await expect(page).toHaveURL(/\/admin\/dealers\/[0-9a-f-]{36}$/)
+    await expect(page.locator("form").filter({ has: page.getByRole("heading", { name: "Add funds" }) })).toBeVisible()
+  })
+
   test("a dealer price change applies to new orders only", async ({ browser, page }) => {
     ensureBalance(ids.dealer, 30_000)
     const verizon = carrierId("verizon")

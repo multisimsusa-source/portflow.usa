@@ -133,13 +133,15 @@ export default async function DealersPage({
                       <Text
                         type="inherit"
                         maxLines={1}
-                        className="max-w-72 after:absolute after:inset-0"
+                        className="max-w-72"
                       >
+                        {/* The link's own overlay covers the row, so a click anywhere opens the dealer. */}
                         <Link
                           href={`/admin/dealers/${d.profile_id}`}
                           color="primary"
                           weight="semibold"
                           type="inherit"
+                          className="after:absolute after:inset-0"
                         >
                           {d.business_name}
                         </Link>
