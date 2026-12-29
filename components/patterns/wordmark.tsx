@@ -46,10 +46,21 @@ export function Wordmark({ className }: { className?: string }) {
 
 /**
  * The wordmark at the head of the portal and console navs, with the surface it opens under it
- * ("Dealer portal", "Owner console"). On the folded icon rail, the mark alone.
+ * ("Dealer portal", "Owner console"). On the folded icon rail, the mark alone. `end` takes the
+ * nav's collapse button: beside the wordmark when open, under the mark on the rail.
  */
-export function ShellBrand({ href, surface, isCollapsed = false }: { href: string; surface: string; isCollapsed?: boolean }) {
-  return (
+export function ShellBrand({
+  href,
+  surface,
+  isCollapsed = false,
+  end,
+}: {
+  href: string
+  surface: string
+  isCollapsed?: boolean
+  end?: React.ReactNode
+}) {
+  const brand = (
     // px-2 py-1 puts the wordmark on the side nav's 16px content line, with the nav icons.
     <Link href={href} color="inherit" label={`PortFlow USA ${surface}, home`} className="rounded-md px-2 py-1">
       {isCollapsed ? (
@@ -63,5 +74,17 @@ export function ShellBrand({ href, surface, isCollapsed = false }: { href: strin
         </VStack>
       )}
     </Link>
+  )
+  if (!end) return brand
+  return isCollapsed ? (
+    <VStack gap={2} align="center">
+      {brand}
+      {end}
+    </VStack>
+  ) : (
+    <HStack gap={2} justify="between" align="start" className="w-full">
+      {brand}
+      {end}
+    </HStack>
   )
 }

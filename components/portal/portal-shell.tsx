@@ -4,7 +4,7 @@ import { useState } from "react"
 import { AppShell, useAppShellMobile } from "@astryxdesign/core/AppShell"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { SideNav } from "@astryxdesign/core/SideNav"
+import { SideNav, SideNavCollapseButton } from "@astryxdesign/core/SideNav"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { AccountMenu } from "@/components/patterns/account-menu"
@@ -35,13 +35,30 @@ export function PortalShell({
   children: React.ReactNode
 }) {
   const [collapsed, setCollapsed] = useState(false)
+  // The collapse button sits by the wordmark, as in the console.
+  const collapsible = {
+    isCollapsed: collapsed,
+    onCollapsedChange: setCollapsed,
+    hasButton: false,
+    buttonLabel: collapsed ? "Expand navigation" : "Collapse navigation",
+  }
   const nav = (
     <SideNav
       aria-label="Portal"
-      collapsible={{ isCollapsed: collapsed, onCollapsedChange: setCollapsed, buttonLabel: collapsed ? "Expand navigation" : "Collapse navigation" }}
-      header={<Brand balanceCents={balanceCents} isCollapsed={collapsed} />}
+      collapsible={collapsible}
+      header={
+        <Brand
+          balanceCents={balanceCents}
+          isCollapsed={collapsed}
+          end={<SideNavCollapseButton collapsible={collapsible} label={collapsible.buttonLabel} size="sm" />}
+        />
+      }
       topContent={<SideBalance balanceCents={balanceCents} isCollapsed={collapsed} />}
-      footer={<AccountMenu name={fullName} description={businessName} isCollapsed={collapsed} />}
+      footer={
+        <VStack className="border-t pt-2">
+          <AccountMenu name={fullName} description={businessName} isCollapsed={collapsed} />
+        </VStack>
+      }
     >
       <PortalNavItems waiting={waiting} />
     </SideNav>
@@ -58,9 +75,9 @@ export function PortalShell({
  * The wordmark over "Dealer portal"; in the phone bar the wordmark alone, with the balance
  * beside it so it is never out of sight.
  */
-function Brand({ balanceCents, isCollapsed }: { balanceCents: number; isCollapsed: boolean }) {
+function Brand({ balanceCents, isCollapsed, end }: { balanceCents: number; isCollapsed: boolean; end: React.ReactNode }) {
   const { isMobile } = useAppShellMobile()
-  if (!isMobile) return <ShellBrand href="/portal" surface="Dealer portal" isCollapsed={isCollapsed} />
+  if (!isMobile) return <ShellBrand href="/portal" surface="Dealer portal" isCollapsed={isCollapsed} end={end} />
   return (
     <HStack gap={3} justify="between" align="center" className="w-full">
       <Link href="/portal" color="inherit" label="PortFlow USA Dealer portal, home" className="rounded-md">

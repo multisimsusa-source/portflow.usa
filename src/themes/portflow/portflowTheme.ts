@@ -181,15 +181,33 @@ export const portflowTheme = defineTheme({
     // and the place you are is lit with the logo's emerald tint (the "selected" colour),
     // the same in the dealer portal's top bar.
     "app-shell-sidenav": { base: { backgroundColor: "var(--canvas)" } },
-    // Nav rows read at 15px, medium; the current one is semibold as well as lit. The 8px
-    // inline padding puts every icon on the sidebar's 16px content line, with the wordmark
-    // and the section labels.
+    // Nav rows read at 15px, medium, on 36px rows (the dense app size). The current one is
+    // raised a step: the card surface with a hairline edge and an emerald icon, so it reads
+    // as "here" without a block of colour. The 8px inline padding puts every icon on the
+    // sidebar's 16px content line, with the wordmark and the section labels.
     "side-nav-item": {
-      base: { fontSize: "0.9375rem", fontWeight: "500", paddingInline: "var(--spacing-2)" },
+      base: {
+        fontSize: "0.9375rem",
+        fontWeight: "500",
+        paddingInline: "var(--spacing-2)",
+        minHeight: "2.25rem",
+        height: "2.25rem",
+      },
       selected: {
         fontWeight: "600",
-        backgroundColor: "var(--color-accent-muted)",
+        backgroundColor: "var(--color-background-card)",
+        boxShadow: "inset 0 0 0 1px var(--color-border)",
         color: "var(--color-text-primary)",
+      },
+    },
+    // Group labels sit a size under the rows and close to their own items, with a clear gap
+    // above each group, so Operations, Accounts and Setup read as three blocks.
+    "side-nav-section": {
+      base: {
+        "--text-supporting-size": "0.8125rem",
+        "--text-supporting-leading": "1.25rem",
+        paddingTop: "var(--spacing-4)",
+        ":first-child": { paddingTop: "var(--spacing-1)" },
       },
     },
     "top-nav-item": {

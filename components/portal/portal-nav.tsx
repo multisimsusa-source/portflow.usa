@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { usePathname } from "next/navigation"
-import { Badge } from "@astryxdesign/core/Badge"
 import { Icon } from "@astryxdesign/core/Icon"
 import { SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav"
 import { Text } from "@astryxdesign/core/Text"
@@ -44,6 +43,7 @@ export function PortalNavItems({ waiting }: { waiting: Waiting }) {
           href={item.href}
           label={item.label}
           icon={<Icon icon={item.icon} size="sm" />}
+          selectedIcon={<Icon icon={item.icon} size="sm" color="accent" />}
           isSelected={isActive(current, item.href)}
           onClick={(e) => {
             if (!e.metaKey && !e.ctrlKey && !e.shiftKey && item.href !== pathname) setClicked({ from: pathname, href: item.href })
@@ -51,16 +51,10 @@ export function PortalNavItems({ waiting }: { waiting: Waiting }) {
           endContent={
             item.count &&
             waiting.numbers > 0 && (
-              <Text type="inherit" className="num">
-                <Badge
-                  variant="orange"
-                  label={
-                    <>
-                      <ValueChange value={waiting.numbers}>{waiting.numbers}</ValueChange>
-                      <VisuallyHidden>{` ${waiting.numbers === 1 ? "number" : "numbers"} waiting in ${plural(waiting.orders, "order")}`}</VisuallyHidden>
-                    </>
-                  }
-                />
+              // A quiet mono figure in tangerine, the same as the console's queue count.
+              <Text type="inherit" weight="semibold" className="num text-live-ink">
+                <ValueChange value={waiting.numbers}>{waiting.numbers}</ValueChange>
+                <VisuallyHidden>{` ${waiting.numbers === 1 ? "number" : "numbers"} waiting in ${plural(waiting.orders, "order")}`}</VisuallyHidden>
               </Text>
             )
           }

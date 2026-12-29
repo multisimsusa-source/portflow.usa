@@ -598,12 +598,25 @@ export const portflowTheme = {
       "base": {
         "fontSize": "0.9375rem",
         "fontWeight": "500",
-        "paddingInline": "var(--spacing-2)"
+        "paddingInline": "var(--spacing-2)",
+        "minHeight": "2.25rem",
+        "height": "2.25rem"
       },
       "selected": {
         "fontWeight": "600",
-        "backgroundColor": "var(--color-accent-muted)",
+        "backgroundColor": "var(--color-background-card)",
+        "boxShadow": "inset 0 0 0 1px var(--color-border)",
         "color": "var(--color-text-primary)"
+      }
+    },
+    "side-nav-section": {
+      "base": {
+        "--text-supporting-size": "0.8125rem",
+        "--text-supporting-leading": "1.25rem",
+        "paddingTop": "var(--spacing-4)",
+        ":first-child": {
+          "paddingTop": "var(--spacing-1)"
+        }
       }
     },
     "top-nav-item": {

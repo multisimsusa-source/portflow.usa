@@ -5,7 +5,7 @@ import { AppShell, useAppShellMobile } from "@astryxdesign/core/AppShell"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { Link } from "@astryxdesign/core/Link"
-import { SideNav } from "@astryxdesign/core/SideNav"
+import { SideNav, SideNavCollapseButton } from "@astryxdesign/core/SideNav"
 import { SizeProvider } from "@astryxdesign/core/SizeContext"
 import { VStack } from "@astryxdesign/core/VStack"
 import { PaletteIcon, SettingsIcon } from "lucide-react"
@@ -40,12 +40,31 @@ export function AdminShell({
   const live = useQueueWatch()
   const [collapsed, setCollapsed] = useState(false)
 
+  // The collapse button sits by the wordmark (hasButton: false drops the nav's own, which
+  // stood alone under the account menu).
+  const collapsible = {
+    isCollapsed: collapsed,
+    onCollapsedChange: setCollapsed,
+    hasButton: false,
+    buttonLabel: collapsed ? "Expand navigation" : "Collapse navigation",
+  }
   const nav = (
     <SideNav
       aria-label="Console"
-      collapsible={{ isCollapsed: collapsed, onCollapsedChange: setCollapsed }}
-      header={<ConsoleBrand href={owner ? "/admin" : "/admin/queue"} surface={owner ? "Owner console" : "Agent console"} isCollapsed={collapsed} />}
-      footer={<AccountMenu name={name} description={owner ? "Owner" : "Agent"} links={owner ? ownerLinks : []} isCollapsed={collapsed} />}
+      collapsible={collapsible}
+      header={
+        <ConsoleBrand
+          href={owner ? "/admin" : "/admin/queue"}
+          surface={owner ? "Owner console" : "Agent console"}
+          isCollapsed={collapsed}
+          end={<SideNavCollapseButton collapsible={collapsible} label={collapsible.buttonLabel} size="sm" />}
+        />
+      }
+      footer={
+        <VStack className="border-t pt-2">
+          <AccountMenu name={name} description={owner ? "Owner" : "Agent"} links={owner ? ownerLinks : []} isCollapsed={collapsed} />
+        </VStack>
+      }
     >
       <AdminNavItems owner={owner} counts={counts} isCollapsed={collapsed} />
     </SideNav>
@@ -91,9 +110,19 @@ export function AdminShell({
  * The wordmark over the console's name in the side nav; in the phone and tablet bar (below
  * 1024px) the wordmark alone, as in the dealer portal, so the bar's one line never clips it.
  */
-function ConsoleBrand({ href, surface, isCollapsed }: { href: string; surface: string; isCollapsed: boolean }) {
+function ConsoleBrand({
+  href,
+  surface,
+  isCollapsed,
+  end,
+}: {
+  href: string
+  surface: string
+  isCollapsed: boolean
+  end: React.ReactNode
+}) {
   const { isMobile } = useAppShellMobile()
-  if (!isMobile) return <ShellBrand href={href} surface={surface} isCollapsed={isCollapsed} />
+  if (!isMobile) return <ShellBrand href={href} surface={surface} isCollapsed={isCollapsed} end={end} />
   return (
     <Link href={href} color="inherit" label={`PortFlow USA ${surface}, home`} className="rounded-md">
       <Wordmark />
