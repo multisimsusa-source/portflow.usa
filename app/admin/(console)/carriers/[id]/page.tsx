@@ -1,10 +1,8 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Card } from "@astryxdesign/core/Card"
-import { Heading } from "@astryxdesign/core/Heading"
+import { Divider } from "@astryxdesign/core/Divider"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { CarrierForm } from "@/components/admin/carrier-form"
@@ -13,6 +11,7 @@ import { ActionButton } from "@/components/patterns/action-button"
 import { CarrierMark, hasBundledLogo } from "@/components/patterns/carrier-mark"
 import { UrlNotice } from "@/components/patterns/url-notice"
 import { PageHeader } from "@/components/patterns/page-header"
+import { SettingsSection } from "@/components/patterns/settings-section"
 import { ActiveTag } from "@/components/patterns/status-tag"
 import {
   removeLogo,
@@ -54,9 +53,8 @@ export default async function CarrierPage({ params, searchParams }: Props) {
   )
   const logo = logoUrl(c.logo_path)
 
-  // The whole page keeps the form's width, so "Switch off" sits at the edge of the content.
   return (
-    <VStack gap={8} className="max-w-2xl">
+    <VStack gap={8}>
       <PageHeader
         breadcrumbs={[{ href: "/admin/carriers", label: "Carriers" }, { label: c.name }]}
         title={c.name}
@@ -108,77 +106,69 @@ export default async function CarrierPage({ params, searchParams }: Props) {
 
       {sp.created && <UrlNotice param="created" message="Carrier created. Add a logo, then switch it on to list it." />}
 
-      <section aria-labelledby="logo-heading">
-        <Card>
-          <VStack gap={4}>
-            <HStack justify="between" align="center" gap={4}>
-              <Heading level={3} accessibilityLevel={2} id="logo-heading">
-                Logo
-              </Heading>
-              {logo && (
-                <ActionButton
-                  label="Remove logo"
-                  action={removeLogo.bind(null, id)}
-                  variant="ghost"
-                  confirm={{
-                    title: "Remove this logo?",
-                    description: hasBundledLogo(c.slug)
-                      ? "The carrier goes back to its built-in logo on the website and in the portal."
-                      : "The carrier shows its initials on the website and in the portal until you upload a new logo.",
-                    action: "Remove logo",
-                    destructive: true,
-                  }}
-                />
-              )}
-            </HStack>
-            {!logo && (
-              <Text type="supporting" as="p">
-                {hasBundledLogo(c.slug)
-                  ? "Using the built-in logo. Upload a file to replace it."
-                  : "No logo. Dealers and visitors see the carrier's initials."}
-              </Text>
-            )}
-            <LogoForm
-              key={c.logo_path ?? "none"}
-              action={uploadLogo.bind(null, id)}
-            />
-          </VStack>
-        </Card>
-      </section>
-
-      <section aria-labelledby="details-heading">
-        <Card>
-          <VStack gap={4}>
-            <Heading level={3} accessibilityLevel={2} id="details-heading">
-              Details
-            </Heading>
-            <CarrierForm
-              key={c.updated_at}
-              action={saveCarrier.bind(null, id)}
-              submitLabel="Save changes"
-              values={{
-                name: c.name,
-                slug: c.slug,
-                line_type: c.line_type,
-                validity_days: String(c.validity_days),
-                delivery_time: c.delivery_time,
-                default_price: centsToInput(c.default_price_cents),
-                display_price: centsToInput(c.display_price_cents),
-                fulfilment: c.fulfilment,
-                pin_min_length: String(c.pin_min_length),
-                pin_max_length: String(c.pin_max_length),
+      <SettingsSection
+        id="logo-heading"
+        title="Logo"
+        description={
+          logo
+            ? "Your uploaded logo, shown on the website and in the portal. Upload a file to replace it."
+            : hasBundledLogo(c.slug)
+              ? "Using the built-in logo. Upload a file to replace it."
+              : "No logo. Dealers and visitors see the carrier's initials."
+        }
+      >
+        <LogoForm key={c.logo_path ?? "none"} action={uploadLogo.bind(null, id)} />
+        {logo && (
+          <HStack>
+            <ActionButton
+              label="Remove logo"
+              action={removeLogo.bind(null, id)}
+              variant="ghost"
+              confirm={{
+                title: "Remove this logo?",
+                description: hasBundledLogo(c.slug)
+                  ? "The carrier goes back to its built-in logo on the website and in the portal."
+                  : "The carrier shows its initials on the website and in the portal until you upload a new logo.",
+                action: "Remove logo",
+                destructive: true,
               }}
             />
-          </VStack>
-        </Card>
-      </section>
-      <Text type="supporting" as="p">
-        Set a different price for one dealer on the Prices tab of their{" "}
-        <Link href="/admin/dealers" type="inherit">
-          dealer page
-        </Link>
-        .
-      </Text>
+          </HStack>
+        )}
+      </SettingsSection>
+      <Divider />
+      <SettingsSection
+        id="details-heading"
+        title="Details"
+        description={
+          <>
+            What dealers order and what the website lists. To give one dealer a different price, use
+            the Prices tab on their{" "}
+            <Link href="/admin/dealers" type="inherit">
+              dealer page
+            </Link>
+            .
+          </>
+        }
+      >
+        <CarrierForm
+          key={c.updated_at}
+          action={saveCarrier.bind(null, id)}
+          submitLabel="Save changes"
+          values={{
+            name: c.name,
+            slug: c.slug,
+            line_type: c.line_type,
+            validity_days: String(c.validity_days),
+            delivery_time: c.delivery_time,
+            default_price: centsToInput(c.default_price_cents),
+            display_price: centsToInput(c.display_price_cents),
+            fulfilment: c.fulfilment,
+            pin_min_length: String(c.pin_min_length),
+            pin_max_length: String(c.pin_max_length),
+          }}
+        />
+      </SettingsSection>
     </VStack>
   )
 }

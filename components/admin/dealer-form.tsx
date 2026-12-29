@@ -41,7 +41,7 @@ export function DealerForm({
   const e = state.fieldErrors ?? {}
   const v: Values = state.values ?? values
   return (
-    <form ref={ref} action={formAction} noValidate className="max-w-2xl">
+    <form ref={ref} action={formAction} noValidate>
       <VStack gap={6} key={key}>
         {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}
         <Grid columns={{ minWidth: 280, max: 2 }} gap={5}>

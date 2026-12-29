@@ -62,7 +62,7 @@ export function FundsForm({
   const add = kind === "add"
   const who = dealerName ?? "the dealer"
   return (
-    <Card>
+    <Card height="100%">
       <ConfirmForm
         formRef={ref}
         action={formAction}
@@ -88,14 +88,18 @@ export function FundsForm({
         <VStack gap={4}>
           <VStack gap={0.5}>
             <Heading level={3}>{add ? "Add funds" : "Remove funds"}</Heading>
-            {!add && balanceCents !== undefined && (
-              <Text type="supporting">
-                Up to the balance,{" "}
-                <Text type="inherit" className="num">
-                  {money(balanceCents)}
+            {add ? (
+              <Text type="supporting">Available for orders at once. The dealer is emailed.</Text>
+            ) : (
+              balanceCents !== undefined && (
+                <Text type="supporting">
+                  Up to the balance,{" "}
+                  <Text type="inherit" className="num">
+                    {money(balanceCents)}
+                  </Text>
+                  .
                 </Text>
-                .
-              </Text>
+              )
             )}
           </VStack>
           {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}

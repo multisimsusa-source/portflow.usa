@@ -118,9 +118,9 @@ export default async function OverviewPage() {
         <Stat label="Held in wallets" value={money(totals.held)} sub="All dealer balances" href="/admin/dealers" />
       </StatGrid>
 
-      <VStack gap={4} className="lg:grid lg:grid-cols-3 lg:items-start">
-        <Card className="lg:col-span-2">
-          <VStack as="section" aria-labelledby="per-day" gap={5}>
+      <VStack gap={4} className="lg:grid lg:grid-cols-3 lg:items-stretch">
+        <Card height="100%" className="lg:col-span-2">
+          <VStack as="section" aria-labelledby="per-day" gap={5} className="h-full">
             <HStack justify="between" align="start" gap={3} wrap="wrap">
               <VStack gap={0.5}>
                 <Heading level={3} accessibilityLevel={2} id="per-day">

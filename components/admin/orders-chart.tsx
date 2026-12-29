@@ -32,8 +32,8 @@ export function OrdersChart({ days }: { days: DayCount[] }) {
   const height = (n: number) => Math.max(3, (n / top) * 100)
 
   return (
-    <figure className="m-0">
-      <HStack gap={2} align="stretch" aria-hidden className="h-40">
+    <figure className="m-0 flex flex-1 flex-col">
+      <HStack gap={2} align="stretch" aria-hidden className="min-h-40 flex-1">
         <VStackAxis top={top} />
         <ol className="grid flex-1 grid-cols-14 grid-rows-1 gap-1 border-b border-border sm:gap-2">
           {days.map((d, i) => (

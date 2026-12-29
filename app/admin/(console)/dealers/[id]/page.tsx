@@ -19,6 +19,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { PageHeader } from "@/components/patterns/page-header"
+import { SettingsSection } from "@/components/patterns/settings-section"
 import { DealerForm } from "@/components/admin/dealer-form"
 import { FundsForm } from "@/components/admin/funds-forms"
 import { MoreLink } from "@/components/site/more-link"
@@ -156,63 +157,64 @@ export default async function DealerPage({ params, searchParams }: Props) {
       )}
       {tab === "details" && (
         <VStack gap={8}>
-          <DealerForm
-            action={updateDealer.bind(null, id)}
-            submitLabel="Save details"
-            values={{
-              full_name: p.full_name,
-              business_name: dealer.business_name,
-              phone: dealer.phone,
-              note: dealer.note,
-            }}
-          />
+          <SettingsSection
+            id="business-heading"
+            title="Business and contact"
+            description="The private note is visible only to you."
+          >
+            <DealerForm
+              action={updateDealer.bind(null, id)}
+              submitLabel="Save details"
+              values={{
+                full_name: p.full_name,
+                business_name: dealer.business_name,
+                phone: dealer.phone,
+                note: dealer.note,
+              }}
+            />
+          </SettingsSection>
           <Divider />
-          <section aria-labelledby="access">
-            <VStack gap={4}>
-              <Heading level={2} id="access">
-                Sign-in
-              </Heading>
-              <Text as="p" color="secondary">
-                <Text type="inherit" display="block" className="max-w-prose">
-                  Sign-in email:{" "}
-                  <Text weight="medium" color="primary">
-                    {p.email}
-                  </Text>
-                  . It cannot be changed. To use another email, switch this
-                  account off and add a new dealer.
-                </Text>
+          <SettingsSection
+            id="access"
+            title="Sign-in"
+            description="The sign-in email can't be changed. To use another email, switch this account off and add a new dealer."
+          >
+            <VStack gap={1}>
+              <Text type="supporting">Sign-in email</Text>
+              <Text weight="medium" className="wrap-anywhere">
+                {p.email}
               </Text>
-              <HStack gap={2} wrap="wrap">
+            </VStack>
+            <HStack gap={2} wrap="wrap">
+              <ActionButton
+                label="Send set-password link"
+                action={sendSignInLink.bind(null, id)}
+                confirm={{
+                  title: "Send a set-password link?",
+                  description: `${p.email} receives a link to set a new password. Their current password keeps working until they set a new one. The link expires in 1 hour.`,
+                  action: "Send link",
+                }}
+              />
+              {p.active ? (
                 <ActionButton
-                  label="Send set-password link"
-                  action={sendSignInLink.bind(null, id)}
+                  label="Switch off"
+                  action={setAccountActive.bind(null, id, false)}
                   confirm={{
-                    title: "Send a set-password link?",
-                    description: `${p.email} receives a link to set a new password. Their current password keeps working until they set a new one. The link expires in 1 hour.`,
-                    action: "Send link",
+                    title: `Switch off ${dealer.business_name}?`,
+                    description:
+                      "The dealer is signed out within the hour and can't sign in or place orders. Their orders and wallet history are kept. You can switch the account back on at any time.",
+                    action: "Switch off",
+                    destructive: true,
                   }}
                 />
-                {p.active ? (
-                  <ActionButton
-                    label="Switch off"
-                    action={setAccountActive.bind(null, id, false)}
-                    confirm={{
-                      title: `Switch off ${dealer.business_name}?`,
-                      description:
-                        "The dealer is signed out within the hour and can't sign in or place orders. Their orders and wallet history are kept. You can switch the account back on at any time.",
-                      action: "Switch off",
-                      destructive: true,
-                    }}
-                  />
-                ) : (
-                  <ActionButton
-                    label="Switch on"
-                    action={setAccountActive.bind(null, id, true)}
-                  />
-                )}
-              </HStack>
-            </VStack>
-          </section>
+              ) : (
+                <ActionButton
+                  label="Switch on"
+                  action={setAccountActive.bind(null, id, true)}
+                />
+              )}
+            </HStack>
+          </SettingsSection>
         </VStack>
       )}
     </VStack>
@@ -231,7 +233,7 @@ async function FundsTab({ id, name, balanceCents }: { id: string; name: string; 
     .limit(10)
   return (
     <VStack gap={8}>
-      <Grid columns={{ minWidth: 340, max: 2 }} gap={4} align="start">
+      <Grid columns={{ minWidth: 340, max: 2 }} gap={4} align="stretch">
         {/* A fresh request id per render: a double submit adds or removes the money once. */}
         <FundsForm action={addFunds.bind(null, id)} kind="add" requestId={crypto.randomUUID()} dealerName={name} />
         <FundsForm
@@ -281,11 +283,11 @@ async function PricesTab({ id }: { id: string }) {
     (prices ?? []).map((p) => [p.carrier_id, p.price_cents])
   )
   return (
-    <VStack gap={3}>
-      <Text type="supporting" as="p">
-        Leave a price empty to use the carrier&apos;s default price. Changes
-        apply to new orders only.
-      </Text>
+    <SettingsSection
+      id="prices-heading"
+      title="Prices for this dealer"
+      description="Leave a price empty to use the carrier's default price. Changes apply to new orders only."
+    >
       <Card padding={0}>
         <Table>
           <TableHeader>
@@ -332,7 +334,7 @@ async function PricesTab({ id }: { id: string }) {
           Edit default prices
         </MoreLink>
       </HStack>
-    </VStack>
+    </SettingsSection>
   )
 }
 
