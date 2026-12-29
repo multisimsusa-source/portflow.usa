@@ -108,7 +108,7 @@ export default async function OrdersPage({ searchParams }: Props) {
             value: d.profile_id,
             label: d.business_name,
           }))}
-          searchPlaceholder="Order number or dealer"
+          searchPlaceholder="Order or dealer"
         />
       </VStack>
 

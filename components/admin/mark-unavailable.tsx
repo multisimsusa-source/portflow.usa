@@ -94,7 +94,7 @@ export function MarkUnavailable({
     <Card>
       <VStack gap={4}>
         <VStack gap={1}>
-          <Heading level={2}>Mark lines unavailable</Heading>
+          <Heading level={3} accessibilityLevel={2}>Mark lines unavailable</Heading>
           <Text type="supporting" as="p">
             Mark waiting lines unavailable and the dealer gets their money back
             for each one. The last lines are marked first.

@@ -1,9 +1,9 @@
 "use client"
 
-import { Badge } from "@astryxdesign/core/Badge"
 import { Tab, TabList } from "@astryxdesign/core/TabList"
-import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
+
+import { Count } from "@/components/patterns/count"
 
 /**
  * Tabs that are links: the selected tab comes from the URL, so reload, back and
@@ -46,14 +46,7 @@ export function LinkTabs({
             label={t.label}
             href={t.href}
             endContent={
-              t.count ? (
-                <Text type="inherit" className="num">
-                  <Badge
-                    variant={t.tone === "live" ? "orange" : "neutral"}
-                    label={t.count.toLocaleString("en-US")}
-                  />
-                </Text>
-              ) : undefined
+              t.count ? <Count value={t.count} tone={t.tone === "live" ? "live" : "muted"} /> : undefined
             }
           />
         ))}

@@ -128,7 +128,7 @@ export function FillLines({
         }}
       >
         <VStack gap={1}>
-          <Heading level={2}>Add numbers</Heading>
+          <Heading level={3} accessibilityLevel={2}>Add numbers</Heading>
           <Text type="supporting" as="p">
             One line per number: phone number, account number and PIN, separated
             by tabs, commas or spaces. PINs for this carrier are {pinRule}.

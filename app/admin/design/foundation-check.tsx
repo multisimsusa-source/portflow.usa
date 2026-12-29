@@ -33,6 +33,7 @@ import { PageHeader } from "@/components/patterns/page-header"
 import { Pager } from "@/components/patterns/pager"
 import { FactList, Stat, StatGrid } from "@/components/patterns/stat"
 import { ActiveTag, StatusTag } from "@/components/patterns/status-tag"
+import { Count } from "@/components/patterns/count"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
 import { StepNumber } from "@/components/patterns/step-number"
@@ -344,6 +345,20 @@ export function FoundationCheck() {
             <ActiveTag isActive />
             <ActiveTag isActive={false} />
           </HStack>
+          <Text type="supporting">
+            Count (components/patterns/count.tsx) rides on nav rows, tabs and card titles: a mono
+            figure, never a pill. Tangerine for numbers waiting, muted for every other tally.
+          </Text>
+          <HStack gap={6} wrap="wrap">
+            <HStack gap={2} align="center">
+              <Text>Queue</Text>
+              <Count value={58} tone="live" />
+            </HStack>
+            <HStack gap={2} align="center">
+              <Text>Access requests</Text>
+              <Count value={23} />
+            </HStack>
+          </HStack>
           <HStack gap={4} wrap="wrap">
             <Text>
               In the queue for{" "}
@@ -454,7 +469,7 @@ export function FoundationCheck() {
               { value: "verizon", label: "Verizon" },
             ]}
             dealers={[{ value: "northside", label: "Northside Wireless" }]}
-            searchPlaceholder="Order number or dealer"
+            searchPlaceholder="Order or dealer"
           />
           <ExportButtons href="/admin/design" isDisabled />
           <Text type="supporting">

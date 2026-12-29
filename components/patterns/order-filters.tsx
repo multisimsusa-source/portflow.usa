@@ -60,9 +60,9 @@ export function OrderFilters({
           placeholder={searchPlaceholder}
           value={q}
           onChange={setQ}
-          // The search takes what the row has left (down to 12rem), so the filters and the
-          // Filter button stay on one line beside it on a laptop.
-          containerClassName="min-w-0 flex-1 sm:min-w-48 sm:max-w-md"
+          // The search takes what the row has left (down to 10rem), so the filters and the
+          // Filter button stay on one line beside it at 1440px, with the console's dealer picker.
+          containerClassName="min-w-0 flex-1 sm:min-w-40 sm:max-w-md"
         />
         <Button
           variant="secondary"
@@ -94,7 +94,7 @@ export function OrderFilters({
             onChange={setDealer}
             hasClear
             hasSearch={dealers.length > 8}
-            containerClassName={cn("w-full sm:w-56", fold)}
+            containerClassName={cn("w-full sm:w-52", fold)}
           />
         )}
         <DateInput

@@ -4,11 +4,10 @@ import { useState } from "react"
 import { usePathname } from "next/navigation"
 import { Icon } from "@astryxdesign/core/Icon"
 import { SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav"
-import { Text } from "@astryxdesign/core/Text"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { HouseIcon, ListIcon, PlusIcon, UserRoundIcon, WalletIcon, type LucideIcon } from "lucide-react"
 
-import { ValueChange } from "@/components/patterns/value-change"
+import { Count } from "@/components/patterns/count"
 import { plural } from "@/lib/format"
 
 type Item = { href: string; label: string; icon: LucideIcon; count?: boolean }
@@ -51,11 +50,9 @@ export function PortalNavItems({ waiting }: { waiting: Waiting }) {
           endContent={
             item.count &&
             waiting.numbers > 0 && (
-              // A quiet mono figure in tangerine, the same as the console's queue count.
-              <Text type="inherit" weight="semibold" className="num text-live-ink">
-                <ValueChange value={waiting.numbers}>{waiting.numbers}</ValueChange>
+              <Count value={waiting.numbers} tone="live">
                 <VisuallyHidden>{` ${waiting.numbers === 1 ? "number" : "numbers"} waiting in ${plural(waiting.orders, "order")}`}</VisuallyHidden>
-              </Text>
+              </Count>
             )
           }
         />

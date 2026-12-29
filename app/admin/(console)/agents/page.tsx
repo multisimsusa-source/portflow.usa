@@ -104,9 +104,9 @@ export default async function AgentsPage() {
       </VStack>
 
       <section aria-labelledby="invite-heading">
-        <Card padding={5}>
+        <Card>
           <VStack gap={4}>
-            <Heading level={2} id="invite-heading">
+            <Heading level={3} accessibilityLevel={2} id="invite-heading">
               Invite an agent
             </Heading>
             <AgentForm />

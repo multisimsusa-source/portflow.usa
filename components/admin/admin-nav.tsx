@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation"
 import { Icon } from "@astryxdesign/core/Icon"
 import { SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav"
-import { Text } from "@astryxdesign/core/Text"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import {
   BoxesIcon,
@@ -17,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { ValueChange } from "@/components/patterns/value-change"
+import { Count } from "@/components/patterns/count"
 
 type Item = {
   href: string
@@ -155,19 +154,13 @@ export function AdminNavItems({
               isSelected={isCurrent(pathname, item.href)}
               endContent={
                 count > 0 && (
-                  // A quiet mono figure, not a pill: tangerine for numbers waiting, muted for requests.
-                  <Text
-                    type="inherit"
-                    weight="semibold"
-                    className={`num ${item.count === "queue" ? "text-live-ink" : "text-muted-foreground"}`}
-                  >
-                    <ValueChange value={count}>{count.toLocaleString("en-US")}</ValueChange>
+                  <Count value={count} tone={item.count === "queue" ? "live" : "muted"}>
                     <VisuallyHidden>
                       {item.count === "queue"
                         ? ` numbers waiting in ${counts.queueOrders} ${counts.queueOrders === 1 ? "order" : "orders"}`
                         : ` pending`}
                     </VisuallyHidden>
-                  </Text>
+                  </Count>
                 )
               }
             />

@@ -112,7 +112,7 @@ export default async function CarrierPage({ params, searchParams }: Props) {
         <Card>
           <VStack gap={4}>
             <HStack justify="between" align="center" gap={4}>
-              <Heading level={2} id="logo-heading">
+              <Heading level={3} accessibilityLevel={2} id="logo-heading">
                 Logo
               </Heading>
               {logo && (
@@ -147,28 +147,30 @@ export default async function CarrierPage({ params, searchParams }: Props) {
       </section>
 
       <section aria-labelledby="details-heading">
-        <VStack gap={4}>
-          <Heading level={2} id="details-heading">
-            Details
-          </Heading>
-          <CarrierForm
-            key={c.updated_at}
-            action={saveCarrier.bind(null, id)}
-            submitLabel="Save changes"
-            values={{
-              name: c.name,
-              slug: c.slug,
-              line_type: c.line_type,
-              validity_days: String(c.validity_days),
-              delivery_time: c.delivery_time,
-              default_price: centsToInput(c.default_price_cents),
-              display_price: centsToInput(c.display_price_cents),
-              fulfilment: c.fulfilment,
-              pin_min_length: String(c.pin_min_length),
-              pin_max_length: String(c.pin_max_length),
-            }}
-          />
-        </VStack>
+        <Card>
+          <VStack gap={4}>
+            <Heading level={3} accessibilityLevel={2} id="details-heading">
+              Details
+            </Heading>
+            <CarrierForm
+              key={c.updated_at}
+              action={saveCarrier.bind(null, id)}
+              submitLabel="Save changes"
+              values={{
+                name: c.name,
+                slug: c.slug,
+                line_type: c.line_type,
+                validity_days: String(c.validity_days),
+                delivery_time: c.delivery_time,
+                default_price: centsToInput(c.default_price_cents),
+                display_price: centsToInput(c.display_price_cents),
+                fulfilment: c.fulfilment,
+                pin_min_length: String(c.pin_min_length),
+                pin_max_length: String(c.pin_max_length),
+              }}
+            />
+          </VStack>
+        </Card>
       </section>
       <Text type="supporting" as="p">
         Set a different price for one dealer on the Prices tab of their{" "}

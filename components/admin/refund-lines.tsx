@@ -214,7 +214,7 @@ export function RefundLines({
         </VStack>
 
         {refundable.length > 0 && (
-          <Card padding={5}>
+          <Card>
             <VStack gap={4}>
               <Heading level={3}>Refund to the dealer&apos;s wallet</Heading>
               {error && <FormAlert isFocusOnMount>{error}</FormAlert>}

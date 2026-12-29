@@ -1,9 +1,9 @@
 "use client"
 
-import { Badge } from "@astryxdesign/core/Badge"
 import { Tab, TabList } from "@astryxdesign/core/TabList"
-import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
+
+import { Count } from "@/components/patterns/count"
 
 /**
  * Order status filters as link tabs (the view lives in the URL), each with how many orders it
@@ -38,12 +38,7 @@ export function StatusTabs({
             href={t.href}
             endContent={
               t.count > 0 || isZeroShown ? (
-                <Text type="inherit" className="num">
-                  <Badge
-                    variant={t.value === "processing" ? "orange" : "neutral"}
-                    label={String(t.count)}
-                  />
-                </Text>
+                <Count value={t.count} tone={t.value === "processing" ? "live" : "muted"} />
               ) : undefined
             }
           />

@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { Badge } from "@astryxdesign/core/Badge"
 import { Button } from "@astryxdesign/core/Button"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
@@ -10,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { OrdersChart, type DayCount } from "@/components/admin/orders-chart"
+import { Count } from "@/components/patterns/count"
 import { Elapsed } from "@/components/patterns/elapsed"
 import { Glyph } from "@/components/patterns/glyph"
 import { PageHeader } from "@/components/patterns/page-header"
@@ -123,7 +123,7 @@ export default async function OverviewPage() {
           <VStack as="section" aria-labelledby="per-day" gap={5}>
             <HStack justify="between" align="start" gap={3} wrap="wrap">
               <VStack gap={0.5}>
-                <Heading level={2} id="per-day">
+                <Heading level={3} accessibilityLevel={2} id="per-day">
                   Orders per day
                 </Heading>
                 <Text type="supporting">
@@ -141,10 +141,10 @@ export default async function OverviewPage() {
         <Card>
           <VStack as="section" aria-labelledby="longest" gap={2}>
             <HStack justify="between" align="center" gap={3}>
-              <Heading level={2} id="longest">
+              <Heading level={3} accessibilityLevel={2} id="longest">
                 Waiting longest
               </Heading>
-              {waitingOrders.length > 0 && <Badge variant="orange" label={<span className="num">{waitingOrders.length}</span>} />}
+              {waitingOrders.length > 0 && <Count value={waitingOrders.length} tone="live" />}
             </HStack>
             {waitingOrders.length ? (
               <>
