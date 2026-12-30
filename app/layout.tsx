@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next"
-import { Public_Sans, Roboto_Mono } from "next/font/google"
+import { Outfit, Roboto_Mono } from "next/font/google"
 
 import "./globals.css"
+import "./styles/index.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { TopLoadBar } from "@/components/patterns/top-load-bar"
 
-// Public Sans for words (the US Web Design System face: plain, trusted, readable); Roboto Mono
+// Outfit for words, on the website, the portal and the console alike; Roboto Mono
 // for every number a dealer reads, compares or copies.
-const sans = Public_Sans({
+const sans = Outfit({
   subsets: ["latin"],
   variable: "--font-brand",
 })

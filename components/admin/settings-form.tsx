@@ -33,7 +33,7 @@ export function SettingsForm({ values }: { values: Values }) {
   const v = (state.values as Values | undefined) ?? values
   return (
     <form ref={ref} action={formAction} noValidate>
-      <VStack gap={8} key={key}>
+      <VStack gap={6} key={key}>
         {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}
 
         <SettingsSection
@@ -67,9 +67,14 @@ export function SettingsForm({ values }: { values: Values }) {
         <SettingsSection
           id="orders-heading"
           title="Orders"
+          layout="deck"
           description="Limits for every dealer order, and how long an order waits on the supplier before it joins the queue."
         >
-          <Grid columns={{ minWidth: 240, max: 2 }} gap={5}>
+          <Grid
+            columns={{ minWidth: 240, max: 2 }}
+            gap={5}
+            className="setup-dials"
+          >
             <TextField
               name="max_order_quantity"
               label="Maximum quantity per order"
@@ -91,7 +96,9 @@ export function SettingsForm({ values }: { values: Values }) {
             />
           </Grid>
           <HStack>
-            <SubmitButton pendingLabel="Saving">Save settings</SubmitButton>
+            <SubmitButton pendingLabel="Saving" size="lg">
+              Save settings
+            </SubmitButton>
           </HStack>
         </SettingsSection>
       </VStack>

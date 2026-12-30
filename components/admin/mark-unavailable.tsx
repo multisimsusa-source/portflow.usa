@@ -91,7 +91,7 @@ export function MarkUnavailable({
     })
 
   return (
-    <Card>
+    <Card className="@container">
       <VStack gap={4}>
         <VStack gap={1}>
           <Heading level={3} accessibilityLevel={2}>Mark lines unavailable</Heading>
@@ -101,8 +101,8 @@ export function MarkUnavailable({
           </Text>
         </VStack>
         {error && <FormAlert isFocusOnMount>{error}</FormAlert>}
-        <VStack gap={4} className="sm:flex-row sm:items-end">
-          <VStack className="sm:w-36">
+        <VStack gap={4} className="@xl:flex-row @xl:items-end">
+          <VStack className="@xl:w-36">
             <TextInput
               label="Lines"
               value={count}
@@ -121,7 +121,7 @@ export function MarkUnavailable({
               description={`Up to ${waiting}`}
             />
           </VStack>
-          <VStack width="100%" className="sm:max-w-md">
+          <VStack width="100%" className="@xl:max-w-md">
             <TextInput
               label="Reason"
               description="The dealer sees this next to each line."

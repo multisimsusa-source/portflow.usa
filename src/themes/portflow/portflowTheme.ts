@@ -25,7 +25,7 @@ export const portflowTheme = defineTheme({
     heading: {
       family: "var(--font-brand)",
       fallbacks: "ui-sans-serif, system-ui, sans-serif",
-      weight: "semibold",
+      weight: "bold",
     },
     code: {
       family: "var(--font-brand-mono)",
@@ -33,11 +33,11 @@ export const portflowTheme = defineTheme({
     },
   },
   tokens: {
-    // Shape: square-ish, like map tiles. Controls 6px, cards 8px, never pills.
-    "--radius-inner": "4px",
-    "--radius-element": "8px",
-    "--radius-container": "12px",
-    "--radius-page": "16px",
+    // Shape: soft tiles. Controls 12px, panels 20px, sheets 24px, never pills.
+    "--radius-inner": "8px",
+    "--radius-element": "12px",
+    "--radius-container": "20px",
+    "--radius-page": "24px",
     "--radius-chat": "8px",
 
     // Type scale, set step by step: Astryx derives the small steps from the base and ratio,
@@ -59,41 +59,41 @@ export const portflowTheme = defineTheme({
     "--size-element-md": "44px",
     "--size-element-lg": "48px",
 
-    "--color-accent": ["oklch(0.52 0.1 171)", "oklch(0.72 0.12 171)"],
-    "--color-on-accent": ["oklch(0.995 0.002 242)", "oklch(0.2 0.018 242)"],
+    "--color-accent": ["oklch(0.52 0.1 171)", "oklch(0.82 0.16 168)"],
+    "--color-on-accent": ["oklch(0.995 0.002 242)", "oklch(0.2 0.03 242)"],
     "--color-accent-muted": ["oklch(0.955 0.03 171)", "oklch(0.29 0.045 171)"],
     "--color-text-accent": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
     "--color-icon-accent": ["oklch(0.255 0.018 242)", "oklch(0.965 0.004 242)"],
-    "--focus-outline-color": ["oklch(0.55 0.1 171)", "oklch(0.72 0.12 171)"],
+    "--focus-outline-color": ["oklch(0.55 0.1 171)", "oklch(0.86 0.14 185)"],
 
     "--color-background-body": [
-      "oklch(0.995 0.002 242)",
-      "oklch(0.175 0.014 242)",
+      "oklch(0.968 0.008 225)",
+      "oklch(0.148 0.022 245)",
     ],
     "--color-background-surface": [
-      "oklch(0.995 0.002 242)",
-      "oklch(0.175 0.014 242)",
+      "oklch(0.968 0.008 225)",
+      "oklch(0.148 0.022 245)",
     ],
-    "--color-background-card": ["oklch(1 0 0)", "oklch(0.205 0.016 242)"],
-    "--color-background-popover": ["oklch(1 0 0)", "oklch(0.23 0.016 242)"],
+    "--color-background-card": ["oklch(1 0 0)", "oklch(0.205 0.028 242)"],
+    "--color-background-popover": ["oklch(1 0 0)", "oklch(0.235 0.03 242)"],
     "--color-background-muted": [
       "oklch(0.962 0.004 242)",
-      "oklch(0.24 0.015 242)",
+      "oklch(0.255 0.028 242)",
     ],
 
     "--color-text-primary": [
       "oklch(0.255 0.018 242)",
       "oklch(0.965 0.004 242)",
     ],
-    "--color-text-secondary": ["oklch(0.5 0.014 242)", "oklch(0.73 0.012 242)"],
+    "--color-text-secondary": ["oklch(0.5 0.014 242)", "oklch(0.77 0.02 235)"],
     "--color-icon-primary": [
       "oklch(0.255 0.018 242)",
       "oklch(0.965 0.004 242)",
     ],
-    "--color-icon-secondary": ["oklch(0.5 0.014 242)", "oklch(0.73 0.012 242)"],
+    "--color-icon-secondary": ["oklch(0.5 0.014 242)", "oklch(0.77 0.02 235)"],
 
-    "--color-border": ["oklch(0.915 0.006 242)", "oklch(0.3 0.016 242)"],
-    "--color-border-control": ["oklch(0.72 0.01 242)", "oklch(0.5 0.016 242)"],
+    "--color-border": ["oklch(0.915 0.006 242)", "oklch(0.32 0.03 240)"],
+    "--color-border-control": ["oklch(0.72 0.01 242)", "oklch(0.52 0.03 240)"],
 
     "--color-success": ["oklch(0.6 0.14 158)", "oklch(0.7 0.13 158)"],
     "--color-success-muted": ["oklch(0.955 0.035 160)", "oklch(0.28 0.05 160)"],
@@ -180,27 +180,17 @@ export const portflowTheme = defineTheme({
     "selectable-card": {
       "selected:true": { backgroundColor: "var(--color-accent-muted)" },
     },
-    // Console navigation: the side nav sits on the canvas ground, a step back from the work,
-    // and the place you are is lit with the logo's emerald tint (the "selected" colour),
-    // the same in the dealer portal's top bar.
-    "app-shell-sidenav": { base: { backgroundColor: "var(--canvas)" } },
-    // Nav rows read at 15px, medium, on 36px rows (the dense app size). The current one is
-    // raised a step: the card surface with a hairline edge and an emerald icon, so it reads
-    // as "here" without a block of colour. The 8px inline padding puts every icon on the
-    // sidebar's 16px content line, with the wordmark and the section labels.
+    // Nav rows read at 15px on 42px rows; the current one is lit (app/globals.css, .console).
     "side-nav-item": {
       base: {
         fontSize: "0.9375rem",
         fontWeight: "500",
-        paddingInline: "var(--spacing-2)",
-        minHeight: "2.25rem",
-        height: "2.25rem",
+        paddingInline: "var(--spacing-3)",
+        minHeight: "2.625rem",
+        height: "2.625rem",
       },
       selected: {
         fontWeight: "600",
-        backgroundColor: "var(--color-background-card)",
-        boxShadow: "inset 0 0 0 1px var(--color-border)",
-        color: "var(--color-text-primary)",
       },
     },
     // Group labels sit a size under the rows and close to their own items, with a clear gap

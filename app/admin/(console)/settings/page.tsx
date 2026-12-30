@@ -1,7 +1,5 @@
 import type { Metadata } from "next"
-import { Divider } from "@astryxdesign/core/Divider"
 import { VStack } from "@astryxdesign/core/VStack"
-
 
 import { Authenticators } from "@/components/admin/authenticators"
 import { SettingsForm } from "@/components/admin/settings-form"
@@ -23,7 +21,10 @@ export default async function SettingsPage() {
     )
     .single()
   const { data: mfa } = await supabase.auth.mfa.listFactors()
-  const factors = (mfa?.totp ?? []).map((f) => ({ id: f.id, addedAt: f.created_at }))
+  const factors = (mfa?.totp ?? []).map((f) => ({
+    id: f.id,
+    addedAt: f.created_at,
+  }))
 
   return (
     <VStack gap={8}>
@@ -38,22 +39,26 @@ export default async function SettingsPage() {
             : "",
         }}
       />
-      <Divider />
-      <SettingsSection
-        id="password-heading"
-        title="Password"
-        description="For the owner account. To reset a forgotten password, sign out and choose Reset password on the sign-in page."
-      >
-        <ChangePasswordForm email={session.email} />
-      </SettingsSection>
-      <Divider />
-      <SettingsSection
-        id="two-step-heading"
-        title="Two-step sign-in"
-        description="Codes from any of these apps sign in the owner account. Add a second phone so losing one doesn't lock you out."
-      >
-        <Authenticators factors={factors} />
-      </SettingsSection>
+      <div className="grid items-start gap-5 xl:grid-cols-12">
+        <SettingsSection
+          id="password-heading"
+          title="Password"
+          layout="stack"
+          className="xl:col-span-5"
+          description="For the owner account. To reset a forgotten password, sign out and choose Reset password on the sign-in page."
+        >
+          <ChangePasswordForm email={session.email} />
+        </SettingsSection>
+        <SettingsSection
+          id="two-step-heading"
+          title="Two-step sign-in"
+          layout="stack"
+          className="xl:col-span-7"
+          description="Codes from any of these apps sign in the owner account. Add a second phone so losing one doesn't lock you out."
+        >
+          <Authenticators factors={factors} />
+        </SettingsSection>
+      </div>
     </VStack>
   )
 }

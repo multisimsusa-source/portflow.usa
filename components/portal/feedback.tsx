@@ -22,6 +22,7 @@ export function CopyAction({
   variant = "secondary",
   isIconOnly = false,
   isDisabled = false,
+  copies,
 }: {
   text: string | (() => string)
   /** The button's name, also its tooltip when icon only. */
@@ -32,6 +33,8 @@ export function CopyAction({
   variant?: "secondary" | "ghost"
   isIconOnly?: boolean
   isDisabled?: boolean
+  /** What lights up while it says "Copied": one line, a column of the table, or every line. */
+  copies?: "line" | "phone" | "account" | "pin" | "all"
 }) {
   const notify = useNotify()
   const [copied, setCopied] = useState(false)
@@ -54,6 +57,9 @@ export function CopyAction({
   return (
     <>
       <Button
+        // The row or column this button copies lights up with it (portal.css reads these).
+        data-copied={copied || undefined}
+        data-copies={copies}
         label={isIconOnly || !copied ? label : "Copied"}
         tooltip={isIconOnly ? label : undefined}
         size={size}

@@ -1,0 +1,731 @@
+/*
+ * The home hero, the carriers section and the website's bar. Names start with hh-.
+ * One object runs through all three: a SIM card in a carrier's own colour, with the logo's 45 degree
+ * cut at the bottom right, a metal contact and a real edge. CSS moves things with translate, rotate
+ * and scale; GSAP (Tilt, SiteMotion) owns transform.
+ */
+@layer components {
+  /* ---- The SIM card's outline: rounded corners (--r) and one cut (--c), in every browser. ---- */
+  .hh-fan-edge,
+  .hh-fan-face,
+  .hh-sim-edge,
+  .hh-sim-face,
+  .hh-sim-face::before,
+  .hh-menu-sim {
+    clip-path: polygon(
+    0px calc(var(--r) * 1),
+    calc(var(--r) * .034) calc(var(--r) * .741),
+    calc(var(--r) * .134) calc(var(--r) * .5),
+    calc(var(--r) * .293) calc(var(--r) * .293),
+    calc(var(--r) * .5) calc(var(--r) * .134),
+    calc(var(--r) * .741) calc(var(--r) * .034),
+    calc(var(--r) * 1) 0px,
+    calc(100% - var(--r) * 1) 0px,
+    calc(100% - var(--r) * .741) calc(var(--r) * .034),
+    calc(100% - var(--r) * .5) calc(var(--r) * .134),
+    calc(100% - var(--r) * .293) calc(var(--r) * .293),
+    calc(100% - var(--r) * .134) calc(var(--r) * .5),
+    calc(100% - var(--r) * .034) calc(var(--r) * .741),
+    100% calc(var(--r) * 1),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    calc(var(--r) * 1) 100%,
+    calc(var(--r) * .741) calc(100% - var(--r) * .034),
+    calc(var(--r) * .5) calc(100% - var(--r) * .134),
+    calc(var(--r) * .293) calc(100% - var(--r) * .293),
+    calc(var(--r) * .134) calc(100% - var(--r) * .5),
+    calc(var(--r) * .034) calc(100% - var(--r) * .741),
+    0px calc(100% - var(--r) * 1)
+  );
+  }
+  .hh-solid {
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .hh-contact {
+    aspect-ratio: 80 / 64;
+    border-radius: 18%;
+    overflow: hidden;
+    color: oklch(0.42 0.035 95 / 70%);
+    background-image: linear-gradient(125deg, oklch(0.9 0.05 95), oklch(0.76 0.055 92) 42%, oklch(0.95 0.035 98) 55%, oklch(0.72 0.05 90));
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 60%), 0 2px 6px oklch(0.1 0.03 245 / 40%);
+  }
+
+  /* ---- Hero ---- */
+  .hh-stage {
+    position: relative;
+    height: 100svh;
+    min-height: 40rem;
+    overflow: clip;
+  }
+  .hh-copy {
+    position: relative;
+    height: 100%;
+    padding: 6.75rem 1.25rem 0;
+  }
+  .hh-line {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .hh-line-lead {
+    font-size: min(8.4vw, 15svh);
+    line-height: 1;
+    padding-bottom: 0.14em;
+  }
+  .hh-line-main {
+    /* The two words run from one edge of the window to the other. */
+    font-size: min(13.7vw, 29svh);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    margin-top: -0.06em;
+  }
+  .hh-line-main > * {
+    padding-bottom: 0.24em;
+  }
+  .hh-pitch {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 34rem;
+    padding-top: 0.75rem;
+  }
+  @media (width >= 64rem) {
+    .hh-copy {
+      padding: clamp(6rem, 12svh, 8rem) 2.75vw 0;
+    }
+    .hh-line-lead {
+      font-size: min(7vw, 14svh);
+    }
+    .hh-line-main {
+      font-size: min(14.7vw, 29svh);
+    }
+    .hh-pitch {
+      max-width: 27rem;
+      padding-top: 0.25rem;
+      padding-left: 0.5vw;
+    }
+  }
+
+  /* The fan of cards, in front of the headline. */
+  .hh-fan {
+    --w: min(41vw, 22svh);
+    --step: calc(var(--w) * 0.5);
+    position: absolute;
+    left: 50%;
+    bottom: 21svh;
+    width: 0;
+    height: 0;
+    perspective: 1500px;
+    pointer-events: none;
+  }
+  @media (width >= 64rem) {
+    .hh-fan {
+      --w: min(18.5vw, 33svh);
+      --step: calc(var(--w) * 0.66);
+      left: 67%;
+      bottom: 36svh;
+    }
+  }
+  .hh-fan-card {
+    position: absolute;
+    transform-style: preserve-3d;
+    translate: calc(var(--p) * var(--step)) calc(var(--p) * var(--p) * 0.9rem) calc(var(--i) * 26px);
+  }
+  .hh-fan-sim {
+    --r: calc(var(--w) * 0.085);
+    --c: calc(var(--w) * 0.24);
+    position: absolute;
+    width: var(--w);
+    aspect-ratio: 0.74;
+    left: calc(var(--w) * -0.5);
+    top: calc(var(--w) * -0.675);
+    transform-style: preserve-3d;
+    transform: rotateX(16deg) rotateY(26deg) rotateZ(calc(var(--p) * 7deg - 3deg));
+  }
+  .hh-fan-edge,
+  .hh-fan-face {
+    position: absolute;
+    inset: 0;
+  }
+  .hh-fan-edge {
+    background-color: color-mix(in oklch, var(--carrier-to) 72%, black);
+    transform: translateZ(calc(var(--n) * -2.5px));
+  }
+  .hh-fan-edge:nth-child(1) {
+    background-color: color-mix(in oklch, var(--carrier-from) 70%, white);
+  }
+  .hh-fan-face {
+    color: var(--carrier-ink);
+    background-image:
+      linear-gradient(115deg, transparent 38%, oklch(1 0 0 / 22%) 50%, transparent 62%),
+      linear-gradient(150deg, var(--carrier-from), var(--carrier-to));
+  }
+  .hh-fan-contact {
+    position: absolute;
+    left: 8%;
+    top: 36%;
+    width: 38%;
+  }
+  .hh-fan-code {
+    position: absolute;
+    left: 7%;
+    bottom: 6%;
+    font-size: calc(var(--w) * 0.37);
+    letter-spacing: -0.05em;
+  }
+
+  /* ---- The carriers' sheet ---- */
+  .hh-sheet {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 0;
+    /* Its own padding clears the bar. */
+    scroll-margin-top: -1rem;
+  }
+  .hh-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    --c: clamp(3.5rem, 11vw, 10rem);
+    clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%);
+    background-color: var(--background);
+    background-image:
+      radial-gradient(70rem 40rem at 0% 0%, oklch(0.6 0.13 168 / 30%), transparent 70%),
+      radial-gradient(60rem 50rem at 100% 40%, oklch(0.55 0.12 225 / 22%), transparent 70%);
+  }
+  .hh-sheet-title {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+  .site .hh-sheet-heading {
+    font-size: clamp(3.25rem, 15.5vw, 5.5rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+  }
+  @media (width >= 64rem) {
+    .hh-sheet {
+      padding: 8rem 0 10rem;
+    }
+    .hh-sheet-title {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 1.75rem 2rem;
+      margin-bottom: 4rem;
+    }
+    /* One line across the page; the note hangs under its second half. */
+    .site .hh-sheet-heading {
+      grid-column: 1 / -1;
+      font-size: min(10.4vw, 9.3rem);
+      white-space: nowrap;
+    }
+    .hh-sheet-title > :last-child {
+      grid-column: 2;
+    }
+  }
+
+  /* ---- A carrier's card ---- */
+  .hh-slot {
+    container: hh-slot / inline-size;
+    perspective: 1500px;
+    view-timeline-name: --hh-slot;
+  }
+  .hh-sim.surface-carrier {
+    --r: 1.75rem;
+    --c: 3.25rem;
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+  /* The light it throws on the page. */
+  .hh-sim::before {
+    content: "";
+    position: absolute;
+    inset: 55% 2% -2.5rem;
+    /* Well behind the card, however far it turns. */
+    transform: translateZ(-80px);
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, color-mix(in oklch, var(--carrier-from) 55%, transparent), transparent);
+  }
+  .hh-sim-edge,
+  .hh-sim-face {
+    position: absolute;
+    inset: 0;
+  }
+  .hh-sim-edge {
+    inset: 0 0 -0.75rem;
+    background-image: linear-gradient(90deg, color-mix(in oklch, var(--carrier-to) 62%, black), color-mix(in oklch, var(--carrier-from) 55%, black));
+  }
+  /* Behind the words by a few pixels, so the two never cut through each other as the card turns. */
+  .hh-sim-edge {
+    transform: translateZ(-9px);
+  }
+  .hh-sim-face {
+    transform: translateZ(-6px);
+  }
+  /* A lit rim, then the face just inside it. */
+  .hh-sim-face {
+    background-image: linear-gradient(160deg, color-mix(in oklch, var(--carrier-from) 45%, white), var(--carrier-from) 40%, var(--carrier-to));
+  }
+  .hh-sim-face::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background-image:
+      radial-gradient(34rem 20rem at 100% 0%, oklch(1 0 0 / 14%), transparent 70%),
+      linear-gradient(140deg, var(--carrier-from) 20%, var(--carrier-to));
+  }
+  .hh-sim-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background-image: radial-gradient(26rem circle at var(--hh-x, 50%) var(--hh-y, 50%), color-mix(in oklch, var(--carrier-ink) 13%, transparent), transparent 70%);
+    transition: opacity var(--duration-medium-max) var(--ease-standard);
+  }
+  .hh-sim-body {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 1.75rem;
+    height: 100%;
+    padding: 1.5rem;
+    transform-style: preserve-3d;
+  }
+  .hh-sim-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    transform-style: preserve-3d;
+  }
+  .hh-sim-contact {
+    width: 4.75rem;
+  }
+  .hh-sim-price {
+    align-self: end;
+  }
+  .hh-sim-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.875rem 1rem;
+    padding-top: 0.625rem;
+  }
+  .hh-sim-amount {
+    font-size: min(13rem, calc(156cqi / var(--len, 6)));
+    letter-spacing: -0.025em;
+    line-height: 0.84;
+    margin-left: -0.03em;
+  }
+  .hh-sim-terms {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+  }
+  .hh-sim-terms .astryx-text {
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+  .hh-sim-form {
+    display: grid;
+    gap: 0.75rem;
+    padding-right: 0;
+  }
+  .hh-sim .astryx-text-input,
+  .hh-sim .astryx-button {
+    height: 4rem;
+  }
+  .hh-sim .hh-sim-code-typed :where(input) {
+    font-family: var(--font-mono);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .hh-sim-hint {
+    font-size: 1rem;
+    padding-right: 2rem;
+  }
+  @container hh-slot (width >= 28rem) {
+    .hh-sim-body {
+      gap: 2.25rem;
+      padding: 2.25rem;
+    }
+    .hh-sim-contact {
+      width: 6.5rem;
+    }
+    .hh-sim-terms {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .hh-sim-form {
+      grid-template-columns: 7.5rem 1fr;
+    }
+    .site .hh-sim .astryx-button {
+      padding-inline: 1rem;
+    }
+    .hh-sim-hint {
+      grid-column: 1 / -1;
+    }
+  }
+  /* The full-row card: price on the left, everything you act on at the right. */
+  @container hh-slot (width >= 60rem) {
+    .hh-sim-body {
+      grid-template: "head terms" auto "price form" 1fr / minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 4rem 3.5rem;
+      padding: 3rem;
+    }
+    .hh-sim-head {
+      grid-area: head;
+    }
+    .hh-sim-price {
+      grid-area: price;
+    }
+    .hh-sim-terms {
+      grid-area: terms;
+      align-content: start;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .hh-sim-terms .astryx-text {
+      font-size: 1.625rem;
+    }
+    .hh-sim-form {
+      grid-area: form;
+      align-self: end;
+    }
+    .hh-sim-amount {
+      font-size: min(14rem, calc(88cqi / var(--len, 6)));
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hh-sim :is(.hh-sim-logo, .hh-sim-contact) {
+      transition: translate var(--duration-slow-min) var(--ease-site);
+    }
+    .hh-slot:hover .hh-sim-logo {
+      translate: 0 0 46px;
+    }
+    .hh-slot:hover .hh-sim-contact {
+      translate: 0 0 30px;
+    }
+    .hh-slot:hover .hh-sim-face::after {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Scroll: the headline sinks back, the cards rush past, the sheet slides over them ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hh-hero {
+      height: 160svh;
+    }
+    .hh-hero .hh-stage {
+      position: sticky;
+      top: 0;
+    }
+    .hh-sheet {
+      margin-top: -60svh;
+    }
+    .hh-fan-sim {
+      animation: hh-deal 1.5s var(--ease-site) calc(250ms + var(--i) * 90ms) backwards;
+    }
+    @supports (animation-timeline: scroll()) {
+      .hh-copy {
+        animation: hh-sink linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 90svh;
+      }
+      .hh-fan-card {
+        animation: hh-scatter linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+      .hh-sim {
+        animation: hh-stand linear both;
+        animation-timeline: --hh-slot;
+        animation-range: cover 0% cover 34%;
+        transform-origin: 50% 100%;
+      }
+    }
+  }
+}
+@keyframes hh-deal {
+  from {
+    transform: translateY(70svh) rotateX(70deg) rotateY(70deg) rotateZ(-40deg);
+  }
+}
+@keyframes hh-sink {
+  to {
+    translate: 0 -8svh;
+    scale: 0.82;
+    opacity: 0;
+  }
+}
+@keyframes hh-scatter {
+  to {
+    translate: calc(var(--p) * var(--step) * 2.1) calc(-46svh - var(--i) * 5svh) 420px;
+    rotate: calc(var(--p) * 16deg);
+  }
+}
+@keyframes hh-stand {
+  from {
+    translate: 0 7rem;
+    rotate: x -42deg;
+    scale: 0.9;
+  }
+  to {
+    translate: none;
+    rotate: x 0deg;
+    scale: 1;
+  }
+}
+
+/* The carrier's tokens stay (surface-carrier); its ground is the card's own layers. */
+@layer utilities {
+  .hh-sim.surface-carrier,
+  .hh-menu-sim.surface-carrier {
+    box-shadow: none;
+  }
+  .hh-sim.surface-carrier {
+    background-image: none;
+  }
+  /* Larger than CarrierMark's own sizes. */
+  .hh-fan-logo {
+    position: absolute;
+    left: 8%;
+    top: 6%;
+    width: 52%;
+    height: 21%;
+    padding: 3% 5%;
+  }
+  .hh-sim-logo {
+    width: 8.5rem;
+    height: 5rem;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 16px 30px -18px oklch(0.1 0.03 245 / 80%);
+  }
+  @container hh-slot (width >= 28rem) {
+    .hh-sim-logo {
+      width: 11rem;
+      height: 6.5rem;
+      padding: 1rem 1.25rem;
+    }
+  }
+  .hh-menu-logo {
+    width: 6.75rem;
+    height: 3.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* The website's bar: three islands of night glass, and the way in lit up at the end. */
+@layer components {
+  .hh-bar {
+    height: 3.75rem;
+    padding: 0;
+    gap: 0.75rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .hh-island {
+    height: 3.75rem;
+    align-items: center;
+    border: 1px solid oklch(1 0 0 / 13%);
+    border-radius: 1.125rem;
+    /* Near solid and not blurred: a blur would be redrawn on every frame the page moves behind it. */
+    background-color: oklch(0.18 0.026 243 / 96%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 12%), 0 20px 44px -22px oklch(0.05 0.02 245);
+    pointer-events: auto;
+  }
+  /* The menu panel hangs from the bar, outside its islands: it has to take clicks back itself. */
+  .site .site-bar [popover] {
+    pointer-events: auto;
+  }
+  /* Quick to come, quicker to go; both turn round where they are when the mind changes. */
+  @media (prefers-reduced-motion: no-preference) {
+    .site .site-bar [popover] {
+      transition-duration: var(--duration-fast);
+      transition-timing-function: var(--ease-exit);
+    }
+    .site .site-bar [popover]:popover-open {
+      transition-duration: var(--duration-medium-min);
+      transition-timing-function: var(--ease-site);
+    }
+  }
+  .hh-island-brand {
+    display: inline-flex;
+    padding-inline: 1rem 1.125rem;
+  }
+  @media (width < 40rem) {
+    .hh-bar {
+      gap: 0.375rem;
+    }
+    .hh-island-brand {
+      padding-inline: 0.625rem;
+    }
+    .hh-island-end {
+      gap: 0.375rem;
+    }
+    .site .hh-island-end .astryx-button {
+      padding-inline: 0.75rem;
+    }
+  }
+  /* The narrowest phones: the mark alone. The name stays for screen readers. */
+  @media (width < 22.5rem) {
+    .hh-island-brand .type-title {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+  .hh-island-links {
+    padding-inline: 0.4375rem;
+    gap: 0.125rem;
+  }
+  .hh-island-end {
+    padding: 0.4375rem;
+  }
+  .hh-island :is(.astryx-top-nav-item, .astryx-top-nav-mega-menu) {
+    height: 2.875rem;
+    padding-inline: 1.0625rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: oklch(0.93 0.008 235);
+    transition:
+      scale var(--duration-fast-max) var(--ease-site),
+      background-color var(--duration-fast-max) var(--ease-standard);
+  }
+  .hh-island :is(.astryx-top-nav-item, .astryx-top-nav-mega-menu):hover {
+    background-color: oklch(1 0 0 / 12%);
+    color: oklch(1 0 0);
+  }
+  .hh-island :is(.astryx-top-nav-item, .astryx-top-nav-mega-menu):active {
+    scale: 0.96;
+  }
+  .hh-island .astryx-top-nav-mega-menu[aria-expanded="true"] {
+    background-color: oklch(1 0 0 / 18%);
+  }
+  /* Where you are: lit. */
+  .hh-island .astryx-top-nav-item[aria-current] {
+    color: var(--on-glow);
+    background-color: transparent;
+    background-image: var(--gradient-action);
+    --color-text-primary: var(--on-glow);
+    --color-icon-primary: var(--on-glow);
+    --color-icon-secondary: var(--on-glow);
+  }
+  .site .hh-island .astryx-button {
+    height: 2.875rem;
+    border-radius: 0.75rem;
+  }
+  .site .hh-island .hh-menu-button {
+    width: 2.875rem;
+    color: var(--on-glow);
+    --color-icon-primary: var(--on-glow);
+    background-image: var(--gradient-action);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .hh-island {
+      background-color: var(--card);
+    }
+  }
+
+  /* The Carriers menu: each carrier a card in its own colour, price first. */
+  @media (width >= 64rem) {
+    .hh-menu {
+      width: min(57rem, calc(100vw - 6rem));
+    }
+    .hh-menu-list {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+    }
+  }
+  .hh-menu-sim {
+    --r: 1.125rem;
+    --c: 2rem;
+    display: grid;
+    align-content: space-between;
+    gap: 2.25rem;
+    min-height: 15rem;
+    padding: 1.125rem;
+    outline: none;
+    transition: translate var(--duration-medium-max) var(--ease-site);
+  }
+  .hh-menu-price {
+    font-size: 3.25rem;
+    letter-spacing: -0.03em;
+  }
+  /* The card is clipped to its outline, so focus is drawn inside it. */
+  .hh-menu-sim:focus-visible {
+    box-shadow: none;
+    outline: 3px solid var(--carrier-ink);
+    outline-offset: -8px;
+    border-radius: 1.125rem;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hh-menu-sim:hover {
+      translate: 0 -6px;
+    }
+  }
+
+  /* The phone menu: the whole window, set large. */
+  .hh-drawer .astryx-mobile-nav-drawer {
+    width: 100%;
+    max-width: none;
+    border: 0;
+    background-color: var(--background);
+    background-image:
+      radial-gradient(28rem 24rem at 100% 0%, oklch(0.6 0.13 168 / 42%), transparent 72%),
+      radial-gradient(28rem 26rem at 0% 100%, oklch(0.55 0.12 226 / 40%), transparent 72%);
+  }
+  .hh-drawer :is(.astryx-top-nav-item, .astryx-top-nav-mega-menu) {
+    min-height: 3.5rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.875rem;
+    font-size: clamp(1.875rem, 9.2vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--foreground);
+  }
+  .hh-drawer .astryx-top-nav-item[aria-current] {
+    color: var(--glow-emerald);
+    background: none;
+  }
+  .hh-row-sim {
+    border-radius: 1rem;
+    outline: none;
+  }
+  .hh-row-sim:focus-visible {
+    outline: 3px solid var(--carrier-ink);
+    outline-offset: -6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The sheet leaves faster than it came. The button before it says which way it is going. */
+    .hh-drawer .astryx-mobile-nav-drawer {
+      transition-duration: var(--duration-medium-min);
+      transition-timing-function: var(--ease-standard);
+    }
+    .hh-menu-button[aria-expanded="true"] + .hh-drawer .astryx-mobile-nav-drawer {
+      transition-duration: var(--duration-medium-max);
+      transition-timing-function: var(--ease-site);
+    }
+    .hh-drawer[open] .hh-drawer-list > *,
+    .hh-drawer[open] .hh-drawer-end {
+      animation: hh-drawer-in var(--duration-medium-max) var(--ease-site) backwards;
+      animation-delay: calc(40ms + var(--i, 5) * 25ms);
+    }
+    .hh-drawer-list > :nth-child(1) { --i: 0; }
+    .hh-drawer-list > :nth-child(2) { --i: 1; }
+    .hh-drawer-list > :nth-child(3) { --i: 2; }
+    .hh-drawer-list > :nth-child(4) { --i: 3; }
+    .hh-drawer-list > :nth-child(5) { --i: 4; }
+  }
+}
+@keyframes hh-drawer-in {
+  from {
+    opacity: 0;
+    translate: 3.5rem 0;
+  }
+}

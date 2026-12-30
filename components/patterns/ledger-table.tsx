@@ -43,7 +43,7 @@ export function LedgerTable({ entries, orderBase }: { entries: LedgerEntry[]; or
     </VStack>
   )
   const amount = (e: LedgerEntry) => (
-    <Text weight="semibold" color={credit(e.kind) ? "inherit" : "primary"} className={cn("num", credit(e.kind) && "text-success-ink")}>
+    <Text weight="semibold" color={credit(e.kind) ? "inherit" : "primary"} className={cn("num ops-amount", credit(e.kind) && "text-success-ink")}>
       {credit(e.kind) ? "+" : "-"}
       {money(e.amount_cents)}
     </Text>
@@ -69,7 +69,7 @@ export function LedgerTable({ entries, orderBase }: { entries: LedgerEntry[]; or
           />
         ))}
       </ListCard>
-      <Card padding={0} className="hidden md:block">
+      <Card padding={0} className="ops-ledger hidden md:block">
         <Table verticalAlign="top">
           <TableHeader>
             <TableRow isHeaderRow>
@@ -85,7 +85,7 @@ export function LedgerTable({ entries, orderBase }: { entries: LedgerEntry[]; or
           </TableHeader>
           <TableBody>
             {entries.map((e) => (
-              <TableRow key={e.id}>
+              <TableRow key={e.id} data-credit={credit(e.kind) ? "" : undefined}>
                 <TableCell>
                   <Text type="supporting">{dateTime(e.created_at)}</Text>
                 </TableCell>

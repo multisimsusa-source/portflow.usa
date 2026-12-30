@@ -30,7 +30,7 @@ export function Photo({
     <div
       data-parallax={isParallax || undefined}
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-muted",
+        "relative overflow-hidden rounded-3xl bg-muted",
         isCut && "cut",
         className
       )}

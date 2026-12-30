@@ -31,8 +31,8 @@ export function AgentForm() {
     <form ref={ref} action={formAction} noValidate>
       <VStack gap={4}>
         {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}
-        <VStack key={key} gap={4} className="sm:flex-row sm:items-end">
-          <VStack className="min-w-0 sm:flex-1">
+        <VStack key={key} gap={4}>
+          <VStack className="min-w-0">
             <TextField
               name="full_name"
               label="Name"
@@ -40,7 +40,7 @@ export function AgentForm() {
               error={e.full_name}
             />
           </VStack>
-          <VStack className="min-w-0 sm:flex-1">
+          <VStack className="min-w-0">
             <TextField
               name="email"
               label="Email"
@@ -50,7 +50,9 @@ export function AgentForm() {
             />
           </VStack>
           <HStack>
-            <SubmitButton pendingLabel="Sending">Send invite</SubmitButton>
+            <SubmitButton pendingLabel="Sending" size="lg">
+              Send invite
+            </SubmitButton>
           </HStack>
         </VStack>
       </VStack>

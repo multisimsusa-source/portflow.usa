@@ -52,7 +52,7 @@ export function useLoadSignal(isActive: boolean) {
 }
 
 /** A same-site page the router will load: not a new tab, a download, an export or a hash jump. */
-function isPageLink(event: MouseEvent): boolean {
+export function isPageLink(event: MouseEvent): boolean {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false
   const a = (event.target as Element | null)?.closest?.("a[href]")
   if (!(a instanceof HTMLAnchorElement)) return false

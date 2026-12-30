@@ -109,6 +109,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           quantity={order.quantity}
           unitPriceCents={order.unit_price_cents}
           totalCents={order.total_cents}
+          carrierName={order.carrier_name}
         />
 
         <OrderLines number={order.number} />

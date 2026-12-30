@@ -2,19 +2,22 @@ import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { BrandMark, Wordmark } from "@/components/patterns/wordmark"
-import { Text } from "@astryxdesign/core/Text"
+import { PageCurtain, PageTransition } from "@/components/patterns/page-transition"
+import { Wordmark } from "@/components/patterns/wordmark"
 import { legalNav } from "@/lib/site"
-import { ThemeToggle } from "@/components/patterns/theme-toggle"
+import { SiteTheme } from "@/components/site/site-theme"
+import { AmbientVideo } from "@/components/site/motion/ambient-video"
 import { SiteMotion } from "@/components/site/motion/site-motion"
 
 /**
- * Sign-in pages: one task each. From lg up the form sits in a narrow left column and the
- * navy brand panel fills the right; on small screens it is the form alone.
+ * Sign-in pages: one task each. From lg up the sea of area codes fills the window and the form
+ * stands on a slab cut on the logo's slant; on a phone the sea runs behind the title and the
+ * form rises out of it.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SiteMotion className="grid min-h-dvh lg:grid-cols-2">
+    <SiteTheme>
+    <SiteMotion className="info-auth">
       <noscript>
         <style>{".site-motion [data-hero-title], .site-motion [data-hero-item] { visibility: visible !important; }"}</style>
       </noscript>
@@ -24,8 +27,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       >
         Skip to content
       </a>
-      <VStack minHeight="100dvh" className="px-5 sm:px-8 lg:px-12">
-        <HStack as="header" gap={4} hAlign="between" vAlign="center" className="h-16 sm:h-20">
+      <PageCurtain />
+      <AmbientVideo name="area-code-sea" isPriority className="info-auth-film" />
+      <VStack minHeight="100dvh" className="info-auth-slab px-5 sm:px-8 lg:pr-12 lg:pl-22">
+        <HStack as="header" gap={4} hAlign="between" vAlign="center" className="info-auth-bar h-16 sm:h-20">
           <Link href="/" label="PortFlow USA home" color="inherit">
             <Wordmark />
           </Link>
@@ -35,12 +40,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <span className="sm:hidden">Website</span>
               <span className="max-sm:hidden">Back to the website</span>
             </Link>
-            <ThemeToggle />
           </HStack>
         </HStack>
-        <main id="main" tabIndex={-1} data-hero-item className="outline-none flex flex-1 justify-center pt-10 pb-16 sm:items-center sm:pt-0 sm:pb-20">
-          <VStack width="100%" maxWidth="24rem">
-            {children}
+        <main id="main" tabIndex={-1} className="info-auth-main flex flex-1 justify-center pb-10 outline-none lg:items-center">
+          <VStack width="100%" maxWidth="29rem" className="info-auth-column">
+            <PageTransition name="curtain">{children}</PageTransition>
           </VStack>
         </main>
         {/* Links are 44px tall already, so wrapped rows need no gap of their own. */}
@@ -52,17 +56,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           ))}
         </HStack>
       </VStack>
-      {/* The brand's own ground: the logo's navy, cut like its bars, with the mark large and one line. */}
-      <VStack className="hidden p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh">
-        <VStack hAlign="start" className="surface-navy cut size-full justify-between rounded-2xl p-12 xl:p-16">
-          <div data-hero-item>
-            <BrandMark className="h-auto w-40 xl:w-48" />
-          </div>
-          <Text as="p" className="heading-section max-w-measure-title">
-            Port numbers by area code, delivered to your portal.
-          </Text>
-        </VStack>
-      </VStack>
+      <p className="info-auth-line">Port numbers by area code, delivered to your portal.</p>
     </SiteMotion>
+    </SiteTheme>
   )
 }

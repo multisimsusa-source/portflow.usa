@@ -2,10 +2,10 @@ import { BlockSkeleton, HeaderSkeleton, PageSkeleton } from "@/components/portal
 
 export default function Loading() {
   return (
-    <PageSkeleton label="Loading your account">
-      <HeaderSkeleton />
-      <BlockSkeleton height={200} />
-      <BlockSkeleton height={240} />
+    <PageSkeleton label="Loading your account" gap={6}>
+      <HeaderSkeleton hasDescription={false} />
+      <BlockSkeleton height={405} />
+      <BlockSkeleton height={322} />
     </PageSkeleton>
   )
 }

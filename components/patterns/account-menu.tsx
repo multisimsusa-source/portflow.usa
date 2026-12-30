@@ -61,12 +61,12 @@ export function AccountMenu({
           type="button"
           aria-label={`Account: ${name}, ${description}`}
           className={cn(
-            "cursor-pointer rounded-md text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
-            isCollapsed ? "mx-auto p-1" : "w-full"
+            "frame-account cursor-pointer rounded-xl text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+            isCollapsed ? "mx-auto p-1.5" : "w-full p-1"
           )}
         >
           {isCollapsed ? (
-            <Avatar name={name} size={28} tooltip={false} />
+            <Avatar name={name} size={36} tooltip={false} />
           ) : (
             <Item
               as="span"
@@ -75,7 +75,7 @@ export function AccountMenu({
               description={description}
               labelLines={1}
               descriptionLines={1}
-              startContent={<Avatar name={name} size={28} tooltip={false} />}
+              startContent={<Avatar name={name} size={36} tooltip={false} />}
               endContent={<Icon icon={ChevronsUpDownIcon} size="sm" color="secondary" />}
             />
           )}

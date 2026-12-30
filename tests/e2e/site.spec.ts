@@ -10,7 +10,7 @@ test.describe("public site", () => {
     await expect(page.getByRole("heading", { name: "Carriers and prices" })).toBeVisible()
 
     const states = page.getByRole("group", { name: "US states" })
-    const areaCode = page.getByRole("textbox", { name: "Area code" })
+    const areaCode = page.getByRole("textbox", { name: "Area code", exact: true })
     await expect(states.getByRole("button", { name: /^Illinois:/ })).toHaveAttribute("aria-pressed", "true")
 
     await areaCode.fill("713")

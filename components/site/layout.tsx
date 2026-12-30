@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
  * asymmetric 12-column splits (text 6 + visual 6, title 4 + content 8) live here, once.
  */
 
-/** The one content width: 72rem, 20px gutters on phones, 32px from 768px. */
+/** The one content width: 80rem, 20px gutters on phones, 32px from 768px. */
 export function Container({
   className,
   children,
@@ -17,7 +17,7 @@ export function Container({
   [key: `data-${string}`]: string | boolean | undefined
 }) {
   return (
-    <div {...data} className={cn("mx-auto w-full max-w-6xl px-5 md:px-8", className)}>
+    <div {...data} className={cn("mx-auto w-full max-w-7xl px-5 md:px-8", className)}>
       {children}
     </div>
   )

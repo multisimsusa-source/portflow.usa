@@ -46,11 +46,13 @@ export function Authenticators({ factors }: { factors: Authenticator[] }) {
 
   return (
     <VStack gap={4}>
-      <VStack as="ul" gap={0} className="divide-y rounded-lg border">
+      <VStack as="ul" gap={0} className="gap-3">
         {factors.map((f, i) => (
-          <HStack as="li" key={f.id} gap={3} vAlign="center" hAlign="between" className="px-4 py-3">
+          <HStack as="li" key={f.id} gap={3} vAlign="center" hAlign="between" className="setup-app">
             <HStack gap={3} vAlign="center" className="min-w-0">
-              <Icon icon={SmartphoneIcon} color="secondary" />
+              <HStack as="span" align="center" justify="center" className="setup-app-phone">
+                <Icon icon={SmartphoneIcon} color="inherit" />
+              </HStack>
               <VStack gap={0} className="min-w-0">
                 <Text weight="semibold">Authenticator app {factors.length > 1 ? i + 1 : ""}</Text>
                 <Text type="supporting">Added {added.format(new Date(f.addedAt))}</Text>

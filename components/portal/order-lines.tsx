@@ -3,7 +3,6 @@
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Card } from "@astryxdesign/core/Card"
-import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { ListItem } from "@astryxdesign/core/List"
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
@@ -13,10 +12,12 @@ import { Text } from "@astryxdesign/core/Text"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { CarrierMark, carrierSlug } from "@/components/patterns/carrier-mark"
 import { ListCard } from "@/components/patterns/list-card"
 import { useNotify } from "@/components/patterns/notify"
-import { Stat, StatGrid } from "@/components/patterns/stat"
 import { LineStatusTag, OrderStatusTag } from "@/components/patterns/status-tag"
+import { ValueChange } from "@/components/patterns/value-change"
+import { FactRow } from "@/components/portal/bento"
 import { CopyAction, ExportLinks } from "@/components/portal/feedback"
 import { calendarDate, money, phone, plural } from "@/lib/format"
 import { deliveredRows, LINE_HEADER, toTsv, type ExportLine } from "@/lib/line-export"
@@ -174,19 +175,69 @@ export function LiveOrderStatus({ status, quantity }: { status: OrderStatus; qua
   return <OrderStatusTag status={live} />
 }
 
-/** Delivered, waiting, refunded and paid, counted from the same live lines as the table. */
-export function LiveOrderStats({ quantity, unitPriceCents, totalCents }: { quantity: number; unitPriceCents: number; totalCents: number }) {
+/**
+ * The delivery: how many numbers have landed, set as large as the panel allows over a track with
+ * one cell per line that fills as each arrives; what is waiting, refunded and paid beside it. All
+ * counted from the same live lines as the table. When every number is delivered the panel lights.
+ */
+export function LiveOrderStats({ quantity, unitPriceCents, totalCents, carrierName }: { quantity: number; unitPriceCents: number; totalCents: number; carrierName: string }) {
   const { lines } = useLiveOrder()
   const delivered = lines.filter((l) => l.status === "delivered").length
   const refunded = lines.filter((l) => l.status === "refunded").length
   const waiting = quantity - delivered - refunded
+  const isDone = quantity > 0 && delivered === quantity
   return (
-    <StatGrid>
-      <Stat label="Delivered" value={delivered} of={quantity} />
-      <Stat label="Waiting" value={waiting} tone={waiting > 0 ? "live" : undefined} />
-      <Stat label="Refunded" value={refunded} sub={refunded ? `${money(refunded * unitPriceCents)} refunded to your wallet` : undefined} />
-      <Stat label="Total paid" value={money(totalCents)} sub={`${money(unitPriceCents)} each`} />
-    </StatGrid>
+    <dl className="portal-delivery">
+      <VStack data-carrier={carrierSlug(carrierName)} className={cn("portal-delivery-main", isDone ? "surface-bright" : "panel portal-delivery-carrier")}>
+        <dt>
+          <Text size="lg" weight="semibold" color="inherit">
+            Delivered
+          </Text>
+        </dt>
+        <dd aria-hidden className="portal-delivery-logo">
+          <CarrierMark name={carrierName} slug={carrierSlug(carrierName)} logoUrl={null} index={0} size="lg" />
+        </dd>
+        <dd className="mt-auto flex items-baseline gap-4 pt-6 md:gap-6">
+          <span className="figure portal-delivery-figure">
+            <ValueChange value={delivered}>{delivered.toLocaleString("en-US")}</ValueChange>
+          </span>
+          <span className="figure portal-delivery-of">of {quantity.toLocaleString("en-US")}</span>
+        </dd>
+        <dd aria-hidden className="pt-5">
+          <DeliveryTrack quantity={quantity} delivered={delivered} refunded={refunded} />
+        </dd>
+      </VStack>
+      <VStack className="panel portal-delivery-facts">
+        <FactRow label="Waiting" value={<ValueChange value={waiting}>{waiting.toLocaleString("en-US")}</ValueChange>} isLive={waiting > 0} />
+        <FactRow
+          label="Refunded"
+          value={<ValueChange value={refunded}>{refunded.toLocaleString("en-US")}</ValueChange>}
+          sub={refunded ? `${money(refunded * unitPriceCents)} refunded to your wallet` : undefined}
+        />
+        <FactRow label="Total paid" value={money(totalCents)} sub={`${money(unitPriceCents)} each`} />
+      </VStack>
+    </dl>
+  )
+}
+
+/** One cell per line in the order's own sequence; past 60 lines, three lengths in proportion. */
+function DeliveryTrack({ quantity, delivered, refunded }: { quantity: number; delivered: number; refunded: number }) {
+  const { lines, arrived } = useLiveOrder()
+  if (quantity <= 60 && lines.length === quantity)
+    return (
+      <span className="portal-track">
+        {lines.map((l) => (
+          <span key={`${l.id}-${l.status}`} data-state={l.status} className={cn(arrived.has(l.id) && "portal-track-landed")} />
+        ))}
+      </span>
+    )
+  const parts = { delivered, waiting: quantity - delivered - refunded, refunded }
+  return (
+    <span className="portal-track">
+      {(Object.keys(parts) as (keyof typeof parts)[]).map(
+        (state) => parts[state] > 0 && <span key={state} data-state={state} style={{ flexGrow: parts[state] }} />
+      )}
+    </span>
   )
 }
 
@@ -201,23 +252,23 @@ export function OrderLines({ number }: { number: number }) {
   const column = (i: number) => () => rows.map((r) => r[i]).join("\n")
   const lineText = (l: Line) => toTsv([[l.phone!, l.account_number!, l.pin!]])
   const validUntil = (l: Line) => (l.valid_until ? calendarDate(l.valid_until) : "-")
-  const columnHead = (label: string, i: number, copyLabel: string, what: string) => (
+  const columnHead = (label: string, i: number, copyLabel: string, what: string, copies: "phone" | "account" | "pin") => (
     // -my-2: the 40px copy button overhangs the header's padding, so this header row stays as
     // tall as every other table's.
     <HStack gap={1} align="center" className="-my-2">
       {label}
-      <CopyAction text={column(i)} label={copyLabel} done={`Copied ${plural(rows.length, what)}`} isIconOnly variant="ghost" size="sm" isDisabled={!rows.length} />
+      <CopyAction text={column(i)} label={copyLabel} done={`Copied ${plural(rows.length, what)}`} isIconOnly variant="ghost" size="sm" isDisabled={!rows.length} copies={copies} />
     </HStack>
   )
 
   return (
-    <VStack as="section" aria-labelledby="lines-title" gap={4}>
+    <VStack as="section" aria-labelledby="lines-title" gap={5} className="portal-lines">
       <VisuallyHidden aria-live="polite">{announce}</VisuallyHidden>
       <VStack gap={3} className="sm:flex-row sm:items-center sm:justify-between">
         <HStack gap={3} align="center" wrap="wrap">
-          <Heading level={2} id="lines-title">
+          <h2 id="lines-title" className="portal-title">
             Numbers
-          </Heading>
+          </h2>
           {waiting && <LiveStatus link={link} />}
         </HStack>
         <HStack gap={2} wrap="wrap">
@@ -226,6 +277,7 @@ export function OrderLines({ number }: { number: number }) {
             label="Copy all"
             done={`Copied ${plural(rows.length, "line")} with headings`}
             isDisabled={!rows.length}
+            copies="all"
           />
           <ExportLinks number={number} isDisabled={!rows.length} />
         </HStack>
@@ -250,9 +302,9 @@ export function OrderLines({ number }: { number: number }) {
             description={
               l.status === "delivered" ? (
                 <VStack gap={3} paddingBlockStart={2}>
-                  <MetadataList label={{ width: "8.5rem" }}>
+                  <MetadataList label={{ width: "7.75rem" }}>
                     <MetadataListItem label="Phone number">
-                      <Text weight="semibold" className="num">
+                      <Text weight="semibold" className="num portal-phone">
                         {phone(l.phone!)}
                       </Text>
                     </MetadataListItem>
@@ -266,7 +318,7 @@ export function OrderLines({ number }: { number: number }) {
                       <Text>{validUntil(l)}</Text>
                     </MetadataListItem>
                   </MetadataList>
-                  <CopyAction text={lineText(l)} label="Copy line" done={`Copied line ${l.position}`} />
+                  <CopyAction text={lineText(l)} label="Copy line" done={`Copied line ${l.position}`} copies="line" />
                 </VStack>
               ) : l.status === "refunded" ? (
                 <Text type="supporting" as="p">
@@ -285,9 +337,9 @@ export function OrderLines({ number }: { number: number }) {
               <TableHeaderCell scope="col" className="w-14">
                 Line
               </TableHeaderCell>
-              <TableHeaderCell scope="col">{columnHead("Phone number", 0, "Copy phone numbers", "phone number")}</TableHeaderCell>
-              <TableHeaderCell scope="col">{columnHead("Account number", 1, "Copy account numbers", "account number")}</TableHeaderCell>
-              <TableHeaderCell scope="col">{columnHead("PIN", 2, "Copy PINs", "PIN")}</TableHeaderCell>
+              <TableHeaderCell scope="col">{columnHead("Phone number", 0, "Copy phone numbers", "phone number", "phone")}</TableHeaderCell>
+              <TableHeaderCell scope="col">{columnHead("Account number", 1, "Copy account numbers", "account number", "account")}</TableHeaderCell>
+              <TableHeaderCell scope="col">{columnHead("PIN", 2, "Copy PINs", "PIN", "pin")}</TableHeaderCell>
               <TableHeaderCell scope="col">Valid until</TableHeaderCell>
               <TableHeaderCell scope="col">Status</TableHeaderCell>
               <TableHeaderCell scope="col" className="w-16">
@@ -297,7 +349,7 @@ export function OrderLines({ number }: { number: number }) {
           </TableHeader>
           <TableBody>
             {lines.map((l) => (
-              <TableRow key={l.id} className={cn(arrived.has(l.id) && "motion-wash")}>
+              <TableRow key={l.id} data-line={l.status} className={cn(arrived.has(l.id) && "motion-wash")}>
                 <TableCell>
                   <Text color="secondary" className="num">
                     {l.position}
@@ -306,7 +358,7 @@ export function OrderLines({ number }: { number: number }) {
                 {l.status === "delivered" ? (
                   <>
                     <TableCell>
-                      <Text weight="semibold" className="num">
+                      <Text weight="semibold" className="num portal-phone">
                         {phone(l.phone!)}
                       </Text>
                     </TableCell>
@@ -332,7 +384,7 @@ export function OrderLines({ number }: { number: number }) {
                 </TableCell>
                 <TableCell>
                   {l.status === "delivered" && (
-                    <CopyAction text={lineText(l)} label={`Copy line ${l.position}`} done={`Copied line ${l.position}`} isIconOnly variant="ghost" size="sm" />
+                    <CopyAction text={lineText(l)} label={`Copy line ${l.position}`} done={`Copied line ${l.position}`} isIconOnly variant="ghost" size="sm" copies="line" />
                   )}
                 </TableCell>
               </TableRow>

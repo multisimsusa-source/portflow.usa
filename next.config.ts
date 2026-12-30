@@ -27,6 +27,8 @@ function contentSecurityPolicy() {
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", supabase.http],
     "font-src": ["'self'", "data:"],
+    // blob: the scroll film is fetched whole, then played from memory.
+    "media-src": ["'self'", "blob:"],
     "connect-src": ["'self'", supabase.http, supabase.ws, ...(isDev ? ["ws://localhost:*", "ws://127.0.0.1:*"] : [])],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

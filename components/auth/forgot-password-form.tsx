@@ -43,7 +43,7 @@ export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
   }
 
   return (
-    <form ref={form} action={action} noValidate>
+    <form ref={form} action={action} noValidate className="info-form">
       <VStack gap={6} key={key}>
         {state.error && <FormAlert>{state.error}</FormAlert>}
         {expired && !state.error && (
@@ -53,6 +53,7 @@ export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
           </FormAlert>
         )}
         <TextField
+          placeholder=" "
           name="email"
           label="Email"
           type="email"

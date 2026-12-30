@@ -1,0 +1,644 @@
+/* Console operations: overview, queue, fill, orders, and the shared figures, charts and lists.
+   Named looks and motion for one area; see DESIGN.md. Nothing here loops, and nothing moves while typing. */
+
+@layer components {
+  /* A figure sized to its own box: --len is how many characters it holds, so it never wraps or spills. */
+  .ops-fit {
+    container-type: inline-size;
+  }
+  .ops-fit-figure {
+    font-size: clamp(1.375rem, calc(100cqi / (var(--len, 8) * 0.6)), var(--fit-max, 3rem));
+    letter-spacing: -0.045em;
+    line-height: 0.88;
+    white-space: nowrap;
+  }
+  /* Elapsed sets its digits in mono; inside a display figure they keep the figure's face. */
+  .figure .num {
+    font-family: inherit;
+    letter-spacing: inherit;
+  }
+  .ops-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.625rem, 2.6vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    line-height: 1.05;
+  }
+
+  /* --- Stat tiles ------------------------------------------------------------------------- */
+  .ops-stat {
+    position: relative;
+    overflow: hidden;
+  }
+  /* A lit edge along the top of each tile: emerald, tangerine for waiting work. */
+  .ops-stat:not(.surface-bright)::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background-image: linear-gradient(90deg, var(--edge, var(--glow-emerald)), transparent 58%);
+  }
+  .ops-stat.panel-live {
+    --edge: var(--live);
+  }
+  .ops-stat .meter {
+    height: 0.625rem;
+  }
+
+  /* --- Waiting work: a solid tangerine ground, dark ink. ------------------------------------ */
+  .ops-alarm {
+    --ink: oklch(0.2 0.045 40);
+    --foreground: var(--ink);
+    --muted-foreground: oklch(0.28 0.06 42);
+    --live-ink: var(--ink);
+    --color-text-primary: var(--ink);
+    --color-text-secondary: var(--muted-foreground);
+    --color-icon-primary: var(--ink);
+    --ring: var(--ink);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--ink);
+    background-color: oklch(0.76 0.15 60);
+    background-image:
+      radial-gradient(44rem 28rem at 12% -18%, oklch(0.9 0.12 82 / 92%), transparent 70%),
+      linear-gradient(150deg, oklch(0.79 0.15 66), oklch(0.7 0.17 48));
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 45%),
+      0 50px 90px -56px oklch(0.7 0.17 50 / 90%);
+  }
+  .ops-stage {
+    border-radius: 1.75rem;
+  }
+  .ops-stage-figure {
+    --fit-max: 19rem;
+    line-height: 0.78;
+    letter-spacing: -0.07em;
+    margin-inline-start: -0.04em;
+  }
+  /* The backlog's skyline: one bar per waiting order, oldest first, as tall as its wait. */
+  .ops-skyline {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(1px, 0.22vw, 4px);
+    height: clamp(5rem, 11vw, 9.5rem);
+  }
+  .ops-skyline > span {
+    flex: 1 1 0;
+    min-width: 1px;
+    max-width: 3.5rem;
+    height: calc(var(--tall) * 100%);
+    border-radius: 3px 3px 0 0;
+    background-image: linear-gradient(to top, oklch(0.2 0.045 40 / 36%), oklch(0.2 0.045 40 / 92%));
+  }
+  .ops-skyline > span:first-child {
+    background-image: none;
+    background-color: oklch(0.99 0.01 80);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ops-skyline {
+      transform-origin: bottom;
+      animation: ops-rise var(--duration-medium-max) var(--ease-site) backwards;
+    }
+  }
+  .ops-tile-link {
+    transition: translate var(--duration-medium-min) var(--ease-site);
+  }
+  .ops-arrow {
+    transition: translate var(--duration-medium-min) var(--ease-site);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ops-tile-link:hover {
+      translate: 0 -4px;
+    }
+    .ops-tile-link:hover .ops-arrow {
+      translate: 6px 0;
+    }
+  }
+
+  /* --- Money: the one lit slab. The chart is drawn in its ink and bleeds off its foot. -------- */
+  .ops-money {
+    --ink: oklch(0.19 0.03 242);
+    --color-primary: var(--ink);
+    --color-brand-ink: var(--ink);
+    --color-muted-foreground: oklch(0.29 0.04 235);
+    --color-border: oklch(0.19 0.03 242 / 22%);
+    --color-card: oklch(0.86 0.13 180);
+    --popover: oklch(0.995 0.002 242);
+    --popover-foreground: var(--ink);
+    border-radius: 1.75rem;
+  }
+  .ops-money-figure {
+    --fit-max: 9.5rem;
+    letter-spacing: -0.06em;
+  }
+  @media (width >= 64rem) {
+    .ops-money-aside > * + * {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+
+  /* --- Carrier tickets: an order to fill, in its carrier's colour. ----------------------------- */
+  .ops-ticket {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 1.75rem;
+  }
+  /* The carrier's light, thrown across the ticket from its corner. */
+  .ops-ticket::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -40% -10% auto auto;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, transparent 58%, oklch(1 0 0 / 14%) 59%, transparent 74%, oklch(1 0 0 / 9%) 75%, transparent 90%);
+  }
+  .ops-code {
+    --fit-max: 15rem;
+    --len: 3;
+    line-height: 0.76;
+    letter-spacing: -0.065em;
+    margin-inline-start: -0.04em;
+  }
+  .ops-stub {
+    border-color: color-mix(in oklch, var(--carrier-ink) 45%, transparent);
+    border-style: dashed;
+  }
+  /* How long it has waited: solid tangerine, dark ink, so it holds on any carrier's colour. */
+  .ops-wait {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 0.375rem 0.875rem;
+    border-radius: 99rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: oklch(0.2 0.045 40);
+    background-color: oklch(0.8 0.14 66);
+  }
+  .ops-wait .num {
+    font-family: inherit;
+  }
+  .ops-wait time {
+    word-spacing: 0.12em;
+  }
+  /* On a phone the fill screen's ticket stays short, so the paste box is close. */
+  @media (width < 40rem) {
+    .ops-ticket-short .ops-code {
+      --fit-max: 7rem;
+    }
+  }
+  .surface-carrier .meter {
+    background-color: color-mix(in oklch, var(--carrier-ink) 26%, transparent);
+  }
+  .surface-carrier .meter > * {
+    background-image: none;
+    background-color: var(--carrier-ink);
+  }
+  /* The orders after it, fanned behind like cards in a hand. */
+  .ops-deck > li {
+    margin-top: -0.75rem;
+  }
+  .ops-deck > li:first-child {
+    margin-top: 0;
+  }
+  .ops-card {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: 1.25rem;
+    padding: 1rem 1.25rem 1.5rem;
+    border: 1px solid var(--panel-edge);
+    background-color: var(--card);
+    background-image:
+      linear-gradient(var(--carrier-from), var(--carrier-to)),
+      linear-gradient(100deg, color-mix(in oklch, var(--carrier-from) 26%, transparent), transparent 74%),
+      var(--panel-ground);
+    background-repeat: no-repeat;
+    background-size: 6px 100%, 100% 100%, 100% 100%;
+    box-shadow: var(--panel-shadow-up);
+    transition: translate var(--duration-medium-min) var(--ease-site);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ops-card:hover {
+      translate: 0 -0.5rem;
+    }
+  }
+  .ops-card {
+    position: relative;
+  }
+  /* A lifted card still answers along the strip it left, so the pointer never falls off its edge. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ops-card:hover::after {
+      content: "";
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 0.625rem;
+    }
+  }
+  /* Which carriers the backlog is made of. */
+  .ops-split {
+    display: flex;
+    gap: 4px;
+  }
+  .ops-split > * {
+    flex: var(--share) 1 0;
+    min-width: 7.5rem;
+    padding: 0.625rem 0.875rem;
+    color: var(--carrier-ink);
+    border-radius: 0.625rem;
+    background-image: linear-gradient(100deg, var(--carrier-from), var(--carrier-to));
+  }
+  .ops-split > :first-child {
+    border-start-start-radius: 1.25rem;
+    border-end-start-radius: 1.25rem;
+  }
+  .ops-split > :last-child {
+    border-start-end-radius: 1.25rem;
+    border-end-end-radius: 1.25rem;
+  }
+  /* A wait measured against the oldest one in the list. */
+  .ops-age {
+    display: block;
+    width: 7rem;
+    height: 3px;
+    margin-top: 0.375rem;
+    border-radius: 2px;
+    background-image: linear-gradient(90deg, var(--live), var(--live));
+    background-repeat: no-repeat;
+    background-size: calc(var(--part) * 100%) 100%;
+    background-color: color-mix(in oklch, var(--foreground) 10%, transparent);
+  }
+  /* A backlog can be a hundred rows long: the ones out of sight cost nothing until they are near. */
+  .ops-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 5.0625rem;
+    background-image: linear-gradient(var(--carrier-from), var(--carrier-to));
+    background-repeat: no-repeat;
+    background-size: 5px 100%;
+  }
+  .ops-rows .astryx-table-cell {
+    padding-block: 0.6875rem;
+  }
+
+  /* --- The fill bench --------------------------------------------------------------------------- */
+  .console .ops-bench {
+    border-radius: 1.75rem;
+    background-image: radial-gradient(40rem 20rem at 0% 0%, color-mix(in oklch, var(--glow-emerald) 13%, transparent), transparent 72%), var(--panel-ground);
+  }
+  /* The paste well: a sunk screen with its columns named over it. Tabs land under the names. */
+  .ops-well {
+    --col: 16;
+    border: 1px solid var(--panel-edge);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background-color: color-mix(in oklch, var(--background) 78%, transparent);
+    box-shadow: inset 0 3px 18px oklch(0.06 0.03 245 / 22%);
+    transition: border-color var(--duration-fast-max) var(--ease-standard), box-shadow var(--duration-fast-max) var(--ease-standard);
+  }
+  .ops-well:focus-within {
+    border-color: var(--primary);
+    box-shadow: inset 0 3px 18px oklch(0.06 0.03 245 / 22%), 0 0 0 4px color-mix(in oklch, var(--glow-emerald) 24%, transparent);
+  }
+  .ops-well[data-bad],
+  .ops-well[data-bad]:focus-within {
+    border-color: var(--destructive);
+    box-shadow: inset 0 3px 18px oklch(0.06 0.03 245 / 22%), 0 0 0 4px color-mix(in oklch, var(--destructive) 24%, transparent);
+  }
+  .ops-ruler,
+  .ops-well textarea {
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    letter-spacing: 0;
+  }
+  .ops-ruler {
+    display: grid;
+    grid-template-columns: calc(var(--col) * 1ch) calc(var(--col) * 1ch) 1fr;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--panel-edge);
+    background-color: color-mix(in oklch, var(--foreground) 5%, transparent);
+  }
+  .ops-ruler > span {
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .console .ops-well .astryx-text-area,
+  .console .ops-well .astryx-text-area:focus-within {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    outline: none;
+  }
+  .ops-well textarea {
+    tab-size: var(--col);
+    line-height: 1.9;
+    padding: 0.875rem 1.25rem;
+    outline: none;
+  }
+  @media (width < 40rem) {
+    .ops-well {
+      --col: 12;
+    }
+    .ops-ruler,
+    .ops-well textarea {
+      font-size: 1rem;
+      padding-inline: 0.875rem;
+    }
+  }
+  /* One cell per waiting line: lit as each pasted line passes, red for one that needs fixing. */
+  .ops-cells {
+    display: grid;
+    grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+    gap: 3px;
+    height: 0.875rem;
+  }
+  .ops-cells > span {
+    border-radius: 3px;
+    background-color: color-mix(in oklch, var(--foreground) 13%, transparent);
+  }
+  .ops-cells > [data-on="ready"] {
+    background-image: var(--gradient-action);
+  }
+  .ops-cells > [data-on="bad"] {
+    background-color: var(--destructive);
+  }
+  /* What is ready and the button that sends it, straight under the paste. */
+  .ops-deliver {
+    border: 1px solid var(--panel-edge);
+    border-radius: 1.25rem;
+    background-color: var(--popover);
+    box-shadow: var(--panel-shadow);
+  }
+  .ops-deliver[data-ready] {
+    border-color: color-mix(in oklch, var(--glow-emerald) 70%, transparent);
+    background-image: linear-gradient(100deg, color-mix(in oklch, var(--glow-emerald) 18%, transparent), color-mix(in oklch, var(--glow-cyan) 12%, transparent));
+  }
+
+  /* --- One order's record ------------------------------------------------------------------------ */
+  .ops-record {
+    border-radius: 1.75rem;
+    background-image:
+      linear-gradient(90deg, var(--carrier-from), var(--carrier-to)),
+      radial-gradient(44rem 24rem at 100% 0%, color-mix(in oklch, var(--carrier-from) 46%, transparent), transparent 72%),
+      var(--panel-ground);
+    background-repeat: no-repeat;
+    background-size: 100% 6px, 100% 100%, 100% 100%;
+  }
+  .ops-record-figure {
+    --fit-max: 13rem;
+    line-height: 0.78;
+    letter-spacing: -0.065em;
+    margin-inline-start: -0.04em;
+  }
+  /* A cell per line in its own state, in order. */
+  .ops-map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ops-map > span {
+    flex: 1 0 var(--cell, 1.5rem);
+    height: var(--cell-tall, 2.25rem);
+    border-radius: 6px;
+    background-color: var(--live);
+  }
+  .ops-map > [data-state="delivered"] {
+    background-image: linear-gradient(160deg, var(--glow-emerald), var(--glow-cyan));
+  }
+  .ops-map > [data-state="refunded"] {
+    background-color: transparent;
+    border: 2px solid var(--destructive);
+    background-image: repeating-linear-gradient(135deg, var(--destructive) 0 2px, transparent 2px 8px);
+  }
+  /* What happened, in order: a rail that is lit as far as the order has come. */
+  .ops-steps > li {
+    position: relative;
+    padding: 0 0 1.75rem 2.75rem;
+  }
+  .ops-steps > li:last-child {
+    padding-bottom: 0;
+  }
+  .ops-steps > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.125rem;
+    z-index: 1;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 0.4375rem;
+    border: 2px solid var(--input);
+    background-color: var(--card);
+  }
+  .ops-steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(0.6875rem - 1.5px);
+    top: 1.5rem;
+    bottom: -0.125rem;
+    width: 3px;
+    background-color: color-mix(in oklch, var(--foreground) 14%, transparent);
+  }
+  .ops-steps > li[data-state="done"]::before {
+    border-color: transparent;
+    background-image: var(--gradient-action);
+    background-origin: border-box;
+  }
+  .ops-steps > li[data-state="done"]:not(:last-child)::after {
+    background-image: linear-gradient(var(--glow-cyan), var(--glow-emerald));
+  }
+  .ops-steps > li[data-state="now"]::before {
+    border-color: transparent;
+    background-color: var(--live);
+    box-shadow: 0 0 0 5px color-mix(in oklch, var(--live) 28%, transparent);
+  }
+  /* Each line's state as an edge on its row, so a long table reads down its side. */
+  .console .ops-lines tbody tr {
+    background-image: linear-gradient(var(--state, transparent), var(--state, transparent)), linear-gradient(90deg, color-mix(in oklch, var(--state, transparent) 13%, transparent), transparent 46%);
+    background-repeat: no-repeat;
+    background-size: 5px 100%, 100% 100%;
+  }
+  .ops-lines tr[data-state="delivered"] {
+    --state: var(--success);
+  }
+  .ops-lines tr[data-state="waiting"] {
+    --state: var(--live);
+  }
+  .ops-lines tr[data-state="refunded"] {
+    --state: var(--destructive);
+  }
+  .console .ops-lines tbody tr[data-picked] {
+    background-color: color-mix(in oklch, var(--primary) 16%, transparent);
+  }
+  .ops-phone {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  @media (width < 40rem) {
+    .ops-phone {
+      font-size: 1rem;
+    }
+  }
+  /* While lines are ticked, the refund form rides at the foot of the window. */
+  @media (width >= 48rem) and (height >= 40rem) {
+    .ops-refund[data-picked] {
+      position: sticky;
+      bottom: 1rem;
+      z-index: 3;
+    }
+  }
+  .console .ops-refund[data-picked] > .astryx-card {
+    border-color: var(--destructive);
+    background-color: var(--popover);
+    box-shadow: var(--panel-shadow-up);
+  }
+
+  /* --- Orders: the status board --------------------------------------------------------------------- */
+  .ops-board {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ops-board > :first-child {
+    grid-column: 1 / -1;
+  }
+  .ops-board-cell {
+    --fit-max: 3rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 6.25rem;
+    padding: 0.875rem 1.125rem 1rem;
+    overflow: hidden;
+    border: 1px solid var(--panel-edge);
+    border-radius: 1.25rem;
+    background-color: var(--card);
+    background-image: var(--panel-ground);
+    box-shadow: var(--panel-shadow);
+    transition: translate var(--duration-medium-min) var(--ease-site);
+  }
+  .ops-board-cell[data-empty] .figure {
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+  .ops-board-cell[data-live] {
+    color: oklch(0.2 0.045 40);
+    background-image: linear-gradient(150deg, oklch(0.82 0.14 72), oklch(0.72 0.165 50));
+  }
+  .ops-board-cell[aria-current] {
+    outline: 3px solid var(--glow-emerald);
+    outline-offset: 3px;
+  }
+  .ops-board-cell[aria-current]:not([data-live]) {
+    color: var(--on-glow);
+    outline-color: transparent;
+    background-image: var(--gradient-action);
+  }
+  .ops-board-cell[aria-current]:not([data-live]) .figure {
+    color: var(--on-glow);
+  }
+  html:not(.dark) .ops-board-cell[aria-current][data-live] {
+    outline-color: var(--primary);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ops-board-cell:hover {
+      translate: 0 -4px;
+    }
+  }
+  @media (width >= 48rem) {
+    .ops-board {
+      grid-template-columns: 1.7fr 1.3fr 1fr 1fr 1fr;
+      align-items: end;
+    }
+    .ops-board > :first-child {
+      grid-column: auto;
+    }
+    .ops-board > :first-child .ops-board-cell {
+      --fit-max: 6.5rem;
+      min-height: 10rem;
+    }
+    .ops-board > :nth-child(2) .ops-board-cell {
+      --fit-max: 4.75rem;
+      min-height: 8.25rem;
+    }
+  }
+
+  /* --- Charts. The slot has the drawing's size before it is there, so nothing moves when it lands. ----- */
+  .ops-chart {
+    position: relative;
+  }
+  .ops-chart-draw {
+    position: absolute;
+    inset: 0;
+  }
+  /* Uncovered from the left the first time it is seen: a window slides in while what is behind it
+     slides back by the same amount, so the drawing stands still and only transforms move. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ops-chart:not([data-seen]) > .ops-chart-draw {
+      visibility: hidden;
+    }
+    .ops-chart[data-seen] > .ops-chart-draw {
+      animation: ops-uncover var(--duration-medium-max) var(--ease-move) backwards;
+    }
+    .ops-chart[data-seen] > .ops-chart-draw > div {
+      animation: ops-uncover-hold var(--duration-medium-max) var(--ease-move) backwards;
+    }
+  }
+
+  /* --- Shared lists --------------------------------------------------------------------------------- */
+  .ops-ledger tr[data-credit] {
+    background-image: linear-gradient(var(--success), var(--success)), linear-gradient(90deg, color-mix(in oklch, var(--success) 14%, transparent), transparent 50%);
+    background-repeat: no-repeat;
+    background-size: 5px 100%, 100% 100%;
+  }
+  .ops-amount {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .ops-pages {
+    height: 3px;
+    border-radius: 2px;
+    background-color: color-mix(in oklch, var(--foreground) 12%, transparent);
+    overflow: hidden;
+  }
+  .ops-pages > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    width: calc(var(--part) * 100%);
+    margin-inline-start: calc(var(--from) * 100%);
+    background-image: var(--gradient-action);
+  }
+}
+
+@keyframes ops-rise {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes ops-uncover {
+  from {
+    overflow: clip;
+    translate: -100% 0;
+  }
+  to {
+    overflow: clip;
+  }
+}
+@keyframes ops-uncover-hold {
+  from {
+    translate: 100% 0;
+  }
+}

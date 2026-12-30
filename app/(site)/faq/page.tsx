@@ -1,18 +1,17 @@
 import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
-import { HStack } from "@astryxdesign/core/HStack"
-import { Link } from "@astryxdesign/core/Link"
-import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { FaqList } from "@/components/site/faq-list"
+import { TopicIndex } from "@/components/site/forms/topic-index"
 import { Container, Split } from "@/components/site/layout"
 import { PageIntro } from "@/components/site/page-intro"
 import { type Faq, faqs } from "@/lib/faq"
 import { ClosingCta } from "@/components/site/closing-cta"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails } from "@/lib/data/public"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Port number FAQ",
@@ -73,42 +72,26 @@ export default async function FaqPage() {
         <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to know more about port numbers." />
       </PageIntro>
 
-      <Container className="py-14 md:py-20">
-      <Split className="gap-10">
-        <nav aria-label="Topics" className="lg:sticky lg:top-24 lg:col-span-3 lg:self-start">
-          <Text type="supporting" className="mb-3 hidden lg:block">
-            Topics
-          </Text>
-          <ul className="flex flex-wrap gap-2 lg:max-w-60 lg:flex-col lg:gap-1">
-            {groups.map((group) => (
-              <li key={group.id}>
-                <Link
-                  href={`#${group.id}`}
-                  className="flex min-h-11 items-center rounded-lg border px-3 text-sm transition-colors hover:bg-muted lg:border-0 lg:px-0 lg:text-base lg:hover:bg-transparent lg:hover:text-foreground"
-                >
-                  <HStack as="span" gap={2} vAlign="center" className="justify-between lg:w-full">
-                    {group.title}
-                    <Text type="supporting" className="num">
-                      {group.items.length}
-                    </Text>
-                  </HStack>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <Container className="py-10 md:py-28">
+        <Split className="gap-12 lg:gap-14">
+          <TopicIndex
+            label="Topics"
+            size="lg"
+            className="lg:col-span-4 lg:self-start"
+            items={groups.map((group) => ({ id: group.id, title: group.title, count: group.items.length }))}
+          />
 
-        <VStack gap={0} className="lg:col-span-9">
-          {groups.map((group, i) => (
-            <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={i > 0 ? "scroll-mt-24 pt-16 md:pt-20" : "scroll-mt-24"}>
-              <Heading level={2} id={`${group.id}-title`} className="heading-block mb-6">
-                {group.title}
-              </Heading>
-              <FaqList items={group.items} />
-            </section>
-          ))}
-        </VStack>
-      </Split>
+          <VStack gap={0} className="min-w-0 lg:col-span-8">
+            {groups.map((group, i) => (
+              <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={cn("scroll-mt-36 lg:scroll-mt-28", i > 0 && "pt-24 md:pt-40")}>
+                <Heading level={2} id={`${group.id}-title`} data-split-title="" className="info-topic-title mb-8 md:mb-12">
+                  {group.title}
+                </Heading>
+                <FaqList items={group.items} />
+              </section>
+            ))}
+          </VStack>
+        </Split>
       </Container>
 
       <ClosingCta title="Ask us directly" body="Message us on WhatsApp with the carrier and area code you need." />

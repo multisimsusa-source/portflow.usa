@@ -15,9 +15,10 @@ function ThemeProvider({
 }: React.ComponentProps<typeof NextThemesProvider>) {
   return (
     <NextThemesProvider
+      // Dark first, like the website; anyone can switch to light and it is remembered.
       // The class drives the app's own tokens; data-theme drives Astryx's light-dark() tokens.
       attribute={["class", "data-theme"]}
-      defaultTheme="system"
+      defaultTheme="dark"
       enableSystem
       disableTransitionOnChange
       {...props}

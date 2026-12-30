@@ -1,26 +1,19 @@
 "use client"
 
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts"
-import { Text } from "@astryxdesign/core/Text"
+import { lazy, memo, startTransition, Suspense, useEffect, useRef, useState } from "react"
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden"
-import { VStack } from "@astryxdesign/core/VStack"
+
+import type { PlotProps } from "@/components/patterns/chart-plots"
 
 /**
  * Portflow charts on Recharts. Every colour is a theme token, so light and dark come from the
- * theme: one series in the brand ink, the point that matters (today) in the primary emerald,
+ * theme: one series in the brand ink, the point that matters (today) in the lit gradient,
  * hairline solid grid, quiet mono ticks. Tangerine stays out: it means waiting, never data.
  * Each chart has a hover tooltip and a table with the same figures for screen readers.
+ *
+ * The table and an empty slot of the chart's size come with the page. The drawing (chart-plots.tsx,
+ * its own chunk) follows once the page has settled, before anyone scrolls down to it, and is
+ * uncovered from the left the first time it is seen.
  */
 
 export type ChartPoint = {
@@ -53,29 +46,7 @@ type ChartProps = {
   isMoney?: boolean
 }
 
-const ink = "var(--color-brand-ink)"
-const accent = "var(--color-primary)"
-const hairline = "var(--color-border)"
-const tickInk = "var(--color-muted-foreground)"
-const surface = "var(--color-card)"
-const tick = { fill: tickInk, fontSize: 12, className: "num" }
-
 const whole = (n: number) => n.toLocaleString("en-US")
-
-/**
- * Round axis ticks from zero: about four steps of 1, 2, 2.5 or 5 times a power of ten, in the
- * value's own unit (`unit` 100 makes cents step in whole dollars). The top tick covers the max.
- */
-function roundTicks(max: number, unit = 1): number[] {
-  const scaled = Math.max(1, max / unit)
-  const raw = scaled / 4
-  const power = 10 ** Math.floor(Math.log10(raw))
-  const step = ([1, 2, 2.5, 5, 10].map((m) => m * power).find((m) => m >= raw) ?? 10 * power) * unit
-  // Whole-number data never gets a fractional step.
-  const safe = unit === 1 ? Math.max(1, Math.ceil(step)) : step
-  const count = Math.max(1, Math.ceil(max / safe))
-  return Array.from({ length: count + 1 }, (_, i) => i * safe)
-}
 
 /** Compact dollars for an axis: $0, $500, $1.5K, $20K. Values are cents; pair with isMoney. */
 export function dollarTick(cents: number) {
@@ -84,69 +55,122 @@ export function dollarTick(cents: number) {
   return `$${dollars.toLocaleString("en-US", { maximumFractionDigits: 0 })}`
 }
 
+const loadPlots = () => import("@/components/patterns/chart-plots")
+// A refresh of the page data hands over new arrays with the same figures: nothing to draw again.
+const same = (a: PlotProps, b: PlotProps) =>
+  a.width === b.width &&
+  a.height === b.height &&
+  a.isMoney === b.isMoney &&
+  a.formatTick === b.formatTick &&
+  (a.data === b.data || JSON.stringify(a.data) === JSON.stringify(b.data))
+const ColumnPlot = memo(lazy(() => loadPlots().then((m) => ({ default: m.ColumnPlot }))), same)
+const TrendPlot = memo(lazy(() => loadPlots().then((m) => ({ default: m.TrendPlot }))), same)
+
 /** One series as columns, the last point (today) lit. For counts per day or per item. */
-export function ColumnChart({ data, caption, valueLabel, detailLabel, formatTick = whole, minHeight = 192, isMoney }: ChartProps) {
-  const last = data.length - 1
-  const ticks = roundTicks(Math.max(0, ...data.map((d) => d.value)), isMoney ? 100 : 1)
-  return (
-    <ChartFrame data={data} caption={caption} valueLabel={valueLabel} detailLabel={detailLabel} minHeight={minHeight}>
-      <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barCategoryGap="20%">
-        <CartesianGrid vertical={false} stroke={hairline} />
-        <XAxis dataKey="tick" tick={tick} tickLine={false} axisLine={{ stroke: hairline }} interval="preserveStartEnd" minTickGap={8} />
-        <YAxis width={40} tick={tick} tickLine={false} axisLine={false} ticks={ticks} domain={[0, ticks.at(-1)!]} tickFormatter={formatTick} />
-        <Tooltip cursor={{ fill: "var(--color-muted)" }} content={(p) => <ChartTip point={pointOf(p.payload)} isActive={p.active} />} />
-        <Bar dataKey="value" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
-          {data.map((d, i) => (
-            <Cell key={d.key} fill={i === last ? accent : ink} fillOpacity={i === last ? 1 : 0.45} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ChartFrame>
-  )
+export function ColumnChart(props: ChartProps) {
+  return <ChartFrame {...props} plot={ColumnPlot} />
 }
 
-/** One series over time as a 2px line on a faint wash. For money or counts that trend. */
-export function TrendChart({ data, caption, valueLabel, detailLabel, formatTick = whole, minHeight = 192, isMoney }: ChartProps) {
-  const ticks = roundTicks(Math.max(0, ...data.map((d) => d.value)), isMoney ? 100 : 1)
-  return (
-    <ChartFrame data={data} caption={caption} valueLabel={valueLabel} detailLabel={detailLabel} minHeight={minHeight}>
-      <AreaChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
-        <CartesianGrid vertical={false} stroke={hairline} />
-        <XAxis dataKey="tick" tick={tick} tickLine={false} axisLine={{ stroke: hairline }} interval="preserveStartEnd" minTickGap={24} />
-        <YAxis width={48} tick={tick} tickLine={false} axisLine={false} ticks={ticks} domain={[0, ticks.at(-1)!]} tickFormatter={formatTick} />
-        <Tooltip cursor={{ stroke: hairline, strokeWidth: 1 }} content={(p) => <ChartTip point={pointOf(p.payload)} isActive={p.active} />} />
-        <Area
-          dataKey="value"
-          type="monotone"
-          stroke={accent}
-          strokeWidth={2}
-          fill={accent}
-          fillOpacity={0.1}
-          dot={false}
-          activeDot={{ r: 4, fill: accent, stroke: surface, strokeWidth: 2 }}
-          isAnimationActive={false}
-        />
-      </AreaChart>
-    </ChartFrame>
-  )
+/** One series over time as a heavy line on a wash, its last point marked. For money or counts that trend. */
+export function TrendChart(props: ChartProps) {
+  return <ChartFrame {...props} plot={TrendPlot} />
 }
 
-/** Sizes the chart, axis band included, and carries the screen-reader table. */
+/** The next quiet moment (Safari has no idle callback: a short wait there). */
+const idle = () =>
+  new Promise<void>((done) => {
+    if (typeof requestIdleCallback === "function") requestIdleCallback(() => done(), { timeout: 1500 })
+    else setTimeout(done, 200)
+  })
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+/** Charts wait their turn, so two of them never draw in the same frame. */
+let turn: Promise<void> = Promise.resolve()
+function takeTurn(run: () => void) {
+  turn = turn.then(idle).then(run).then(() => wait(80))
+}
+
+/** The slot's size once the page has settled (a chart very far down waits until it is nearer); undefined until then. */
+function useSlot(ref: React.RefObject<HTMLDivElement | null>) {
+  const [size, setSize] = useState<{ width: number; height: number }>()
+  useEffect(() => {
+    const slot = ref.current
+    if (!slot) return
+    let isGone = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let isDrawn = false
+    const resize = new ResizeObserver(([entry]) => {
+      const { width, height } = entry!.contentRect
+      if (!width || !height) return
+      const draw = () => {
+        isDrawn = true
+        startTransition(() => setSize({ width: Math.round(width), height: Math.round(height) }))
+      }
+      // The first size draws at once; while the nav folds or the window is dragged, the last one does.
+      clearTimeout(timer)
+      if (isDrawn) timer = setTimeout(draw, 120)
+      else draw()
+    })
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry!.isIntersecting) return
+        near.disconnect()
+        // The page's own entrance first (under 400ms), then the first quiet moment.
+        timer = setTimeout(async () => {
+          await idle()
+          await loadPlots().catch(() => {})
+          takeTurn(() => !isGone && resize.observe(slot))
+        }, 400)
+      },
+      { rootMargin: "3000px 0px" }
+    )
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry!.isIntersecting) return
+        seen.disconnect()
+        slot.dataset.seen = ""
+      },
+      { threshold: 0.15 }
+    )
+    near.observe(slot)
+    seen.observe(slot)
+    return () => {
+      isGone = true
+      clearTimeout(timer)
+      near.disconnect()
+      seen.disconnect()
+      resize.disconnect()
+    }
+  }, [ref])
+  return size
+}
+
+/** Holds the chart's place, axis band included, and carries the screen-reader table. */
 function ChartFrame({
   data,
   caption,
   valueLabel,
   detailLabel,
-  minHeight,
-  children,
-}: Omit<ChartProps, "formatTick"> & { minHeight: number; children: React.ReactElement }) {
+  formatTick = whole,
+  minHeight = 192,
+  isMoney,
+  plot: Plot,
+}: ChartProps & { plot: typeof ColumnPlot }) {
+  const slot = useRef<HTMLDivElement>(null)
+  const size = useSlot(slot)
   return (
     <figure className="m-0 flex min-w-0 flex-1 flex-col">
-      <VStack aria-hidden className="min-w-0 flex-1">
-        <ResponsiveContainer width="100%" height="100%" minHeight={minHeight} initialDimension={{ width: 640, height: minHeight }}>
-          {children}
-        </ResponsiveContainer>
-      </VStack>
+      <div ref={slot} aria-hidden className="ops-chart min-w-0 flex-1" style={{ minHeight }}>
+        {size && (
+          <Suspense>
+            <div className="ops-chart-draw">
+              <div>
+                <Plot data={data} width={size.width} height={size.height} formatTick={formatTick} isMoney={isMoney} />
+              </div>
+            </div>
+          </Suspense>
+        )}
+      </div>
       <figcaption>
         <VisuallyHidden>
           <table>
@@ -171,29 +195,5 @@ function ChartFrame({
         </VisuallyHidden>
       </figcaption>
     </figure>
-  )
-}
-
-function pointOf(payload: ReadonlyArray<{ payload?: unknown }> | undefined): ChartPoint | undefined {
-  return payload?.[0]?.payload as ChartPoint | undefined
-}
-
-/** The hover card: the day, then the figures, on the popover surface like Astryx menus. */
-function ChartTip({ point, isActive }: { point?: ChartPoint; isActive?: boolean }) {
-  if (!isActive || !point) return null
-  return (
-    <VStack gap={0.5} className="rounded-md border bg-popover px-3 py-2 text-popover-foreground shadow-sm">
-      <Text size="sm" weight="semibold">
-        {point.title}
-      </Text>
-      <Text size="sm" className="num">
-        {point.valueText}
-      </Text>
-      {point.detail && (
-        <Text size="sm" color="secondary" className="num">
-          {point.detail}
-        </Text>
-      )}
-    </VStack>
   )
 }

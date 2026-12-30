@@ -8,6 +8,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { AgentForm } from "@/components/admin/agent-form"
+import { Face } from "@/components/admin/setup/face"
 import { ActionButton } from "@/components/patterns/action-button"
 import { PageHeader } from "@/components/patterns/page-header"
 import { ActiveTag } from "@/components/patterns/status-tag"
@@ -35,30 +36,36 @@ export default async function AgentsPage() {
         description="Agents fill orders from the queue. They can't see dealers, wallets, prices or settings."
       />
 
-      <VStack as="section" aria-label="Agent accounts" gap={4}>
-        {agents.length ? (
-          <Card padding={0}>
-            <VStack as="ul" className="divide-y">
+      <div className="grid items-start gap-5 lg:grid-cols-12">
+        <VStack
+          as="section"
+          aria-label="Agent accounts"
+          gap={4}
+          className="min-w-0 lg:col-span-7"
+        >
+          {agents.length ? (
+            <VStack as="ul" gap={4} className="cascade">
               {agents.map((a) => (
                 <VStack
                   as="li"
                   key={a.id}
-                  gap={3}
-                  paddingInline={5}
-                  paddingBlock={4}
-                  className="sm:flex-row sm:items-center sm:justify-between"
+                  gap={6}
+                  className="panel setup-crew p-5 md:p-7"
                 >
-                  {/* Plain text (no Item inset), so the name, the email and the buttons all sit
-                      on the card's 20px content line. */}
-                  <VStack gap={1} className="min-w-0">
-                    <HStack gap={2} align="center" wrap="wrap">
-                      <Text weight="semibold">{a.full_name}</Text>
-                      <ActiveTag isActive={a.active} />
-                    </HStack>
-                    <Text type="supporting" className="wrap-anywhere">
-                      {a.email}, added {date(a.created_at)}
-                    </Text>
-                  </VStack>
+                  <HStack gap={5} align="center" className="min-w-0">
+                    <Face name={a.full_name} size="lg" />
+                    <VStack gap={1} className="min-w-0">
+                      <HStack gap={2} align="center" wrap="wrap">
+                        <Text className="setup-crew-name wrap-anywhere">
+                          {a.full_name}
+                        </Text>
+                        <ActiveTag isActive={a.active} />
+                      </HStack>
+                      <Text type="supporting" className="wrap-anywhere">
+                        {a.email}, added {date(a.created_at)}
+                      </Text>
+                    </VStack>
+                  </HStack>
                   <HStack gap={2} wrap="wrap">
                     <ActionButton
                       label="Send set-password link"
@@ -91,28 +98,34 @@ export default async function AgentsPage() {
                 </VStack>
               ))}
             </VStack>
-          </Card>
-        ) : (
-          <Card>
-            <EmptyState
-              title="No agents yet"
-              description="Invited agents get an email to set a password. They see only the queue."
-              headingLevel={2}
-            />
-          </Card>
-        )}
-      </VStack>
+          ) : (
+            <Card>
+              <EmptyState
+                title="No agents yet"
+                description="Invited agents get an email to set a password. They see only the queue."
+                headingLevel={2}
+              />
+            </Card>
+          )}
+        </VStack>
 
-      <section aria-labelledby="invite-heading">
-        <Card>
+        <section
+          aria-labelledby="invite-heading"
+          className="surface-bright setup-invite min-w-0 lg:col-span-5"
+        >
           <VStack gap={4}>
-            <Heading level={3} accessibilityLevel={2} id="invite-heading">
+            <Heading
+              level={3}
+              accessibilityLevel={2}
+              id="invite-heading"
+              className="setup-heading"
+            >
               Invite an agent
             </Heading>
             <AgentForm />
           </VStack>
-        </Card>
-      </section>
+        </section>
+      </div>
     </VStack>
   )
 }

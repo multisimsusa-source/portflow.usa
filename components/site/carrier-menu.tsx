@@ -35,37 +35,46 @@ function closeMenuFrom(node: Element | null) {
 }
 
 /**
- * One carrier in the Carriers menu: logo, name, line type and validity, and the price per
- * number in mono. In the desktop panel it is a compact row in a two-column grid; in the
- * phone menu it is a full-width row under the Carriers heading.
+ * One carrier in the Carriers menu, in its own colour: logo, name, line type and validity, and the
+ * price per number. In the desktop panel it is an upright card; in the phone menu a full-width row
+ * under the Carriers heading.
  */
 function CarrierMenuItem({ carrier, index, onPick }: { carrier: NavCarrier; index: number; onPick?: () => void }) {
   const mode = useTopNavRenderMode()
   const drawer = mode === "drawer"
+  const terms = `${carrier.lineType}, valid ${plural(carrier.validityDays, "day")}`
+  const link = {
+    href: `/carriers/${carrier.slug}`,
+    "data-carrier": carrier.slug,
+    onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (drawer) onPick?.()
+      else closeMenuFrom(e.currentTarget)
+    },
+  }
+  if (drawer) {
+    return (
+      <Link {...link} className="surface-carrier hh-row-sim flex min-h-18 min-w-0 items-center gap-3 py-2 ps-3 pe-4">
+        <CarrierMark name={carrier.name} slug={carrier.slug} logoUrl={carrier.logoUrl} index={index} className="border-0" />
+        <VStack className="min-w-0 flex-1">
+          <Text weight="bold" className="text-base">
+            {carrier.name}
+          </Text>
+          <Text className="text-sm">{terms}</Text>
+        </VStack>
+        <Text className="figure shrink-0 text-2xl">{money(carrier.priceCents)}</Text>
+      </Link>
+    )
+  }
   return (
-    <Link
-      href={`/carriers/${carrier.slug}`}
-      onClick={(e) => {
-        if (drawer) onPick?.()
-        else closeMenuFrom(e.currentTarget)
-      }}
-      className={cn(
-        "group flex min-w-0 items-center gap-3 rounded-lg outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:bg-muted",
-        drawer ? "min-h-14 py-2 ps-6 pe-3" : "p-3"
-      )}
-    >
-      <CarrierMark name={carrier.name} slug={carrier.slug} logoUrl={carrier.logoUrl} index={index} size="sm" />
-      <VStack gap={0.5} className="min-w-0 flex-1">
-        <Text weight="semibold" className={cn("text-sm", !drawer && "truncate")}>
+    <Link {...link} className="surface-carrier hh-menu-sim">
+      <CarrierMark name={carrier.name} slug={carrier.slug} logoUrl={carrier.logoUrl} index={index} size="lg" className="hh-menu-logo border-0" />
+      <VStack gap={1}>
+        <Text className="figure hh-menu-price">{money(carrier.priceCents)}</Text>
+        <Text weight="bold" className="pt-1 text-lg">
           {carrier.name}
         </Text>
-        <Text type="supporting" className={cn(!drawer && "truncate")}>
-          {carrier.lineType}, valid {plural(carrier.validityDays, "day")}
-        </Text>
+        <Text className="pe-4 text-sm">{terms}</Text>
       </VStack>
-      <Text weight="semibold" className="num shrink-0 text-sm">
-        {money(carrier.priceCents)}
-      </Text>
     </Link>
   )
 }
@@ -81,7 +90,7 @@ function CarrierMenuFooter({ onPick }: { onPick?: () => void }) {
       gap={4}
       vAlign="center"
       hAlign="between"
-      className={cn("border-t", drawer ? "mt-1 ps-6 pe-3 pt-2" : "mt-1 px-3 pt-3 pb-1")}
+      className={cn("border-t", drawer ? "border-t-0 px-1" : "mt-1 px-2 pt-3 pb-1")}
     >
       <Text type="supporting" className={cn(drawer && "sr-only")}>
         Prices are per number. The full list adds delivery times.
@@ -109,6 +118,9 @@ export function isCurrent(pathname: string, href: string) {
   return href !== "/" && !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`))
 }
 
+/** Cards in a row of the menu, so five to eight carriers fill two rows. */
+const columns = (count: number) => (count <= 4 ? Math.max(count, 2) : Math.ceil(count / 2))
+
 /** The Carriers entry: a mega menu of every carrier with its price, or a plain link when there are none to list. */
 export function CarriersNav({ carriers, onPick }: { carriers: NavCarrier[]; onPick?: () => void }) {
   if (!carriers.length) return <TopNavItem label={carriersLink.label} href={carriersLink.href} onClick={onPick} />
@@ -116,9 +128,9 @@ export function CarriersNav({ carriers, onPick }: { carriers: NavCarrier[]; onPi
     <TopNavMegaMenu
       label={carriersLink.label}
       items={
-        // One fixed-width block spanning the panel's two-column grid, so names and terms read in full.
-        <VStack className="col-span-2 lg:w-184">
-          <VStack className="grid gap-1 lg:grid-cols-2">
+        // One block spanning the panel's two-column grid: up to four cards a row.
+        <VStack gap={2} className="col-span-2 hh-menu">
+          <VStack gap={2} className="hh-menu-list" style={{ "--cols": columns(carriers.length) } as React.CSSProperties}>
             {carriers.map((carrier, index) => (
               <CarrierMenuItem key={carrier.slug} carrier={carrier} index={index} onPick={onPick} />
             ))}

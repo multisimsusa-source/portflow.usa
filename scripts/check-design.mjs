@@ -10,7 +10,7 @@ import { join, relative } from "node:path"
 
 const root = process.cwd()
 const roots = ["app", "components"]
-const skip = [/^app\/globals\.css$/, /opengraph-image\.tsx$/, /icon\.tsx$/, /^app\/admin\/design\//]
+const skip = [/^app\/globals\.css$/, /^app\/styles\//, /opengraph-image\.tsx$/, /icon\.tsx$/, /^app\/admin\/design\//]
 
 const palette =
   "(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|[1-9]00|950)"

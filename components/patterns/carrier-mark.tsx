@@ -53,7 +53,7 @@ export function CarrierMark({
   if (logoUrl) {
     return (
       // design-check-ignore: carrier logos are drawn for a white ground in both themes
-      <HStack as="span" justify="center" align="center" className={cn("shrink-0 overflow-hidden rounded-md border bg-white py-1", frame, className)}>
+      <HStack as="span" justify="center" align="center" className={cn("shrink-0 overflow-hidden rounded-lg border bg-white py-1", frame, className)}>
         {/* Logos are small uploaded files of unknown size; a plain img avoids remote-image config. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoUrl} alt={`${name} logo`} className="size-full object-contain" />
@@ -69,6 +69,29 @@ export function CarrierMark({
       className={cn("shrink-0 rounded-md font-bold tracking-tight", box, mapField(index), className)}
     >
       {initials(name)}
+    </HStack>
+  )
+}
+
+
+/** The brand colours to use for a carrier known only by its name ("AT&T", "T-Mobile"): its slug. */
+export const carrierSlug = (name: string) => {
+  const slug = name
+    .toLowerCase()
+    .replace(/&/g, "")
+    .replace(/\bu\.s\./g, "us")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+  // "Metro by T-Mobile" is Metro.
+  return bundled.has(slug) ? slug : ([...bundled].find((b) => slug.startsWith(`${b}-`)) ?? slug)
+}
+
+/** A carrier in a table row: a bar in its own colour, then its name. */
+export function CarrierTag({ name }: { name: string }) {
+  return (
+    <HStack as="span" gap={2} align="center" data-carrier={carrierSlug(name)} className="inline-flex whitespace-nowrap">
+      <span aria-hidden className="carrier-chip h-4 w-1.5 shrink-0 rounded-full" />
+      <Text weight="medium">{name}</Text>
     </HStack>
   )
 }

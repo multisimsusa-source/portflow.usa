@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { usePathname } from "next/navigation"
 import { Icon } from "@astryxdesign/core/Icon"
 import { SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav"
@@ -106,7 +107,7 @@ function navIcon(item: Item, hasDot: boolean, isSelected = false) {
       {icon}
       <span
         aria-hidden
-        className={`absolute -top-1 -right-1 size-2 rounded-full ring-2 ring-canvas ${item.count === "queue" ? "bg-live" : "bg-foreground/60"}`}
+        className={`absolute -top-1 -right-1 size-2 rounded-full ring-2 ring-navy ${item.count === "queue" ? "bg-live" : "bg-foreground/60"}`}
       />
     </span>
   )
@@ -136,6 +137,9 @@ export function AdminNavItems({
   isCollapsed?: boolean
 }) {
   const pathname = usePathname()
+  // The clicked item lights at once, while the next page loads; it lapses when the path changes.
+  const [clicked, setClicked] = useState<{ from: string; href: string } | null>(null)
+  const current = clicked?.from === pathname ? clicked.href : pathname
   return sections.map((section) => {
     const items = section.items.filter((i) => owner || !i.ownerOnly)
     if (!items.length) return null
@@ -151,7 +155,10 @@ export function AdminNavItems({
               icon={navIcon(item, isCollapsed && count > 0)}
               selectedIcon={navIcon(item, isCollapsed && count > 0, true)}
               size="sm"
-              isSelected={isCurrent(pathname, item.href)}
+              isSelected={isCurrent(current, item.href)}
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && item.href !== pathname) setClicked({ from: pathname, href: item.href })
+              }}
               endContent={
                 count > 0 && (
                   <Count value={count} tone={item.count === "queue" ? "live" : "muted"}>

@@ -1,7 +1,5 @@
 import type { Metadata } from "next"
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
-import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { Glyph } from "@/components/patterns/glyph"
@@ -9,6 +7,7 @@ import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { orderStatus } from "@/components/patterns/status-tag"
 import { OrderList } from "@/components/portal/order-list"
+import { PortalNotice } from "@/components/portal/portal-notice"
 import { FiltersDisclosure } from "@/components/portal/filters-disclosure"
 import { StatusTabs } from "@/components/portal/status-tabs"
 import { plural } from "@/lib/format"
@@ -95,7 +94,7 @@ export default async function OrdersPage({
               : `${plural(total, "order")} in all. Open one to copy or export its numbers.`
             : undefined
         }
-        actions={<Button label="New order" variant="primary" href="/portal/new" icon={<Glyph name="plus" />} />}
+        actions={<Button label="New order" variant="primary" size="lg" href="/portal/new" icon={<Glyph name="plus" />} />}
       />
       <VStack gap={4}>
         <StatusTabs
@@ -106,8 +105,6 @@ export default async function OrdersPage({
             href: href({ status: t.value }),
             count: counts[i] ?? 0,
           }))}
-          // Under filters a tab that matches nothing says 0, so the strip keeps its shape.
-          isZeroShown={filtered}
         />
         <FiltersDisclosure isActive={filtered}>
           <OrderFilters
@@ -130,17 +127,15 @@ export default async function OrdersPage({
             href={(p) => href({ page: p })}
           />
         </>
-      ) : (
-        <Card>
-          {beyond ? (
-            <EmptyState
+      ) : beyond ? (
+            <PortalNotice
               title="No orders on this page"
               headingLevel={2}
               description="This list has fewer pages now."
               actions={<Button label="Go to the first page" href={href({ page: 1 })} />}
             />
           ) : (
-            <EmptyState
+            <PortalNotice
               title={
                 number && !filtered
                   ? `No order PF-${number}`
@@ -164,8 +159,6 @@ export default async function OrdersPage({
                 )
               }
             />
-          )}
-        </Card>
       )}
     </VStack>
   )

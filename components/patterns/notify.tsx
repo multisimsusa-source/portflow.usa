@@ -45,9 +45,11 @@ const glyph: Record<NotifyTone, { icon: LucideIcon; color: "success" | "error" |
 function ToastBody({ tone, children }: { tone: NotifyTone; children: React.ReactNode }) {
   const g = glyph[tone]
   return (
-    <HStack as="span" gap={2} align="start" className="inline-flex">
-      <Icon icon={g.icon} size="sm" color={g.color} className="mt-0.5 shrink-0" />
-      <Text type="inherit" color="inherit">
+    <HStack as="span" gap={3} align="center" className="inline-flex">
+      <HStack as="span" align="center" justify="center" className="frame-tone" data-tone={tone}>
+        <Icon icon={g.icon} size="sm" color={g.color} />
+      </HStack>
+      <Text type="inherit" color="inherit" weight="medium">
         {children}
       </Text>
     </HStack>

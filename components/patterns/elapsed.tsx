@@ -22,6 +22,31 @@ function elapsedLabel(fromIso: string, now = Date.now()) {
 }
 
 /**
+ * One clock for every wait on the page: a queue of a hundred orders ticks once, in one update,
+ * not on a hundred timers of its own.
+ */
+const waits = new Set<(now: number) => void>()
+let clock: ReturnType<typeof setInterval> | undefined
+let first: ReturnType<typeof setTimeout> | undefined
+function tick() {
+  first = undefined
+  const now = Date.now()
+  waits.forEach((set) => set(now))
+}
+function onClock(set: (now: number) => void) {
+  waits.add(set)
+  clock ??= setInterval(tick, 30_000)
+  first ??= setTimeout(tick, 1000)
+  return () => {
+    waits.delete(set)
+    if (waits.size) return
+    clearInterval(clock)
+    clearTimeout(first)
+    clock = first = undefined
+  }
+}
+
+/**
  * How long something has been waiting, kept current every 30 seconds. The full date and time
  * is in the title. `tone="live"` (tangerine) only for work still waiting. A Server Component
  * passes `now` (its render time) so the first paint matches the server's HTML exactly.
@@ -37,18 +62,18 @@ export function Elapsed({
   tone?: "live"
   /** Keep `now` fixed (demo pages). */ isFrozen?: boolean
 }) {
-  const [now, setNow] = useState(renderedAt)
+  // The words, not the time: a tick that changes no words draws nothing.
+  const [ticked, setTicked] = useState({ since, renderedAt, label: elapsedLabel(since, renderedAt) })
   useEffect(() => {
     if (isFrozen) return
-    const tick = () => setNow(Date.now())
-    const first = setTimeout(tick, 0)
-    const id = setInterval(tick, 30_000)
-    return () => {
-      clearTimeout(first)
-      clearInterval(id)
-    }
-  }, [isFrozen])
-  const label = elapsedLabel(since, now)
+    return onClock((now) => {
+      const label = elapsedLabel(since, now)
+      setTicked((t) => (t.label === label && t.since === since ? t : { since, renderedAt: now, label }))
+    })
+  }, [isFrozen, since])
+  // Fresh page data carries a newer reading than the last tick; an older one never wins.
+  const isStale = ticked.since !== since || renderedAt > ticked.renderedAt
+  const label = isStale ? elapsedLabel(since, renderedAt) : ticked.label
   return (
     <time dateTime={since} title={dateTime(since)}>
       <Text

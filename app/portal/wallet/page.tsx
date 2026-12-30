@@ -1,20 +1,18 @@
 import type { Metadata } from "next"
-import { Card } from "@astryxdesign/core/Card"
-import { EmptyState } from "@astryxdesign/core/EmptyState"
-import { Heading } from "@astryxdesign/core/Heading"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { LedgerTable } from "@/components/patterns/ledger-table"
-import { Stat, StatGrid } from "@/components/patterns/stat"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
+import { PortalNotice } from "@/components/portal/portal-notice"
+import { SectionHead } from "@/components/portal/section-head"
+import { WalletObject } from "@/components/portal/wallet-object"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { requireDealer } from "@/lib/auth"
 import { getLedgerPage } from "@/lib/data/ledger"
 import { getDealer } from "@/lib/data/portal"
 import { getContactDetails } from "@/lib/data/public"
-import { money } from "@/lib/format"
 
 export const metadata: Metadata = { title: "Wallet" }
 
@@ -36,30 +34,28 @@ export default async function WalletPage({
   return (
     <VStack gap={8}>
       <PageHeader title="Wallet" description="Your balance and every charge, refund and payment." />
-      <StatGrid columns={2}>
-        <Stat
-          label="Balance"
-          value={money(dealer.balanceCents)}
-          tone={dealer.balanceCents <= 0 ? "danger" : undefined}
-          sub="Orders are paid from this balance"
+      <WalletObject
+        balanceCents={dealer.balanceCents}
+        holder={dealer.businessName}
+        trend={page === 1 ? entries.map((e) => e.balance_after_cents).reverse() : []}
+      >
+        <h2 className="portal-title">Add funds</h2>
+        <Text as="p" color="secondary" className="max-w-measure-body">
+          To add funds, pay by bank transfer and send us the payment
+          reference. We email you when the funds are added.
+        </Text>
+        <WhatsAppButton
+          number={contact.whatsapp}
+          message="Hi, I've sent a payment for my PortFlow USA wallet. Reference: "
+          label="Send a payment reference"
+          variant="primary"
+          size="lg"
+          className="portal-wallet-action"
         />
-        <VStack gap={3} hAlign="start" className="bg-card px-4 py-3.5">
-          <Text type="supporting" as="p">
-            To add funds, pay by bank transfer and send us the payment
-            reference. We email you when the funds are added.
-          </Text>
-          <WhatsAppButton
-            number={contact.whatsapp}
-            message="Hi, I've sent a payment for my PortFlow USA wallet. Reference: "
-            label="Send a payment reference"
-          />
-        </VStack>
-      </StatGrid>
+      </WalletObject>
 
-      <VStack as="section" aria-labelledby="history" gap={4}>
-        <Heading level={2} id="history">
-          History
-        </Heading>
+      <VStack as="section" aria-labelledby="history" gap={5}>
+        <SectionHead id="history" title="History" />
         {entries.length ? (
           <>
             <LedgerTable entries={entries} orderBase="/portal/orders" />
@@ -73,13 +69,11 @@ export default async function WalletPage({
             />
           </>
         ) : (
-          <Card>
-            <EmptyState
-              title="No wallet activity yet"
-              headingLevel={3}
-              description="Funds added, order charges and refunds appear here with the balance after each one."
-            />
-          </Card>
+          <PortalNotice
+            title="No wallet activity yet"
+            headingLevel={3}
+            description="Funds added, order charges and refunds appear here with the balance after each one."
+          />
         )}
       </VStack>
     </VStack>

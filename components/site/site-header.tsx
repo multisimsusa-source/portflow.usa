@@ -20,13 +20,13 @@ async function navCarriers(): Promise<NavCarrier[]> {
 }
 
 /**
- * Quiet chrome, 64px and sticky: the wordmark, a Carriers mega menu that lists every active
- * carrier with its price, the page links, a text link to the portal and one outline button.
+ * Three floating islands of glass, 60px and sticky: the wordmark, a Carriers mega menu that lists every active
+ * carrier with its price, the page links, a text link to the portal and one button.
  */
 export async function SiteHeader() {
   const carriers = await navCarriers()
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+    <header className="site-bar pointer-events-none sticky top-0 z-40 px-3 pt-3 pb-1 md:px-5">
       <SiteNav carriers={carriers} />
     </header>
   )

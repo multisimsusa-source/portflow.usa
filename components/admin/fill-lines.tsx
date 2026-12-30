@@ -24,6 +24,8 @@ import { parsePaste, rowsToPaste } from "@/lib/lines"
 
 /** Rows listed under the paste before the rest is summarised, so a bad file stays readable. */
 const SHOWN_PROBLEMS = 50
+/** Waiting lines drawn as cells; past this a cell is a speck, so the figure stands alone. */
+const MAX_CELLS = 80
 
 async function readUpload(file: File): Promise<string> {
   if (/\.xlsx$/i.test(file.name)) {
@@ -39,17 +41,7 @@ async function readUpload(file: File): Promise<string> {
  * no more lines than are waiting. Nothing can be saved until every row is right. Saving any
  * number up to what is waiting is fine; the rest stays in the queue.
  */
-export function FillLines({
-  number,
-  waiting,
-  pinMin,
-  pinMax,
-}: {
-  number: number
-  waiting: number
-  pinMin: number
-  pinMax: number
-}) {
+export function FillLines({ number, waiting, pinMin, pinMax }: { number: number; waiting: number; pinMin: number; pinMax: number }) {
   const router = useRouter()
   const notify = useNotify()
   const [text, setText] = useState("")
@@ -68,14 +60,13 @@ export function FillLines({
     box.current?.querySelector("textarea")?.focus({ preventScroll: true })
   }, [])
 
-  const parsed = useMemo(
-    () => parsePaste(text, { pinMin, pinMax, waiting }),
-    [text, pinMin, pinMax, waiting]
-  )
+  const parsed = useMemo(() => parsePaste(text, { pinMin, pinMax, waiting }), [text, pinMin, pinMax, waiting])
   const ready = parsed.lines.length
   const blocked = parsed.problems.length > 0 || parsed.overBy > 0
-  const pinRule =
-    pinMin === pinMax ? `${pinMin} digits` : `${pinMin} to ${pinMax} digits`
+  // One cell per waiting line; anything pasted past that, or needing a fix, adds or takes a red one.
+  const pasted = ready + parsed.problems.length
+  const cells = Math.max(waiting, Math.min(pasted, MAX_CELLS))
+  const pinRule = pinMin === pinMax ? `${pinMin} digits` : `${pinMin} to ${pinMax} digits`
 
   const upload = async (picked: File | File[] | null) => {
     const one = Array.isArray(picked) ? (picked[0] ?? null) : picked
@@ -86,9 +77,7 @@ export function FillLines({
     try {
       setText(await readUpload(one))
     } catch {
-      setFileError(
-        "This file could not be read. Save it as .xlsx or .csv and try again."
-      )
+      setFileError("This file could not be read. Save it as .xlsx or .csv and try again.")
     } finally {
       setReading(false)
     }
@@ -110,13 +99,11 @@ export function FillLines({
       setFile(null)
       router.refresh()
       // Ready for the next paste: back to the box, which stays while lines are still waiting.
-      requestAnimationFrame(() =>
-        box.current?.querySelector("textarea")?.focus({ preventScroll: true })
-      )
+      requestAnimationFrame(() => box.current?.querySelector("textarea")?.focus({ preventScroll: true }))
     })
 
   return (
-    <Card>
+    <Card className="ops-bench p-5 md:p-7">
       {/* Cmd or Ctrl + Enter delivers from the paste box, so a paste-and-send needs no mouse. */}
       <VStack
         gap={5}
@@ -127,18 +114,25 @@ export function FillLines({
           }
         }}
       >
-        <VStack gap={1}>
-          <Heading level={3} accessibilityLevel={2}>Add numbers</Heading>
+        <VStack gap={2}>
+          <Heading level={3} accessibilityLevel={2} className="ops-title">
+            Add numbers
+          </Heading>
           <Text type="supporting" as="p">
-            One line per number: phone number, account number and PIN, separated
-            by tabs, commas or spaces. PINs for this carrier are {pinRule}.
-            Lines you don&apos;t deliver now stay in the queue.
+            One line per number: phone number, account number and PIN, separated by tabs, commas or spaces. PINs for this carrier are{" "}
+            {pinRule}. Lines you don&apos;t deliver now stay in the queue.
           </Text>
         </VStack>
 
         {error && <FormAlert isFocusOnMount>{error}</FormAlert>}
 
-        <VStack ref={box}>
+        {/* The column names sit over the tab stops, so a paste from a spreadsheet lines up under them. */}
+        <VStack ref={box} className="ops-well" data-bad={blocked ? "" : undefined}>
+          <div aria-hidden className="ops-ruler">
+            <span>Phone number</span>
+            <span>Account</span>
+            <span>PIN</span>
+          </div>
           <TextArea
             label="Paste lines"
             isLabelHidden
@@ -147,16 +141,65 @@ export function FillLines({
               setText(v)
               setError(undefined)
             }}
-            rows={8}
-            placeholder={
-              "2125550147\t88401234\t5521\n2125550148\t88401235\t0193"
-            }
+            rows={6}
+            placeholder={"2125550147\t88401234\t5521\n2125550148\t88401235\t0193"}
             hasSpellCheck={false}
             autoComplete="off"
             autoCapitalize="off"
             hasAutoCorrect={false}
             containerClassName="num-field num-example"
           />
+        </VStack>
+
+        <VStack gap={4} className="ops-deliver p-4 md:p-5" data-ready={canSave ? "" : undefined}>
+          {waiting <= MAX_CELLS && (
+            <div aria-hidden className="ops-cells" style={{ "--cells": cells } as React.CSSProperties}>
+              {Array.from({ length: cells }, (_, i) => (
+                <span key={i} data-on={i < Math.min(ready, waiting) ? "ready" : i < pasted ? "bad" : undefined} />
+              ))}
+            </div>
+          )}
+          <HStack gap={4} align="center" justify="between" wrap="wrap">
+            <HStack gap={3} align="center" className="min-w-0">
+              <span className="figure text-5xl">{ready > 0 ? ready : waiting}</span>
+              <Text>
+                {ready > 0 ? (
+                  <>
+                    of{" "}
+                    <Text type="inherit" className="num">
+                      {waiting}
+                    </Text>{" "}
+                    ready
+                    {ready < waiting && !blocked ? `, ${plural(waiting - ready, "number")} will stay in the queue` : ""}
+                  </>
+                ) : (
+                  `${waiting === 1 ? "number" : "numbers"} waiting`
+                )}
+              </Text>
+            </HStack>
+            <HStack gap={3} align="center">
+              <Text type="supporting" className="hidden sm:inline">
+                <Kbd keys="mod+enter" />
+              </Text>
+              <Button
+                variant="primary"
+                size="lg"
+                label={ready ? `Deliver ${plural(ready, "number")}` : "Deliver numbers"}
+                onClick={save}
+                isDisabled={!canSave}
+                tooltip={
+                  canSave || pending
+                    ? undefined
+                    : reading
+                      ? "Reading the file"
+                      : ready === 0
+                        ? "Paste or upload lines first"
+                        : "Fix the lines above first"
+                }
+                isLoading={pending}
+              />
+            </HStack>
+          </HStack>
         </VStack>
 
         {text.trim() && (
@@ -189,18 +232,7 @@ export function FillLines({
                     />
                   ))}
                   {parsed.problems.length > SHOWN_PROBLEMS && (
-                    <ListItem
-                      label={
-                        <Text type="supporting">
-                          And{" "}
-                          {plural(
-                            parsed.problems.length - SHOWN_PROBLEMS,
-                            "more line"
-                          )}
-                          .
-                        </Text>
-                      }
-                    />
+                    <ListItem label={<Text type="supporting">And {plural(parsed.problems.length - SHOWN_PROBLEMS, "more line")}.</Text>} />
                   )}
                 </List>
               </Banner>
@@ -226,56 +258,6 @@ export function FillLines({
           isLoading={reading}
           status={fileError ? { type: "error", message: fileError } : undefined}
         />
-
-        <HStack gap={3} align="center" justify="between" wrap="wrap">
-          <Text type="supporting">
-            {ready > 0 ? (
-              <>
-                <Text
-                  type="inherit"
-                  weight="semibold"
-                  color="primary"
-                  className="num"
-                >
-                  {ready}
-                </Text>{" "}
-                of{" "}
-                <Text type="inherit" className="num">
-                  {waiting}
-                </Text>{" "}
-                ready
-                {ready < waiting && !blocked
-                  ? `, ${plural(waiting - ready, "number")} will stay in the queue`
-                  : ""}
-              </>
-            ) : (
-              `${plural(waiting, "number")} waiting`
-            )}
-          </Text>
-          <HStack gap={3} align="center">
-            <Text type="supporting" className="hidden sm:inline">
-              <Kbd keys="mod+enter" />
-            </Text>
-            <Button
-              variant="primary"
-              label={
-                ready ? `Deliver ${plural(ready, "number")}` : "Deliver numbers"
-              }
-              onClick={save}
-              isDisabled={!canSave}
-              tooltip={
-                canSave || pending
-                  ? undefined
-                  : reading
-                    ? "Reading the file"
-                    : ready === 0
-                      ? "Paste or upload lines first"
-                      : "Fix the lines above first"
-              }
-              isLoading={pending}
-            />
-          </HStack>
-        </HStack>
       </VStack>
     </Card>
   )

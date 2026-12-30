@@ -1,8 +1,5 @@
 import type { Metadata } from "next"
-import { Card } from "@astryxdesign/core/Card"
-import { Divider } from "@astryxdesign/core/Divider"
 import { Link } from "@astryxdesign/core/Link"
-import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
@@ -27,43 +24,42 @@ export default async function AccountPage() {
   const mono = new Set(["Phone or WhatsApp"])
 
   return (
-    <VStack gap={8}>
+    <VStack gap={6}>
       <PageHeader title="Account" />
-      <SettingsSection
-        id="details"
-        title="Details"
-        description={
-          <>
+      <section aria-labelledby="details" className="panel portal-identity">
+        <VStack gap={2} className="relative sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+          <h2 id="details" className="portal-title">Details</h2>
+          <Text color="secondary" as="p">
             To change these details,{" "}
             <Link href="/contact" type="inherit" weight="medium">
               contact us
             </Link>
             .
-          </>
-        }
-      >
-        <Card>
-          {/* Label over value, so a long email keeps the card's full width and wraps only at
-              its own breaks; a phone number never splits across lines. */}
-          <MetadataList columns="multi">
-            {details.map(([label, value]) => (
-              <MetadataListItem key={label} label={label}>
-                <Text
-                  weight="medium"
-                  className={
-                    mono.has(label) && dealer.phone
-                      ? "num whitespace-nowrap"
-                      : "wrap-anywhere"
-                  }
-                >
-                  {value}
-                </Text>
-              </MetadataListItem>
-            ))}
-          </MetadataList>
-        </Card>
-      </SettingsSection>
-      <Divider />
+          </Text>
+        </VStack>
+        {/* The business is the page's one big thing; a long email wraps only at its own breaks,
+            and a phone number never splits across lines. */}
+        <dl className="portal-identity-facts">
+          {details.map(([label, value], i) => (
+            <VStack key={label} gap={1} className="min-w-0">
+              <dt>
+                <Text color="secondary">{label}</Text>
+              </dt>
+              <dd
+                className={
+                  i === 0
+                    ? "portal-display wrap-anywhere"
+                    : mono.has(label) && dealer.phone
+                      ? "num text-lg font-semibold whitespace-nowrap"
+                      : "text-lg font-semibold wrap-anywhere"
+                }
+              >
+                {value}
+              </dd>
+            </VStack>
+          ))}
+        </dl>
+      </section>
       <SettingsSection
         id="password"
         title="Password"

@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Written by Playwright.
+    "playwright-report/**",
+    "test-results/**",
     // Written by `astryx theme build` and read by `astryx theme add`.
     "src/themes/*/*.d.ts",
     "src/themes/*/*.js",

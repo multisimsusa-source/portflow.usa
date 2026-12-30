@@ -6,7 +6,10 @@ import { VStack } from "@astryxdesign/core/VStack"
 import { Container } from "@/components/site/layout"
 import { cn } from "@/lib/utils"
 
-/** The top of an inner website page: one h1, a lead, optional actions, and an optional visual on the right. */
+/**
+ * The top of an inner website page: one h1 set as large as the page allows, then a lead and
+ * optional actions hung from its right side. With an aside the text keeps the left half.
+ */
 export function PageIntro({
   title,
   lead,
@@ -22,41 +25,30 @@ export function PageIntro({
   className?: string
 }) {
   return (
-    <section className={cn("border-b", className)}>
-      <Container
-        className={cn(
-          "grid gap-10 py-14 md:py-20",
-          aside && "lg:grid-cols-12 lg:items-center lg:gap-12"
-        )}
-      >
-        <VStack gap={6} className={cn(aside && "lg:col-span-6")}>
+    <section className={cn("light-drift in-pi -mt-19 border-b pt-19", className)}>
+      <Container className={cn("grid gap-10 py-16 md:py-20", aside && "lg:grid-cols-12 lg:items-center lg:gap-12")}>
+        <VStack gap={8} className={cn(aside && "lg:col-span-6")}>
           <div data-hero-title>
-            <Heading
-              level={1}
-              textWrap="balance"
-              className="heading-page max-w-measure-title"
-            >
+            <Heading level={1} textWrap="balance" className={aside ? "heading-page max-w-measure-title" : "heading-page in-title-xl in-pi-title"}>
               {title}
             </Heading>
           </div>
-          {lead && (
-            <div data-hero-item>
-              <Text
-                as="p"
-                color="secondary"
-                className="max-w-measure-lead text-lg leading-relaxed md:text-xl"
-              >
-                {lead}
-              </Text>
-            </div>
-          )}
-          {children && (
-            <div data-hero-item className="mt-2">
-              <HStack gap={3} wrap="wrap">
-                {children}
-              </HStack>
-            </div>
-          )}
+          <VStack gap={6} className={cn(!aside && "lg:ml-auto lg:w-1/2")}>
+            {lead && (
+              <div data-hero-item>
+                <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed md:text-xl">
+                  {lead}
+                </Text>
+              </div>
+            )}
+            {children && (
+              <div data-hero-item>
+                <HStack gap={3} wrap="wrap">
+                  {children}
+                </HStack>
+              </div>
+            )}
+          </VStack>
         </VStack>
         {aside && (
           <div data-hero-item className="lg:col-span-6">

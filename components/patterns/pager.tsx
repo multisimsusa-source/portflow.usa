@@ -12,10 +12,17 @@ export function Pager({ page, pageSize, total, href }: { page: number; pageSize:
   const to = Math.min(total, page * pageSize)
   const last = Math.ceil(total / pageSize)
   return (
-    <nav aria-label="Pages">
+    <nav aria-label="Pages" className="flex flex-col gap-3">
+      {/* Where this page sits in the whole list. */}
+      <div aria-hidden className="ops-pages" style={{ "--part": (to - from + 1) / total, "--from": (from - 1) / total } as React.CSSProperties}>
+        <span />
+      </div>
       <HStack gap={4} justify="between" align="center">
-        <Text type="supporting" className="num">
-          {from}-{to} of {total}
+        <Text color="secondary" className="num">
+          <Text type="inherit" weight="bold" color="primary">
+            {from}-{to}
+          </Text>{" "}
+          of {total}
         </Text>
         <HStack gap={2}>
           <Button

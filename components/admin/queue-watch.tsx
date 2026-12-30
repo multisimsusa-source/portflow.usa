@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
 import { HStack } from "@astryxdesign/core/HStack"
@@ -19,34 +19,31 @@ import { useNotify } from "@/components/patterns/notify"
 import { orderRef } from "@/lib/format"
 import { getRealtimeClient } from "@/lib/supabase/browser"
 
-export type LiveState = "connecting" | "live" | "lost"
+type LiveState = "connecting" | "live" | "lost"
 
 /**
  * Listens to the private "queue" broadcast for the whole console. Any change (an order joins
  * or leaves the queue, or is partly filled or refunded) refreshes the page data, which keeps
  * the waiting counter in the nav right. A newly queued order rings the chime when it is on and
- * says so in a toast. Returns whether live updates are flowing, for the shell's banner: a lost
+ * says so in a toast. Returns whether live updates have stopped, for the shell's banner: a lost
  * connection (offline, Realtime down) is shown, never silent, because a queue that stops
  * updating looks exactly like an empty one.
  */
-export function useQueueWatch(): LiveState {
+export function useQueueWatch(): boolean {
   const router = useRouter()
-  const pathname = usePathname()
   const notify = useNotify()
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const onQueue = useRef(pathname === "/admin/queue")
-  const [state, setState] = useState<LiveState>("connecting")
-  const was = useRef<LiveState>("connecting")
-
-  useEffect(() => {
-    onQueue.current = pathname === "/admin/queue"
-  }, [pathname])
+  // Only a loss (and the way back) changes the page, so the shell draws again for nothing else:
+  // not for the first connection, and not for a page change.
+  const [isLost, setLost] = useState(false)
+  const was = useRef(false)
 
   useEffect(() => unlockAudioOnFirstClick(), [])
 
   useEffect(() => {
     let cleanup = () => {}
     let cancelled = false
+    const setState = (state: LiveState) => setLost(state === "lost")
     const offline = () => setState("lost")
     window.addEventListener("offline", offline)
     getRealtimeClient()
@@ -63,7 +60,7 @@ export function useQueueWatch(): LiveState {
                 id: "queue-arrived",
                 action: number
                   ? { label: "Open", href: `/admin/queue/${number}` }
-                  : onQueue.current
+                  : window.location.pathname === "/admin/queue"
                     ? undefined
                     : { label: "Open queue", href: "/admin/queue" },
               })
@@ -97,14 +94,14 @@ export function useQueueWatch(): LiveState {
 
   // Back after a drop: catch up on what was missed and say so once.
   useEffect(() => {
-    if (was.current === "lost" && state === "live") {
+    if (was.current && !isLost) {
       router.refresh()
       notify.success("Live updates are back on.", { id: "realtime" })
     }
-    was.current = state
-  }, [state, router, notify])
+    was.current = isLost
+  }, [isLost, router, notify])
 
-  return state
+  return isLost
 }
 
 /**

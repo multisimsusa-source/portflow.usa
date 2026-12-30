@@ -4,7 +4,7 @@ import { Link } from "@astryxdesign/core/Link"
 import { Glyph } from "@/components/patterns/glyph"
 import { cn } from "@/lib/utils"
 
-/** A standalone "read more" link with a trailing arrow, used under a section's content. */
+/** A standalone "read more" link with its arrow on a lit tile, used under a section's content. */
 export function MoreLink({
   href,
   children,
@@ -18,16 +18,13 @@ export function MoreLink({
     <Link
       href={href}
       weight="semibold"
-      size="sm"
       className={cn("group min-h-11", className)}
     >
-      <HStack as="span" gap={1.5} vAlign="center" className="inline-flex">
+      <HStack as="span" gap={3} vAlign="center" className="inline-flex">
         {children}
-        <Glyph
-          name="arrowRight"
-          size="sm"
-          className="transition-transform motion-safe:group-hover:translate-x-0.5"
-        />
+        <span aria-hidden className="more-arrow cut-xs grid size-8 place-items-center rounded-sm">
+          <Glyph name="arrowRight" size="sm" />
+        </span>
       </HStack>
     </Link>
   )

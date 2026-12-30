@@ -4,7 +4,7 @@ import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { LinkTabs } from "@/components/patterns/link-tabs"
+import { StatusBoard } from "@/components/admin/ops/status-board"
 import { PageHeader } from "@/components/patterns/page-header"
 import { Pager, pageOf } from "@/components/patterns/pager"
 import { orderStatus } from "@/components/patterns/status-tag"
@@ -86,11 +86,10 @@ export default async function OrdersPage({ searchParams }: Props) {
           />
         }
       />
-      <VStack gap={4}>
-        <LinkTabs
+      <VStack gap={5}>
+        <StatusBoard
           label="Filter by status"
           value={f.status ?? "all"}
-          hasDivider
           tabs={filters.map((t) => ({
             value: t.id,
             label: t.label,
@@ -99,22 +98,26 @@ export default async function OrdersPage({ searchParams }: Props) {
             tone: t.id === "processing" ? ("live" as const) : undefined,
           }))}
         />
-        <OrderFilters
-          key={JSON.stringify(f)}
-          action="/admin/orders"
-          values={f}
-          carriers={(carriers ?? []).map((c) => ({ value: c.id, label: c.name }))}
-          dealers={(dealers ?? []).map((d) => ({
-            value: d.profile_id,
-            label: d.business_name,
-          }))}
-          searchPlaceholder="Order or dealer"
-        />
+        <VStack className="panel p-3">
+          <OrderFilters
+            key={JSON.stringify(f)}
+            action="/admin/orders"
+            values={f}
+            carriers={(carriers ?? []).map((c) => ({ value: c.id, label: c.name }))}
+            dealers={(dealers ?? []).map((d) => ({
+              value: d.profile_id,
+              label: d.business_name,
+            }))}
+            searchPlaceholder="Order or dealer"
+          />
+        </VStack>
       </VStack>
 
       {orders?.length ? (
         <>
-          <OrderList orders={orders} base="/admin/orders" showDealer />
+          <div className="ops-rows">
+            <OrderList orders={orders} base="/admin/orders" showDealer />
+          </div>
           <Pager
             page={page}
             pageSize={PAGE_SIZE}

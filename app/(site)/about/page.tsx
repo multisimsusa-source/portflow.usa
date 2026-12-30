@@ -1,17 +1,18 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import { Button } from "@astryxdesign/core/Button"
 import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { Photo } from "@/components/site/info/photo"
-import { StepNumber } from "@/components/patterns/step-number"
-import { Split } from "@/components/site/layout"
-import { PageIntro } from "@/components/site/page-intro"
-import { Section, SectionTitle } from "@/components/site/section"
 import { ClosingCta } from "@/components/site/closing-cta"
+import { Photo } from "@/components/site/info/photo"
+import { Container, Split } from "@/components/site/layout"
+import { SectionTitle } from "@/components/site/section"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { getContactDetails } from "@/lib/data/public"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "About",
@@ -58,83 +59,128 @@ const commitments = [
   },
 ]
 
+/** Each bar stands taller and brighter than the one before; the last is lit. */
+const bars = ["in-ab-bar-dim", "in-ab-bar-mid", "surface-bright"]
+
 export default async function AboutPage() {
   const contact = await getContactDetails()
   return (
     <>
-      <PageIntro
-        title="About PortFlow USA"
-        lead="We supply port numbers to US wireless dealers. Each number comes with its account number and PIN, in the area code you order."
-        aside={<Photo src="/images/about.jpg" alt="A phone store display wall with phones and cases on oak shelves" isPriority className="aspect-[4/3] lg:aspect-[5/4]" />}
-      >
-        <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
-        <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to order port numbers." />
-      </PageIntro>
+      <section className="in-ab-hero">
+        <div data-hero-photo className="absolute inset-0 -z-20">
+          <Image src="/images/about.jpg" alt="A phone store display wall with phones and cases on oak shelves" fill priority sizes="100vw" className="object-cover" />
+        </div>
+        <div aria-hidden className="in-ab-shade absolute inset-0 -z-10" />
+        <Container>
+          <div data-hero-title>
+            <Heading level={1}>
+              <span className="in-mask in-ab-title">
+                <span data-line>About</span>
+              </span>{" "}
+              <span className="in-mask in-ab-title">
+                <span data-line>PortFlow USA</span>
+              </span>
+            </Heading>
+          </div>
+          <Split className="gap-7 pt-7 md:pt-10 lg:items-end lg:gap-8">
+            <div data-hero-item className="lg:col-span-7">
+              <Text as="p" className="max-w-measure-body text-lg leading-relaxed md:text-2xl md:leading-relaxed">
+                We supply port numbers to US wireless dealers. Each number comes with its account number and PIN, in the area code you order.
+              </Text>
+            </div>
+            <div data-hero-item className="lg:col-span-5">
+              <HStack gap={3} wrap="wrap" className="lg:justify-end">
+                <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
+                <WhatsAppButton number={contact.whatsapp} size="lg" message="Hi, I'd like to order port numbers." />
+              </HStack>
+            </div>
+          </Split>
+        </Container>
+      </section>
 
-      <Section>
-        <Split className="gap-8">
-          <SectionTitle className="lg:col-span-5">Our dealers</SectionTitle>
-          <VStack gap={5} className="lg:col-span-7">
-            <Text as="p" className="max-w-measure-body text-lg leading-relaxed md:text-xl">
-              Phone shops and wireless dealers in the US who use port numbers to sign customers up on port-in offers, often in large batches.
-            </Text>
-            <Text as="p" color="secondary" className="max-w-measure-body text-lg leading-relaxed">
-              They need the right carrier and area code, correct account details, and numbers that arrive while they&apos;re still valid. The
-              dealer portal shows each number as soon as it&apos;s filled, ready to copy or export.
-            </Text>
-            <Text as="p" color="secondary" className="max-w-measure-body text-lg leading-relaxed">
-              We sell to dealers only, not to the public.
-            </Text>
-          </VStack>
-        </Split>
-      </Section>
+      <section aria-labelledby="dealers-title" className="overflow-x-clip pt-24 md:pt-40">
+        <Container className="pb-16 md:pb-28">
+          <Heading level={2} id="dealers-title" className="heading-block pb-6 md:pb-8">
+            Our dealers
+          </Heading>
+          <p data-scrub-text className="heading-statement">
+            Phone shops and wireless dealers in the US who use port numbers to sign customers up on port-in offers, often in large batches.
+          </p>
+        </Container>
+        <div className="in-ab-spread">
+          <Photo
+            src="/images/hero-store.jpg"
+            alt="A dealer checking a stock list on a tablet across a phone store counter"
+            sizes="(min-width: 1024px) 64vw, 100vw"
+            isCut={false}
+            className="mr-5 aspect-[4/3] rounded-l-none lg:mr-0 lg:aspect-[16/11]"
+          />
+          <Text as="p" className="block max-w-measure-lead px-5 text-lg leading-relaxed md:px-8 lg:pt-6 lg:pl-0 lg:text-xl lg:leading-relaxed">
+            They need the right carrier and area code, correct account details, and numbers that arrive while they&apos;re still valid. The dealer
+            portal shows each number as soon as it&apos;s filled, ready to copy or export.
+          </Text>
+        </div>
+        <div className="in-ab-slab">
+          <p className="heading-section in-title-lg">We sell to dealers only, not to the public.</p>
+        </div>
+      </section>
 
-      <Section band>
-        <Split className="gap-8">
-          <VStack gap={4} className="lg:col-span-5">
-            <SectionTitle>Dealer approval</SectionTitle>
-            <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
+      <section aria-labelledby="approval-title" className="overflow-clip border-b pt-28 md:pt-48">
+        <Container>
+          <VStack gap={5} className="pb-12 lg:max-w-[62%] lg:pb-0">
+            <SectionTitle id="approval-title" className="in-title-lg">
+              Dealer approval
+            </SectionTitle>
+            <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed md:text-xl">
               Every account is approved by us before it can order.
             </Text>
           </VStack>
-          <VStack className="lg:col-span-7">
-            <ol data-stagger className="flex flex-col gap-6">
-              {approval.map((item, i) => (
-                <li key={item.title} className="grid grid-cols-[2.25rem_1fr] gap-x-4">
-                  <StepNumber n={i + 1} />
-                  <VStack gap={1} className="pt-1">
-                    <Heading level={3} className="heading-item">
-                      {item.title}
-                    </Heading>
-                    <Text as="p" color="secondary" className="leading-relaxed">
-                      {item.body}
-                    </Text>
-                  </VStack>
-                </li>
-              ))}
-            </ol>
-          </VStack>
-        </Split>
-      </Section>
+          <ol className="in-ab-bars pb-16 lg:pb-0">
+            {approval.map((item, i) => (
+              <li key={item.title} className={cn("in-ab-bar", bars[i])}>
+                <span aria-hidden className="in-numeral">{i + 1}</span>
+                <VStack gap={2}>
+                  <Heading level={3} className="heading-block">
+                    {item.title}
+                  </Heading>
+                  <Text as="p" color="secondary" className="leading-relaxed">
+                    {item.body}
+                  </Text>
+                </VStack>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
 
-      <Section title="Our commitments">
-        <dl data-stagger className="grid grid-cols-1 gap-x-16 gap-y-10 md:grid-cols-2">
-          {commitments.map((item) => (
-            <VStack key={item.title} gap={2} className="max-w-measure-lead">
-              <dt>
-                <Heading level={3} className="heading-item">
-                  {item.title}
-                </Heading>
-              </dt>
-              <dd>
-                <Text color="secondary" className="leading-relaxed">
-                  {item.body}
-                </Text>
-              </dd>
-            </VStack>
-          ))}
-        </dl>
-      </Section>
+      <section aria-labelledby="commitments-title" data-band className="in-ab-hold">
+        <div aria-hidden className="in-ab-hold-photo">
+          <Image src="/images/dealer.jpg" alt="" fill sizes="100vw" className="object-cover" />
+        </div>
+        <Container className="in-ab-hold-over">
+          <div className="in-ab-hold-title">
+            <SectionTitle id="commitments-title" className="in-title-xl">
+              Our commitments
+            </SectionTitle>
+          </div>
+          <dl className="in-ab-promises">
+            {commitments.map((item) => (
+              <div key={item.title} className="in-ab-promise">
+                <dt>
+                  <Heading level={3} className="heading-section pb-4 md:pb-6">
+                    {item.title}
+                  </Heading>
+                </dt>
+                <dd>
+                  <Text color="secondary" className="leading-relaxed md:text-xl md:leading-relaxed">
+                    {item.body}
+                  </Text>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
 
       <ClosingCta title="Apply for a dealer account" body="Tell us about your business and the carriers you need. We reply by email or WhatsApp." />
     </>

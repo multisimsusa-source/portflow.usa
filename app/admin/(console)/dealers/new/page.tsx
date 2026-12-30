@@ -14,16 +14,24 @@ export default async function NewDealerPage() {
   return (
     <VStack gap={8}>
       <PageHeader
-        breadcrumbs={[{ href: "/admin/dealers", label: "Dealers" }, { label: "New dealer" }]}
+        breadcrumbs={[
+          { href: "/admin/dealers", label: "Dealers" },
+          { label: "New dealer" },
+        ]}
         title="New dealer"
         description="Creates the dealer account and emails a set-password link. Add funds and prices afterwards."
       />
       <SettingsSection
         id="business-heading"
+        layout="stack"
         title="Business and contact"
         description="The email is for sign-in and can't be changed later. The private note is visible only to you."
       >
-        <DealerForm action={createDealer} submitLabel="Create and send invite" withEmail />
+        <DealerForm
+          action={createDealer}
+          submitLabel="Create and send invite"
+          withEmail
+        />
       </SettingsSection>
     </VStack>
   )

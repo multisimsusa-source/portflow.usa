@@ -32,22 +32,22 @@ export const portflowTheme = {
     "--font-size-4xl": "2.75rem",
     "--font-size-5xl": "3.25rem",
     "--text-heading-1-size": "var(--font-size-2xl)",
-    "--text-heading-1-weight": "var(--font-weight-semibold)",
+    "--text-heading-1-weight": "var(--font-weight-bold)",
     "--text-heading-1-leading": "1.4286",
     "--text-heading-2-size": "var(--font-size-xl)",
-    "--text-heading-2-weight": "var(--font-weight-semibold)",
+    "--text-heading-2-weight": "var(--font-weight-bold)",
     "--text-heading-2-leading": "1.3913",
     "--text-heading-3-size": "var(--font-size-lg)",
-    "--text-heading-3-weight": "var(--font-weight-semibold)",
+    "--text-heading-3-weight": "var(--font-weight-bold)",
     "--text-heading-3-leading": "1.4737",
     "--text-heading-4-size": "var(--font-size-base)",
-    "--text-heading-4-weight": "var(--font-weight-semibold)",
+    "--text-heading-4-weight": "var(--font-weight-bold)",
     "--text-heading-4-leading": "1.5",
     "--text-heading-5-size": "var(--font-size-sm)",
-    "--text-heading-5-weight": "var(--font-weight-semibold)",
+    "--text-heading-5-weight": "var(--font-weight-bold)",
     "--text-heading-5-leading": "1.5385",
     "--text-heading-6-size": "var(--font-size-xs)",
-    "--text-heading-6-weight": "var(--font-weight-semibold)",
+    "--text-heading-6-weight": "var(--font-weight-bold)",
     "--text-heading-6-leading": "1.4545",
     "--text-body-size": "var(--font-size-base)",
     "--text-body-weight": "var(--font-weight-normal)",
@@ -170,26 +170,26 @@ export const portflowTheme = {
     "--color-data-gray-3": "light-dark(#919191, #919191)",
     "--color-data-gray-4": "light-dark(#6a6a6a, #6a6a6a)",
     "--color-data-gray-5": "light-dark(#474747, #474747)",
-    "--color-background-surface": "light-dark(oklch(0.995 0.002 242), oklch(0.175 0.014 242))",
-    "--color-background-body": "light-dark(oklch(0.995 0.002 242), oklch(0.175 0.014 242))",
-    "--color-background-card": "light-dark(oklch(1 0 0), oklch(0.205 0.016 242))",
-    "--color-background-popover": "light-dark(oklch(1 0 0), oklch(0.23 0.016 242))",
-    "--color-background-muted": "light-dark(oklch(0.962 0.004 242), oklch(0.24 0.015 242))",
+    "--color-background-surface": "light-dark(oklch(0.968 0.008 225), oklch(0.148 0.022 245))",
+    "--color-background-body": "light-dark(oklch(0.968 0.008 225), oklch(0.148 0.022 245))",
+    "--color-background-card": "light-dark(oklch(1 0 0), oklch(0.205 0.028 242))",
+    "--color-background-popover": "light-dark(oklch(1 0 0), oklch(0.235 0.03 242))",
+    "--color-background-muted": "light-dark(oklch(0.962 0.004 242), oklch(0.255 0.028 242))",
     "--color-background-inverted": "light-dark(oklch(0.255 0.018 242), oklch(0.95 0.008 242))",
     "--color-background-error-inverted": "light-dark(oklch(0.4 0.13 27), oklch(0.4 0.13 27))",
-    "--color-accent": "light-dark(oklch(0.52 0.1 171), oklch(0.72 0.12 171))",
+    "--color-accent": "light-dark(oklch(0.52 0.1 171), oklch(0.82 0.16 168))",
     "--color-accent-muted": "light-dark(oklch(0.955 0.03 171), oklch(0.29 0.045 171))",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
     "--color-overlay-hover": "light-dark(#0000000D, #ffffff0D)",
     "--color-overlay-pressed": "light-dark(#0000001A, #ffffff1A)",
     "--color-text-primary": "light-dark(oklch(0.255 0.018 242), oklch(0.965 0.004 242))",
-    "--color-text-secondary": "light-dark(oklch(0.5 0.014 242), oklch(0.73 0.012 242))",
+    "--color-text-secondary": "light-dark(oklch(0.5 0.014 242), oklch(0.77 0.02 235))",
     "--color-text-disabled": "light-dark(#919191, #525252)",
     "--color-text-accent": "light-dark(oklch(0.255 0.018 242), oklch(0.965 0.004 242))",
     "--color-on-dark": "#ffffff",
     "--color-on-light": "#111111",
-    "--color-on-accent": "light-dark(oklch(0.995 0.002 242), oklch(0.2 0.018 242))",
+    "--color-on-accent": "light-dark(oklch(0.995 0.002 242), oklch(0.2 0.03 242))",
     "--color-on-success": "light-dark(#ffffff, #111111)",
     "--color-on-error": "light-dark(#ffffff, #111111)",
     "--color-on-warning": "#111111",
@@ -206,7 +206,7 @@ export const portflowTheme = {
     "--color-on-error-muted": "light-dark(oklch(0.48 0.17 27), oklch(0.86 0.08 25))",
     "--color-icon-accent": "light-dark(oklch(0.255 0.018 242), oklch(0.965 0.004 242))",
     "--color-icon-primary": "light-dark(oklch(0.255 0.018 242), oklch(0.965 0.004 242))",
-    "--color-icon-secondary": "light-dark(oklch(0.5 0.014 242), oklch(0.73 0.012 242))",
+    "--color-icon-secondary": "light-dark(oklch(0.5 0.014 242), oklch(0.77 0.02 235))",
     "--color-icon-disabled": "light-dark(#919191, #525252)",
     "--color-success": "light-dark(oklch(0.6 0.14 158), oklch(0.7 0.13 158))",
     "--color-warning": "#ffce2f",
@@ -214,9 +214,9 @@ export const portflowTheme = {
     "--color-success-muted": "light-dark(oklch(0.955 0.035 160), oklch(0.28 0.05 160))",
     "--color-error-muted": "light-dark(oklch(0.96 0.025 25), oklch(0.3 0.07 25))",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
-    "--color-border": "light-dark(oklch(0.915 0.006 242), oklch(0.3 0.016 242))",
+    "--color-border": "light-dark(oklch(0.915 0.006 242), oklch(0.32 0.03 240))",
     "--color-border-emphasized": "light-dark(#d4d4d4, #525252)",
-    "--color-border-control": "light-dark(oklch(0.72 0.01 242), oklch(0.5 0.016 242))",
+    "--color-border-control": "light-dark(oklch(0.72 0.01 242), oklch(0.52 0.03 240))",
     "--color-skeleton": "light-dark(#d4d4d4, #525252)",
     "--color-track": "light-dark(#c6c6c6, #5e5e5e)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
@@ -262,10 +262,10 @@ export const portflowTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "4px",
-    "--radius-element": "8px",
-    "--radius-container": "12px",
-    "--radius-page": "16px",
+    "--radius-inner": "8px",
+    "--radius-element": "12px",
+    "--radius-container": "20px",
+    "--radius-page": "24px",
     "--radius-chat": "8px",
     "--radius-full": "9999px",
     "--shadow-low": "0 0 0 1px light-dark(oklch(0.255 0.018 242 / 8%), oklch(1 0 0 / 8%)), 0 1px 2px light-dark(oklch(0.255 0.018 242 / 6%), oklch(0 0 0 / 30%))",
@@ -281,7 +281,7 @@ export const portflowTheme = {
     "--size-element-sm": "40px",
     "--size-element-md": "44px",
     "--size-element-lg": "48px",
-    "--focus-outline-color": "light-dark(oklch(0.55 0.1 171), oklch(0.72 0.12 171))"
+    "--focus-outline-color": "light-dark(oklch(0.55 0.1 171), oklch(0.86 0.14 185))"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -589,24 +589,16 @@ export const portflowTheme = {
         "backgroundColor": "var(--color-accent-muted)"
       }
     },
-    "app-shell-sidenav": {
-      "base": {
-        "backgroundColor": "var(--canvas)"
-      }
-    },
     "side-nav-item": {
       "base": {
         "fontSize": "0.9375rem",
         "fontWeight": "500",
-        "paddingInline": "var(--spacing-2)",
-        "minHeight": "2.25rem",
-        "height": "2.25rem"
+        "paddingInline": "var(--spacing-3)",
+        "minHeight": "2.625rem",
+        "height": "2.625rem"
       },
       "selected": {
-        "fontWeight": "600",
-        "backgroundColor": "var(--color-background-card)",
-        "boxShadow": "inset 0 0 0 1px var(--color-border)",
-        "color": "var(--color-text-primary)"
+        "fontWeight": "600"
       }
     },
     "side-nav-section": {
@@ -702,7 +694,7 @@ export const portflowTheme = {
       "heading": {
         "family": "var(--font-brand)",
         "fallbacks": "ui-sans-serif, system-ui, sans-serif",
-        "weight": "semibold"
+        "weight": "bold"
       },
       "code": {
         "family": "var(--font-brand-mono)",

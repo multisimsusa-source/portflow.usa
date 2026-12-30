@@ -1,14 +1,14 @@
 "use client"
 
-import { useId, useRef, useState, type KeyboardEvent } from "react"
+import { memo, useCallback, useId, useRef, useState, type KeyboardEvent } from "react"
 import { ClickableCard } from "@astryxdesign/core/ClickableCard"
-import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { Tooltip } from "@astryxdesign/core/Tooltip"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { CarrierMark } from "@/components/patterns/carrier-mark"
+import { Container } from "@/components/site/layout"
 import { areaCodesOf, checkAreaCode } from "@/lib/area-codes"
 import { money } from "@/lib/format"
 import { stateTiles } from "@/lib/us-map"
@@ -47,254 +47,216 @@ const rows = [
 ]
 
 /**
- * The home page's working answer: type an area code, its state lights emerald (with the logo's cut corner) on a quiet tile map,
- * and the carriers you can request it on are listed with their prices. Click a state to try one of its codes.
+ * The home page's working answer, edge to edge on the lit ground: the area code is typed at headline size, its state rises
+ * out of a map of keys lying in perspective, and the carriers you can request it on hang off the foot with their prices.
+ * Click a state to try one of its codes. Looks and motion: .story-map and .story-offers in app/styles/home-story.css.
  */
 export function AreaCodeMap({
   carriers,
   initialCode = "312",
+  children,
 }: {
   carriers: LookupCarrier[]
   initialCode?: string
+  /** The section's heading, set above the field. */
+  children?: React.ReactNode
 }) {
   const [code, setCode] = useState(initialCode)
   const statusId = useId()
   const check = checkAreaCode(code)
   const valid = check.status === "valid"
   const litState = check.status === "valid" ? check.state : undefined
-  // The tile grid is one Tab stop: arrow keys move between states (in reading order), Enter or
-  // Space picks one. The tab stop sits on the lit state, or the first tile.
+
+  return (
+    <div className="story-map">
+      <div className="surface-bright story-map-face">
+        <div aria-hidden className="surface-bright story-map-ground" />
+        <Container className="grid gap-12 pt-28 pb-32 md:pt-44 md:pb-40 lg:grid-cols-12 lg:items-center lg:gap-10">
+          <VStack gap={8} className="lg:col-span-5">
+            {children}
+            <VStack gap={4}>
+              <TextInput
+                label="Area code"
+                value={code}
+                onChange={(v) => setCode(v.replace(/\D/g, "").slice(0, 3))}
+                inputMode="numeric"
+                autoComplete="off"
+                size="lg"
+                aria-describedby={statusId}
+                containerClassName="num-field story-code"
+              />
+              <Text as="p" weight="semibold" id={statusId} aria-live="polite" className="mt-4 block text-xl md:text-2xl">
+                {code.length === 3 && check.message.startsWith(code) ? (
+                  <>
+                    <Code value={code} />
+                    {check.message.slice(3)}
+                  </>
+                ) : (
+                  check.message
+                )}
+              </Text>
+            </VStack>
+          </VStack>
+
+          <div className="story-map-stage lg:col-span-7">
+            {litState && (
+              <span aria-hidden className="figure story-map-letters">
+                {litState}
+              </span>
+            )}
+            <StateKeys litState={litState} onPick={setCode} />
+            {/* On phones the tiles are too small to tap, so the map is a picture there (hidden from
+                assistive tech) and the field is the input. Only the lit state carries its letters. */}
+            <div aria-hidden className="story-map-tilt grid grid-cols-11 grid-rows-8 gap-1 sm:hidden">
+              {stateTiles.map((tile) => (
+                <span
+                  key={tile.code}
+                  data-lit={tile.code === litState || undefined}
+                  className={cn(cols[tile.col], rows[tile.row], "story-tile grid aspect-square place-items-center rounded-sm text-xs font-bold")}
+                >
+                  {tile.code === litState ? tile.code : null}
+                </span>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </div>
+      <Container>
+        <CarrierLinks carriers={carriers} code={valid ? code : undefined} />
+      </Container>
+    </div>
+  )
+}
+
+/**
+ * The states as keys. One Tab stop: arrow keys move between states (in reading order), Enter or
+ * Space picks one. The tab stop sits on the lit state, or the first key. Apart from the field, and
+ * each key on its own, so a new code draws only the two keys that change, not all fifty-one.
+ */
+const StateKeys = memo(function StateKeys({ litState, onPick }: { litState?: string; onPick: (code: string) => void }) {
   const [focusIndex, setFocusIndex] = useState<number | null>(null)
-  const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const grid = useRef<HTMLDivElement>(null)
   const litIndex = stateTiles.findIndex((t) => t.code === litState)
   const tabIndex = focusIndex ?? (litIndex >= 0 ? litIndex : 0)
-  const moveFocus = (event: KeyboardEvent, index: number) => {
+  const moveFocus = useCallback((event: KeyboardEvent, index: number) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
     const next =
       event.key === "Home" ? 0 : event.key === "End" ? stateTiles.length - 1 : step ? (index + step + stateTiles.length) % stateTiles.length : null
     if (next === null) return
     event.preventDefault()
     setFocusIndex(next)
-    tileRefs.current[next]?.focus()
-  }
-
+    grid.current?.querySelectorAll("button")[next]?.focus()
+  }, [])
   return (
-    <VStack gap={6} className="rounded-2xl border bg-card p-5 sm:p-7">
-      <HStack gap={4} vAlign="end" wrap="wrap" className="gap-y-2">
-        <TextInput
-          label="Area code"
-          value={code}
-          onChange={(v) => setCode(v.replace(/\D/g, "").slice(0, 3))}
-          inputMode="numeric"
-          autoComplete="off"
-          width="7.5rem"
-          aria-describedby={statusId}
-          containerClassName="num-field [&_input]:text-xl [&_input]:font-semibold"
+    <div
+      ref={grid}
+      role="group"
+      aria-label="US states. Use the arrow keys to move between states."
+      className="story-map-tilt hidden grid-cols-11 grid-rows-8 gap-2 sm:grid"
+    >
+      {stateTiles.map((tile, index) => (
+        <StateKey
+          key={tile.code}
+          index={index}
+          active={tile.code === litState}
+          isTabStop={index === tabIndex}
+          onPick={onPick}
+          onFocusIndex={setFocusIndex}
+          onMove={moveFocus}
         />
-        <Text
-          as="p"
-          color="secondary"
-          id={statusId}
-          aria-live="polite"
-          className="pb-2.5 text-sm"
-        >
-          {code.length === 3 && check.message.startsWith(code) ? (
-            <>
-              <Code value={code} />
-              {check.message.slice(3)}
-            </>
-          ) : (
-            check.message
-          )}
-        </Text>
-      </HStack>
+      ))}
+    </div>
+  )
+})
 
-      <div
-        role="group"
-        aria-label="US states. Use the arrow keys to move between states."
-        className="hidden grid-cols-11 grid-rows-8 gap-1 sm:grid"
-      >
-        {stateTiles.map((tile, index) => {
-          const active = tile.code === litState
-          const codes = areaCodesOf(tile.code)
-          return (
-            <Tooltip
-              key={tile.code}
-              content={tile.name}
-              focusTrigger="never"
-              touchTrigger="none"
-            >
-              <button
-                ref={(el) => {
-                  tileRefs.current[index] = el
-                }}
-                type="button"
-                tabIndex={index === tabIndex ? 0 : -1}
-                onKeyDown={(event) => moveFocus(event, index)}
-                onFocus={() => setFocusIndex(index)}
-                aria-pressed={active}
-                aria-label={`${tile.name}: area codes ${codes.join(", ")}`}
-                onClick={() => {
-                  setCode(codes[0] ?? "")
-                  setFocusIndex(index)
-                }}
-                className={cn(
-                  cols[tile.col],
-                  rows[tile.row],
-                  "grid aspect-square place-items-center rounded-md text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-                  active
-                    ? "cut-sm bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-border hover:text-foreground"
-                )}
-              >
-                {tile.code}
-              </button>
-            </Tooltip>
-          )
-        })}
-      </div>
-      {/* On phones the tiles are too small to tap, so the map is a picture there (hidden from
-          assistive tech) and the field is the input. Only the lit state carries its letters. */}
-      <div
-        aria-hidden
-        className="order-last grid grid-cols-11 grid-rows-8 gap-0.5 sm:hidden"
-      >
-        {stateTiles.map((tile) => (
-          <span
-            key={tile.code}
-            className={cn(
-              cols[tile.col],
-              rows[tile.row],
-              "grid aspect-square place-items-center rounded-sm text-xs font-semibold transition-colors",
-              tile.code === litState
-                ? "cut-xs bg-primary text-primary-foreground"
-                : "bg-muted"
-            )}
-          >
-            {tile.code === litState ? tile.code : null}
-          </span>
-        ))}
-      </div>
-
-      <VStack gap={3} className="border-t pt-5">
-        <Text as="p" color="secondary" className="text-sm">
-          {valid ? (
-            <>
-              Request <Code value={code} /> on any of these carriers
-            </>
-          ) : (
-            <>Carriers you can request</>
-          )}
-        </Text>
-        {carriers.length ? (
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {carriers.map((carrier, index) => (
-              <li key={carrier.slug}>
-                <ClickableCard
-                  label={`${carrier.name} port numbers, ${money(carrier.priceCents)}`}
-                  href={`/carriers/${carrier.slug}`}
-                  padding={2}
-                >
-                  <HStack
-                    gap={3}
-                    vAlign="center"
-                    justify="between"
-                    className="px-1"
-                  >
-                    <CarrierMark
-                      name={carrier.name}
-                      slug={carrier.slug}
-                      logoUrl={carrier.logoUrl}
-                      index={index}
-                      size="sm"
-                    />
-                    <Text weight="semibold" className="num text-sm">
-                      {money(carrier.priceCents)}
-                    </Text>
-                  </HStack>
-                </ClickableCard>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Text as="p" color="secondary" className="text-sm">
-            The carrier list is being updated. Message us for today&apos;s
-            carriers.
-          </Text>
+const StateKey = memo(function StateKey({
+  index,
+  active,
+  isTabStop,
+  onPick,
+  onFocusIndex,
+  onMove,
+}: {
+  index: number
+  active: boolean
+  isTabStop: boolean
+  onPick: (code: string) => void
+  onFocusIndex: (index: number) => void
+  onMove: (event: KeyboardEvent, index: number) => void
+}) {
+  const tile = stateTiles[index]!
+  const codes = areaCodesOf(tile.code)
+  return (
+    <Tooltip content={tile.name} focusTrigger="never" touchTrigger="none">
+      <button
+        type="button"
+        tabIndex={isTabStop ? 0 : -1}
+        onKeyDown={(event) => onMove(event, index)}
+        onFocus={() => onFocusIndex(index)}
+        aria-pressed={active}
+        aria-label={`${tile.name}: area codes ${codes.join(", ")}`}
+        data-lit={active || undefined}
+        onClick={() => {
+          onPick(codes[0] ?? "")
+          onFocusIndex(index)
+        }}
+        className={cn(
+          cols[tile.col],
+          rows[tile.row],
+          "story-tile grid aspect-square place-items-center rounded-md text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring lg:text-base"
         )}
-      </VStack>
-    </VStack>
+      >
+        {tile.code}
+      </button>
+    </Tooltip>
+  )
+})
+
+/** Every carrier with its price; each opens the carrier's page with the area code filled in. */
+function CarrierLinks({ carriers, code }: { carriers: LookupCarrier[]; code?: string }) {
+  if (!carriers.length) {
+    return (
+      <div className="story-offers p-6 md:p-8">
+        <Text as="p">The carrier list is being updated. Message us for today&apos;s carriers.</Text>
+      </div>
+    )
+  }
+  return (
+    <div className="story-offers">
+      <Text as="p" weight="semibold" className="block px-5 pt-6 text-lg md:px-8 md:pt-8 md:text-2xl">
+        {code ? (
+          <>
+            Request <Code value={code} /> on any of these carriers
+          </>
+        ) : (
+          <>Carriers you can request</>
+        )}
+      </Text>
+      <ul className="mt-3 grid grid-cols-2 md:grid-flow-col md:auto-cols-fr md:grid-cols-none">
+        {carriers.map((carrier, index) => (
+          <li key={carrier.slug} data-carrier={carrier.slug} className="story-offer">
+            <ClickableCard
+              label={`${carrier.name} port numbers, ${money(carrier.priceCents)}`}
+              href={`/carriers/${carrier.slug}${code ? `?area=${code}` : ""}`}
+              padding={0}
+            >
+              <VStack gap={4} hAlign="start" className="px-5 pt-4 pb-7 md:px-8 md:pb-9">
+                <CarrierMark name={carrier.name} slug={carrier.slug} logoUrl={carrier.logoUrl} index={index} size="sm" />
+                <Text className="figure text-4xl lg:text-5xl">{money(carrier.priceCents)}</Text>
+              </VStack>
+            </ClickableCard>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
 /** An area code inside a sentence: mono, semibold, ink. */
 function Code({ value }: { value: string }) {
   return (
-    <Text weight="semibold" color="primary" className="num">
+    <Text weight="semibold" color="primary" className="num text-[length:inherit]">
       {value}
     </Text>
-  )
-}
-
-/** What one delivered line looks like. 555-01xx numbers are reserved for fiction. */
-export function ExampleLine({
-  code = "312",
-  validDays = 5,
-}: {
-  code?: string
-  validDays?: number
-}) {
-  const cells = [
-    ["Phone number", `(${code}) 555-0147`],
-    ["Account number", "4471 0923"],
-    ["PIN", "8215"],
-    ["Valid for", `${validDays} days`],
-  ] as const
-  return (
-    <figure className="overflow-hidden rounded-xl border bg-card">
-      <HStack
-        as="figcaption"
-        gap={3}
-        vAlign="center"
-        justify="between"
-        wrap="wrap"
-        className="gap-y-0.5 border-b bg-canvas px-5 py-3"
-      >
-        <Text weight="medium" className="text-sm whitespace-nowrap">
-          One delivered line
-        </Text>
-        <Text color="secondary" className="text-xs whitespace-nowrap">
-          Example, not a real number
-        </Text>
-      </HStack>
-      <dl className="grid grid-cols-2 sm:grid-cols-[1.5fr_1.2fr_0.8fr_0.9fr]">
-        {cells.map(([label, value], i) => (
-          <VStack
-            key={label}
-            gap={1.5}
-            className={cn(
-              "px-4 py-4 sm:px-5",
-              i % 2 === 1 && "border-l",
-              i > 1 && "border-t sm:border-t-0",
-              i === 2 && "sm:border-l"
-            )}
-          >
-            <dt>
-              <Text color="secondary" className="text-xs">
-                {label}
-              </Text>
-            </dt>
-            <dd>
-              <Text
-                weight="semibold"
-                className="num text-base whitespace-nowrap"
-              >
-                {value}
-              </Text>
-            </dd>
-          </VStack>
-        ))}
-      </dl>
-    </figure>
   )
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Divider } from "@astryxdesign/core/Divider"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
 import { VStack } from "@astryxdesign/core/VStack"
@@ -24,16 +23,23 @@ import { logoUrl } from "@/lib/data/public"
 import { centsToInput } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
-
 type Props = {
   params: Promise<{ id: string }>
   searchParams: Promise<{ created?: string }>
 }
 
-export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: Pick<Props, "params">): Promise<Metadata> {
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/.test(id)) return { title: "Carrier" }
-  const { data } = await (await createClient()).from("carriers").select("name").eq("id", id).maybeSingle()
+  const { data } = await (
+    await createClient()
+  )
+    .from("carriers")
+    .select("name")
+    .eq("id", id)
+    .maybeSingle()
   return { title: data?.name ?? "Carrier" }
 }
 
@@ -54,57 +60,74 @@ export default async function CarrierPage({ params, searchParams }: Props) {
   const logo = logoUrl(c.logo_path)
 
   return (
-    <VStack gap={8}>
-      <PageHeader
-        breadcrumbs={[{ href: "/admin/carriers", label: "Carriers" }, { label: c.name }]}
-        title={c.name}
-        media={
-          <CarrierMark
-            name={c.name}
-            slug={c.slug}
-            logoUrl={logo}
-            index={index}
-            size="lg"
-          />
-        }
-        status={<ActiveTag isActive={c.active} />}
-        description={
-          c.active ? (
-            <Link
-              href={`/carriers/${c.slug}`}
-              isExternalLink
-              color="secondary"
-              type="inherit"
-            >
-              View on website
-            </Link>
-          ) : (
-            "Hidden from dealers and the website"
-          )
-        }
-        actions={
-          c.active ? (
-            <ActionButton
-              label="Switch off"
-              action={setCarrierActive.bind(null, id, false)}
-              confirm={{
-                title: `Switch off ${c.name}?`,
-                description:
-                  "Dealers can no longer order this carrier and the website stops listing it at once. Orders already placed are not affected. You can switch it back on at any time.",
-                action: "Switch off",
-                destructive: true,
-              }}
+    <VStack gap={6}>
+      <div
+        data-carrier={c.slug}
+        data-off={!c.active || undefined}
+        className="surface-carrier setup-brand"
+      >
+        <span aria-hidden className="setup-brand-ghost">
+          {c.name}
+        </span>
+        <PageHeader
+          breadcrumbs={[
+            { href: "/admin/carriers", label: "Carriers" },
+            { label: c.name },
+          ]}
+          title={c.name}
+          media={
+            <CarrierMark
+              name={c.name}
+              slug={c.slug}
+              logoUrl={logo}
+              index={index}
+              size="lg"
             />
-          ) : (
-            <ActionButton
-              label="Switch on"
-              action={setCarrierActive.bind(null, id, true)}
-            />
-          )
-        }
-      />
+          }
+          status={<ActiveTag isActive={c.active} />}
+          description={
+            c.active ? (
+              <Link
+                href={`/carriers/${c.slug}`}
+                isExternalLink
+                color="secondary"
+                type="inherit"
+              >
+                View on website
+              </Link>
+            ) : (
+              "Hidden from dealers and the website"
+            )
+          }
+          actions={
+            c.active ? (
+              <ActionButton
+                label="Switch off"
+                action={setCarrierActive.bind(null, id, false)}
+                confirm={{
+                  title: `Switch off ${c.name}?`,
+                  description:
+                    "Dealers can no longer order this carrier and the website stops listing it at once. Orders already placed are not affected. You can switch it back on at any time.",
+                  action: "Switch off",
+                  destructive: true,
+                }}
+              />
+            ) : (
+              <ActionButton
+                label="Switch on"
+                action={setCarrierActive.bind(null, id, true)}
+              />
+            )
+          }
+        />
+      </div>
 
-      {sp.created && <UrlNotice param="created" message="Carrier created. Add a logo, then switch it on to list it." />}
+      {sp.created && (
+        <UrlNotice
+          param="created"
+          message="Carrier created. Add a logo, then switch it on to list it."
+        />
+      )}
 
       <SettingsSection
         id="logo-heading"
@@ -117,7 +140,10 @@ export default async function CarrierPage({ params, searchParams }: Props) {
               : "No logo. Dealers and visitors see the carrier's initials."
         }
       >
-        <LogoForm key={c.logo_path ?? "none"} action={uploadLogo.bind(null, id)} />
+        <LogoForm
+          key={c.logo_path ?? "none"}
+          action={uploadLogo.bind(null, id)}
+        />
         {logo && (
           <HStack>
             <ActionButton
@@ -136,14 +162,14 @@ export default async function CarrierPage({ params, searchParams }: Props) {
           </HStack>
         )}
       </SettingsSection>
-      <Divider />
       <SettingsSection
         id="details-heading"
+        layout="stack"
         title="Details"
         description={
           <>
-            What dealers order and what the website lists. To give one dealer a different price, use
-            the Prices tab on their{" "}
+            What dealers order and what the website lists. To give one dealer a
+            different price, use the Prices tab on their{" "}
             <Link href="/admin/dealers" type="inherit">
               dealer page
             </Link>
@@ -155,6 +181,7 @@ export default async function CarrierPage({ params, searchParams }: Props) {
           key={c.updated_at}
           action={saveCarrier.bind(null, id)}
           submitLabel="Save changes"
+          logoUrl={logo}
           values={{
             name: c.name,
             slug: c.slug,

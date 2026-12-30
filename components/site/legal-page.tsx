@@ -5,6 +5,7 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { ClosingCta } from "@/components/site/closing-cta"
+import { TopicIndex } from "@/components/site/forms/topic-index"
 import { Container, Split } from "@/components/site/layout"
 
 /** "3. Prices and the wallet" becomes "prices-and-the-wallet", the anchor for that section. */
@@ -16,9 +17,20 @@ function anchorFor(title: string) {
     .replace(/^-|-$/g, "")
 }
 
+/** The page's children as clauses: each LegalHeading with everything up to the next one. */
+function clausesOf(children: React.ReactNode) {
+  const clauses: { title: string; heading: React.ReactNode; body: React.ReactNode[] }[] = []
+  for (const child of Children.toArray(children)) {
+    if (isValidElement<{ children: string }>(child) && child.type === LegalHeading)
+      clauses.push({ title: String(child.props.children), heading: child, body: [] })
+    else clauses.at(-1)?.body.push(child)
+  }
+  return clauses
+}
+
 /**
- * Long-form legal text: a quiet header, one readable column, and from lg up a sticky
- * contents list on the left built from the page's LegalHeading titles.
+ * Long-form legal text: the title set across the page, a contents list that follows the reading,
+ * and clauses hung from large numerals that light while they are being read.
  */
 export function LegalPage({
   title,
@@ -31,66 +43,44 @@ export function LegalPage({
   lead: string
   children: React.ReactNode
 }) {
-  const sections = Children.toArray(children)
-    .filter(
-      (child): child is React.ReactElement<{ children: string }> =>
-        isValidElement(child) && child.type === LegalHeading
-    )
-    .map((child) => String(child.props.children))
+  const clauses = clausesOf(children)
 
   return (
     <>
-      <header className="border-b">
-        <Container data-hero-item>
-          <VStack gap={5} className="pt-12 pb-12 md:pt-20 md:pb-16">
-            <Heading level={1} textWrap="balance" className="heading-page">
+      <header className="info-legal-head site-aurora -mt-19 border-b pt-19">
+        <Container className="pt-16 pb-12 md:pt-24 md:pb-16">
+          <div data-hero-title>
+            <Heading level={1} className="info-giant info-giant-legal">
               {title}
             </Heading>
-            <Text
-              as="p"
-              color="secondary"
-              className="max-w-measure-lead text-lg leading-relaxed"
-            >
+          </div>
+          <Split data-hero-item className="mt-10 items-end gap-6 md:mt-14 lg:gap-14">
+            <Text as="p" className="max-w-measure-lead text-xl leading-snug font-medium md:text-3xl md:leading-snug lg:col-span-8 lg:col-start-5 lg:row-start-1">
               {lead}
             </Text>
-            <Text as="p" type="supporting">
+            <Text as="p" color="secondary" className="lg:col-span-4 lg:col-start-1 lg:row-start-1">
               Last updated <time>{updated}</time>
             </Text>
-          </VStack>
+          </Split>
         </Container>
       </header>
-      <Container className="pt-12 pb-20 md:pt-16 md:pb-28">
-        <Split>
-          {sections.length > 0 && (
-            <nav
-              aria-label="On this page"
-              className="hidden lg:col-span-3 lg:block"
-            >
-              <VStack gap={4} className="sticky top-28">
-                <Text weight="semibold" className="text-sm">
-                  On this page
-                </Text>
-                <VStack as="ol" gap={2}>
-                  {sections.map((section) => (
-                    <li key={section}>
-                      <Link
-                        href={`#${anchorFor(section)}`}
-                        color="secondary"
-                        size="sm"
-                        className="-my-1 inline-block py-1 hover:text-foreground"
-                      >
-                        {section}
-                      </Link>
-                    </li>
-                  ))}
+      <Container className="pt-6 pb-20 md:pb-28 lg:pt-24">
+        <Split className="gap-14">
+          <TopicIndex
+            label="On this page"
+            isLabelShown
+            className="lg:col-span-4 lg:self-start"
+            items={clauses.map(({ title }) => ({ id: anchorFor(title), title }))}
+          />
+          <article className="min-w-0 lg:col-span-8">
+            {clauses.map(({ title, heading, body }) => (
+              <section key={title} aria-labelledby={anchorFor(title)} className="info-clause">
+                {heading}
+                <VStack gap={5} className="info-clause-body mt-6 md:mt-8">
+                  {body}
                 </VStack>
-              </VStack>
-            </nav>
-          )}
-          <article className="min-w-0 lg:col-span-8 lg:col-start-5">
-            <VStack gap={4} maxWidth="68ch">
-              {children}
-            </VStack>
+              </section>
+            ))}
           </article>
         </Split>
       </Container>
@@ -104,13 +94,17 @@ export function LegalPage({
 
 /** A numbered section title inside a legal page; its anchor feeds the contents list. */
 export function LegalHeading({ children }: { children: string }) {
+  const [, n, words] = children.match(/^(\d+)\.\s*(.*)$/) ?? [null, null, children]
   return (
-    <Heading
-      level={2}
-      id={anchorFor(children)}
-      className="heading-block mt-10 scroll-mt-24 first:mt-0"
-    >
-      {children}
+    <Heading level={2} id={anchorFor(children)} className="info-clause-title scroll-mt-40 lg:scroll-mt-32">
+      {n && (
+        <>
+          <span className="info-clause-n" data-n={`${n}.`}>
+            {n}.
+          </span>{" "}
+        </>
+      )}
+      <span>{words}</span>
     </Heading>
   )
 }
@@ -118,24 +112,19 @@ export function LegalHeading({ children }: { children: string }) {
 /** One paragraph of legal text. */
 export function LegalText({ children }: { children: React.ReactNode }) {
   return (
-    <Text
-      as="p"
-      className="text-base leading-relaxed md:text-lg md:leading-relaxed"
-    >
+    <Text as="p" className="max-w-measure-body text-lg leading-relaxed md:text-xl md:leading-relaxed">
       {children}
     </Text>
   )
 }
 
-/** A bulleted list of legal points. */
+/** A list of legal points, each led by a short bar of light. */
 export function LegalList({ items }: { items: React.ReactNode[] }) {
   return (
-    <ul className="flex list-disc flex-col gap-3 pl-5 marker:text-muted-foreground">
+    <ul className="info-clause-list flex max-w-measure-body flex-col gap-5">
       {items.map((item, i) => (
-        <li key={i} className="pl-1">
-          <Text className="text-base leading-relaxed md:text-lg md:leading-relaxed">
-            {item}
-          </Text>
+        <li key={i} className="text-lg leading-relaxed md:text-xl md:leading-relaxed">
+          <Text className="text-lg leading-relaxed md:text-xl md:leading-relaxed">{item}</Text>
         </li>
       ))}
     </ul>

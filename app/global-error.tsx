@@ -1,6 +1,7 @@
 "use client"
 
 import "./globals.css"
+import "./styles/index.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { ErrorView } from "@/components/site/error-view"
 

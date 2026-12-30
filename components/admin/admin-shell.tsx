@@ -1,18 +1,29 @@
 "use client"
 
-import { useState } from "react"
-import { AppShell, useAppShellMobile } from "@astryxdesign/core/AppShell"
+import { useAppShellMobile } from "@astryxdesign/core/AppShell"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Button } from "@astryxdesign/core/Button"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { SideNav, SideNavCollapseButton } from "@astryxdesign/core/SideNav"
 import { SizeProvider } from "@astryxdesign/core/SizeContext"
-import { VStack } from "@astryxdesign/core/VStack"
-import { PaletteIcon, SettingsIcon } from "lucide-react"
+import {
+  BoxesIcon,
+  InboxIcon,
+  LayoutGridIcon,
+  ListOrderedIcon,
+  PaletteIcon,
+  PlusIcon,
+  RadioTowerIcon,
+  SettingsIcon,
+  StoreIcon,
+  UsersIcon,
+} from "lucide-react"
 
 import { AdminNavItems, type NavCounts } from "@/components/admin/admin-nav"
 import { useQueueWatch } from "@/components/admin/queue-watch"
 import { AccountMenu, type AccountLink } from "@/components/patterns/account-menu"
+import type { Command, SearchIn } from "@/components/patterns/command-menu"
+import { ConsoleFrame } from "@/components/patterns/console-frame"
 import { ShellBrand, Wordmark } from "@/components/patterns/wordmark"
 
 const ownerLinks: AccountLink[] = [
@@ -20,11 +31,31 @@ const ownerLinks: AccountLink[] = [
   ...(process.env.NODE_ENV !== "production" ? [{ label: "Design system", href: "/admin/design", icon: PaletteIcon }] : []),
 ]
 
+/** Everything the owner can reach from the command menu. */
+const ownerCommands: Command[] = [
+  { id: "overview", label: "Overview", group: "Go to", icon: LayoutGridIcon, href: "/admin", also: ["home dashboard"] },
+  { id: "queue", label: "Queue", group: "Go to", icon: ListOrderedIcon, href: "/admin/queue", also: ["waiting fill deliver"] },
+  { id: "orders", label: "Orders", group: "Go to", icon: BoxesIcon, href: "/admin/orders" },
+  { id: "dealers", label: "Dealers", group: "Go to", icon: StoreIcon, href: "/admin/dealers", also: ["funds wallet balance"] },
+  { id: "requests", label: "Access requests", group: "Go to", icon: InboxIcon, href: "/admin/requests", also: ["approve pending"] },
+  { id: "agents", label: "Agents", group: "Go to", icon: UsersIcon, href: "/admin/agents", also: ["staff team invite"] },
+  { id: "carriers", label: "Carriers", group: "Go to", icon: RadioTowerIcon, href: "/admin/carriers", also: ["prices logo"] },
+  { id: "settings", label: "Settings", group: "Go to", icon: SettingsIcon, href: "/admin/settings", also: ["whatsapp email password two-step"] },
+  { id: "new-dealer", label: "New dealer", group: "Start", icon: PlusIcon, href: "/admin/dealers/new", also: ["add create"] },
+  { id: "new-carrier", label: "New carrier", group: "Start", icon: PlusIcon, href: "/admin/carriers/new", also: ["add create"] },
+]
+const agentCommands = ownerCommands.filter((c) => c.id === "queue")
+const ownerSearches: SearchIn[] = [
+  { label: "Search orders", href: (q) => `/admin/orders?q=${encodeURIComponent(q)}` },
+  { label: "Search dealers", href: (q) => `/admin/dealers?q=${encodeURIComponent(q)}` },
+]
+const noSearches: SearchIn[] = []
+const ownerOrder = (n: number) => `/admin/orders/${n}`
+const agentOrder = (n: number) => `/admin/queue/${n}`
+
 /**
- * Owner and agent console: a grouped side nav (collapsible to an icon rail on desktop, a drawer
- * below 1024px), the signed-in person's menu at its foot, and a page-wide banner whenever live
- * queue updates stop. Dense 36px controls throughout.
- * The dealer portal mirrors this frame: SideNav + SideNavHeading + sections + account menu.
+ * Owner and agent console: the shared frame (ConsoleFrame) with grouped destinations, the numbers
+ * waiting in the command bar, and a page-wide banner whenever live queue updates stop.
  */
 export function AdminShell({
   owner,
@@ -37,95 +68,72 @@ export function AdminShell({
   counts: NavCounts
   children: React.ReactNode
 }) {
-  const live = useQueueWatch()
-  const [collapsed, setCollapsed] = useState(false)
-
-  // The collapse button sits by the wordmark (hasButton: false drops the nav's own, which
-  // stood alone under the account menu).
-  const collapsible = {
-    isCollapsed: collapsed,
-    onCollapsedChange: setCollapsed,
-    hasButton: false,
-    buttonLabel: collapsed ? "Expand navigation" : "Collapse navigation",
-  }
-  const nav = (
-    <SideNav
-      aria-label="Console"
-      collapsible={collapsible}
-      header={
-        <ConsoleBrand
-          href={owner ? "/admin" : "/admin/queue"}
-          surface={owner ? "Owner console" : "Agent console"}
-          isCollapsed={collapsed}
-          end={<SideNavCollapseButton collapsible={collapsible} label={collapsible.buttonLabel} size="sm" />}
-        />
-      }
-      footer={
-        <VStack className="border-t pt-2">
-          <AccountMenu name={name} description={owner ? "Owner" : "Agent"} links={owner ? ownerLinks : []} isCollapsed={collapsed} />
-        </VStack>
-      }
-    >
-      <AdminNavItems owner={owner} counts={counts} isCollapsed={collapsed} />
-    </SideNav>
-  )
-
+  const isLost = useQueueWatch()
   return (
     <SizeProvider value="sm">
-      <AppShell
-        sideNav={nav}
-        variant="section"
-        height="auto"
-        mobileNav={{ breakpoint: "lg" }}
+      <ConsoleFrame
+        label="Console"
+        commands={owner ? ownerCommands : agentCommands}
+        searches={owner ? ownerSearches : noSearches}
+        orderHref={owner ? ownerOrder : agentOrder}
+        brand={({ isCollapsed, collapse, search }) => (
+          <ConsoleBrand
+            href={owner ? "/admin" : "/admin/queue"}
+            surface={owner ? "Owner console" : "Agent console"}
+            isCollapsed={isCollapsed}
+            end={collapse}
+            search={search}
+          />
+        )}
+        nav={(isCollapsed) => <AdminNavItems owner={owner} counts={counts} isCollapsed={isCollapsed} />}
+        account={(isCollapsed) => (
+          <AccountMenu name={name} description={owner ? "Owner" : "Agent"} links={owner ? ownerLinks : []} isCollapsed={isCollapsed} />
+        )}
         banner={
-          live === "lost" ? (
+          isLost ? (
             <Banner
               className="motion-enter"
               status="warning"
               container="section"
               title="Live updates paused"
               description="New orders and the waiting count stop updating until the connection is back. Reload to check the queue now."
-              endContent={
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  label="Reload"
-                  onClick={() => window.location.reload()}
-                />
-              }
+              endContent={<Button size="sm" variant="secondary" label="Reload" onClick={() => window.location.reload()} />}
               collapsible={false}
             />
           ) : undefined
         }
       >
-        <VStack className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 md:px-8 md:pt-8">
-          {children}
-        </VStack>
-      </AppShell>
+        {children}
+      </ConsoleFrame>
     </SizeProvider>
   )
 }
 
 /**
  * The wordmark over the console's name in the side nav; in the phone and tablet bar (below
- * 1024px) the wordmark alone, as in the dealer portal, so the bar's one line never clips it.
+ * 1024px) the wordmark and the search, so the bar's one line never clips it.
  */
 function ConsoleBrand({
   href,
   surface,
   isCollapsed,
   end,
+  search,
 }: {
   href: string
   surface: string
   isCollapsed: boolean
   end: React.ReactNode
+  search: React.ReactNode
 }) {
   const { isMobile } = useAppShellMobile()
   if (!isMobile) return <ShellBrand href={href} surface={surface} isCollapsed={isCollapsed} end={end} />
   return (
-    <Link href={href} color="inherit" label={`PortFlow USA ${surface}, home`} className="rounded-md">
-      <Wordmark />
-    </Link>
+    <HStack gap={2} justify="between" align="center" className="w-full">
+      <Link href={href} color="inherit" label={`PortFlow USA ${surface}, home`} className="rounded-md">
+        <Wordmark />
+      </Link>
+      {search}
+    </HStack>
   )
 }

@@ -1,12 +1,15 @@
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { PageCurtain } from "@/components/patterns/page-transition"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteMotion } from "@/components/site/motion/site-motion"
 import { SmoothScroll } from "@/components/site/motion/smooth-scroll"
 import { SiteHeader } from "@/components/site/site-header"
+import { SiteTheme } from "@/components/site/site-theme"
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
+    <SiteTheme>
     <VStack minHeight="100dvh">
       <a
         href="#main"
@@ -15,7 +18,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      <PageCurtain />
+      <main id="main" tabIndex={-1} className="w-full max-w-full flex-1 overflow-x-clip outline-none">
         <noscript>
           <style>{".site-motion [data-hero-title], .site-motion [data-hero-item] { visibility: visible !important; }"}</style>
         </noscript>
@@ -24,5 +28,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteFooter />
       <SmoothScroll />
     </VStack>
+    </SiteTheme>
   )
 }

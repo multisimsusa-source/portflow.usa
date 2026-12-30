@@ -1,22 +1,31 @@
 "use client"
 
-import { useState } from "react"
-import { AppShell, useAppShellMobile } from "@astryxdesign/core/AppShell"
+import { useAppShellMobile } from "@astryxdesign/core/AppShell"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Link } from "@astryxdesign/core/Link"
-import { SideNav, SideNavCollapseButton } from "@astryxdesign/core/SideNav"
-import { VStack } from "@astryxdesign/core/VStack"
+import { HouseIcon, ListIcon, PlusIcon, UserRoundIcon, WalletIcon } from "lucide-react"
 
 import { AccountMenu } from "@/components/patterns/account-menu"
+import type { Command, SearchIn } from "@/components/patterns/command-menu"
+import { ConsoleFrame } from "@/components/patterns/console-frame"
 import { ShellBrand, Wordmark } from "@/components/patterns/wordmark"
 import { BalanceLink } from "@/components/portal/balance-link"
 import { PortalNavItems, type Waiting } from "@/components/portal/portal-nav"
 
+const commands: Command[] = [
+  { id: "home", label: "Home", group: "Go to", icon: HouseIcon, href: "/portal" },
+  { id: "orders", label: "Orders", group: "Go to", icon: ListIcon, href: "/portal/orders", also: ["numbers delivered"] },
+  { id: "wallet", label: "Wallet", group: "Go to", icon: WalletIcon, href: "/portal/wallet", also: ["balance funds payment"] },
+  { id: "account", label: "Account", group: "Go to", icon: UserRoundIcon, href: "/portal/account", also: ["password details"] },
+  { id: "new", label: "New order", group: "Start", icon: PlusIcon, href: "/portal/new", also: ["buy numbers place"] },
+]
+const searches: SearchIn[] = [{ label: "Search orders", href: (q) => `/portal/orders?q=${encodeURIComponent(q)}` }]
+const orderHref = (n: number) => `/portal/orders/${n}`
+
 /**
- * Dealer portal frame, the same shape as the owner console: a side nav on the canvas ground
- * with the wordmark, the balance (always one glance away; it opens the wallet), the
- * destinations and the signed-in dealer's menu (theme and sign out), as in the console. On desktop the nav folds to an icon rail; below
- * 1024px it is a drawer and the balance moves into the phone bar.
+ * Dealer portal: the shared frame (ConsoleFrame) with the balance one glance away under the
+ * wordmark (it opens the wallet) and New order in the command bar. Below 1024px the balance and
+ * the search move into the phone bar.
  */
 export function PortalShell({
   businessName,
@@ -34,40 +43,22 @@ export function PortalShell({
   isPhone?: boolean
   children: React.ReactNode
 }) {
-  const [collapsed, setCollapsed] = useState(false)
-  // The collapse button sits by the wordmark, as in the console.
-  const collapsible = {
-    isCollapsed: collapsed,
-    onCollapsedChange: setCollapsed,
-    hasButton: false,
-    buttonLabel: collapsed ? "Expand navigation" : "Collapse navigation",
-  }
-  const nav = (
-    <SideNav
-      aria-label="Portal"
-      collapsible={collapsible}
-      header={
-        <Brand
-          balanceCents={balanceCents}
-          isCollapsed={collapsed}
-          end={<SideNavCollapseButton collapsible={collapsible} label={collapsible.buttonLabel} size="sm" />}
-        />
-      }
-      topContent={<SideBalance balanceCents={balanceCents} isCollapsed={collapsed} />}
-      footer={
-        <VStack className="border-t pt-2">
-          <AccountMenu name={fullName} description={businessName} isCollapsed={collapsed} />
-        </VStack>
-      }
-    >
-      <PortalNavItems waiting={waiting} />
-    </SideNav>
-  )
-
   return (
-    <AppShell sideNav={nav} variant="section" height="auto" mobileNav={{ breakpoint: "lg", defaultIsMobile: isPhone }}>
-      <VStack className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 md:px-8 md:pt-8">{children}</VStack>
-    </AppShell>
+    <ConsoleFrame
+      label="Portal"
+      isPhone={isPhone}
+      commands={commands}
+      searches={searches}
+      orderHref={orderHref}
+      brand={({ isCollapsed, collapse, search }) => (
+        <Brand balanceCents={balanceCents} isCollapsed={isCollapsed} end={collapse} search={search} />
+      )}
+      topContent={(isCollapsed) => <SideBalance balanceCents={balanceCents} isCollapsed={isCollapsed} />}
+      nav={() => <PortalNavItems waiting={waiting} />}
+      account={(isCollapsed) => <AccountMenu name={fullName} description={businessName} isCollapsed={isCollapsed} />}
+    >
+      {children}
+    </ConsoleFrame>
   )
 }
 
@@ -75,15 +66,18 @@ export function PortalShell({
  * The wordmark over "Dealer portal"; in the phone bar the wordmark alone, with the balance
  * beside it so it is never out of sight.
  */
-function Brand({ balanceCents, isCollapsed, end }: { balanceCents: number; isCollapsed: boolean; end: React.ReactNode }) {
+function Brand({ balanceCents, isCollapsed, end, search }: { balanceCents: number; isCollapsed: boolean; end: React.ReactNode; search: React.ReactNode }) {
   const { isMobile } = useAppShellMobile()
   if (!isMobile) return <ShellBrand href="/portal" surface="Dealer portal" isCollapsed={isCollapsed} end={end} />
   return (
-    <HStack gap={3} justify="between" align="center" className="w-full">
+    <HStack gap={2} justify="between" align="center" className="w-full">
       <Link href="/portal" color="inherit" label="PortFlow USA Dealer portal, home" className="rounded-md">
         <Wordmark />
       </Link>
-      <BalanceLink balanceCents={balanceCents} isCompact />
+      <HStack gap={0} align="center">
+        <BalanceLink balanceCents={balanceCents} isCompact />
+        {search}
+      </HStack>
     </HStack>
   )
 }

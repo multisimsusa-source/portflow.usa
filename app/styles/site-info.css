@@ -1,0 +1,920 @@
+/* Forms, FAQ, legal pages, 404 and sign-in; see DESIGN.md. Every name starts with info-. */
+@layer components {
+  /* ---------------------------------------------------------------- Giant page titles */
+  .site .info-giant {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: -0.042em;
+    line-height: 0.9;
+    text-wrap: balance;
+  }
+  .site .info-giant-contact {
+    font-size: clamp(4rem, 18vw, 16rem);
+    white-space: nowrap;
+  }
+  .site .info-giant-access {
+    font-size: clamp(4.25rem, 16.5vw, 13.5rem);
+  }
+  .site .info-giant-legal {
+    max-width: 9ch;
+    font-size: clamp(3.75rem, 14vw, 12rem);
+  }
+  .site .info-giant-lost {
+    font-size: clamp(3.25rem, 9vw, 8.25rem);
+  }
+
+  /* ---------------------------------------------------------------- The form slab */
+  .site .info-slab {
+    position: relative;
+    isolation: isolate;
+    border: 0;
+    border-radius: 1.75rem;
+    background-color: oklch(0.19 0.028 243);
+    background-image: linear-gradient(165deg, oklch(0.27 0.042 232), oklch(0.18 0.027 244) 46%, oklch(0.165 0.026 246));
+    box-shadow:
+      0 2px 0 oklch(1 0 0 / 6%) inset,
+      0 60px 120px -50px oklch(0.04 0.02 245),
+      0 -30px 120px -60px color-mix(in oklch, var(--glow-emerald) 60%, transparent);
+  }
+  /* Its edge is lit from the top left and runs out before the foot. */
+  .site .info-slab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: linear-gradient(150deg, var(--glow-emerald), var(--glow-cyan) 22%, oklch(1 0 0 / 14%) 48%, oklch(1 0 0 / 8%));
+    mask: linear-gradient(black, black) content-box exclude, linear-gradient(black, black);
+  }
+  /* A light in the picked carrier's colour, let into the slab from the side. */
+  .info-flood {
+    position: absolute;
+    /* Past its group on every side; the slab clips it. */
+    inset: -16rem -4rem -16rem -5rem;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-medium-max) var(--ease-standard);
+    background-image: radial-gradient(34rem 26rem at var(--flood-x, 100%) 58%, color-mix(in oklab, var(--carrier-from) 30%, transparent), transparent 72%);
+  }
+  .info-flood:nth-of-type(even) {
+    --flood-x: 0%;
+  }
+  .info-flood[data-on] {
+    opacity: 1;
+  }
+
+  /* A group of fields: a large name, and a rail that lights once something in it is filled. */
+  .info-group {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  .info-group::before,
+  .info-group::after {
+    content: "";
+    position: absolute;
+    inset-block: -3rem 0;
+    left: 0;
+    width: 3px;
+    border-radius: 3px;
+    background-color: oklch(1 0 0 / 12%);
+  }
+  .info-group::after {
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, var(--glow-emerald), var(--glow-cyan));
+    transform-origin: top;
+    scale: 1 0;
+    transition: scale var(--duration-slow-min) var(--ease-site);
+  }
+  .info-group:focus-within::after {
+    scale: 1 0.35;
+  }
+  .info-group:has(:is(input:not([type="checkbox"]), textarea):not(:placeholder-shown), input:checked)::after {
+    scale: 1 1;
+  }
+  @media (width >= 48rem) {
+    .info-group {
+      padding-left: 2.25rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- Fields */
+  .info-form :is(.astryx-text-input, .astryx-text-area, .astryx-input-group) {
+    position: relative;
+    border: 1px solid oklch(0.56 0.035 238);
+    border-radius: 1rem;
+    background-color: oklch(0.125 0.022 246);
+    box-shadow: inset 0 3px 10px oklch(0.05 0.02 245 / 80%);
+  }
+  .info-form :is(.astryx-text-input, .astryx-input-group) {
+    height: 3.5rem;
+    padding-inline: 1.125rem;
+  }
+  .info-form .astryx-input-group {
+    padding: 0 0.375rem 0 0;
+    align-items: center;
+  }
+  .info-form .astryx-input-group .astryx-text-input {
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .info-form .astryx-input-group .astryx-button {
+    height: 2.75rem;
+    width: 2.75rem;
+    border-radius: 0.75rem;
+    background-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .info-form .astryx-text-area textarea {
+    padding: 1rem 1.125rem;
+  }
+  .info-form :is(input, textarea) {
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+  /* The line of light along a field's foot: it runs out from the left as you arrive. */
+  .info-form :is(.astryx-text-input, .astryx-text-area, .astryx-input-group)::after {
+    content: "";
+    position: absolute;
+    inset: auto 1rem -1px;
+    height: 3px;
+    border-radius: 3px;
+    pointer-events: none;
+    background-image: var(--gradient-action);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale var(--duration-medium-max) var(--ease-site);
+  }
+  .info-form .astryx-input-group .astryx-text-input::after {
+    display: none;
+  }
+  .info-form :is(.astryx-text-input, .astryx-text-area, .astryx-input-group):has(:is(input, textarea):focus) {
+    border-color: var(--glow-emerald);
+    outline: 4px solid color-mix(in oklch, var(--glow-emerald) 24%, transparent);
+    outline-offset: 0;
+    background-color: oklch(0.2 0.036 220);
+  }
+  .info-form .astryx-input-group .astryx-text-input:has(input:focus) {
+    outline: 0;
+    background: none;
+  }
+  .info-form :is(.astryx-text-input, .astryx-text-area, .astryx-input-group):has(:is(input, textarea):focus)::after {
+    scale: 1 1;
+  }
+  /* Filled: the well comes up to the surface. */
+  .info-form :is(.astryx-text-input, .astryx-text-area):has(:is(input, textarea):not(:placeholder-shown, :focus)) {
+    border-color: color-mix(in oklch, var(--glow-emerald) 62%, oklch(0.4 0.03 240));
+    background-color: oklch(0.225 0.036 215);
+  }
+  .info-form .astryx-input-group .astryx-text-input:has(input) {
+    background: none;
+  }
+  .info-form .astryx-field:focus-within > .astryx-field-label,
+  .info-form .astryx-field:focus-within > div > .astryx-field-label {
+    color: var(--glow-emerald);
+  }
+  /* Wrong: red ground, red edge, and one short refusal. */
+  .info-form :is(.astryx-text-input, .astryx-text-area, .astryx-input-group):has([aria-invalid="true"]) {
+    border-color: var(--destructive);
+    background-color: oklch(0.225 0.065 22);
+  }
+  .info-form :is(.astryx-text-input, .astryx-text-area, .astryx-input-group):has([aria-invalid="true"])::after {
+    background-image: linear-gradient(90deg, var(--destructive), oklch(0.78 0.15 40));
+    scale: 1 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .info-form :is(.astryx-text-input, .astryx-text-area, .astryx-input-group):has([aria-invalid="true"]) {
+      animation: info-refuse 380ms var(--ease-site);
+    }
+  }
+  .info-form :is(input, textarea):-webkit-autofill {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--primary);
+    transition: background-color 99999s;
+  }
+  .info-form .astryx-button[type="submit"] {
+    min-height: 4rem;
+    font-size: 1.25rem;
+    border-radius: 1rem;
+  }
+  /* Six digits as one instrument: wide, lit, unmistakable. */
+  .info-code .astryx-text-input {
+    height: 5.5rem;
+  }
+  .info-form .info-code input {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+  }
+
+  /* ---------------------------------------------------------------- Carrier choices */
+  .info-carriers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .site .info-carrier {
+    isolation: isolate;
+    min-height: 7.5rem;
+    padding: 0.875rem;
+    border: 1px solid color-mix(in oklab, var(--carrier-from) 60%, oklch(0.5 0.03 240));
+    border-radius: 1.125rem;
+    background-color: color-mix(in oklab, var(--carrier-to) 34%, oklch(0.17 0.026 244));
+    background-image: none;
+    box-shadow: none;
+    transition:
+      translate var(--duration-medium-min) var(--ease-site),
+      scale var(--duration-medium-min) var(--ease-site);
+  }
+  /* The carrier's colour waits as an edge at the foot and fills the tile when it is picked. */
+  .site .info-carrier::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      radial-gradient(14rem 9rem at 100% 0%, oklch(1 0 0 / 22%), transparent 70%),
+      linear-gradient(135deg, var(--carrier-from), var(--carrier-to));
+    clip-path: inset(calc(100% - 5px) 0 0 0);
+    transition: clip-path var(--duration-slow-min) var(--ease-site);
+  }
+  .site .info-carrier:has(input:checked) {
+    border-color: color-mix(in oklab, var(--carrier-from) 55%, white);
+    --color-text-primary: var(--carrier-ink);
+    color: var(--carrier-ink);
+  }
+  .site .info-carrier:has(input:checked)::before {
+    clip-path: inset(0);
+  }
+  .site .info-carrier:has(input:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .site .info-carrier:hover {
+      translate: 0 -4px;
+    }
+    .site .info-carrier:not(:has(input:checked)):hover::before {
+      clip-path: inset(calc(100% - 1.25rem) 0 0 0);
+    }
+  }
+  .site .info-carrier:active {
+    scale: 0.97;
+  }
+  .info-carrier-face {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 5.75rem;
+    font-size: 1.1875rem;
+    letter-spacing: -0.015em;
+  }
+  .info-tick {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid oklch(1 0 0 / 45%);
+    border-radius: 999px;
+    color: transparent;
+  }
+  .info-carrier:has(input:checked) .info-tick {
+    border-color: oklch(1 0 0);
+    background-color: oklch(1 0 0);
+    color: oklch(0.2 0.03 242);
+  }
+  @media (width >= 48rem) {
+    .site .info-carrier {
+      min-height: 9rem;
+      padding: 1.125rem;
+    }
+    .info-carrier-face {
+      min-height: 6.75rem;
+      font-size: 1.5rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- Sent */
+  .info-sent {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 1.75rem;
+  }
+  .site .info-sent-title {
+    font-family: var(--font-heading);
+    font-size: clamp(3.5rem, 10vw, 7.5rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+  .info-sent-tick {
+    position: absolute;
+    top: -12%;
+    right: -14%;
+    z-index: -1;
+    width: 78%;
+    color: oklch(0.95 0.09 170 / 55%);
+  }
+  .info-sent-tick path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* ---------------------------------------------------------------- Contact channels */
+  .info-channel {
+    position: relative;
+    border-top: 1px solid var(--border);
+  }
+  .info-channel::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background-image: var(--gradient-action);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale var(--duration-slow-min) var(--ease-site);
+  }
+  .info-channel:is(:hover, :focus-within)::before {
+    scale: 1 1;
+  }
+  .site .info-mail {
+    font-size: clamp(1.375rem, 2.1vw, 1.875rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .info-mail .astryx-text {
+    font-size: inherit;
+    line-height: 1.2;
+  }
+
+  /* ---------------------------------------------------------------- Become a dealer */
+  .info-access-photo {
+    isolation: isolate;
+    position: absolute;
+    inset: 0 0 auto auto;
+    z-index: -1;
+    width: 100%;
+    height: 34rem;
+    clip-path: polygon(38% 0, 100% 0, 100% 86%, 74% 100%, 0 100%);
+  }
+  .info-access-photo img {
+    object-fit: cover;
+    object-position: 60% 40%;
+    filter: grayscale(1) brightness(1.3) contrast(1.35);
+  }
+  /* The photograph in the night's own two colours. */
+  .info-access-photo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    mix-blend-mode: multiply;
+    background-image: linear-gradient(120deg, oklch(0.62 0.13 178), oklch(0.6 0.13 225));
+  }
+  .info-access-photo::after {
+    z-index: 2;
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to top, var(--background) 2%, oklch(0.148 0.022 245 / 20%) 46%, oklch(0.148 0.022 245 / 55%)),
+      linear-gradient(100deg, oklch(0.148 0.022 245 / 88%), oklch(0.34 0.09 200 / 38%) 62%, oklch(0.45 0.11 190 / 30%));
+  }
+  @media (width >= 64rem) {
+    .info-access-photo {
+      width: 62vw;
+      height: 56rem;
+      clip-path: polygon(34% 0, 100% 0, 100% 78%, 78% 100%, 0 100%);
+    }
+    .info-access-photo::after {
+      background-image:
+        linear-gradient(to top, var(--background) 1%, transparent 34%),
+        linear-gradient(100deg, oklch(0.148 0.022 245 / 86%) 12%, oklch(0.34 0.09 200 / 30%) 62%, oklch(0.45 0.11 190 / 26%));
+    }
+  }
+
+  /* What happens next: a stair that climbs to the lit step. */
+  .site .info-stair-title {
+    font-family: var(--font-heading);
+    font-size: clamp(4rem, 13vw, 11.5rem);
+    font-weight: 800;
+    letter-spacing: -0.042em;
+    line-height: 0.9;
+  }
+  .info-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+  }
+  .info-step-figure {
+    min-width: 0.8em;
+    font-size: clamp(5rem, 13vw, 12rem);
+    line-height: 0.8;
+  }
+  .info-step:not(.surface-bright) .info-step-figure {
+    color: oklch(0.5 0.05 215);
+  }
+  .site .info-step-title {
+    font-size: clamp(1.375rem, 3.4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  @media (width >= 64rem) {
+    .info-step {
+      width: 76%;
+      gap: 2.5rem;
+      padding: 2.25rem 3rem;
+    }
+    .info-step:nth-child(2) {
+      margin-left: 12%;
+      margin-top: -1.25rem;
+    }
+    .info-step:nth-child(3) {
+      margin-left: 24%;
+      margin-top: -1.25rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- Topic list (FAQ, legal) */
+  .info-index {
+    position: sticky;
+    top: 5.25rem;
+    z-index: 20;
+  }
+  .info-index-list {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding: 0.375rem;
+    border: 1px solid oklch(1 0 0 / 14%);
+    border-radius: 1rem;
+    background-color: oklch(0.2 0.03 242);
+    scrollbar-width: none;
+  }
+  .info-index-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.75rem;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    outline-offset: -2px;
+  }
+  .info-index-link:is(:hover, [aria-current]) {
+    color: var(--foreground);
+  }
+  @media (width < 64rem) {
+    .info-index-link[aria-current] {
+      color: var(--on-glow);
+      background-image: var(--gradient-action);
+    }
+  }
+  @media (width >= 64rem) {
+    .info-index {
+      top: 8rem;
+    }
+    .info-index-list {
+      flex-direction: column;
+      gap: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      overflow: visible;
+    }
+    .info-index-link {
+      justify-content: flex-start;
+      padding: 0.5rem 0 0.5rem 1.5rem;
+      border-radius: 0;
+      white-space: normal;
+      line-height: 1.15;
+      font-size: 1.125rem;
+      box-shadow: inset 2px 0 0 oklch(1 0 0 / 14%);
+    }
+    .info-index[data-size="lg"] .info-index-link {
+      min-height: 4rem;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .info-index-link::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      width: 5px;
+      background-image: linear-gradient(to bottom, var(--glow-emerald), var(--glow-cyan));
+      scale: 1 0;
+      transition: scale var(--duration-medium-max) var(--ease-site);
+    }
+    .info-index-link[aria-current]::before {
+      scale: 1 1;
+    }
+    .info-index-link > span {
+      transition: translate var(--duration-medium-max) var(--ease-site);
+    }
+    .info-index-link:is(:hover, [aria-current]) > span {
+      translate: 0.5rem 0;
+    }
+    .info-index-link[aria-current] {
+      font-weight: 800;
+    }
+  }
+
+  /* FAQ: each topic under a title that owns the screen. */
+  .site .info-topic-title {
+    font-family: var(--font-heading);
+    font-size: clamp(2.75rem, 8.4vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  /* Legal: a clause hangs from its numeral. */
+  .info-legal-head {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  .info-legal-head::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -30%;
+    right: -8rem;
+    width: 46rem;
+    height: 160%;
+    background-image: linear-gradient(200deg, color-mix(in oklch, var(--glow-emerald) 36%, transparent), color-mix(in oklch, var(--glow-cyan) 20%, transparent) 44%, transparent 78%);
+    clip-path: polygon(46% 0, 72% 0, 34% 100%, 8% 100%);
+  }
+  .info-legal-head::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -30%;
+    right: -8rem;
+    width: 46rem;
+    height: 160%;
+    background-image: linear-gradient(200deg, color-mix(in oklch, var(--glow-cyan) 34%, transparent), transparent 62%);
+    clip-path: polygon(80% 0, 100% 0, 62% 100%, 42% 100%);
+  }
+  .info-clause {
+    position: relative;
+    padding-block: 3rem;
+    border-top: 1px solid var(--border);
+  }
+  .info-clause:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .site .info-clause-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .info-clause-n {
+    position: relative;
+    flex: none;
+    font-size: 1.7em;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.8;
+    color: oklch(0.52 0.05 215);
+  }
+  .info-clause-n::after {
+    content: attr(data-n) / "";
+    position: absolute;
+    inset: -0.15em 0;
+    padding-block: 0.15em;
+    background-image: var(--gradient-action);
+    background-clip: text;
+    color: transparent;
+  }
+  @media (width >= 48rem) {
+    .info-clause {
+      padding-block: 5rem;
+    }
+    .info-clause-title {
+      display: grid;
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      gap: 0;
+    }
+    .info-clause-n {
+      font-size: 2.3em;
+    }
+    .info-clause-body {
+      padding-left: 8.5rem;
+    }
+  }
+  .info-clause-list > li {
+    position: relative;
+    padding-left: 1.75rem;
+  }
+  .info-clause-list > li::before {
+    content: "";
+    position: absolute;
+    top: 0.7em;
+    left: 0;
+    width: 0.875rem;
+    height: 3px;
+    background-image: var(--gradient-action);
+  }
+
+  /* ---------------------------------------------------------------- 404 and failures */
+  .info-lost {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: start;
+    min-height: min(100svh, 62rem);
+    overflow: clip;
+  }
+  .info-lost-sea {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .info-lost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(to top, var(--background), transparent 14%),
+      radial-gradient(50rem 34rem at 84% 34%, oklch(0.6 0.13 200 / 30%), transparent 70%);
+  }
+  /* Tiles pass behind this button, so it is solid. */
+  .site .info-lost .astryx-button[data-variant="secondary"] {
+    background-color: oklch(0.24 0.035 238);
+    backdrop-filter: none;
+  }
+  .info-lost-body {
+    display: grid;
+    gap: 3rem;
+    padding-block: 8.5rem 20rem;
+  }
+  /* One key off the sea of area codes: 404, struck out of its place. */
+  .info-key-stage {
+    display: grid;
+    place-items: center;
+    perspective: 70rem;
+  }
+  .info-key {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: clamp(13rem, 27vw, 25rem);
+    aspect-ratio: 1.12;
+    border-radius: 14%;
+    color: oklch(0.99 0.01 200);
+    background-image:
+      radial-gradient(70% 60% at 24% 10%, oklch(1 0 0 / 34%), transparent 70%),
+      linear-gradient(140deg, oklch(0.68 0.12 178), oklch(0.5 0.12 218) 58%, oklch(0.4 0.13 248));
+    box-shadow:
+      inset 0 3px 1px oklch(1 0 0 / 45%),
+      inset 0 -6px 12px oklch(0.3 0.1 240 / 70%),
+      0 5px 0 oklch(0.44 0.1 215),
+      0 10px 0 oklch(0.41 0.1 218),
+      0 15px 0 oklch(0.38 0.1 221),
+      0 20px 0 oklch(0.35 0.09 224),
+      0 25px 0 oklch(0.32 0.09 227),
+      0 30px 0 oklch(0.29 0.08 230),
+      0 36px 2px oklch(0.24 0.07 234),
+      0 90px 70px -10px oklch(0.04 0.02 245 / 90%);
+    transform: rotateX(34deg) rotateY(-12deg) rotateZ(11deg);
+  }
+  .info-key-figure {
+    font-size: clamp(5rem, 11vw, 10rem);
+    letter-spacing: -0.05em;
+  }
+  .info-key-state {
+    font-size: clamp(1rem, 1.8vw, 1.625rem);
+    font-weight: 700;
+    opacity: 0.85;
+  }
+  .info-key img {
+    width: 48%;
+    margin-inline: auto;
+    filter: brightness(0) invert(1);
+    opacity: 0.4;
+  }
+  /* Its light is out. */
+  .info-key[data-out] {
+    background-image:
+      radial-gradient(70% 60% at 24% 10%, oklch(1 0 0 / 14%), transparent 70%),
+      linear-gradient(140deg, oklch(0.36 0.04 225), oklch(0.24 0.035 240));
+    box-shadow:
+      inset 0 2px 1px oklch(1 0 0 / 24%),
+      0 6px 0 oklch(0.24 0.03 238),
+      0 12px 0 oklch(0.22 0.03 238),
+      0 18px 0 oklch(0.2 0.03 239),
+      0 24px 0 oklch(0.18 0.028 240),
+      0 80px 60px -10px oklch(0.04 0.02 245 / 90%);
+    transform: rotateX(48deg) rotateY(14deg) rotateZ(-19deg);
+  }
+  @media (width >= 64rem) {
+    .info-lost-body {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: center;
+      padding-block: 10rem 16rem;
+    }
+  }
+
+  /* ---------------------------------------------------------------- Sign-in */
+  .info-auth {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-height: 100dvh;
+  }
+  .info-auth-film {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 19rem;
+    mask-image: linear-gradient(to bottom, black 34%, oklch(0 0 0 / 40%) 66%, transparent 94%);
+  }
+  .info-auth-line {
+    display: none;
+  }
+  .info-auth-main {
+    padding-top: 7.75rem;
+  }
+  .info-auth-column {
+    container-type: inline-size;
+  }
+  .site .info-auth-title {
+    font-family: var(--font-heading);
+    font-size: clamp(3rem, 16.5cqi, 5.25rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .site .info-auth-title[data-short] {
+    font-size: clamp(5rem, 28cqi, 8.5rem);
+  }
+  @media (width >= 40rem) and (width < 64rem) {
+    .info-auth-film {
+      height: 30rem;
+    }
+    .info-auth-main {
+      padding-top: 16rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .info-auth {
+      grid-template-columns: minmax(0, 1fr) clamp(34rem, 46vw, 50rem);
+    }
+    .info-auth-film {
+      position: fixed;
+      inset: 0 26vw 0 0;
+      height: auto;
+      mask-image: none;
+    }
+    .info-auth-line {
+      position: sticky;
+      top: 0;
+      grid-area: 1 / 1;
+      display: block;
+      align-self: start;
+      padding: 3.5rem 0 0 3.5rem;
+      margin-right: -2rem;
+      font-family: var(--font-heading);
+      font-size: clamp(3rem, 6.1vw, 7rem);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 0.95;
+      text-wrap: balance;
+    }
+    /* The form stands on a slab cut on the logo's slant, its edge lit. */
+    .info-auth-slab {
+      position: relative;
+      isolation: isolate;
+      grid-area: 1 / 2;
+    }
+    .info-auth-slab::before,
+    .info-auth-slab::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      clip-path: polygon(7rem 0, 100% 0, 100% 100%, 0 100%);
+      background-image:
+        radial-gradient(40rem 30rem at 100% 0%, oklch(0.5 0.11 215 / 42%), transparent 70%),
+        linear-gradient(190deg, oklch(0.225 0.036 236), oklch(0.15 0.023 245) 60%);
+    }
+    .info-auth-slab::before {
+      inset-inline-start: -5px;
+      background-image: linear-gradient(to bottom, var(--glow-emerald), var(--glow-cyan) 60%, oklch(0.5 0.1 230));
+    }
+    .info-auth-main {
+      padding-top: 0;
+    }
+    .info-auth-bar {
+      padding-left: 2.75rem;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ Motion */
+@keyframes info-refuse {
+  20% {
+    translate: -8px 0;
+  }
+  45% {
+    translate: 6px 0;
+  }
+  70% {
+    translate: -3px 0;
+  }
+}
+@keyframes info-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes info-sent-in {
+  from {
+    clip-path: inset(100% 0 0 0 round 1.75rem);
+    transform: translateY(3rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 1.75rem);
+  }
+}
+@keyframes info-key-land {
+  from {
+    opacity: 0;
+    transform: translateY(-60vh) rotateX(-60deg) rotateY(50deg) rotateZ(-60deg);
+  }
+}
+@keyframes info-step-in {
+  from {
+    transform: translateX(-14%) rotate(-2.5deg);
+    opacity: 0;
+  }
+}
+@keyframes info-light {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  65% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    .info-sent {
+      animation: info-sent-in 900ms var(--ease-site) both;
+    }
+    .info-sent-tick path {
+      animation: info-draw 900ms var(--ease-site) 260ms both;
+    }
+    .info-key {
+      animation: info-key-land 1300ms var(--ease-site) 120ms both;
+    }
+    @supports (animation-timeline: view()) {
+      .info-step {
+        animation: info-step-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+      /* The numeral lights while its clause is the one being read. */
+      .info-clause {
+        view-timeline: --info-clause block;
+      }
+      .info-clause-n::after {
+        animation: info-light linear both;
+        animation-timeline: --info-clause;
+        animation-range: cover 12% cover 88%;
+      }
+    }
+  }
+}

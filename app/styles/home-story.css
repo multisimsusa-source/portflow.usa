@@ -1,0 +1,893 @@
+/* Home page below the film, plus the closing panel, the footer and the FAQ list that other pages share.
+   Class names start with story-, closing- , foot- , faq- . Named looks and motion; see DESIGN.md.
+   Scroll motion is CSS (view timelines) on translate, scale and rotate only, and needs no script. */
+
+@layer utilities {
+  /* ---- Area code map: the page floods with light; the map lies on it like a table of keys. ---- */
+  .story-map {
+    position: relative;
+    isolation: isolate;
+  }
+  /* The ground alone is cut, on both diagonals of the logo; the content over it never is. */
+  .story-map-ground {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    clip-path: polygon(0 clamp(2.5rem, 9vw, 9rem), 100% 0, 100% calc(100% - clamp(3rem, 8vw, 8rem)), calc(100% - clamp(3rem, 8vw, 8rem)) 100%, 0 100%);
+  }
+  .site .story-map-face {
+    position: relative;
+    background-image: none;
+    box-shadow: none;
+  }
+  /* The field is the headline: three digits, lit, on a night slab. */
+  .story-code .astryx-text-input {
+    width: fit-content;
+    height: auto;
+    padding: 0 clamp(1rem, 2vw, 2rem);
+    border: 0;
+    border-radius: 1.25rem;
+    background-color: oklch(0.16 0.026 244);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 14%), 0 0.75rem 0 oklch(0.36 0.07 200), 0 2.5rem 3rem -1.5rem oklch(0.2 0.05 220 / 70%);
+  }
+  .story-code .astryx-text-input:focus-within {
+    outline: 4px solid oklch(0.995 0.002 242);
+    outline-offset: 3px;
+  }
+  .story-code .astryx-text-input input {
+    width: 3.1ch;
+    height: auto;
+    padding: 0;
+    font-size: clamp(6rem, 15vw, 13.5rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.05em;
+    color: var(--glow-emerald);
+    caret-color: var(--glow-cyan);
+  }
+  .story-code .astryx-field-label {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .story-map-stage {
+    position: relative;
+    perspective: 68rem;
+  }
+  /* The lit state's letters, enormous, under the map. */
+  .story-map-letters {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    translate: -50% -54%;
+    font-size: clamp(15rem, 38vw, 40rem);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    color: oklch(1 0 0 / 26%);
+    pointer-events: none;
+    user-select: none;
+  }
+  .story-map-tilt {
+    rotate: 1 -0.32 -0.24 26deg;
+  }
+  .story-tile {
+    background-color: oklch(0.95 0.05 185);
+    color: oklch(0.24 0.04 235);
+    box-shadow: 0 0.3em 0 oklch(0.52 0.09 205);
+    transition: translate var(--duration-medium-min) var(--ease-site), scale var(--duration-medium-min) var(--ease-site);
+  }
+  .story-tile[data-lit] {
+    position: relative;
+    z-index: 1;
+    translate: 0 -0.7em;
+    scale: 1.28;
+    background-color: oklch(0.16 0.026 244);
+    color: var(--glow-emerald);
+    box-shadow: 0 0.85em 0 oklch(0.33 0.07 215), 0 1.9em 1.2em -0.3em oklch(0.2 0.05 220 / 60%);
+  }
+  @media (hover: hover) {
+    .story-tile:not([data-lit]):hover {
+      background-color: oklch(0.995 0.002 242);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .story-tile:not([data-lit]):hover {
+      translate: 0 -0.35em;
+    }
+  }
+  /* The carriers for that code: a night slab that hangs off the light into the next chapter. */
+  .story-offers {
+    position: relative;
+    z-index: 1;
+    margin-top: -4.5rem;
+    overflow: clip;
+    border-radius: 1.5rem;
+    border: 1px solid oklch(1 0 0 / 12%);
+    background-color: oklch(0.175 0.027 243);
+    box-shadow: 0 3rem 5rem -2rem oklch(0.06 0.02 245 / 90%);
+  }
+  .story-offer {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  .site .story-offer .astryx-clickable-card {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  /* Each carrier's colour waits at the foot of its place and floods it on hover. */
+  .story-offer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: linear-gradient(160deg, var(--carrier-from), var(--carrier-to));
+    transform-origin: bottom;
+    scale: 1 0.05;
+    transition: scale var(--duration-medium-max) var(--ease-site);
+  }
+  .story-offer:is(:hover, :focus-within)::before {
+    scale: 1 1;
+  }
+  .story-offer:is(:hover, :focus-within) {
+    --color-text-primary: var(--carrier-ink);
+  }
+
+  /* ---- The delivered line: one sentence, then one number as wide as the window. ---- */
+  .site .story-statement {
+    font-size: clamp(2.75rem, 8vw, 8.75rem);
+    font-weight: 800;
+    letter-spacing: -0.042em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .story-number {
+    font-size: clamp(3.9rem, 11.4vw, 12.5rem);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+  .story-number-beam {
+    position: absolute;
+    inset: 12% -50vw -10%;
+    z-index: -1;
+    background-image:
+      radial-gradient(46% 50% at 30% 50%, oklch(0.6 0.14 166 / 46%), transparent 72%),
+      radial-gradient(42% 50% at 74% 50%, oklch(0.58 0.12 224 / 42%), transparent 72%);
+  }
+  /* The rest of the line hangs from the number at three depths, on lit wires. */
+  .story-hang {
+    position: relative;
+    padding-top: 1.5rem;
+  }
+  .story-hang::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4rem;
+    height: 4px;
+    background-image: var(--gradient-action);
+    transform-origin: left;
+  }
+  .story-hang-value {
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    white-space: nowrap;
+    font-size: clamp(2rem, 4vw, 4rem);
+  }
+  .story-hang-value[data-big] {
+    font-size: clamp(3rem, 7.4vw, 7.5rem);
+  }
+  @media (width >= 48rem) {
+    .story-hang {
+      padding-top: calc(var(--drop) + 1rem);
+      padding-left: 1.5rem;
+    }
+    .story-hang::before {
+      width: 3px;
+      height: 100%;
+      background-image: linear-gradient(to bottom, var(--glow-emerald), var(--glow-cyan) 70%, transparent);
+      transform-origin: top;
+    }
+  }
+
+  /* ---- Bulk: a photograph off the edge of the window, a lit slab over it, numbers pouring out. ---- */
+  .site .story-bulk-title {
+    font-size: clamp(3rem, 9.6vw, 10.5rem);
+    font-weight: 800;
+    letter-spacing: -0.046em;
+    line-height: 0.93;
+  }
+  .story-cut {
+    --cut: clamp(2.5rem, 7vw, 7rem);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  }
+  .story-bulk-shade {
+    background-image:
+      linear-gradient(to bottom, oklch(0.148 0.022 245 / 88%), oklch(0.148 0.022 245 / 10%) 38%, transparent 50%),
+      linear-gradient(to top, oklch(0.13 0.022 245 / 96%), oklch(0.13 0.022 245 / 60%) 34%, transparent 62%);
+  }
+  .story-one {
+    font-size: clamp(14rem, 40vw, 38rem);
+    line-height: 0.72;
+    letter-spacing: -0.08em;
+    color: oklch(0.985 0.01 180);
+    pointer-events: none;
+    user-select: none;
+  }
+  /* A sheet of numbers lying at an angle, one column taken. */
+  .story-sheet {
+    padding-bottom: clamp(1.5rem, 4vw, 4rem);
+    perspective: 50rem;
+  }
+  .story-sheet > * {
+    rotate: 1 0.3 -0.42 34deg;
+  }
+  .story-sheet-cell {
+    border: 1px solid oklch(1 0 0 / 11%);
+    background-color: oklch(0.235 0.034 240);
+    color: var(--muted-foreground);
+  }
+  .story-sheet-cell[data-taken] {
+    border-color: transparent;
+    background-image: var(--gradient-action);
+    color: var(--on-glow);
+    translate: 0 -0.4rem;
+    box-shadow: 0 0.45rem 0 oklch(0.42 0.09 190);
+  }
+  .story-ledger > * {
+    border-radius: 0.75rem;
+    border: 1px solid oklch(1 0 0 / 12%);
+    background-color: oklch(0.25 0.036 239);
+    box-shadow: 0 1.25rem 2rem -1.25rem oklch(0.05 0.02 245);
+    transition: translate var(--duration-medium-max) var(--ease-site), rotate var(--duration-medium-max) var(--ease-site);
+  }
+  .story-ledger > :nth-child(1) {
+    rotate: -5deg;
+  }
+  .story-ledger > :nth-child(2) {
+    translate: 18% -18%;
+    rotate: 3deg;
+    background-image: var(--gradient-action);
+    color: var(--on-glow);
+    --color-text-primary: var(--on-glow);
+    --color-icon-primary: var(--on-glow);
+  }
+  .story-ledger > :nth-child(3) {
+    translate: 6% -36%;
+    rotate: -2deg;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group:hover .story-ledger > * {
+      rotate: 0deg;
+    }
+    .group:hover .story-ledger > :nth-child(2) {
+      translate: 18% 0;
+    }
+    .group:hover .story-ledger > :nth-child(3) {
+      translate: 6% 0;
+    }
+  }
+
+  /* ---- Steps: an actual staircase, climbing off the right of the window. ---- */
+  .story-stairs-section {
+    overflow: clip;
+    background-image:
+      radial-gradient(50rem 34rem at 88% 4%, oklch(0.6 0.13 190 / 40%), transparent 72%),
+      radial-gradient(46rem 30rem at 0% 60%, oklch(0.55 0.13 168 / 30%), transparent 72%);
+  }
+  .site .story-stairs-title {
+    font-size: clamp(3rem, 6.2vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.94;
+  }
+  .story-stair {
+    position: relative;
+    padding: 1.75rem 1.5rem 2.25rem;
+  }
+  .story-stair:not(.surface-bright) {
+    background-image: linear-gradient(170deg, oklch(0.3 0.05 215), oklch(0.2 0.032 240) 70%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 26%), inset 1px 0 0 oklch(1 0 0 / 10%);
+  }
+  .story-stair + .story-stair {
+    margin-top: 1.75rem;
+  }
+  /* The tread, seen from above. */
+  .story-stair::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: var(--tread, 1.25rem);
+    background-image: linear-gradient(90deg, oklch(0.44 0.07 205), oklch(0.36 0.06 222));
+    clip-path: polygon(var(--tread, 1.25rem) 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .story-stair:nth-child(2):not(.surface-bright) {
+    background-image: linear-gradient(170deg, oklch(0.42 0.08 200), oklch(0.27 0.05 225) 75%);
+  }
+  .story-stair:nth-child(2)::before {
+    background-image: linear-gradient(90deg, oklch(0.58 0.1 190), oklch(0.5 0.09 210));
+  }
+  /* The last step is the lit one: you're ordering. */
+  .story-stair:nth-child(3)::before {
+    background-image: linear-gradient(90deg, oklch(0.95 0.09 165), oklch(0.91 0.07 205));
+  }
+  .site .story-stair-title {
+    font-size: clamp(1.75rem, 2.7vw, 3rem);
+  }
+  .story-stair-n {
+    font-size: clamp(7rem, 13vw, 14rem);
+    line-height: 0.74;
+    letter-spacing: -0.06em;
+    opacity: 0.94;
+  }
+  @media (width < 48rem) {
+    .story-stair:nth-child(1) {
+      margin-left: 22%;
+    }
+    .story-stair:nth-child(2) {
+      margin-left: 11%;
+    }
+  }
+  @media (width >= 48rem) {
+    .story-stairs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.16fr;
+      align-items: end;
+    }
+    .story-stair {
+      --tread: 2.75rem;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(1.75rem, 3vw, 3.25rem);
+      min-height: calc(27rem + var(--stair) * clamp(6rem, 15vw, 13.5rem));
+    }
+    .story-stair + .story-stair {
+      margin-top: 0;
+    }
+    /* The climb gathers pace: each numeral is larger than the last. */
+    .story-stair-n {
+      font-size: calc(clamp(7rem, 13vw, 14rem) * (1 + var(--stair) * 0.6));
+    }
+    .story-stair:first-child {
+      padding-left: max(2rem, calc((100vw - 80rem) / 2 + 2rem));
+    }
+  }
+
+  /* ---- The account: four rooms behind slanted doors, edge to edge. ---- */
+  .story-slices {
+    --closed: 11.5;
+    --slant: clamp(2.75rem, 6.2vw, 5.5rem);
+    position: relative;
+    container-type: size;
+    height: clamp(34rem, 86svh, 52rem);
+    overflow: clip;
+  }
+  .story-slice {
+    --open: calc(100 - (var(--count) - 1) * var(--closed));
+    --x: calc(var(--n) * var(--closed));
+    --w: var(--closed);
+    --bleed-l: 0rem;
+    --bleed-r: 0rem;
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(
+      calc(var(--x) * 1% + var(--slant) + var(--bleed-l)) 0,
+      calc((var(--x) + var(--w)) * 1% + var(--slant) - 0.5rem + var(--bleed-r)) 0,
+      calc((var(--x) + var(--w)) * 1% - 0.5rem + var(--bleed-r)) 100%,
+      calc(var(--x) * 1% + var(--bleed-l)) 100%
+    );
+    transition: clip-path var(--duration-slow-max) var(--ease-site);
+  }
+  .story-slice[data-place="after"] {
+    --x: calc(var(--n) * var(--closed) + var(--open) - var(--closed));
+  }
+  .story-slice[data-place="open"] {
+    --w: var(--open);
+  }
+  .story-slice:first-child {
+    --bleed-l: calc(var(--slant) * -1);
+  }
+  .story-slice:last-child {
+    --bleed-r: calc(var(--slant) + 0.5rem);
+  }
+  .story-slice-photo {
+    filter: brightness(0.8) saturate(0.85);
+    scale: 1.08;
+    transition: scale var(--duration-slow-max) var(--ease-site);
+  }
+  .story-slice[data-place="open"] .story-slice-photo {
+    scale: 1;
+  }
+  .story-slice-shade {
+    background-image:
+      linear-gradient(to top, oklch(0.13 0.022 245 / 94%), oklch(0.13 0.022 245 / 50%) 46%, transparent 78%),
+      linear-gradient(120deg, oklch(0.6 0.14 168 / 34%), transparent 46%, oklch(0.58 0.12 224 / 34%));
+  }
+  /* What shows on a closed door: its mark, and its name running up it. */
+  .story-slice-tab {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(var(--closed) * 1cqw);
+    translate: calc(var(--x) * 1cqw) 0;
+    transition: translate var(--duration-slow-max) var(--ease-site);
+  }
+  .story-slice-icon {
+    position: absolute;
+    top: 2rem;
+    left: calc(50% + var(--slant) * 0.85 - 1.75rem);
+  }
+  .story-slice:first-child .story-slice-icon {
+    left: 2rem;
+  }
+  .story-slice:last-child .story-slice-icon {
+    right: 0.75rem;
+    left: auto;
+  }
+  .story-slice-name {
+    position: absolute;
+    bottom: 2.5rem;
+    left: calc(50% + 1.4rem);
+    translate: -50% 0;
+    rotate: 186.5deg;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    font-size: clamp(1.375rem, 2.3vw, 2.25rem);
+    letter-spacing: -0.02em;
+    transition: opacity var(--duration-medium-min) var(--ease-standard);
+  }
+  .story-slice[data-place="open"] .story-slice-name {
+    opacity: 0;
+  }
+  .story-slice-words {
+    position: absolute;
+    bottom: 2.5rem;
+    left: calc(var(--n) * var(--closed) * 1cqw + 2.5rem);
+    width: calc(var(--open) * 1cqw - 6rem);
+    opacity: 0;
+    translate: 0 2rem;
+    transition: opacity var(--duration-fast) var(--ease-standard), translate var(--duration-medium-max) var(--ease-site);
+  }
+  .story-slice[data-place="open"] .story-slice-words {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity var(--duration-medium-max) var(--ease-standard) var(--duration-fast), translate var(--duration-slow-max) var(--ease-site);
+  }
+  .site .story-slice-title {
+    display: block;
+    font-size: clamp(2.5rem, 6.4vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.044em;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+  .story-slice-button:focus-visible {
+    outline: none;
+  }
+  .story-slice-button:focus-visible .story-slice-icon {
+    outline: 3px solid var(--foreground);
+    outline-offset: 4px;
+    /* The cut would clip the outline away. */
+    clip-path: none;
+  }
+  @media (width < 48rem) {
+    /* The same doors, stacked. */
+    .story-slices {
+      --slant: 1.5rem;
+      height: 39rem;
+    }
+    .story-slice {
+      --y: calc(var(--n) * 5.25rem);
+      --h: 5.25rem;
+      clip-path: polygon(
+        0 calc(var(--y) + var(--slant) + var(--bleed-l)),
+        100% calc(var(--y) + var(--bleed-l)),
+        100% calc(var(--y) + var(--h) - 0.35rem + var(--bleed-r)),
+        0 calc(var(--y) + var(--h) + var(--slant) - 0.35rem + var(--bleed-r))
+      );
+    }
+    .story-slice[data-place="after"] {
+      --y: calc(var(--n) * 5.25rem + 39rem - var(--count) * 5.25rem);
+    }
+    .story-slice[data-place="open"] {
+      --h: calc(39rem - (var(--count) - 1) * 5.25rem);
+    }
+    .story-slice-tab {
+      width: 100%;
+      bottom: auto;
+      height: 5.25rem;
+      translate: 0 var(--y);
+    }
+    .story-slice-icon,
+    .story-slice:is(:first-child, :last-child) .story-slice-icon {
+      top: 1.75rem;
+      right: auto;
+      left: 1.25rem;
+    }
+    .story-slice-name {
+      top: 2.1rem;
+      bottom: auto;
+      left: 5.25rem;
+      translate: none;
+      rotate: none;
+      writing-mode: horizontal-tb;
+      font-size: 1.25rem;
+    }
+    .story-slice-words {
+      top: calc(var(--n) * 5.25rem);
+      bottom: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      left: 1.25rem;
+      right: 1.25rem;
+      width: auto;
+      height: calc(39rem - (var(--count) - 1) * 5.25rem - 1rem);
+    }
+  }
+  /* Without script nothing can open, so every room is open. */
+  @media (scripting: none) {
+    .story-slices {
+      container-type: normal;
+      height: auto;
+    }
+    .story-slice {
+      position: relative;
+      inset: auto;
+      min-height: 22rem;
+      clip-path: none;
+    }
+    .story-slice-name,
+    .story-slice-icon {
+      display: none;
+    }
+    .story-slice .story-slice-words {
+      inset: auto 2rem 2rem;
+      width: auto;
+      height: auto;
+      opacity: 1;
+      translate: none;
+    }
+  }
+
+  /* ---- Before you order: the questions are the type. ---- */
+  .site .story-faq-title {
+    font-size: clamp(3.75rem, 11.8vw, 10.75rem);
+    font-weight: 800;
+    letter-spacing: -0.052em;
+    line-height: 0.9;
+  }
+  @media (width >= 48rem) {
+    .site .story-faq-title {
+      white-space: nowrap;
+    }
+  }
+  .faq-list {
+    border-top: 1px solid var(--border);
+  }
+  .faq-row {
+    border-bottom: 1px solid var(--border);
+  }
+  .faq-row .astryx-collapsible-trigger {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    height: auto;
+    min-height: 3.75rem;
+    padding: 0.875rem 0.75rem 0.875rem 0.25rem;
+    border-radius: 0;
+    background-color: transparent;
+    transition: color var(--duration-fast-min) var(--ease-standard);
+  }
+  .faq-row .astryx-collapsible-trigger > :first-child {
+    overflow: visible;
+    max-height: none;
+  }
+  .faq-row .faq-q {
+    display: block;
+    font-size: clamp(1.1875rem, 2vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    transition: translate var(--duration-medium-min) var(--ease-site);
+  }
+  .faq-row .astryx-collapsible-trigger::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--gradient-action);
+    transform-origin: bottom;
+    scale: 1 0;
+    transition: scale var(--duration-medium-min) var(--ease-site);
+  }
+  .faq-row .astryx-collapsible-trigger[aria-expanded="true"]::before {
+    scale: 1 1;
+  }
+  .faq-row .astryx-collapsible-trigger[aria-expanded="true"] {
+    --color-text-primary: var(--on-glow);
+    --color-text-secondary: var(--on-glow);
+    --color-icon-secondary: var(--on-glow);
+  }
+  .faq-row .astryx-collapsible-trigger[aria-expanded="true"] .faq-q {
+    translate: 1rem 0;
+  }
+  @media (hover: hover) {
+    .faq-row .astryx-collapsible-trigger:hover::before {
+      scale: 1 1;
+    }
+    .faq-row .astryx-collapsible-trigger:hover {
+      --color-text-primary: var(--on-glow);
+      --color-text-secondary: var(--on-glow);
+      --color-icon-secondary: var(--on-glow);
+    }
+    .faq-row .astryx-collapsible-trigger:hover .faq-q {
+      translate: 1rem 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-row .astryx-collapsible-trigger::before,
+    .faq-row .faq-q {
+      transition: none;
+    }
+  }
+  .story-faq .faq-q {
+    padding-block: 0.4rem;
+    font-size: clamp(1.625rem, 4.3vw, 4rem);
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+  }
+
+  /* ---- Closing: the page ends on a SIM card the size of the window. ---- */
+  .closing-stage {
+    position: relative;
+    isolation: isolate;
+    perspective: 90rem;
+    padding-inline: 0.75rem;
+  }
+  .closing-stage::before {
+    content: "";
+    position: absolute;
+    inset: 10% 0 -14%;
+    z-index: -1;
+    background-image: radial-gradient(50% 50% at 42% 60%, oklch(0.62 0.14 175 / 50%), transparent 74%);
+  }
+  .closing-sim {
+    --corner: clamp(4rem, 13vw, 13rem);
+    position: relative;
+    max-width: 110rem;
+    margin-inline: auto;
+    border-radius: clamp(1.5rem, 3vw, 3rem);
+    clip-path: polygon(0 0, calc(100% - var(--corner)) 0, 100% var(--corner), 100% 100%, 0 100%);
+  }
+  .site .closing-title {
+    font-size: clamp(3rem, 8vw, 9.5rem);
+    font-weight: 800;
+    letter-spacing: -0.048em;
+    line-height: 0.92;
+    overflow-wrap: break-word;
+  }
+  .closing-chip {
+    width: clamp(6.5rem, 25vw, 28rem);
+    height: auto;
+    border-radius: 14%;
+  }
+  .closing-chip > rect {
+    fill: oklch(0.42 0.08 90);
+  }
+  .closing-chip g {
+    fill: oklch(0.86 0.13 92);
+  }
+  .closing-chip g :nth-child(even) {
+    fill: oklch(0.8 0.125 90);
+  }
+  .site .surface-bright.closing-sim .astryx-button[data-variant="primary"] {
+    background-color: oklch(0.17 0.028 244);
+    color: oklch(0.985 0.004 242);
+    --color-icon-primary: oklch(0.985 0.004 242);
+  }
+
+  /* ---- Footer: the name, as wide as the window, going under the edge of it. ---- */
+  .foot {
+    overflow: clip;
+    background-image:
+      radial-gradient(70% 60% at 20% 108%, oklch(0.6 0.14 168 / 46%), transparent 72%),
+      radial-gradient(60% 60% at 92% 104%, oklch(0.58 0.12 224 / 44%), transparent 72%);
+  }
+  .foot-link {
+    font-size: clamp(1.75rem, 3.5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .foot-name {
+    margin-bottom: -0.17em;
+    font-family: var(--font-heading);
+    font-size: 16.5vw;
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    background-image: linear-gradient(to bottom, oklch(0.985 0.004 242), color-mix(in oklch, var(--glow-emerald) 82%, transparent) 90%);
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* A link that stands alone: its arrow sits on a lit cut tile. */
+  .more-arrow {
+    background-image: var(--gradient-action);
+    color: var(--on-glow);
+    --color-icon-primary: var(--on-glow);
+    transition: translate var(--duration-medium-min) var(--ease-site);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group:hover > * > .more-arrow {
+      translate: 0.375rem 0;
+    }
+  }
+}
+
+/* Scroll motion. Each part is at rest where the page is read; browsers without view timelines
+   (and Reduce Motion, and pages without script) get the rest state. */
+@supports (animation-timeline: view()) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .story-map-stage {
+      view-timeline: --story-map block;
+    }
+    .story-map-tilt {
+      animation: story-map-settle linear both;
+      animation-timeline: --story-map;
+      animation-range: entry 0% cover 52%;
+    }
+    .story-map-letters {
+      animation: story-letters linear both;
+      animation-timeline: --story-map;
+      animation-range: cover 0% cover 100%;
+    }
+    .story-delivered {
+      view-timeline: --story-delivered block;
+    }
+    .story-number {
+      animation: story-number-in linear both;
+      animation-timeline: --story-delivered;
+      animation-range: entry 0% entry 65%;
+    }
+    .story-hang::before {
+      animation: story-wire-x linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 42%;
+    }
+    .story-hang > * {
+      animation: story-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .story-one {
+      animation: story-one linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+    .story-sheet {
+      view-timeline: --story-sheet block;
+    }
+    .story-sheet > * {
+      animation: story-sheet linear both;
+      animation-timeline: --story-sheet;
+      animation-range: cover 0% cover 100%;
+    }
+    .story-stairs {
+      view-timeline: --story-stairs block;
+    }
+    @media (width >= 48rem) {
+      .story-hang::before {
+        animation-name: story-wire-y;
+      }
+      .story-stair {
+        animation: story-climb linear both;
+        animation-timeline: --story-stairs;
+        animation-range: entry calc(var(--stair) * 14%) entry calc(58% + var(--stair) * 16%);
+      }
+    }
+    .closing-stage {
+      view-timeline: --closing block;
+    }
+    .closing-sim {
+      animation: closing-lay linear both;
+      animation-timeline: --closing;
+      animation-range: entry 0% entry 95%;
+    }
+    .closing-chip {
+      animation: closing-chip linear both;
+      animation-timeline: --closing;
+      animation-range: entry 20% cover 60%;
+    }
+    .foot {
+      view-timeline: --foot block;
+    }
+    .foot-name {
+      animation: foot-rise linear both;
+      animation-timeline: --foot;
+      animation-range: entry 30% entry 98%;
+    }
+  }
+}
+@keyframes story-map-settle {
+  from {
+    rotate: 1 -0.32 -0.24 62deg;
+    scale: 0.86;
+  }
+}
+@keyframes story-letters {
+  from {
+    translate: -30% -54%;
+  }
+  to {
+    translate: -70% -54%;
+  }
+}
+@keyframes story-number-in {
+  from {
+    translate: 38vw 0;
+  }
+}
+@keyframes story-wire-x {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes story-wire-y {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes story-rise {
+  from {
+    translate: 0 3rem;
+    opacity: 0;
+  }
+}
+@keyframes story-one {
+  from {
+    translate: 0 22%;
+  }
+}
+@keyframes story-sheet {
+  from {
+    translate: 0 5%;
+  }
+  to {
+    translate: 0 -10%;
+  }
+}
+@keyframes story-climb {
+  from {
+    translate: 0 82%;
+  }
+}
+@keyframes closing-lay {
+  from {
+    rotate: x 34deg;
+    scale: 0.86;
+  }
+}
+@keyframes closing-chip {
+  from {
+    translate: 0 26%;
+    rotate: 9deg;
+  }
+}
+@keyframes foot-rise {
+  from {
+    translate: 0 62%;
+  }
+}

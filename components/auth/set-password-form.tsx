@@ -20,12 +20,13 @@ export function SetPasswordForm({ email }: { email: string }) {
   const errors = state.fieldErrors ?? {}
 
   return (
-    <form ref={form} action={action} noValidate>
+    <form ref={form} action={action} noValidate className="info-form">
       <VStack gap={6} key={key}>
         {state.error && <FormAlert>{state.error}</FormAlert>}
         {/* Lets password managers save the new password against the right account. */}
         <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
         <TextField
+          placeholder=" "
           name="password"
           label="New password"
           type="password"
@@ -34,7 +35,7 @@ export function SetPasswordForm({ email }: { email: string }) {
           hint="At least 10 characters."
           error={errors.password}
         />
-        <TextField name="confirm" label="Type it again" type="password" autoComplete="new-password" error={errors.confirm} />
+        <TextField placeholder=" " name="confirm" label="Type it again" type="password" autoComplete="new-password" error={errors.confirm} />
         <SubmitButton size="lg" width="100%" pendingLabel="Saving">
           Save password
         </SubmitButton>

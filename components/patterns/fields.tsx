@@ -45,6 +45,8 @@ export type TextFieldProps = {
   spellCheck?: boolean
   disabled?: boolean
   readOnly?: boolean
+  /** A sign that stands before the value ("$"); seen, not read out (the label names the unit). */
+  prefix?: string
   /** Fired with every change, for fields that drive a live summary. */
   onValueChange?: (value: string) => void
 }
@@ -68,6 +70,7 @@ export function TextField({
   spellCheck,
   disabled,
   readOnly,
+  prefix,
   onValueChange,
 }: TextFieldProps) {
   const [value, setValue] = useState(defaultValue)
@@ -139,6 +142,13 @@ export function TextField({
       isReadOnly={readOnly}
       hasAutoFocus={autoFocus}
       hasSpellCheck={spellCheck}
+      startIcon={
+        prefix ? (
+          <Text type="inherit" color="secondary" aria-hidden>
+            {prefix}
+          </Text>
+        ) : undefined
+      }
       containerClassName={mono ? "num-field" : undefined}
     />
   )
@@ -188,7 +198,7 @@ export function ChoiceCards({
     <SelectableCard key={c.value} value={c.value} label={c.label} padding={3}>
       {c.content ?? (
         <VStack gap={0.5}>
-          <Text weight="semibold">{c.label}</Text>
+          <Text weight="semibold" className="setup-choice">{c.label}</Text>
           {c.description && <Text type="supporting">{c.description}</Text>}
         </VStack>
       )}

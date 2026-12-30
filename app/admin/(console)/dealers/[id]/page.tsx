@@ -3,8 +3,6 @@ import { notFound } from "next/navigation"
 import { Banner } from "@astryxdesign/core/Banner"
 import { Card } from "@astryxdesign/core/Card"
 import { EmptyState } from "@astryxdesign/core/EmptyState"
-import { Divider } from "@astryxdesign/core/Divider"
-import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import {
@@ -18,9 +16,11 @@ import {
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { carrierSlug } from "@/components/patterns/carrier-mark"
 import { PageHeader } from "@/components/patterns/page-header"
 import { SettingsSection } from "@/components/patterns/settings-section"
 import { DealerForm } from "@/components/admin/dealer-form"
+import { Face } from "@/components/admin/setup/face"
 import { FundsForm } from "@/components/admin/funds-forms"
 import { MoreLink } from "@/components/site/more-link"
 import { LinkTabs } from "@/components/patterns/link-tabs"
@@ -44,7 +44,6 @@ import { getLedgerPage } from "@/lib/data/ledger"
 import { date, money, phone } from "@/lib/format"
 import { createClient } from "@/lib/supabase/server"
 
-
 const tabs = [
   { id: "funds", label: "Funds and orders" },
   { id: "prices", label: "Prices" },
@@ -59,10 +58,18 @@ type Props = {
 }
 
 /** The dealer's name in the tab, so several open dealers can be told apart. RLS returns nothing to non-admins. */
-export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: Pick<Props, "params">): Promise<Metadata> {
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/.test(id)) return { title: "Dealer" }
-  const { data } = await (await createClient()).from("dealers").select("business_name").eq("profile_id", id).maybeSingle()
+  const { data } = await (
+    await createClient()
+  )
+    .from("dealers")
+    .select("business_name")
+    .eq("profile_id", id)
+    .maybeSingle()
   return { title: data?.business_name ?? "Dealer" }
 }
 
@@ -89,36 +96,46 @@ export default async function DealerPage({ params, searchParams }: Props) {
 
   return (
     <VStack gap={8}>
-      <PageHeader
-        breadcrumbs={[{ href: "/admin/dealers", label: "Dealers" }, { label: dealer.business_name }]}
-        title={dealer.business_name}
-        status={<ActiveTag isActive={p.active} />}
-        description={
-          <>
-            {p.full_name},{" "}
-            <Text type="inherit" className="wrap-anywhere">
-              {p.email}
-            </Text>
-            {dealer.phone && (
-              <>
-                ,{" "}
-                <Text type="inherit" className="num whitespace-nowrap">
-                  {phone(dealer.phone)}
-                </Text>
-              </>
-            )}
-            . Added {date(dealer.created_at)}.
-          </>
-        }
-        actions={
-          <VStack gap={0.5} hAlign="start" className="sm:items-end">
-            <Text type="supporting">Balance</Text>
-            <Text size="2xl" weight="semibold" className="num leading-tight">
-              {money(Number(balance ?? 0))}
-            </Text>
-          </VStack>
-        }
-      />
+      <div className="panel setup-account p-5 md:p-8 lg:p-10">
+        <PageHeader
+          breadcrumbs={[
+            { href: "/admin/dealers", label: "Dealers" },
+            { label: dealer.business_name },
+          ]}
+          title={dealer.business_name}
+          media={<Face name={dealer.business_name} size="xl" />}
+          status={<ActiveTag isActive={p.active} />}
+          description={
+            <>
+              {p.full_name},{" "}
+              <Text type="inherit" className="wrap-anywhere">
+                {p.email}
+              </Text>
+              {dealer.phone && (
+                <>
+                  ,{" "}
+                  <Text type="inherit" className="num whitespace-nowrap">
+                    {phone(dealer.phone)}
+                  </Text>
+                </>
+              )}
+              . Added {date(dealer.created_at)}.
+            </>
+          }
+          actions={
+            <VStack
+              gap={1}
+              hAlign="start"
+              className="surface-bright setup-balance"
+            >
+              <Text weight="semibold">Balance</Text>
+              <span className="figure setup-balance-figure">
+                {money(Number(balance ?? 0))}
+              </span>
+            </VStack>
+          }
+        />
+      </div>
 
       {sp.created === "unsent" ? (
         <UrlNotice
@@ -127,14 +144,23 @@ export default async function DealerPage({ params, searchParams }: Props) {
           message={`Dealer created, but the invite email to ${p.email} couldn't be sent. Use "Send set-password link" to try again.`}
         />
       ) : (
-        <UrlNotice param="created" message={`Dealer created. A set-password link was sent to ${p.email}.`} />
+        <UrlNotice
+          param="created"
+          message={`Dealer created. A set-password link was sent to ${p.email}.`}
+        />
       )}
       {!p.active && (
         <Banner
           status="warning"
           title="This account is switched off"
           description="The dealer can't sign in or place orders. Their orders and wallet history are kept."
-          endContent={<ActionButton label="Switch on" size="sm" action={setAccountActive.bind(null, id, true)} />}
+          endContent={
+            <ActionButton
+              label="Switch on"
+              size="sm"
+              action={setAccountActive.bind(null, id, true)}
+            />
+          }
           collapsible={false}
         />
       )}
@@ -150,7 +176,13 @@ export default async function DealerPage({ params, searchParams }: Props) {
         }))}
       />
 
-      {tab === "funds" && <FundsTab id={id} name={dealer.business_name} balanceCents={Number(balance ?? 0)} />}
+      {tab === "funds" && (
+        <FundsTab
+          id={id}
+          name={dealer.business_name}
+          balanceCents={Number(balance ?? 0)}
+        />
+      )}
       {tab === "prices" && <PricesTab id={id} />}
       {tab === "wallet" && (
         <WalletTab id={id} page={pageOf(sp.page)} base={base} />
@@ -160,6 +192,7 @@ export default async function DealerPage({ params, searchParams }: Props) {
           <SettingsSection
             id="business-heading"
             title="Business and contact"
+            layout="stack"
             description="The private note is visible only to you."
           >
             <DealerForm
@@ -173,7 +206,6 @@ export default async function DealerPage({ params, searchParams }: Props) {
               }}
             />
           </SettingsSection>
-          <Divider />
           <SettingsSection
             id="access"
             title="Sign-in"
@@ -221,7 +253,15 @@ export default async function DealerPage({ params, searchParams }: Props) {
   )
 }
 
-async function FundsTab({ id, name, balanceCents }: { id: string; name: string; balanceCents: number }) {
+async function FundsTab({
+  id,
+  name,
+  balanceCents,
+}: {
+  id: string
+  name: string
+  balanceCents: number
+}) {
   const supabase = await createClient()
   const { data: orders } = await supabase
     .from("orders")
@@ -233,20 +273,29 @@ async function FundsTab({ id, name, balanceCents }: { id: string; name: string; 
     .limit(10)
   return (
     <VStack gap={8}>
-      <Grid columns={{ minWidth: 340, max: 2 }} gap={4} align="stretch">
-        {/* A fresh request id per render: a double submit adds or removes the money once. */}
-        <FundsForm action={addFunds.bind(null, id)} kind="add" requestId={crypto.randomUUID()} dealerName={name} />
-        <FundsForm
-          action={removeFunds.bind(null, id)}
-          kind="remove"
-          requestId={crypto.randomUUID()}
-          dealerName={name}
-          balanceCents={balanceCents}
-        />
-      </Grid>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-7">
+          {/* A fresh request id per render: a double submit adds or removes the money once. */}
+          <FundsForm
+            action={addFunds.bind(null, id)}
+            kind="add"
+            requestId={crypto.randomUUID()}
+            dealerName={name}
+          />
+        </div>
+        <div className="min-w-0 lg:col-span-5">
+          <FundsForm
+            action={removeFunds.bind(null, id)}
+            kind="remove"
+            requestId={crypto.randomUUID()}
+            dealerName={name}
+            balanceCents={balanceCents}
+          />
+        </div>
+      </div>
       <section aria-labelledby="dealer-orders">
         <VStack gap={3}>
-          <Heading level={2} id="dealer-orders">
+          <Heading level={2} id="dealer-orders" className="setup-heading">
             Latest orders
           </Heading>
           {orders?.length ? (
@@ -283,11 +332,16 @@ async function PricesTab({ id }: { id: string }) {
     (prices ?? []).map((p) => [p.carrier_id, p.price_cents])
   )
   return (
-    <SettingsSection
-      id="prices-heading"
-      title="Prices for this dealer"
-      description="Leave a price empty to use the carrier's default price. Changes apply to new orders only."
-    >
+    <VStack as="section" aria-labelledby="prices-heading" gap={4}>
+      <VStack gap={1}>
+        <Heading level={2} id="prices-heading" className="setup-heading">
+          Prices for this dealer
+        </Heading>
+        <Text type="supporting" as="p">
+          Leave a price empty to use the carrier&apos;s default price. Changes
+          apply to new orders only.
+        </Text>
+      </VStack>
       <Card padding={0}>
         <Table>
           <TableHeader>
@@ -303,9 +357,9 @@ async function PricesTab({ id }: { id: string }) {
           </TableHeader>
           <TableBody>
             {(carriers ?? []).map((c) => (
-              <TableRow key={c.id}>
+              <TableRow key={c.id} data-carrier={carrierSlug(c.name)}>
                 <TableCell className="pl-4 font-medium">
-                  {c.name}
+                  <span className="setup-account-name">{c.name}</span>
                   {!c.active && (
                     <Text type="supporting" weight="normal">
                       {" "}
@@ -313,8 +367,10 @@ async function PricesTab({ id }: { id: string }) {
                     </Text>
                   )}
                 </TableCell>
-                <TableCell className="num text-right text-muted-foreground">
-                  {money(c.default_price_cents)}
+                <TableCell className="text-right">
+                  <span className="figure text-2xl">
+                    {money(c.default_price_cents)}
+                  </span>
                 </TableCell>
                 <TableCell className="pr-4">
                   <PriceRow
@@ -330,11 +386,9 @@ async function PricesTab({ id }: { id: string }) {
         </Table>
       </Card>
       <HStack>
-        <MoreLink href="/admin/carriers">
-          Edit default prices
-        </MoreLink>
+        <MoreLink href="/admin/carriers">Edit default prices</MoreLink>
       </HStack>
-    </SettingsSection>
+    </VStack>
   )
 }
 

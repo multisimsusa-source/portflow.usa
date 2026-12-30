@@ -10,14 +10,13 @@ import { TopNavItem, TopNavRenderContext } from "@astryxdesign/core/TopNav"
 import { VStack } from "@astryxdesign/core/VStack"
 import { MenuIcon } from "lucide-react"
 
-import { ThemeToggle } from "@/components/patterns/theme-toggle"
 import { Wordmark } from "@/components/patterns/wordmark"
 import { CarriersNav, isCurrent, type NavCarrier } from "@/components/site/carrier-menu"
 import { pageNav } from "@/lib/site"
 
 /**
- * The menu sheet below 1024px, on Astryx MobileNav: Carriers opens in place to list every
- * carrier with its price, then the page links, then the two dealer actions and the theme.
+ * The menu below 1024px, the whole window, on Astryx MobileNav: Carriers opens in place to list every
+ * carrier with its price, then the page links, then the two dealer actions.
  * The TopNav items render as drawer rows through TopNavRenderContext, as inside AppShell.
  */
 export function MobileNav({ carriers }: { carriers: NavCarrier[] }) {
@@ -31,6 +30,7 @@ export function MobileNav({ carriers }: { carriers: NavCarrier[] }) {
         isIconOnly
         icon={<Icon icon={MenuIcon} />}
         label="Open menu"
+        className="hh-menu-button"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -40,11 +40,11 @@ export function MobileNav({ carriers }: { carriers: NavCarrier[] }) {
         onOpenChange={setOpen}
         label="Menu"
         side="end"
-        width={360}
+        className="hh-drawer"
         header={<Wordmark />}
       >
         <TopNavRenderContext value="drawer">
-          <VStack gap={0.5}>
+          <VStack gap={1} className="hh-drawer-list">
             <CarriersNav carriers={carriers} onPick={close} />
             {pageNav.map((item) => (
               <TopNavItem
@@ -59,10 +59,9 @@ export function MobileNav({ carriers }: { carriers: NavCarrier[] }) {
           </VStack>
         </TopNavRenderContext>
         <Divider className="my-4" />
-        <VStack gap={2}>
-          <Button href="/request-access" onClick={close} variant="primary" width="100%" label="Become a dealer" />
-          <Button href="/login" onClick={close} variant="secondary" width="100%" label="Portal login" />
-          <ThemeToggle width="100%" />
+        <VStack gap={3} className="hh-drawer-end">
+          <Button href="/request-access" onClick={close} variant="primary" size="lg" width="100%" label="Become a dealer" />
+          <Button href="/login" onClick={close} variant="secondary" size="lg" width="100%" label="Portal login" />
         </VStack>
       </AstryxMobileNav>
     </>

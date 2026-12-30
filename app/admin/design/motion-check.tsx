@@ -169,9 +169,8 @@ export function MotionCheck() {
         <VStack gap={2}>
           <Heading level={3}>Never animates</Heading>
           <Text type="supporting" as="p">
-            Route changes inside the portal and console, nav item and table row hover beyond colour, anything typed (totals, hints,
-            the ready count), keyboard actions, and figures on first load. Page entrances, scroll reveals and smooth scrolling (SiteMotion
-            with GSAP, and Lenis) are for the website and sign-in screens only.
+            Anything typed (totals, hints, the ready count), height and width, and looping pulses. The portal and console settle in
+            quickly (page transition, .cascade, charts uncovered from the left); pinned scenes, scroll reveals and smooth scrolling are for the website.
           </Text>
         </VStack>
       </VStack>

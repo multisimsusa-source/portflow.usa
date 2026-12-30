@@ -1,7 +1,7 @@
 "use client"
 
 import { Icon, type IconProps } from "@astryxdesign/core/Icon"
-import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, FileSpreadsheetIcon, LayersIcon, LockIcon, MailIcon, MapPinIcon, MessageCircleIcon, PlusIcon, RotateCcwIcon, TagIcon, ZapIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, CalendarDaysIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, FileSpreadsheetIcon, LayersIcon, LockIcon, MailIcon, MapPinIcon, MessageCircleIcon, PlusIcon, RotateCcwIcon, SmartphoneIcon, TagIcon, WalletIcon, ZapIcon } from "lucide-react"
 
 /*
  * Portflow's lucide glyphs by name, so a Server Component can render one through Astryx Icon:
@@ -13,6 +13,7 @@ const glyphs = {
   arrowLeft: ArrowLeftIcon,
   arrowRight: ArrowRightIcon,
   arrowUp: ArrowUpIcon,
+  calendar: CalendarDaysIcon,
   check: CheckIcon,
   chevronLeft: ChevronLeftIcon,
   chevronRight: ChevronRightIcon,
@@ -21,9 +22,11 @@ const glyphs = {
   lock: LockIcon,
   mail: MailIcon,
   mapPin: MapPinIcon,
+  phone: SmartphoneIcon,
   plus: PlusIcon,
   refund: RotateCcwIcon,
   tag: TagIcon,
+  wallet: WalletIcon,
   whatsapp: MessageCircleIcon,
   zap: ZapIcon,
 } as const

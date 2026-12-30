@@ -2,12 +2,9 @@
 
 import { useActionState, useEffect, useRef, useState } from "react"
 import { Button } from "@astryxdesign/core/Button"
-import { Card } from "@astryxdesign/core/Card"
-import { Divider } from "@astryxdesign/core/Divider"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Icon } from "@astryxdesign/core/Icon"
-import { Grid } from "@astryxdesign/core/Grid"
 import { Link } from "@astryxdesign/core/Link"
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { SelectableCard } from "@astryxdesign/core/SelectableCard"
@@ -15,11 +12,12 @@ import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup"
 import { Text } from "@astryxdesign/core/Text"
 import { TextInput } from "@astryxdesign/core/TextInput"
 import { VStack } from "@astryxdesign/core/VStack"
-import { MinusIcon, PlusIcon } from "lucide-react"
+import { CircleCheckIcon, MinusIcon, PlusIcon } from "lucide-react"
 
 import { CarrierMark } from "@/components/patterns/carrier-mark"
 import { FormAlert } from "@/components/patterns/form-alert"
 import { SubmitButton } from "@/components/patterns/submit-button"
+import { FitFigure } from "@/components/portal/bento"
 import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { placeOrder, type OrderFormState } from "@/lib/actions/orders"
 import { checkAreaCode } from "@/lib/area-codes"
@@ -107,6 +105,8 @@ export function OrderForm({
     carriers.find((c) => c.slug === initialCarrier)?.id ??
       (carriers.length === 1 ? carriers[0]!.id : "")
   )
+  // The carrier before this one: its colour stays under the summary while the new one runs in.
+  const [previousSlug, setPreviousSlug] = useState<string>()
   const [zip, setZip] = useState("")
   const [areaCode, setAreaCode] = useState("")
   const [quantity, setQuantity] = useState("1")
@@ -174,11 +174,11 @@ export function OrderForm({
       ref={formRef}
       action={action}
       noValidate
-      className="grid gap-8 lg:grid-cols-12 lg:gap-10"
+      className="portal-order grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10"
     >
       <input type="hidden" name="request_id" value={rid} />
       {carrier && <input type="hidden" name="unit_cents" value={carrier.priceCents} />}
-      <VStack gap={8} className="lg:col-span-7">
+      <VStack gap={8} className="min-w-0 lg:col-span-7">
         {state.error && (
           <VStack
             data-form-alert
@@ -197,42 +197,39 @@ export function OrderForm({
             htmlName="carrier_id"
             value={carrierId || null}
             onChange={(v: string) => {
+              setPreviousSlug(carrier?.slug)
               setCarrierId(v)
               touch("carrier_id")
             }}
-            controlClassName="grid gap-2 sm:grid-cols-2"
+            controlClassName={cn("portal-plugs", carrierId && "portal-plugs-chosen")}
           >
             {carriers.map((c, index) => (
               <SelectableCard
                 key={c.id}
                 value={c.id}
                 label={`${c.name}, ${money(c.priceCents)} each`}
-                padding={3}
+                // The hidden radio sits at the padding edge: it must stay inside the rounded corner,
+                // or a click aimed at the radio itself misses the card.
+                padding={4}
+                data-carrier={c.slug}
+                className="surface-carrier portal-plug"
               >
-                <HStack gap={3} align="center">
-                  <CarrierMark
-                    name={c.name}
-                    slug={c.slug}
-                    logoUrl={c.logoUrl}
-                    index={index}
-                  />
-                  {/* Name and price share the first line, so the terms below get the tile's
-                      whole width and stay at two lines in a half-width column. */}
-                  <VStack gap={0.5} className="min-w-0 flex-1">
-                    <HStack gap={3} justify="between" align="start">
-                      <Text weight="semibold" maxLines={1}>
-                        {c.name}
-                      </Text>
-                      <Text weight="semibold" className="num shrink-0">
-                        {money(c.priceCents)}
-                      </Text>
+                <VStack className="portal-plug-row">
+                  <CarrierMark name={c.name} slug={c.slug} logoUrl={c.logoUrl} index={index} className="portal-plug-logo" />
+                  <Text weight="bold" size="lg" color="inherit" maxLines={1} className="portal-plug-name">
+                    {c.name}
+                  </Text>
+                  {/* The ring says it is chosen; the tick says so without colour. */}
+                  {c.id === carrierId && (
+                    <HStack as="span" className="portal-plug-tick">
+                      <Icon icon={CircleCheckIcon} color="inherit" className="motion-enter" />
                     </HStack>
-                    <Text type="supporting">
-                      Valid for {plural(c.validityDays, "day")},{" "}
-                      {c.deliveryTime.toLowerCase()}
-                    </Text>
-                  </VStack>
-                </HStack>
+                  )}
+                  <Text type="supporting" color="inherit" className="portal-plug-note">
+                    Valid for {plural(c.validityDays, "day")}, {c.deliveryTime.toLowerCase()}
+                  </Text>
+                  <span className="figure portal-plug-price">{money(c.priceCents)}</span>
+                </VStack>
               </SelectableCard>
             ))}
           </SelectableCardGroup>
@@ -249,8 +246,8 @@ export function OrderForm({
           )}
         </VStack>
 
-        <Grid columns={{ minWidth: 160, max: 3 }} gap={6} align="start">
-          <VStack gap={1}>
+        <VStack className="panel portal-dial">
+          <VStack gap={1} className="portal-dial-zip">
             <TextInput
               label="Zip code"
               htmlName="zip"
@@ -263,7 +260,7 @@ export function OrderForm({
               }}
               onBlur={() => leave("zip")}
               status={errorOf(e.zip ?? zipProblem)}
-              containerClassName="num-field"
+              containerClassName="num-field portal-big-field"
             />
             {!(e.zip ?? zipProblem) && (
               <Text type="supporting" as="p" aria-live="polite">
@@ -271,7 +268,7 @@ export function OrderForm({
               </Text>
             )}
           </VStack>
-          <VStack gap={1}>
+          <VStack gap={1} className="portal-dial-area">
             <TextInput
               label="Area code"
               htmlName="area_code"
@@ -284,23 +281,30 @@ export function OrderForm({
               }}
               onBlur={() => leave("area_code")}
               status={errorOf(e.area_code ?? areaProblem)}
-              containerClassName="num-field"
+              containerClassName="num-field portal-big-field"
             />
             {!(e.area_code ?? areaProblem) && (
-              <Text type="supporting" as="p" aria-live="polite">
+              <Text
+                type="supporting"
+                as="p"
+                aria-live="polite"
+                color={areaValid ? "inherit" : "secondary"}
+                weight={areaValid ? "semibold" : undefined}
+                className={cn(areaValid && "text-success-ink")}
+              >
                 {areaHint}
               </Text>
             )}
           </VStack>
-          {/* gap 1 matches Astryx's own label-to-field gap, so the stepper lines up with Zip and Area code. */}
-          <VStack gap={1}>
+          <VStack gap={1} className="portal-dial-quantity">
             {/* The input keeps the accessible label; this one sits over the whole stepper. */}
             <Text weight="semibold" size="sm" aria-hidden>
               Quantity
             </Text>
-            <HStack gap={1} align="center">
+            <HStack gap={3} align="center" className="portal-stepper">
               <Button
                 label="Remove one"
+                size="lg"
                 isIconOnly
                 icon={<Icon icon={MinusIcon} />}
                 isDisabled={qty <= 1}
@@ -321,10 +325,11 @@ export function OrderForm({
                   touch("quantity")
                 }}
                 status={e.quantity ? { type: "error" } : undefined}
-                containerClassName="num-field num-center min-w-0 flex-1"
+                containerClassName="num-field num-center portal-count min-w-0 flex-1"
               />
               <Button
                 label="Add one"
+                size="lg"
                 isIconOnly
                 icon={<Icon icon={PlusIcon} />}
                 isDisabled={qty >= MAX_ORDER_QUANTITY}
@@ -346,7 +351,7 @@ export function OrderForm({
               </Text>
             )}
           </VStack>
-        </Grid>
+        </VStack>
         <Text type="supporting" as="p">
           Numbers that can&apos;t be delivered in this area code are refunded to
           your wallet.
@@ -354,29 +359,37 @@ export function OrderForm({
       </VStack>
 
       <VStack as="aside" className="lg:col-span-5">
-        <Card className="lg:sticky lg:top-24">
-          <VStack gap={5}>
-            <Heading level={2}>Summary</Heading>
+        <VStack className="panel portal-ticket lg:sticky lg:top-26">
+          <VStack gap={6} data-carrier={carrier?.slug} className={cn("portal-ticket-plate", carrier && "surface-carrier portal-ticket-lit")}>
+            {/* The chosen carrier's colour runs in over the one before it. */}
+            {carrier && previousSlug && previousSlug !== carrier.slug && (
+              <span aria-hidden data-carrier={previousSlug} className="surface-carrier portal-ticket-ground" />
+            )}
+            {carrier && <span key={carrier.slug} aria-hidden className="surface-carrier portal-ticket-ground portal-ticket-flow" />}
+            <HStack gap={4} justify="between" align="center" className="relative min-h-11">
+              <Heading level={2} color="inherit">Summary</Heading>
+              {carrier && <CarrierMark name={carrier.name} slug={carrier.slug} logoUrl={carrier.logoUrl} index={carriers.indexOf(carrier)} />}
+            </HStack>
+            <VStack as="dl" gap={1} className="relative">
+              <dt>
+                <Text weight="medium" color="inherit">Total</Text>
+              </dt>
+              <dd>
+                <FitFigure cents={total} size="xl" isStill />
+              </dd>
+            </VStack>
+            <dl className="portal-ticket-facts">
+              <Fact label="Carrier">{carrier?.name ?? "Not selected"}</Fact>
+              <Fact label="Price per number" mono={!!carrier}>
+                {carrier ? money(carrier.priceCents) : "Pick a carrier"}
+              </Fact>
+              <Fact label="Quantity" mono={qty > 0}>
+                {qty ? qty.toLocaleString("en-US") : "Not set"}
+              </Fact>
+            </dl>
+          </VStack>
+          <VStack gap={5} className="p-5 md:p-7">
             <MetadataList label={{ width: "9rem" }}>
-              <Row label="Carrier">
-                {carrier?.name ?? <Text color="secondary">Not selected</Text>}
-              </Row>
-              <Row label="Price per number" mono={!!carrier}>
-                {carrier ? (
-                  money(carrier.priceCents)
-                ) : (
-                  <Text color="secondary">Pick a carrier</Text>
-                )}
-              </Row>
-              <Row label="Quantity" mono={qty > 0}>
-                {qty || <Text color="secondary">Not set</Text>}
-              </Row>
-            </MetadataList>
-            <Divider />
-            <MetadataList label={{ width: "9rem" }}>
-              <Row label="Total" mono strong>
-                {money(total)}
-              </Row>
               <Row label="Balance now" mono>
                 {money(balanceCents)}
               </Row>
@@ -429,7 +442,7 @@ export function OrderForm({
               </Link>
             </Text>
           </VStack>
-        </Card>
+        </VStack>
       </VStack>
 
       {/* Below lg the summary sits under every field, so the money and the button ride along
@@ -438,13 +451,12 @@ export function OrderForm({
       <VStack
         aria-label="Order total"
         role="region"
-        className="sticky bottom-0 z-10 -mx-4 -mb-6 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:-mb-8 md:px-8 lg:hidden"
+        className="portal-pay sticky bottom-0 z-10 -mx-4 -mb-16 px-4 py-3 md:-mx-8 md:px-8 lg:hidden"
+        data-carrier={carrier?.slug}
       >
         <HStack gap={4} justify="between" align="center">
           <VStack gap={0} className="min-w-0">
-            <Text weight="semibold" size="lg" className="num">
-              {money(total)}
-            </Text>
+            <span className="figure text-3xl">{money(total)}</span>
             <Text
               type="supporting"
               color={short ? "inherit" : "secondary"}
@@ -474,6 +486,7 @@ export function OrderForm({
             />
           ) : (
             <SubmitButton
+              size="lg"
               disabled={!ready}
               disabledReason={
                 missing.length
@@ -495,27 +508,38 @@ function Row({
   label,
   children,
   mono,
-  strong,
   danger,
 }: {
   label: string
   children: React.ReactNode
   mono?: boolean
-  strong?: boolean
   danger?: boolean
 }) {
   return (
     <MetadataListItem label={label}>
       <Text
         display="block"
-        weight={strong ? "semibold" : "medium"}
-        size={strong ? "lg" : undefined}
+        weight="medium"
         color={danger ? "inherit" : "primary"}
         className={cn("text-right", mono && "num", danger && "text-danger-ink")}
       >
         {children}
       </Text>
     </MetadataListItem>
+  )
+}
+
+/** One fact on the ticket's coloured plate: label over value, in the plate's own ink. */
+function Fact({ label, children, mono }: { label: string; children: React.ReactNode; mono?: boolean }) {
+  return (
+    <VStack gap={0.5} className="min-w-0">
+      <dt>
+        <Text type="supporting" color="inherit">{label}</Text>
+      </dt>
+      <dd>
+        <Text weight="semibold" color="inherit" className={cn(mono && "num")}>{children}</Text>
+      </dd>
+    </VStack>
   )
 }
 

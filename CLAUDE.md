@@ -9,10 +9,11 @@ Scope: the client-confirmed scope document (outside the repo, `../brief/`). Plan
 - The design system is Astryx (`@astryxdesign/core`) with the Portflow theme in `src/themes/portflow/portflowTheme.ts`. Build screens from Astryx components (read `bunx astryx component <Name>` first) and Portflow patterns in `components/patterns/`. Look and density changes go in the theme, then `bunx astryx theme build src/themes/portflow/portflowTheme.ts`; never per page.
 - shadcn is gone; there is no `components/ui/`. Tailwind stays for page layout with token-backed utilities. App-only roles the theme has no name for (tangerine `live`, map hues, `.num`) stay in `app/globals.css`.
 - Missing something: add it to the theme or `components/patterns/` and show it on `/admin/design` in the same change.
-- No literal or palette colours, gradients, heavy shadows, em or en dashes, emoji, or hand-set control heights in screens. `bun run lint` runs `scripts/check-design.mjs`.
+- One look on every surface, asked for by the client on 30 Dec 2026: night ground, Outfit, emerald to cyan action light, carrier brand colours, depth and motion. The website and sign-in pages (`SiteTheme`, `.site`) are always dark; the portal and console (`ConsoleFrame`, `.console`) are dark by default with a light theme. Gradients, glows and shadows exist only as named tokens and utilities in `app/globals.css` (shared) and `app/styles/<area>.css` (one area) (`surface-carrier`, `surface-bright`, `site-panel`, `panel`, ...); screens use the names. See DESIGN.md.
+- No literal or palette colours, ad hoc gradients, heavy shadows, em or en dashes, emoji, or hand-set control heights in screens. `bun run lint` runs `scripts/check-design.mjs`.
 - Tangerine (`live`) means waiting / processing / arriving and nothing else. Map hues (`map-1..5`) are for map tiles and carrier identity, never controls.
-- Phone numbers, account numbers, PINs, prices and order numbers use `font-mono tabular-nums`.
-- Mobile first: check 375px, then desktop, in light and dark.
+- Phone numbers, account numbers, PINs, prices and order numbers use `font-mono tabular-nums`. The one exception is a figure set as display type (`.figure`: prices, Stat tiles, totals).
+- Mobile first: check 375px, then desktop; portal and console in light and dark (the website is dark only).
 - No invented statistics, reviews or delivery claims. Demo data must read as demo.
 
 ## Engineering

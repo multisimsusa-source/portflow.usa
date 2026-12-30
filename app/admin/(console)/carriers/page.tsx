@@ -57,7 +57,7 @@ export default async function CarriersPage() {
       />
       {carriers.length ? (
         <Card padding={0}>
-          <Table hasHover>
+          <Table hasHover className="setup-lineup">
             <TableHeader>
               <TableRow isHeaderRow>
                 <TableHeaderCell className="pl-4">Carrier</TableHeaderCell>
@@ -78,7 +78,12 @@ export default async function CarriersPage() {
             </TableHeader>
             <TableBody>
               {carriers.map((c, i) => (
-                <TableRow key={c.id} className="relative">
+                <TableRow
+                  key={c.id}
+                  className="relative"
+                  data-carrier={c.slug}
+                  data-off={!c.active || undefined}
+                >
                   <TableCell className="pl-4">
                     <HStack as="span" gap={3} align="center">
                       <CarrierMark
@@ -86,21 +91,24 @@ export default async function CarriersPage() {
                         slug={c.slug}
                         logoUrl={logoUrl(c.logo_path)}
                         index={i}
-                        size="sm"
+                        size="lg"
+                        className="setup-lineup-logo"
                       />
                       <Link
                         href={`/admin/carriers/${c.id}`}
                         color="primary"
                         weight="semibold"
                         type="inherit"
-                        className="after:absolute after:inset-0"
+                        className="setup-lineup-name after:absolute after:inset-0"
                       >
                         <CarrierName name={c.name} />
                       </Link>
                     </HStack>
                   </TableCell>
-                  <TableCell className="num text-right font-medium">
-                    {money(c.default_price_cents)}
+                  <TableCell className="text-right">
+                    <span className="figure setup-lineup-price">
+                      {money(c.default_price_cents)}
+                    </span>
                   </TableCell>
                   <TableCell className="num hidden text-right text-muted-foreground md:table-cell">
                     {money(c.display_price_cents)}
@@ -114,7 +122,7 @@ export default async function CarriersPage() {
                   {/* Sits above the row link's overlay so the move buttons stay clickable. */}
                   <TableCell className="relative z-10 pr-4">
                     <HStack hAlign="end">
-                      <Grid columns={2} gap={1}>
+                      <Grid columns={2} gap={1} className="setup-moves">
                         {i > 0 ? (
                           <ActionButton
                             action={moveCarrier.bind(null, c.id, -1)}

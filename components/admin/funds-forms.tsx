@@ -1,7 +1,6 @@
 "use client"
 
 import { useActionState, useRef, useState } from "react"
-import { Card } from "@astryxdesign/core/Card"
 import { Heading } from "@astryxdesign/core/Heading"
 import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
@@ -19,6 +18,7 @@ import { SubmitButton } from "@/components/patterns/submit-button"
 import { withOfflineGuard } from "@/components/site/form-feedback"
 import type { ActionState } from "@/lib/actions/admin"
 import { money, parseDollars } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>
 
@@ -45,11 +45,14 @@ export function FundsForm({
   // retry of the same "Add $500" into a second one. A new key only after the money moved.
   const [rid, setRid] = useState(requestId)
   const [state, formAction] = useActionState<ActionState, FormData>(
-    withOfflineGuard(async (previous, form) => {
-      const next = await action(previous, form)
-      if (next.done) setRid(crypto.randomUUID())
-      return next
-    }, ["amount", "reference", "note"]),
+    withOfflineGuard(
+      async (previous, form) => {
+        const next = await action(previous, form)
+        if (next.done) setRid(crypto.randomUUID())
+        return next
+      },
+      ["amount", "reference", "note"]
+    ),
     {}
   )
   const key = useResultKey(state)
@@ -62,7 +65,12 @@ export function FundsForm({
   const add = kind === "add"
   const who = dealerName ?? "the dealer"
   return (
-    <Card height="100%">
+    <div
+      className={cn(
+        "panel setup-fund h-full p-5 md:p-7",
+        add ? "setup-fund-in" : "setup-fund-out"
+      )}
+    >
       <ConfirmForm
         formRef={ref}
         action={formAction}
@@ -87,9 +95,13 @@ export function FundsForm({
         <input type="hidden" name="request_id" value={rid} />
         <VStack gap={4}>
           <VStack gap={0.5}>
-            <Heading level={3}>{add ? "Add funds" : "Remove funds"}</Heading>
+            <Heading level={3} className="setup-heading">
+              {add ? "Add funds" : "Remove funds"}
+            </Heading>
             {add ? (
-              <Text type="supporting">Available for orders at once. The dealer is emailed.</Text>
+              <Text type="supporting">
+                Available for orders at once. The dealer is emailed.
+              </Text>
             ) : (
               balanceCents !== undefined && (
                 <Text type="supporting">
@@ -104,14 +116,17 @@ export function FundsForm({
           </VStack>
           {state.error && <FormAlert isFocusOnMount>{state.error}</FormAlert>}
           <VStack gap={4} key={key}>
-            <TextField
-              name="amount"
-              label="Amount in dollars"
-              inputMode="decimal"
-              mono
-              defaultValue={v.amount}
-              error={e.amount}
-            />
+            <VStack className="setup-dials">
+              <TextField
+                name="amount"
+                label="Amount in dollars"
+                inputMode="decimal"
+                mono
+                prefix="$"
+                defaultValue={v.amount}
+                error={e.amount}
+              />
+            </VStack>
             <TextField
               name="reference"
               label={add ? "Payment reference" : "Reference"}
@@ -139,6 +154,7 @@ export function FundsForm({
           </VStack>
           <HStack>
             <SubmitButton
+              size={add ? "lg" : undefined}
               variant={add ? "primary" : "destructive"}
               pendingLabel={add ? "Adding" : "Removing"}
               disabled={!add && balanceCents === 0}
@@ -149,6 +165,6 @@ export function FundsForm({
           </HStack>
         </VStack>
       </ConfirmForm>
-    </Card>
+    </div>
   )
 }

@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } f
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { carrierSlug, CarrierTag } from "@/components/patterns/carrier-mark"
 import { ListCard } from "@/components/patterns/list-card"
 import { OrderStatusTag } from "@/components/patterns/status-tag"
 import { date, money, orderRef } from "@/lib/format"
@@ -50,6 +51,8 @@ export function OrderList({
           <ListItem
             key={o.number}
             href={`${base}/${o.number}`}
+            data-carrier={carrierSlug(o.carrier_name)}
+            className="portal-row"
             label={
               <HStack gap={3} justify="between" align="center">
                 <Text weight="semibold" className="num">
@@ -84,7 +87,7 @@ export function OrderList({
         ))}
       </ListCard>
 
-      <Card padding={0} className={showDealer ? "hidden xl:block" : "hidden lg:block"}>
+      <Card padding={0} className={cn("portal-orders", showDealer ? "hidden xl:block" : "hidden lg:block")}>
         <Table hasHover>
           <TableHeader>
             <TableRow isHeaderRow>
@@ -107,7 +110,7 @@ export function OrderList({
           </TableHeader>
           <TableBody>
             {orders.map((o) => (
-              <TableRow key={o.number} className="relative">
+              <TableRow key={o.number} data-carrier={carrierSlug(o.carrier_name)} className="relative">
                 {/* Order, date, total and status never wrap; the numbers column takes the squeeze. */}
                 <TableCell className="whitespace-nowrap">
                   {/* The link covers the whole row, so any cell opens the order. */}
@@ -126,7 +129,7 @@ export function OrderList({
                   </TableCell>
                 )}
                 <TableCell className="whitespace-nowrap">
-                  <Text weight="medium">{o.carrier_name}</Text>
+                  <CarrierTag name={o.carrier_name} />
                 </TableCell>
                 <TableCell className={hideZip}>
                   <Text className="num">{o.zip}</Text>

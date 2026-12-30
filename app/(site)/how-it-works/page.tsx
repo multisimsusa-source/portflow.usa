@@ -1,19 +1,19 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import { Button } from "@astryxdesign/core/Button"
-import { Grid } from "@astryxdesign/core/Grid"
 import { Heading } from "@astryxdesign/core/Heading"
+import { HStack } from "@astryxdesign/core/HStack"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
-import { StatusTag } from "@/components/patterns/status-tag"
-import { StepNumber } from "@/components/patterns/step-number"
-import { Photo } from "@/components/site/info/photo"
-import { Split } from "@/components/site/layout"
-import { PageIntro } from "@/components/site/page-intro"
-import { Section, SectionTitle } from "@/components/site/section"
-import { WhatsAppButton } from "@/components/site/whatsapp-button"
-import { getContactDetails } from "@/lib/data/public"
 import { ClosingCta } from "@/components/site/closing-cta"
+import { StepObject } from "@/components/site/info/step-objects"
+import { StepTunnel } from "@/components/site/info/step-tunnel"
+import { Container, Split } from "@/components/site/layout"
+import { SectionTitle } from "@/components/site/section"
+import { WhatsAppButton } from "@/components/site/whatsapp-button"
+import { getContactDetails, getPublicCarriers } from "@/lib/data/public"
+import { plural } from "@/lib/format"
 
 export const metadata: Metadata = {
   title: "Ordering process",
@@ -57,93 +57,120 @@ const statuses = [
 ] as const
 
 export default async function HowItWorksPage() {
-  const contact = await getContactDetails()
+  const [contact, carriers] = await Promise.all([getContactDetails(), getPublicCarriers()])
+  const example = carriers[0]
 
   return (
     <>
-      <PageIntro
-        title="The ordering process"
-        lead="Get approved, add funds to your wallet, order by area code, and port the numbers into the new carrier."
-        aside={
-          <Photo
-            src="/images/desk.jpg"
-            alt="A laptop, a phone and a notepad on a desk"
-            isPriority
-            className="aspect-[4/3] lg:aspect-[5/4]"
-          />
-        }
-      >
-        <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
-        <WhatsAppButton number={contact.whatsapp} size="lg" />
-      </PageIntro>
+      <section className="in-hw-hero site-aurora">
+        <Container className="in-hw-hero-inner relative">
+          <div className="in-hw-plane-space">
+            <div className="in-hw-plane">
+              <Image src="/images/desk.jpg" alt="A laptop, a phone and a notepad on a desk" fill priority sizes="(min-width: 1024px) 70vw, 110vw" className="object-cover" />
+            </div>
+          </div>
+          <div data-hero-title>
+            <Heading level={1}>
+              <span className="in-mask heading-page in-title-xl">
+                <span data-line>The ordering</span>
+              </span>{" "}
+              <span className="in-mask heading-page in-title-xl">
+                <span data-line>process</span>
+              </span>
+            </Heading>
+          </div>
+          <Split className="gap-8 pt-8 md:pt-12 lg:items-end lg:gap-8">
+            <div data-hero-item className="lg:col-span-6">
+              <Text as="p" className="max-w-measure-lead text-lg leading-relaxed md:text-2xl md:leading-relaxed">
+                Get approved, add funds to your wallet, order by area code, and port the numbers into the new carrier.
+              </Text>
+            </div>
+            <div data-hero-item className="lg:col-span-6">
+              <HStack gap={3} wrap="wrap" className="lg:justify-end">
+                <Button href="/request-access" variant="primary" size="lg" label="Become a dealer" />
+                <WhatsAppButton number={contact.whatsapp} size="lg" />
+              </HStack>
+            </div>
+          </Split>
+        </Container>
+      </section>
 
-      <Section>
-        <Split>
-          <VStack gap={4} className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-            <SectionTitle>From request to port</SectionTitle>
-            <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed">
+      <section aria-labelledby="steps-title">
+        <Container className="pt-24 pb-4 md:pt-40">
+          <Split className="gap-6 lg:items-end lg:gap-10">
+            <SectionTitle id="steps-title" className="in-title-lg lg:col-span-8">
+              From request to port
+            </SectionTitle>
+            <Text as="p" color="secondary" className="max-w-measure-lead text-lg leading-relaxed lg:col-span-4 lg:pb-3">
               Steps 1 and 2 happen once. After that, add funds and order whenever you need numbers.
             </Text>
-          </VStack>
-
-          <ol data-stagger className="relative lg:col-span-7 lg:col-start-6">
-            {steps.map((step, i) => (
-              <li key={step.title} className="relative grid grid-cols-[2.75rem_1fr] gap-x-5 pb-12 last:pb-0 md:grid-cols-[3rem_1fr] md:gap-x-6">
-                {i < steps.length - 1 && <span aria-hidden className="absolute top-14 bottom-2 left-[1.375rem] w-px bg-border md:top-15 md:left-6" />}
-                <StepNumber n={i + 1} size="lg" />
-                <VStack gap={2} className="pt-2 md:pt-2.5">
-                  <Heading level={3} className="heading-item">
+          </Split>
+        </Container>
+        <StepTunnel count={steps.length}>
+          {steps.map((step, i) => (
+            <li key={step.title} data-sheet className="in-hw-sheet" style={{ "--i": i } as React.CSSProperties}>
+              <span aria-hidden className="in-hw-num">{i + 1}</span>
+              <div className="in-hw-sheet-inner">
+                <VStack gap={5} className="lg:justify-between">
+                  <Heading level={3} className="in-hw-step-title">
                     {step.title}
                   </Heading>
-                  <Text as="p" color="secondary" className="max-w-measure-body leading-relaxed md:text-lg">
+                  <Text as="p" className="max-w-measure-lead leading-relaxed md:text-2xl md:leading-relaxed">
                     {step.body}
                   </Text>
                 </VStack>
-              </li>
-            ))}
-          </ol>
-        </Split>
-      </Section>
+                {example && (
+                  <StepObject step={i} carrier={example.name} priceCents={example.display_price_cents} validity={plural(example.validity_days, "day")} />
+                )}
+              </div>
+              <span aria-hidden data-shade className="in-hw-shade" />
+            </li>
+          ))}
+        </StepTunnel>
+      </section>
 
-      <Section band>
-        <VStack gap={4} className="mb-12 max-w-measure-body md:mb-16">
-          <SectionTitle>You pay for the numbers you receive</SectionTitle>
-          <Text as="p" color="secondary" className="text-lg leading-relaxed">
+      <section aria-labelledby="refunds-title" className="in-hw-paper">
+        <Container>
+          <SectionTitle id="refunds-title" className="in-title-xl">
+            You pay for the numbers you receive
+          </SectionTitle>
+          <Text as="p" className="block max-w-measure-body pt-8 pb-14 text-lg leading-relaxed md:text-xl lg:ml-auto lg:pb-0">
             Refunds go to your wallet, not your bank account, so you can reorder right away. Each refund appears in your wallet history.
           </Text>
-        </VStack>
+          <div className="in-hw-cases">
+            <RefundCase title="Area code not available">
+              If we can&apos;t fill some or all of the numbers, their cost goes back to your wallet automatically. Those lines show as Refunded, and
+              you can order again with another area code.
+            </RefundCase>
+            <RefundCase title="A delivered number doesn't work">
+              Send us the order number before its valid-until date. We check the number and refund it to your wallet if it&apos;s faulty.
+            </RefundCase>
+            <RefundCase title="After the valid-until date">
+              Numbers that were delivered and worked aren&apos;t refunded after their valid-until date, whether you used them or not.
+            </RefundCase>
+          </div>
+        </Container>
+      </section>
 
-        <Grid columns={{ minWidth: 240, max: 3 }} gap={10}>
-          <RefundCase title="Area code not available">
-            If we can&apos;t fill some or all of the numbers, their cost goes back to your wallet automatically. Those lines show as Refunded, and
-            you can order again with another area code.
-          </RefundCase>
-          <RefundCase title="A delivered number doesn't work">
-            Send us the order number before its valid-until date. We check the number and refund it to your wallet if it&apos;s faulty.
-          </RefundCase>
-          <RefundCase title="After the valid-until date">
-            Numbers that were delivered and worked aren&apos;t refunded after their valid-until date, whether you used them or not.
-          </RefundCase>
-        </Grid>
-
-        <VStack gap={5} className="mt-16 border-t pt-10 md:mt-20">
-          <Heading level={3} className="heading-item">
+      <section aria-labelledby="statuses-title" className="overflow-x-clip py-24 md:py-36">
+        <Container>
+          <Heading level={3} id="statuses-title" className="heading-block mb-10">
             Order statuses in your portal
           </Heading>
-          <dl data-stagger className="grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+          <dl>
             {statuses.map((status) => (
-              <VStack key={status.label} gap={2} hAlign="start" className="sm:flex-row sm:gap-4">
-                <dt className="shrink-0 sm:w-36">
-                  <StatusTag tone={status.tone}>{status.label}</StatusTag>
+              <div key={status.label} className="in-hw-status grid gap-3 lg:grid-cols-12 lg:items-end lg:gap-8">
+                <dt className="in-hw-status-word lg:col-span-9" data-tone={status.tone}>
+                  {status.label}
                 </dt>
-                <dd>
-                  <Text color="secondary">{status.body}</Text>
+                <dd className="lg:col-span-3 lg:pb-2">
+                  <Text className="md:text-lg">{status.body}</Text>
                 </dd>
-              </VStack>
+              </div>
             ))}
           </dl>
-        </VStack>
-      </Section>
+        </Container>
+      </section>
 
       <ClosingCta title="Open a dealer account" body="Send your details and we'll contact you about approval and funds." />
     </>
@@ -152,13 +179,13 @@ export default async function HowItWorksPage() {
 
 function RefundCase({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <VStack gap={3}>
-      <Heading level={3} className="heading-item">
+    <div className="in-hw-case">
+      <Heading level={3} className="heading-block pb-3">
         {title}
       </Heading>
-      <Text as="p" color="secondary" className="leading-relaxed">
+      <Text as="p" className="leading-relaxed md:text-lg">
         {children}
       </Text>
-    </VStack>
+    </div>
   )
 }

@@ -29,8 +29,8 @@ export function Section({
       id={id}
       data-band={band || undefined}
       className={cn(
-        "scroll-mt-20 py-20 md:py-28",
-        band && "border-y bg-canvas",
+        "scroll-mt-20 py-24 md:py-36",
+        band && "site-aurora border-y bg-canvas",
         className
       )}
     >
@@ -55,7 +55,7 @@ export function Section({
   )
 }
 
-/** The site's h2: Public Sans semibold, tight, the size every section title shares. */
+/** The site's h2: Outfit bold, tight, the size every section title shares. */
 export function SectionTitle({
   children,
   className,
@@ -69,6 +69,7 @@ export function SectionTitle({
     <Heading
       level={2}
       id={id}
+      data-split-title=""
       textWrap="balance"
       className={cn("heading-section", className)}
     >

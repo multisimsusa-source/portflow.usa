@@ -8,10 +8,11 @@ import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { ValueChange } from "@/components/patterns/value-change"
+import { FitFigure } from "@/components/portal/bento"
 import { money } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-/** The wallet balance at the top of the side nav: mono, danger ink at zero or below, opens the wallet. */
+/** The wallet balance at the top of the side nav: set large, danger ink at zero or below, opens the wallet. */
 export function BalanceLink({
   balanceCents,
   isCompact = false,
@@ -58,15 +59,13 @@ export function BalanceLink({
       href="/portal/wallet"
       color="inherit"
       label={`Balance ${money(balanceCents)}, open wallet`}
-      className="block rounded-lg border bg-card px-3 py-2.5 transition-colors hover:bg-canvas focus-visible:bg-canvas"
+      className="portal-balance block px-4 py-3.5"
     >
       <VStack gap={0.5}>
         <Text type="supporting" size="xsm">
           Balance
         </Text>
-        <Text weight="semibold" size="lg" color="inherit" className={cn("num leading-tight", empty && "text-danger-ink")}>
-          <ValueChange value={balanceCents}>{money(balanceCents)}</ValueChange>
-        </Text>
+        <FitFigure cents={balanceCents} className={cn(empty && "text-danger-ink")} />
         {empty && (
           <Text type="supporting" size="xsm">
             Add funds to order

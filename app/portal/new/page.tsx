@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
-import { Card } from "@astryxdesign/core/Card"
-import { EmptyState } from "@astryxdesign/core/EmptyState"
 import { VStack } from "@astryxdesign/core/VStack"
 
 import { PageHeader } from "@/components/patterns/page-header"
 import { OrderForm } from "@/components/portal/order-form"
+import { PortalNotice } from "@/components/portal/portal-notice"
 import { requireDealer } from "@/lib/auth"
 import { getContactDetails, logoUrl } from "@/lib/data/public"
 import { getDealer } from "@/lib/data/portal"
@@ -39,13 +38,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
       {carriers.length ? (
         <OrderForm requestId={crypto.randomUUID()} carriers={carriers} balanceCents={dealer.balanceCents} whatsapp={contact.whatsapp} initialCarrier={carrier} />
       ) : (
-        <Card>
-          <EmptyState
-            title="No carriers available"
-            headingLevel={2}
-            description="There are no carriers open for ordering right now. Contact us for availability."
-          />
-        </Card>
+        <PortalNotice title="No carriers available" description="There are no carriers open for ordering right now. Contact us for availability." />
       )}
     </VStack>
   )

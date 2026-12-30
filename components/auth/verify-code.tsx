@@ -170,6 +170,7 @@ export function CodeForm({
   return (
     <form
       noValidate
+      className={isQuiet ? undefined : "info-form"}
       onSubmit={(e) => {
         e.preventDefault()
         submit(code)
@@ -178,6 +179,7 @@ export function CodeForm({
       <VStack gap={6}>
         <TextInput
           label="Code from your authenticator app"
+          placeholder=" "
           description={hint}
           value={code}
           onChange={(value) => {
@@ -192,7 +194,7 @@ export function CodeForm({
           enterKeyHint="done"
           hasAutoFocus
           isReadOnly={pending}
-          containerClassName="num-field [&_input]:text-lg [&_input]:font-semibold [&_input]:tracking-[0.3em]"
+          containerClassName={isQuiet ? "num-field [&_input]:text-lg [&_input]:font-semibold [&_input]:tracking-[0.3em]" : "num-field info-code"}
         />
         <Button
           type="submit"

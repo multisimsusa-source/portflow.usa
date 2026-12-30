@@ -1,0 +1,942 @@
+/* Named looks and motion for one area; see DESIGN.md. Rules go in @layer components or utilities.
+ * Inner website pages: carrier pages (in-cp), How it works (in-hw), About (in-ab), PageIntro (in-pi).
+ * At rest everything is in place and readable; scroll motion is added on top, only where the
+ * browser runs scroll timelines (or script, for the step tunnel) and motion is welcome. */
+
+@layer utilities {
+  /* ---------------------------------------------------------------- shared */
+
+  /* A line set by hand that rises out of its own mask (data-line inside). It takes the type class
+     itself, so its ems leave room for descenders. */
+  .in-mask {
+    display: block;
+    overflow: clip;
+    padding-block: 0.08em 0.2em;
+    margin-block: -0.08em -0.2em;
+  }
+  .in-mask > * {
+    display: block;
+  }
+  .site .in-title-xl {
+    font-size: clamp(2.75rem, 9.6vw, 9rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+  }
+  .site .in-title-lg {
+    font-size: clamp(2.5rem, 7.4vw, 6.75rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
+  /* ---------------------------------------------------------------- PageIntro */
+  .in-pi {
+    display: flex;
+    align-items: flex-end;
+    min-height: min(44rem, 78svh);
+  }
+  .site .in-pi-title {
+    line-height: 1;
+    max-width: 13ch;
+  }
+
+  /* ---------------------------------------------------------------- carrier page */
+
+  /* The carrier's ink for words that stand on its colour without being inside surface-carrier. */
+  .in-cp-ink {
+    --foreground: var(--carrier-ink);
+    --muted-foreground: var(--carrier-ink);
+    --color-text-primary: var(--carrier-ink);
+    --color-text-secondary: var(--carrier-ink);
+    --color-icon-primary: var(--carrier-ink);
+    --color-icon-secondary: var(--carrier-ink);
+    --ring: var(--carrier-ink);
+    --focus-outline-color: var(--carrier-ink);
+    --border: color-mix(in oklch, var(--carrier-ink) 36%, transparent);
+    color: var(--carrier-ink);
+  }
+  .in-cp-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 2rem;
+    padding-bottom: 6rem;
+  }
+  /* The room is painted in the carrier's colour, wall to wall, and ends on a slant. */
+  .in-cp-ground {
+    grid-row: 1 / 4;
+    z-index: -2;
+    margin: -8rem calc(50% - 50vw) -13rem;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9vw), 0 100%);
+  }
+  .in-cp-ground::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(70rem 34rem at 78% 4%, oklch(1 0 0 / 16%), transparent 68%),
+      radial-gradient(60rem 40rem at 0% 100%, color-mix(in oklch, var(--carrier-to) 70%, transparent), transparent 70%);
+  }
+  .in-cp-stage > * { grid-column: 1; min-width: 0; }
+  .in-cp-crumbs { grid-row: 1; }
+  .in-cp-head { grid-row: 2; }
+  .in-cp-intro { grid-row: 3; }
+  .in-cp-aside { grid-row: 4; }
+  .in-cp-body { grid-row: 5; }
+  @media (width >= 64rem) {
+    .in-cp-stage {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 4rem;
+      padding-bottom: 9rem;
+    }
+    .in-cp-ground,
+    .in-cp-crumbs,
+    .in-cp-head { grid-column: 1 / -1; }
+    .in-cp-intro,
+    .in-cp-body { grid-column: 1 / 8; }
+    .in-cp-aside {
+      grid-column: 8 / -1;
+      grid-row: 3 / 5;
+      /* Up beside "port numbers", so the price is in view from the start. */
+      margin-top: -4.5rem;
+    }
+    .in-cp-body { grid-row: 4; }
+    .in-cp-ground { margin-bottom: -6rem; }
+  }
+
+  /* The name, sized to the width of the room. --chars and --word are its width in ems
+     (whole, and its longest word), estimated from its letters. */
+  .in-cp-head {
+    container-type: inline-size;
+  }
+  .site .in-cp-name {
+    position: relative;
+    display: block;
+    font-family: var(--font-heading);
+    font-size: min(calc(97cqi / var(--word)), 46svh);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.88;
+  }
+  @media (width >= 48rem) {
+    .site .in-cp-name {
+      font-size: min(calc(97cqi / var(--chars)), 48svh, 30rem);
+      white-space: nowrap;
+    }
+  }
+  /* Darker copies of the name behind it: its thickness. They pull apart as the page leaves. */
+  .site .in-cp-echo {
+    position: absolute;
+    padding-top: 0.08em;
+    inset: 0;
+    z-index: -1;
+    color: var(--carrier-to);
+    pointer-events: none;
+    translate: 0 calc(var(--n) * 0.035em);
+    opacity: calc(1 - var(--n) * 0.22);
+  }
+
+  .in-cp-facts > * + * {
+    border-top: 1px solid var(--border);
+  }
+  @media (width >= 40rem) {
+    .in-cp-facts > * + * {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+      padding-left: 1.5rem;
+    }
+  }
+
+  /* The price, as the thing being sold: a white SIM with its contacts and its cut corner. */
+  .in-cp-tilt {
+    perspective: 60rem;
+  }
+  .in-cp-sim-shadow {
+    rotate: -3deg;
+    filter: drop-shadow(0 2px 0 oklch(0.78 0.012 240)) drop-shadow(0 12px 12px oklch(0.08 0.03 245 / 45%));
+  }
+  .in-cp-sim {
+    --foreground: oklch(0.2 0.03 242);
+    --color-text-primary: oklch(0.2 0.03 242);
+    --color-text-secondary: oklch(0.36 0.03 242);
+    position: relative;
+    color: oklch(0.2 0.03 242);
+    border-radius: 1.5rem;
+    clip-path: polygon(0 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%);
+    background-color: oklch(0.985 0.003 242);
+    background-image: linear-gradient(150deg, oklch(1 0 0) 30%, oklch(0.92 0.01 235));
+  }
+  .in-cp-sim::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.625rem;
+    background-image: linear-gradient(90deg, var(--carrier-from), var(--carrier-to));
+  }
+  .in-cp-sim-price {
+    font-size: clamp(4.25rem, 21vw, 7rem);
+    letter-spacing: -0.055em;
+    line-height: 0.86;
+  }
+  @media (width >= 48rem) {
+    .in-cp-sim-price {
+      font-size: clamp(5rem, 8.2vw, 7.25rem);
+    }
+  }
+  /* Short windows: the whole card, down to its buttons, still fits beside the page. */
+  @media (width >= 64rem) and (height < 52rem) {
+    .in-cp-aside .in-cp-sim {
+      padding-top: 1.25rem;
+      padding-bottom: 1.75rem;
+    }
+    .in-cp-aside .in-cp-sim > :first-child {
+      padding-bottom: 0.75rem;
+    }
+    .in-cp-aside .in-cp-sim-price {
+      font-size: 5rem;
+    }
+    .in-cp-aside .in-cp-estimate {
+      gap: 0.75rem;
+      padding-block: 3rem 1.25rem;
+    }
+  }
+  /* Contacts: brass pads, drawn with their gaps. */
+  .in-cp-chip {
+    display: block;
+    width: 4rem;
+    height: 3rem;
+    border-radius: 0.625rem;
+    background-image:
+      linear-gradient(90deg, transparent 31%, oklch(0.52 0.07 80) 31% 33%, transparent 33% 67%, oklch(0.52 0.07 80) 67% 69%, transparent 69%),
+      linear-gradient(transparent 32%, oklch(0.52 0.07 80) 32% 35%, transparent 35% 65%, oklch(0.52 0.07 80) 65% 68%, transparent 68%),
+      linear-gradient(135deg, oklch(0.9 0.08 92), oklch(0.72 0.1 82));
+  }
+  .in-cp-estimate {
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    background-image: radial-gradient(26rem 16rem at 100% 0%, color-mix(in oklch, var(--carrier-from) 34%, transparent), transparent 72%);
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* One delivered line, drawn out in three sheets, each from behind the one above. */
+  .in-cp-sheets {
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+  }
+  .in-cp-sheet {
+    position: relative;
+  }
+  .in-cp-sheet:nth-child(1) { z-index: 3; }
+  .in-cp-sheet:nth-child(2) { z-index: 2; margin: -1.5rem 1rem 0 0; }
+  .in-cp-sheet:nth-child(3) { z-index: 1; margin: -1.5rem 2rem 0 0; }
+  @media (width >= 48rem) {
+    .in-cp-sheet:nth-child(2) { margin: -1.5rem 0 0 3.5rem; }
+    .in-cp-sheet:nth-child(3) { margin: -1.5rem 0 0 7rem; }
+  }
+  .in-cp-sheet-back {
+    border: 1px solid var(--border);
+    background-color: oklch(0.225 0.032 240);
+    box-shadow: var(--shadow-panel);
+  }
+  .in-cp-sheet:nth-child(3) .in-cp-sheet-back,
+  .in-cp-sheet-back.is-last {
+    background-color: oklch(0.185 0.026 243);
+  }
+  .in-cp-phone {
+    display: block;
+    font-size: min(10.4cqi, 5.25rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+  .in-cp-code {
+    font-size: clamp(1.75rem, 6.6cqi, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* Porting: a flight of stairs, one step further in each time. */
+  .in-cp-stair {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+    padding-block: 1.75rem;
+    border-top: 2px solid color-mix(in oklch, var(--carrier-from) 72%, white);
+  }
+  .in-numeral {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 6.5rem;
+    letter-spacing: -0.06em;
+    line-height: 0.78;
+  }
+  @media (width >= 48rem) {
+    .in-cp-stair {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      column-gap: 1.5rem;
+      margin-left: calc(var(--i) * 6.5%);
+      padding-block: 2.25rem 3rem;
+    }
+    .in-cp-stair .in-numeral {
+      font-size: 11rem;
+    }
+  }
+
+  /* The other carriers: doors. A strip of light shows at the edge; the door opens on hover. */
+  .in-cp-door {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    border-top: 1px solid var(--border);
+    color: color-mix(in oklch, var(--carrier-from) 60%, white);
+    outline-offset: -4px;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+  .in-cp-doors > :last-child .in-cp-door {
+    border-bottom: 1px solid var(--border);
+  }
+  .in-cp-door-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    clip-path: inset(0 calc(100% - 0.75rem) 0 0);
+    transition: clip-path var(--duration-slow-min) var(--ease-site);
+  }
+  .in-cp-door-name {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 10vw, 9.5rem);
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    transition: translate var(--duration-slow-min) var(--ease-site);
+  }
+  @media (width < 48rem) {
+    .in-cp-door-name {
+      width: 100%;
+    }
+  }
+  .in-cp-door-price {
+    font-size: clamp(1.5rem, 3.6vw, 3.25rem);
+  }
+  .in-cp-door:focus-visible,
+  .in-cp-door:active {
+    color: var(--carrier-ink);
+  }
+  .in-cp-door:is(:focus-visible, :active) .in-cp-door-fill {
+    clip-path: inset(0);
+  }
+  @media (hover: hover) {
+    .in-cp-door:hover {
+      color: var(--carrier-ink);
+    }
+    .in-cp-door:hover .in-cp-door-fill {
+      clip-path: inset(0);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .in-cp-door:hover .in-cp-door-name {
+      translate: 1.5rem 0;
+    }
+  }
+  /* No mouse, no hover: the doors stand open. */
+  @media (hover: none) {
+    .in-cp-door {
+      color: var(--carrier-ink);
+      border-top-color: transparent;
+    }
+    .in-cp-door-fill {
+      clip-path: inset(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .in-cp-door,
+    .in-cp-door-fill,
+    .in-cp-door-name {
+      transition: none;
+    }
+  }
+
+  /* ---------------------------------------------------------------- How it works */
+
+  .in-hw-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    margin-top: -4.75rem;
+    padding-top: 4.75rem;
+  }
+  .in-hw-hero-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(100svh - 4.75rem);
+    padding-block: 19rem 3.5rem;
+  }
+  /* The desk, as a plane in space behind the title. It turns to face you as you scroll. */
+  .in-hw-plane-space {
+    position: absolute;
+    z-index: -1;
+    inset: 6.5rem -18% auto 8%;
+    height: 24rem;
+    perspective: 70rem;
+    perspective-origin: 30% 50%;
+  }
+  .in-hw-plane {
+    position: relative;
+    height: 100%;
+    overflow: clip;
+    border-radius: 2rem;
+    transform: rotateY(-26deg) rotateX(9deg) rotateZ(2deg);
+    box-shadow: 0 60px 120px -40px oklch(0.05 0.03 245);
+  }
+  .in-hw-plane::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to top, oklch(0.148 0.022 245 / 92%), transparent 62%),
+      linear-gradient(80deg, oklch(0.148 0.022 245 / 88%) 4%, oklch(0.148 0.022 245 / 34%) 46%, transparent 70%);
+  }
+  @media (width >= 64rem) {
+    .in-hw-hero-inner {
+      padding-block: 8rem 4.5rem;
+    }
+    .in-hw-plane-space {
+      inset: 7rem -6% auto 36%;
+      height: min(74svh, 46rem);
+    }
+  }
+
+  /* Six sheets. At rest: a column, one under the other. */
+  .in-hw-stage {
+    position: relative;
+    padding-block: 2rem 6rem;
+  }
+  .in-hw-sheets {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .in-hw-sheet {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-radius: 1.75rem;
+    border: 1px solid oklch(1 0 0 / 14%);
+    background-color: oklch(0.205 0.03 242);
+    background-image:
+      radial-gradient(44rem 26rem at 100% 0%, oklch(0.55 0.12 calc(168 + var(--i) * 11) / 46%), transparent 72%),
+      linear-gradient(165deg, oklch(0.265 0.038 236), oklch(0.185 0.028 244));
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 16%), 0 40px 90px -40px oklch(0.04 0.02 245);
+  }
+  .in-hw-sheet-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 1.75rem;
+    height: 100%;
+    padding: 1.5rem;
+  }
+  .in-hw-num {
+    position: absolute;
+    z-index: -1;
+    right: 0.04em;
+    bottom: 34%;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 15rem;
+    letter-spacing: -0.08em;
+    line-height: 0.78;
+    color: color-mix(in oklch, var(--glow-emerald) 24%, transparent);
+  }
+  .site .in-hw-step-title {
+    font-size: clamp(2.25rem, 7.4vw, 7rem);
+    font-weight: 800;
+    letter-spacing: -0.042em;
+    line-height: 0.97;
+  }
+  .in-hw-shade {
+    position: absolute;
+    inset: 0;
+    background-color: var(--background);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .in-hw-progress {
+    display: none;
+  }
+  @media (width >= 48rem) {
+    .in-hw-num {
+      bottom: 27%;
+      font-size: 38rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .in-hw-sheet-inner {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-content: stretch;
+      gap: 3rem;
+      padding: 3rem;
+    }
+    .in-hw-num {
+      right: auto;
+      bottom: -0.1em;
+      left: 53%;
+      font-size: 46rem;
+      color: color-mix(in oklch, var(--glow-emerald) 38%, transparent);
+    }
+  }
+  /* Pinned: the reader travels through the sheets (StepTunnel moves them). */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (height >= 40rem) {
+    .in-hw-tunnel {
+      height: 520svh;
+    }
+    .in-hw-stage {
+      position: sticky;
+      top: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      height: 100svh;
+      padding-block: 8.5rem 1.5rem;
+      overflow: clip;
+    }
+    .in-hw-sheets {
+      display: block;
+      position: relative;
+      /* A passing sheet covers the progress bars; they never strike through its words. */
+      z-index: 1;
+      height: 100%;
+      perspective: 75rem;
+      perspective-origin: 50% 0%;
+    }
+    .in-hw-sheet {
+      position: absolute;
+      inset: 0;
+      z-index: calc(6 - var(--i));
+      /* Six layers, drawn once: without this the words are drawn again at every size on the way. */
+      will-change: transform;
+    }
+    .in-hw-progress {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.375rem;
+      padding-top: 1.5rem;
+    }
+    .in-hw-progress > * {
+      height: 4px;
+      overflow: clip;
+      border-radius: 4px;
+      background-color: oklch(1 0 0 / 16%);
+    }
+    .in-hw-progress > * > * {
+      display: block;
+      height: 100%;
+      background-image: var(--gradient-action);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+  }
+
+  /* The small objects each step puts on the table. */
+  .in-hw-object {
+    border-radius: 1.25rem;
+    border: 1px solid oklch(1 0 0 / 16%);
+    background-color: oklch(0.165 0.024 244);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 12%), 0 30px 60px -28px oklch(0.04 0.02 245);
+  }
+  @media (width >= 64rem) {
+    .in-hw-object {
+      rotate: 3deg;
+    }
+  }
+  .in-hw-object > * + * {
+    border-top: 1px solid oklch(1 0 0 / 11%);
+  }
+
+  /* What comes back: the page turns inside out, night words on paper. */
+  .in-hw-paper {
+    color-scheme: light;
+    --foreground: oklch(0.19 0.03 242);
+    --muted-foreground: oklch(0.36 0.035 238);
+    --color-text-primary: var(--foreground);
+    --color-text-secondary: var(--muted-foreground);
+    color: var(--foreground);
+    background-color: oklch(0.968 0.008 225);
+    background-image: radial-gradient(60rem 40rem at 100% 100%, oklch(0.86 0.1 175 / 60%), transparent 70%);
+    clip-path: polygon(0 7vw, 100% 0, 100% calc(100% - 7vw), 0 100%);
+    padding-block: calc(7vw + 5rem) calc(7vw + 5rem);
+    margin-block: 2rem 0;
+  }
+  .in-hw-cases {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .in-hw-case {
+    border-top: 0.5rem solid oklch(0.52 0.1 171);
+    padding-top: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    .in-hw-cases {
+      grid-template-columns: 6fr 5fr 4fr;
+      gap: 3rem;
+      align-items: start;
+    }
+    .in-hw-case:nth-child(1) { margin-top: 7rem; }
+    .in-hw-case:nth-child(2) { margin-top: 3.5rem; }
+  }
+
+  /* Order statuses, said loudly, each in its own tone. */
+  .in-hw-status {
+    border-top: 1px solid var(--border);
+    padding-block: 1.75rem;
+  }
+  .in-hw-status:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  .in-hw-status-word {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 8vw, 7.25rem);
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .in-hw-status-word[data-tone="live"] { color: var(--live); }
+  .in-hw-status-word[data-tone="success"] { color: var(--success); }
+  .in-hw-status-word[data-tone="brand"] { color: var(--glow-cyan); }
+  .in-hw-status-word[data-tone="danger"] { color: var(--destructive); }
+
+  /* ---------------------------------------------------------------- About */
+
+  .in-ab-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100svh;
+    margin-top: -4.75rem;
+    padding-block: 9rem 3.5rem;
+  }
+  .in-ab-shade {
+    /* The last layer takes the whole photograph down a touch; a filter would be redone on every frame it grows. */
+    background-image:
+      linear-gradient(to top, var(--background) 6%, oklch(0.148 0.022 245 / 88%) 34%, oklch(0.148 0.022 245 / 40%) 62%, transparent 82%),
+      linear-gradient(to bottom, oklch(0.148 0.022 245 / 60%), transparent 22%),
+      linear-gradient(oklch(0 0 0 / 14%), oklch(0 0 0 / 14%));
+  }
+  .site .in-ab-title {
+    font-size: clamp(3rem, 13.2vw, 13rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.86;
+  }
+
+  /* The counter photograph runs off the left edge; the rule of the house is laid over it. */
+  .in-ab-spread {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .in-ab-slab {
+    position: relative;
+    background-color: var(--background);
+    padding: 4rem 1.25rem 0;
+  }
+  @media (width >= 64rem) {
+    .in-ab-spread {
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      gap: 4rem;
+      align-items: start;
+    }
+    .in-ab-slab {
+      margin: -13rem 0 0 26%;
+      padding: 4rem 2rem 0 4rem;
+    }
+  }
+
+  /* Approval: signal bars, each stronger than the last. */
+  .in-ab-bars {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .in-ab-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+  }
+  .in-ab-bar:nth-child(1) { width: 78%; }
+  .in-ab-bar:nth-child(2) { width: 89%; }
+  .in-ab-bar-dim {
+    background-image: linear-gradient(to top, oklch(0.24 0.04 225), oklch(0.32 0.06 200));
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 18%);
+  }
+  .in-ab-bar-mid {
+    background-image: linear-gradient(to top, oklch(0.28 0.05 215), oklch(0.44 0.085 185));
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 24%);
+    --color-text-secondary: oklch(0.95 0.015 190);
+  }
+  @media (width >= 64rem) {
+    .in-ab-bars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: end;
+      gap: 1.25rem;
+      margin-top: -9rem;
+    }
+    .in-ab-bar {
+      padding: 2rem;
+      border-radius: 1.75rem 1.75rem 0 0;
+    }
+    .in-ab-bar:nth-child(1) { width: auto; min-height: 21rem; }
+    .in-ab-bar:nth-child(2) { width: auto; min-height: 30rem; }
+    .in-ab-bar:nth-child(3) { min-height: 41rem; }
+    .in-ab-bar .in-numeral { font-size: 12rem; }
+  }
+
+  /* Commitments: the counter holds still while each promise passes over it. */
+  .in-ab-hold {
+    position: relative;
+    isolation: isolate;
+  }
+  .in-ab-hold-photo {
+    position: sticky;
+    top: 0;
+    z-index: -1;
+    height: 100svh;
+    overflow: clip;
+  }
+  .in-ab-hold-photo img {
+    filter: brightness(0.5) saturate(0.8);
+  }
+  .in-ab-hold-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to top, var(--background), transparent 40%, transparent 78%, var(--background)),
+      radial-gradient(50rem 34rem at 0% 80%, oklch(0.5 0.12 168 / 46%), transparent 72%);
+  }
+  .in-ab-hold-over {
+    margin-top: -100svh;
+    padding-bottom: 12svh;
+  }
+  .in-ab-hold-title {
+    display: flex;
+    align-items: flex-end;
+    min-height: 88svh;
+    padding-bottom: 8svh;
+  }
+  .in-ab-promises {
+    display: flex;
+    flex-direction: column;
+    gap: 14svh;
+  }
+  .in-ab-promise {
+    border-radius: 1.75rem;
+    padding: 2rem 1.5rem;
+    border: 1px solid oklch(1 0 0 / 14%);
+    background-color: oklch(0.175 0.026 243);
+    background-image: linear-gradient(160deg, oklch(0.27 0.04 220), oklch(0.175 0.026 243) 70%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 16%), 0 50px 90px -40px oklch(0.04 0.02 245);
+  }
+  @media (width >= 48rem) {
+    .in-ab-promise {
+      width: min(44rem, 82%);
+      padding: 3rem;
+    }
+    .in-ab-promise:nth-child(2) { margin-left: auto; }
+    .in-ab-promise:nth-child(3) { margin-left: 9%; }
+    .in-ab-promise:nth-child(4) { margin-left: auto; width: min(52rem, 92%); }
+  }
+}
+
+/* ------------------------------------------------------------------ scroll motion
+ * Run by the browser from the scroll position. translate, scale, rotate, opacity and clip-path only;
+ * never on an element SiteMotion moves. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @layer utilities {
+      /* Eased over a distance, not a time: --ease-site would spend it all in the first few pixels. */
+      .site {
+        --in-ease: cubic-bezier(0.33, 0.7, 0.5, 1);
+      }
+      /* The vocabulary of SiteMotion that follows the scroll. */
+      [data-hero-photo] {
+        view-timeline: --hero-photo block;
+      }
+      [data-hero-photo] > :first-child {
+        animation: in-recede linear both;
+        animation-timeline: --hero-photo;
+        animation-range: exit-crossing 0% exit-crossing 100%;
+      }
+      [data-parallax] {
+        view-timeline: --drift block;
+      }
+      [data-parallax] img {
+        animation: in-drift linear both;
+        animation-timeline: --drift;
+      }
+      [data-grow] {
+        animation: in-grow linear backwards;
+        animation-timeline: view();
+        animation-range: cover 5svh cover 55svh;
+      }
+      /* The sentence is read between 78% and 48% of the way down the screen; --at is a word's place in it. */
+      [data-scrub-text] {
+        view-timeline: --sentence block;
+      }
+      .scrub-word {
+        --start: calc(22svh + (100% - 70svh) * var(--at));
+        animation: in-word linear both;
+        animation-timeline: --sentence;
+        animation-range: cover var(--start) cover calc(var(--start) + 9svh);
+      }
+      .site .in-cp-echo {
+        animation: in-echo linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 85svh;
+      }
+      .in-cp-sheet:nth-child(2),
+      .in-cp-sheet:nth-child(3) {
+        animation: in-drawer var(--in-ease) backwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+      .in-cp-stair {
+        animation: in-stair var(--in-ease) backwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 34%;
+      }
+      .in-hw-plane {
+        animation: in-face linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 90svh;
+      }
+      .in-hw-case {
+        animation: in-lift var(--in-ease) backwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+      .in-hw-status-word {
+        animation: in-slide var(--in-ease) backwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 38%;
+      }
+      .in-hw-status:nth-child(even) .in-hw-status-word {
+        --from: 32%;
+      }
+      .in-ab-slab {
+        animation: in-lift var(--in-ease) backwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+      .in-ab-hold-photo img {
+        animation: in-settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% contain 100%;
+      }
+      .in-ab-promise {
+        animation: in-pass var(--in-ease) backwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+      .in-ab-promise:nth-child(even) {
+        --turn: 5deg;
+      }
+      @media (width >= 64rem) {
+        .in-ab-bars {
+          view-timeline: --in-bars;
+        }
+        .in-ab-bar {
+          animation: in-bar var(--in-ease) backwards;
+          animation-timeline: --in-bars;
+          animation-range: entry 5% cover 42%;
+        }
+        .in-ab-bar:nth-child(2) { animation-range: entry 15% cover 50%; }
+        .in-ab-bar:nth-child(3) { animation-range: entry 25% cover 58%; }
+      }
+    }
+  }
+}
+@keyframes in-recede {
+  to {
+    translate: 0 14%;
+    opacity: 0.25;
+  }
+}
+@keyframes in-drift {
+  from {
+    translate: 0 -6%;
+    scale: 1.12;
+  }
+  to {
+    translate: 0 6%;
+    scale: 1.12;
+  }
+}
+@keyframes in-grow {
+  from {
+    scale: 0.88;
+    opacity: 0.3;
+  }
+}
+@keyframes in-word {
+  from {
+    opacity: 0.14;
+  }
+}
+@keyframes in-echo {
+  to {
+    translate: 0 calc(var(--n) * 0.3em);
+  }
+}
+@keyframes in-drawer {
+  from {
+    translate: 0 -82%;
+  }
+}
+@keyframes in-stair {
+  from {
+    translate: calc(-30% - var(--i) * 8%) 0;
+    opacity: 0;
+  }
+}
+@keyframes in-face {
+  to {
+    transform: rotateY(-4deg) rotateX(0deg) rotateZ(0deg) translateY(6%);
+  }
+}
+@keyframes in-lift {
+  from {
+    translate: 0 9rem;
+  }
+}
+@keyframes in-slide {
+  from {
+    translate: var(--from, -32%) 0;
+    opacity: 0;
+  }
+}
+@keyframes in-settle {
+  from {
+    scale: 1.3;
+  }
+}
+@keyframes in-pass {
+  from {
+    translate: 0 8rem;
+    rotate: var(--turn, -5deg);
+  }
+}
+@keyframes in-bar {
+  from {
+    translate: 0 100%;
+  }
+}

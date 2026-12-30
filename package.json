@@ -37,6 +37,7 @@
     "read-excel-file": "^9.3.32",
     "recharts": "3.11.3",
     "server-only": "^0.0.1",
+    "three": "^0.188.0",
     "write-excel-file": "^4.1.21",
     "zod": "^4.6.7"
   },
@@ -48,6 +49,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "prettier": "^3.10.3",

@@ -118,7 +118,7 @@ export function RefundLines({
       <VStack gap={8}>
         <VStack gap={4}>
           <HStack justify="between" align="end" gap={3} wrap="wrap">
-            <Heading level={2} id="lines-heading">
+            <Heading level={2} id="lines-heading" className="ops-title">
               Lines
             </Heading>
             {waiting.length > 0 && (
@@ -130,7 +130,7 @@ export function RefundLines({
             )}
           </HStack>
 
-          <Card padding={0}>
+          <Card padding={0} className="ops-lines">
             <Table density="compact">
               <TableHeader>
                 <TableRow isHeaderRow>
@@ -155,7 +155,8 @@ export function RefundLines({
                 {lines.map((l) => (
                   <TableRow
                     key={l.id}
-                    className={selected.has(l.id) ? "bg-muted" : undefined}
+                    data-state={l.status}
+                    data-picked={selected.has(l.id) ? "" : undefined}
                   >
                     <TableCell className="pl-4">
                       {l.status !== "refunded" && (
@@ -177,7 +178,7 @@ export function RefundLines({
                         so nothing about a line is hidden. */}
                     <TableCell>
                       <VStack gap={0.5}>
-                        <Text type="inherit" weight="medium" className="num whitespace-nowrap">
+                        <Text type="inherit" weight="bold" className="num ops-phone whitespace-nowrap">
                           {l.phone ? phone(l.phone) : ""}
                         </Text>
                         {l.account_number && (
@@ -214,48 +215,50 @@ export function RefundLines({
         </VStack>
 
         {refundable.length > 0 && (
-          <Card>
-            <VStack gap={4}>
-              <Heading level={3}>Refund to the dealer&apos;s wallet</Heading>
-              {error && <FormAlert isFocusOnMount>{error}</FormAlert>}
-              <VStack gap={4} className="sm:flex-row sm:items-end">
-                <VStack width="100%" className="sm:max-w-md">
-                  <TextInput
-                    label="Reason"
-                    description="The dealer sees this next to each refunded line."
-                    value={reason}
-                    onChange={(v) => {
-                      setReason(v.slice(0, 200))
-                      setReasonError(undefined)
-                    }}
-                    status={
-                      reasonError
-                        ? { type: "error", message: reasonError }
-                        : undefined
-                    }
-                    autoComplete="off"
-                  />
+          <VStack className="ops-refund" data-picked={picked.length ? "" : undefined}>
+            <Card>
+              <VStack gap={4}>
+                <Heading level={3}>Refund to the dealer&apos;s wallet</Heading>
+                {error && <FormAlert isFocusOnMount>{error}</FormAlert>}
+                <VStack gap={4} className="sm:flex-row sm:items-end">
+                  <VStack width="100%" className="sm:max-w-md">
+                    <TextInput
+                      label="Reason"
+                      description="The dealer sees this next to each refunded line."
+                      value={reason}
+                      onChange={(v) => {
+                        setReason(v.slice(0, 200))
+                        setReasonError(undefined)
+                      }}
+                      status={
+                        reasonError
+                          ? { type: "error", message: reasonError }
+                          : undefined
+                      }
+                      autoComplete="off"
+                    />
+                  </VStack>
+                  <HStack>
+                    <Button
+                      variant="destructive"
+                      onClick={ask}
+                      isDisabled={pending || picked.length === 0}
+                      tooltip={
+                        picked.length === 0
+                          ? "Tick the lines to refund first"
+                          : undefined
+                      }
+                      label={
+                        picked.length
+                          ? `Refund ${plural(picked.length, "line")} (${money(picked.length * unitCents)})`
+                          : "Refund selected lines"
+                      }
+                    />
+                  </HStack>
                 </VStack>
-                <HStack>
-                  <Button
-                    variant="destructive"
-                    onClick={ask}
-                    isDisabled={pending || picked.length === 0}
-                    tooltip={
-                      picked.length === 0
-                        ? "Tick the lines to refund first"
-                        : undefined
-                    }
-                    label={
-                      picked.length
-                        ? `Refund ${plural(picked.length, "line")} (${money(picked.length * unitCents)})`
-                        : "Refund selected lines"
-                    }
-                  />
-                </HStack>
               </VStack>
-            </VStack>
-          </Card>
+            </Card>
+          </VStack>
         )}
 
         <AlertDialog

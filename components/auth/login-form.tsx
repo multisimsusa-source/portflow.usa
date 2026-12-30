@@ -23,7 +23,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
   const errors = state.fieldErrors ?? {}
 
   return (
-    <form ref={form} action={action} noValidate>
+    <form ref={form} action={action} noValidate className="info-form">
       <VStack gap={6} key={key}>
         {state.error ? (
           // Focus goes to the password instead (see useErrorFocus); the alert is still read out.
@@ -33,6 +33,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
         ) : null}
         {next && <input type="hidden" name="next" value={next} />}
         <TextField
+          placeholder=" "
           name="email"
           label="Email"
           type="email"
@@ -43,7 +44,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           error={errors.email}
         />
         <VStack gap={2}>
-          <TextField name="password" label="Password" type="password" autoComplete="current-password" error={errors.password} />
+          <TextField placeholder=" " name="password" label="Password" type="password" autoComplete="current-password" error={errors.password} />
           <HStack hAlign="end">
             <Link href="/forgot-password" size="sm" color="secondary" className="-my-3 inline-flex min-h-11 items-center hover:text-foreground">
               Reset password

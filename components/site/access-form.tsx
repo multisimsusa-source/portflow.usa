@@ -45,13 +45,14 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
   }
 
   return (
-    <Card padding={0}>
-      <form ref={form} action={action} noValidate className="relative p-5 sm:p-8 md:p-10">
+    <Card padding={0} className="info-slab">
+      <form ref={form} action={action} noValidate className="info-form relative p-5 py-8 sm:p-8 md:p-12">
         <VStack gap={10} key={key}>
           <FormProblem state={state} />
           <Honeypot />
           <FormGroup legend="Your business">
             <TextField
+              placeholder=" "
               name="business_name"
               label="Business name"
               autoComplete="organization"
@@ -59,10 +60,10 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
               error={e.business_name}
             />
           </FormGroup>
-          <Divider />
           <FormGroup legend="Contact details">
             <Grid columns={{ minWidth: 200, max: 2 }} gap={5}>
               <TextField
+                placeholder=" "
                 name="name"
                 label="Your name"
                 autoComplete="name"
@@ -70,6 +71,7 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
                 error={e.name}
               />
               <TextField
+                placeholder=" "
                 name="phone"
                 label="Phone or WhatsApp"
                 type="tel"
@@ -81,6 +83,7 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
               />
             </Grid>
             <TextField
+              placeholder=" "
               name="email"
               label="Email"
               type="email"
@@ -92,24 +95,21 @@ export function AccessForm({ carriers }: { carriers: string[] }) {
             />
           </FormGroup>
           {carriers.length > 0 && (
-            <>
-              <Divider />
-              <FormGroup
+            <FormGroup
+              legend="Carriers you need"
+              note="Optional. Select the carriers you plan to order."
+            >
+              <CarrierChoice
                 legend="Carriers you need"
-                note="Optional. Select the carriers you plan to order."
-              >
-                <CarrierChoice
-                  legend="Carriers you need"
-                  isLabelHidden
-                  carriers={carriers}
-                  selected={v.carriers}
-                />
-              </FormGroup>
-            </>
+                isLabelHidden
+                carriers={carriers}
+                selected={v.carriers}
+              />
+            </FormGroup>
           )}
-          <Divider />
           <FormGroup legend="Anything else">
             <TextField
+              placeholder=" "
               name="message"
               label="Note"
               optional

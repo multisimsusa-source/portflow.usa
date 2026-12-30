@@ -13,8 +13,9 @@ import { Table } from "@astryxdesign/core/Table"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 
+import { Face } from "@/components/admin/setup/face"
 import { ActionButton } from "@/components/patterns/action-button"
-import { CarrierMark } from "@/components/patterns/carrier-mark"
+import { CarrierMark, CarrierTag } from "@/components/patterns/carrier-mark"
 import { CopyButton } from "@/components/patterns/copy-button"
 import { Elapsed } from "@/components/patterns/elapsed"
 import {
@@ -38,6 +39,7 @@ import { ColumnChart, TrendChart, dollarTick, type ChartPoint } from "@/componen
 import { SettingsSection } from "@/components/patterns/settings-section"
 import { SubmitButton } from "@/components/patterns/submit-button"
 import { ThemeToggle } from "@/components/patterns/theme-toggle"
+import { SiteTheme } from "@/components/site/site-theme"
 import { StepNumber } from "@/components/patterns/step-number"
 import { BrandMark, ShellBrand, Wordmark } from "@/components/patterns/wordmark"
 
@@ -194,13 +196,38 @@ export function FoundationCheck() {
             Item title
           </Text>
           <Text type="supporting">
-            Four steps, nothing in between. Every website page opens with Become
+            Four steps, nothing in between; the website sets them larger, in Outfit. Every website page opens with Become
             a dealer and WhatsApp and ends with ClosingCta
             (components/site/closing-cta.tsx). Links have no permanent
             underline; steps are numbered 1, 2, 3 on StepNumber tiles.
           </Text>
         </VStack>
       </Card>
+
+      <SiteTheme isPage={false}>
+        <VStack gap={4} className="site-aurora p-6">
+          <Heading level={2} className="heading-block">
+            Website surfaces
+          </Heading>
+          <HStack gap={2} wrap="wrap">
+            <Button variant="primary" size="lg" label="Become a dealer" />
+            <Button variant="secondary" size="lg" label="See prices" />
+          </HStack>
+          <VStack className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {["t-mobile", "verizon", "att", "boost-mobile", "metro", "us-cellular", "any other carrier"].map((slug) => (
+              <div key={slug} data-carrier={slug} className="surface-carrier rounded-3xl p-6">
+                <Text weight="semibold">{slug}</Text>
+              </div>
+            ))}
+            <div className="surface-bright rounded-3xl p-6">
+              <Text weight="semibold">surface-bright</Text>
+            </div>
+            <div className="site-panel rounded-3xl p-6">
+              <Text weight="semibold">site-panel</Text>
+            </div>
+          </VStack>
+        </VStack>
+      </SiteTheme>
 
       <Card>
         <VStack gap={4}>
@@ -295,7 +322,7 @@ export function FoundationCheck() {
       <Card>
         <VStack gap={4}>
           <Heading level={2}>Figures</Heading>
-          {/* StatGrid + Stat (components/patterns/stat.tsx): figures only, mono, 30px. Demo values. */}
+          {/* StatGrid + Stat (components/patterns/stat.tsx): figures only. Demo values. */}
           <StatGrid>
             <Stat
               label="Balance"
@@ -317,6 +344,20 @@ export function FoundationCheck() {
               sub="Danger when empty"
             />
           </StatGrid>
+          <Text type="supporting">
+            One tile may lead (isLead) and one may be lit (tone brand). isWide spans two columns:
+          </Text>
+          <StatGrid>
+            <Stat label="Numbers waiting" value={12} sub="In 4 orders" tone="live" isLead />
+            <Stat label="Sales this month" value="$1,240.00" sub="Demo figure" tone="brand" isWide />
+            <Stat label="Orders today" value={6} />
+            <Stat label="Access requests" value={2} />
+          </StatGrid>
+          <HStack gap={4} wrap="wrap">
+            <CarrierTag name="T-Mobile" />
+            <CarrierTag name="Verizon" />
+            <CarrierTag name="AT&T" />
+          </HStack>
           <Text type="supporting">
             Words that are not figures go in FactList (Astryx MetadataList), plain
             label over value, no box:
@@ -381,6 +422,28 @@ export function FoundationCheck() {
           >
             <Text>Fields go here.</Text>
           </SettingsSection>
+          <Text type="supporting">The same section with layout=&quot;stack&quot; and layout=&quot;deck&quot;:</Text>
+          <Grid columns={{ minWidth: 320 }} gap={4}>
+            <SettingsSection id="design-section-stack" title="Password" description="For the owner account." layout="stack">
+              <Text>Fields go here.</Text>
+            </SettingsSection>
+            <SettingsSection id="design-section-deck" title="Orders" description="A few large dials." layout="deck">
+              <Text>Fields go here.</Text>
+            </SettingsSection>
+          </Grid>
+        </VStack>
+      </Card>
+
+      <Card>
+        <VStack gap={4}>
+          <Heading level={2}>Account face</Heading>
+          <HStack gap={3} vAlign="center" wrap="wrap">
+            <Face name="Northside Wireless" size="xl" />
+            <Face name="Bay Street Mobile" size="lg" />
+            <Face name="Night agent" />
+            <Face name="" />
+          </HStack>
+          <Text type="supporting">Initials on a lit tile, always beside the account&apos;s name.</Text>
         </VStack>
       </Card>
 

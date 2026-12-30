@@ -28,6 +28,8 @@
   --text-sm--line-height: 1.5rem;
 
   /* Reading measures for website copy (max-w-*): headline, lead, body. */
+  /* The portal and console's page width. */
+  --container-shell: 88rem;
   --container-measure-title: 18ch;
   --container-measure-lead: 46ch;
   --container-measure-body: 60ch;
@@ -82,6 +84,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Portal and console panels. */
+  --radius-card: 1.25rem;
 
   /* Tailwind's transition utilities (transition-colors and friends) time on Astryx's tokens, so a
      hover fade in our own markup matches one inside an Astryx part. Never set duration-* or ease-*. */
@@ -90,12 +94,12 @@
 }
 
 :root {
-  --radius: 0.45rem;
+  --radius: 0.625rem;
   /* Control height: 44px touch targets on the site and dealer portal; the admin shell tightens it. */
   --control-h: 2.75rem;
 
-  --background: oklch(0.995 0.002 242);
-  --canvas: oklch(0.972 0.004 242);
+  --background: oklch(0.968 0.008 225);
+  --canvas: oklch(0.975 0.006 225);
   --foreground: oklch(0.255 0.018 242);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -148,7 +152,20 @@
   --map-ink-4: oklch(0.37 0.08 80);
   --map-ink-5: oklch(0.35 0.09 232);
 
+  /* The two lights the whole product is lit by: the logo's emerald, lit, and the cyan it runs into. */
+  --glow-emerald: oklch(0.83 0.17 165);
+  --glow-cyan: oklch(0.8 0.13 220);
+  --gradient-action: linear-gradient(100deg, var(--glow-emerald), var(--glow-cyan));
+  /* The same run and back again, so a hover can slide along it. */
+  --gradient-action-wide: linear-gradient(100deg, var(--glow-emerald), var(--glow-cyan) 50%, var(--glow-emerald));
+  --ease-site: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Dark ink on the lit gradient, in either theme. */
+  --on-glow: oklch(0.2 0.03 242);
 
+  /* Carrier identity when a carrier has no colours of its own. */
+  --carrier-from: oklch(0.5 0.1 171);
+  --carrier-to: oklch(0.36 0.075 205);
+  --carrier-ink: oklch(0.99 0.004 242);
 }
 
 .dark {
@@ -159,26 +176,27 @@
 /* .surface-navy: a navy ground inside a light page. It takes the dark tokens (and Astryx's dark
    colour scheme), so text, buttons and the mark inside read light on navy in either theme. */
 .dark,
-.surface-navy {
-  --background: oklch(0.175 0.014 242);
-  --canvas: oklch(0.155 0.013 242);
-  --foreground: oklch(0.965 0.004 242);
-  --card: oklch(0.205 0.016 242);
-  --popover: oklch(0.23 0.016 242);
+.surface-navy,
+.console :is(.astryx-side-nav, .astryx-app-shell-header, .astryx-mobile-nav, .astryx-mobile-nav-drawer) {
+  --background: oklch(0.148 0.022 245);
+  --canvas: oklch(0.178 0.026 243);
+  --foreground: oklch(0.975 0.004 242);
+  --card: oklch(0.205 0.028 242);
+  --popover: oklch(0.235 0.03 242);
 
-  --primary: oklch(0.72 0.12 171);
-  --primary-foreground: oklch(0.2 0.018 242);
+  --primary: oklch(0.82 0.16 168);
+  --primary-foreground: oklch(0.2 0.03 242);
   --brand-soft: oklch(0.29 0.045 171);
   --brand-ink: oklch(0.8 0.1 171);
 
-  --secondary: oklch(0.245 0.015 242);
-  --muted: oklch(0.24 0.015 242);
-  --muted-foreground: oklch(0.73 0.012 242);
-  --accent: oklch(0.26 0.016 242);
+  --secondary: oklch(0.255 0.028 242);
+  --muted: oklch(0.255 0.028 242);
+  --muted-foreground: oklch(0.77 0.02 235);
+  --accent: oklch(0.275 0.03 242);
 
-  --border: oklch(0.3 0.016 242);
-  --input: oklch(0.5 0.016 242);
-  --ring: oklch(0.72 0.12 171);
+  --border: oklch(0.32 0.03 240);
+  --input: oklch(0.52 0.03 240);
+  --ring: oklch(0.86 0.14 185);
 
   --live: oklch(0.76 0.15 60);
   --live-soft: oklch(0.3 0.06 55);
@@ -255,8 +273,7 @@ html:not(.dark) .surface-navy {
 }
 
 @layer components {
-  /* Public Sans is a wide, open grotesque: it needs less negative tracking than Geist did and a
-     touch more leading, or large headings clot. Tracking eases off step by step as sizes fall,
+  /* Outfit is a geometric sans: large headings take tight tracking. It eases off step by step as sizes fall,
      and stops at zero below 20px. */
   .type-display {
     font-family: var(--font-heading);
@@ -362,8 +379,7 @@ html:not(.dark) .surface-navy {
     }
   }
   /* Numbers people compare or read out: phone, account, PIN, money, order numbers. */
-  /* Roboto Mono's figures match Public Sans in cap height, so they sit level in a sentence at the
-     same size; its digits are a touch wide, so a hair of negative tracking keeps prices compact. */
+  /* Roboto Mono's digits are a touch wide, so a hair of negative tracking keeps prices compact. */
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
@@ -393,10 +409,8 @@ html:not(.dark) .surface-navy {
 }
 
 @layer utilities {
-  .surface-navy {
-    color-scheme: dark;
-    background-color: var(--navy);
-    color: var(--foreground);
+  .surface-navy,
+  .console :is(.astryx-side-nav, .astryx-app-shell-header, .astryx-mobile-nav, .astryx-mobile-nav-drawer) {
     /* Astryx resolves its light-dark() tokens where they are declared, so hand it the dark set here. */
     --color-text-primary: var(--foreground);
     --color-text-secondary: var(--muted-foreground);
@@ -411,6 +425,11 @@ html:not(.dark) .surface-navy {
     --color-border: var(--border);
     --color-border-control: var(--input);
     --focus-outline-color: var(--ring);
+  }
+  .surface-navy {
+    color-scheme: dark;
+    background-color: var(--navy);
+    color: var(--foreground);
   }
   /* The logo's one shape: every bar of the PF mark ends in a 45 degree cut at the bottom right.
      Filled shapes (photos, the navy panel, step numbers, the lit map tile) take the same cut.
@@ -639,5 +658,917 @@ html.lenis.lenis-smooth {
   .site-motion [data-hero-title],
   .site-motion [data-hero-item] {
     visibility: hidden;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * The public website (.site, set by components/site/site-theme.tsx).
+ * World: the logo's navy taken down to night, its emerald lit up and run into cyan, and each
+ * carrier in its own colour. Every gradient, glow and shadow the website uses is named here;
+ * screens use the names (surface-carrier, surface-bright, site-panel, text-brand, ...).
+ * ---------------------------------------------------------------------------------------- */
+
+.site {
+  --background: oklch(0.148 0.022 245);
+  --canvas: oklch(0.178 0.026 243);
+  --card: oklch(0.205 0.028 242);
+  --popover: oklch(0.215 0.028 242);
+  --muted: oklch(0.255 0.028 242);
+  --secondary: oklch(0.255 0.028 242);
+  --accent: oklch(0.275 0.03 242);
+  --muted-foreground: oklch(0.77 0.02 235);
+  --border: oklch(0.32 0.03 240);
+  --input: oklch(0.52 0.03 240);
+  --primary: oklch(0.82 0.16 168);
+  --primary-foreground: oklch(0.2 0.03 242);
+  --ring: oklch(0.86 0.14 185);
+
+  --shadow-panel: inset 0 1px 0 oklch(1 0 0 / 8%), 0 24px 60px -28px oklch(0.06 0.02 245 / 90%);
+
+  /* Large actions on the website are taller than in the portals. */
+  --size-element-lg: 56px;
+
+  background-color: var(--background);
+  color: var(--foreground);
+}
+/* Astryx reads its own token names; the Theme wrapper declares them, so they are set on it too. */
+.site,
+.site > * {
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: var(--muted-foreground);
+  --color-background-body: var(--background);
+  --color-background-surface: var(--background);
+  --color-background-card: var(--card);
+  --color-background-popover: var(--popover);
+  --color-background-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-control: var(--input);
+  --color-accent: var(--primary);
+  --color-on-accent: var(--primary-foreground);
+  --focus-outline-color: var(--ring);
+  --size-element-lg: 56px;
+}
+html:has(.site-page),
+html:has(.site-page) body {
+  background-color: oklch(0.148 0.022 245);
+  color-scheme: dark;
+}
+html .site .surface-navy {
+  --primary: oklch(0.82 0.16 168);
+  --primary-foreground: oklch(0.2 0.03 242);
+}
+
+/* Carrier identity. from/to fill the card, ink is the text on it (all pass 4.5:1). */
+[data-carrier="t-mobile"] {
+  --carrier-from: #d9006f;
+  --carrier-to: #7c0a63;
+}
+[data-carrier="verizon"] {
+  --carrier-from: #d90a1c;
+  --carrier-to: #7a0713;
+}
+[data-carrier="att"] {
+  --carrier-from: #0074b0;
+  --carrier-to: #06357a;
+}
+[data-carrier="boost-mobile"] {
+  --carrier-from: #ff6a1a;
+  --carrier-to: #ffa53d;
+  --carrier-ink: oklch(0.2 0.03 242);
+}
+[data-carrier="metro"] {
+  --carrier-from: #7a31c4;
+  --carrier-to: #3d1466;
+}
+[data-carrier="us-cellular"] {
+  --carrier-from: #1f55d0;
+  --carrier-to: #0b2a80;
+}
+
+@layer components {
+  .site :is(.heading-display, .heading-page, .heading-section, .heading-block, .heading-item) {
+    font-weight: 700;
+  }
+  .site .heading-display {
+    font-size: clamp(2.75rem, 10.5vw, 8.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .site .heading-page {
+    font-size: clamp(2.6rem, 6vw, 4.75rem);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+  .site .heading-section {
+    font-size: clamp(2.125rem, 5vw, 3.75rem);
+    letter-spacing: -0.032em;
+    line-height: 1.05;
+  }
+  .site .heading-block {
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .site .heading-item {
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    letter-spacing: -0.012em;
+  }
+  /* One sentence set large; its words light up as it is read. */
+  .site .heading-statement {
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 5.2vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+  /* Prices set as display type: Outfit with tabular figures. */
+  .figure {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+    line-height: 0.95;
+  }
+
+  :is(.site, .console) .astryx-button {
+    font-weight: 700;
+    border-radius: 0.75rem;
+    /* translate and scale here, transform for the magnetic pull (SiteMotion): they never fight. */
+    transition:
+      translate var(--duration-medium-min) var(--ease-site),
+      scale var(--duration-medium-min) var(--ease-site),
+      background-position var(--duration-slow-min) var(--ease-site),
+      box-shadow var(--duration-medium-min) var(--ease-site);
+  }
+  .site .astryx-button[data-size="lg"] {
+    font-size: 1.0625rem;
+    padding-inline: 1.75rem;
+  }
+  :is(.site, .console) .astryx-button[data-variant="primary"] {
+    background-image: var(--gradient-action-wide);
+    background-size: 220% 100%;
+    color: var(--on-glow);
+    --color-icon-primary: var(--on-glow);
+    box-shadow: 0 10px 34px -12px color-mix(in oklch, var(--glow-emerald) 70%, transparent);
+  }
+  .site .astryx-button[data-variant="secondary"] {
+    background-color: oklch(1 0 0 / 7%);
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 26%);
+    backdrop-filter: blur(10px);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(.site, .console) .astryx-button:is([data-variant="primary"], [data-variant="secondary"]):hover {
+      translate: 0 -2px;
+    }
+    :is(.site, .console) .astryx-button[data-variant="primary"]:hover {
+      background-position: 90% 0;
+      box-shadow: 0 18px 44px -12px color-mix(in oklch, var(--glow-cyan) 85%, transparent);
+    }
+  }
+  :is(.site, .console) .astryx-button:active {
+    scale: 0.97;
+  }
+  .site .astryx-number-input {
+    background-color: var(--card);
+  }
+  .site .astryx-card {
+    border-radius: 1.5rem;
+    border-color: var(--border);
+    box-shadow: var(--shadow-panel);
+  }
+}
+
+@layer utilities {
+  /* The floating bar at the top of every page. */
+  .glass-bar {
+    border: 1px solid oklch(1 0 0 / 12%);
+    background-color: oklch(0.19 0.026 243 / 78%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 10%), 0 18px 44px -22px oklch(0.05 0.02 245 / 90%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-bar {
+      background-color: var(--card);
+      backdrop-filter: none;
+    }
+  }
+  /* A raised dark panel. */
+  .site-panel {
+    border: 1px solid var(--border);
+    background-image: linear-gradient(160deg, oklch(0.255 0.036 238), oklch(0.19 0.026 244));
+    box-shadow: var(--shadow-panel);
+  }
+  /* Emerald light from the top left, cyan from the right, on the night ground. */
+  .site-aurora {
+    background-image:
+      radial-gradient(60rem 34rem at 8% -10%, oklch(0.6 0.13 168 / 34%), transparent 70%),
+      radial-gradient(52rem 32rem at 100% 12%, oklch(0.6 0.12 225 / 28%), transparent 70%);
+  }
+  /* The hero photograph, taken down to night so white type holds on it. */
+  .hero-photo img {
+    filter: brightness(0.62) saturate(0.85) contrast(1.08);
+  }
+  .tile-photo img {
+    filter: brightness(0.92) contrast(1.04);
+  }
+  .hero-wash {
+    background-image:
+      linear-gradient(to bottom, oklch(0.148 0.022 245 / 74%), transparent 30%, transparent 52%, oklch(0.148 0.022 245) 98%),
+      radial-gradient(ellipse 62% 56% at 50% 46%, oklch(0.148 0.022 245 / 88%), oklch(0.148 0.022 245 / 42%) 72%, transparent),
+      radial-gradient(48rem 30rem at 6% 88%, oklch(0.62 0.15 165 / 46%), transparent 72%),
+      radial-gradient(48rem 30rem at 96% 14%, oklch(0.6 0.13 225 / 44%), transparent 72%);
+  }
+  /* Over the sea of area codes: a light above the horizon, night at the foot. */
+  .sea-wash {
+    background-image:
+      linear-gradient(to top, var(--background) 1%, transparent 26%),
+      radial-gradient(60rem 24rem at 24% 50%, oklch(0.62 0.15 165 / 30%), transparent 72%),
+      radial-gradient(60rem 24rem at 82% 46%, oklch(0.6 0.13 225 / 30%), transparent 72%);
+  }
+  /* Photographs under text: dark from the bottom up. */
+  .photo-shade {
+    background-image: linear-gradient(to top, oklch(0.13 0.022 245 / 94%), oklch(0.13 0.022 245 / 62%) 42%, oklch(0.13 0.022 245 / 14%));
+  }
+  .text-brand {
+    background-image: var(--gradient-action);
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* A carrier's own colour as a ground (inside [data-carrier]). */
+  .surface-carrier {
+    --foreground: var(--carrier-ink);
+    --muted-foreground: var(--carrier-ink);
+    --color-text-primary: var(--carrier-ink);
+    --color-text-secondary: var(--carrier-ink);
+    --color-icon-primary: var(--carrier-ink);
+    --color-icon-secondary: var(--carrier-ink);
+    --border: color-mix(in oklch, var(--carrier-ink) 28%, transparent);
+    --ring: var(--carrier-ink);
+    --focus-outline-color: var(--carrier-ink);
+    color: var(--carrier-ink);
+    background-image:
+      radial-gradient(30rem 18rem at 100% 0%, oklch(1 0 0 / 20%), transparent 70%),
+      linear-gradient(135deg, var(--carrier-from), var(--carrier-to));
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 28%),
+      0 30px 70px -34px color-mix(in oklch, var(--carrier-from) 85%, transparent);
+  }
+  /* The lit panel: the brand gradient as a ground, navy on top. */
+  .surface-bright {
+    color-scheme: light;
+    --foreground: oklch(0.19 0.03 242);
+    --muted-foreground: oklch(0.29 0.04 235);
+    --card: oklch(0.995 0.002 242);
+    --muted: oklch(0.19 0.03 242 / 10%);
+    --border: oklch(0.19 0.03 242 / 24%);
+    --input: oklch(0.19 0.03 242 / 55%);
+    --ring: oklch(0.19 0.03 242);
+    --color-text-primary: var(--foreground);
+    --color-text-secondary: var(--muted-foreground);
+    --color-icon-primary: var(--foreground);
+    --color-background-card: var(--card);
+    --color-border: var(--border);
+    --color-border-control: var(--input);
+    --focus-outline-color: var(--ring);
+    color: var(--foreground);
+    background-image:
+      radial-gradient(40rem 26rem at 0% 0%, oklch(0.92 0.13 160 / 75%), transparent 70%),
+      linear-gradient(115deg, oklch(0.83 0.16 166), oklch(0.79 0.12 218));
+    box-shadow: 0 40px 100px -48px color-mix(in oklch, var(--glow-emerald) 70%, transparent);
+  }
+  /* On a coloured ground the button is white with navy words. */
+  :is(.site, .console) :is(.surface-carrier, .surface-bright) .astryx-button:not([data-variant="ghost"]) {
+    background-image: none;
+    background-color: oklch(0.995 0.002 242);
+    color: oklch(0.2 0.03 242);
+    box-shadow: 0 14px 30px -16px oklch(0.1 0.03 245 / 70%);
+    --color-icon-primary: oklch(0.2 0.03 242);
+  }
+  .surface-carrier .astryx-text-input :where(input)::placeholder {
+    color: oklch(0.42 0.03 242);
+  }
+  .site .surface-bright .astryx-clickable-card {
+    border-radius: 0.75rem;
+  }
+  .surface-carrier .astryx-text-input {
+    background-color: oklch(0.995 0.002 242);
+    --color-text-primary: oklch(0.2 0.03 242);
+    color: oklch(0.2 0.03 242);
+  }
+  .site .step-tile {
+    background-image: var(--gradient-action);
+    color: var(--primary-foreground);
+    --color-icon-primary: var(--primary-foreground);
+  }
+  .site-lift {
+    transition: transform var(--duration-slow-min) var(--ease-site);
+  }
+  .site-zoom {
+    transition: transform var(--duration-slow-max) var(--ease-site);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .site-lift:hover {
+      transform: translateY(-6px);
+    }
+    .group:hover .site-zoom {
+      transform: scale(1.05);
+    }
+  }
+
+}
+
+@layer utilities {
+  /* A carrier's page: its colour as a light from the top, and its name lit in it. */
+  .carrier-glow {
+    background-image:
+      radial-gradient(64rem 40rem at 88% -6%, color-mix(in oklch, var(--carrier-from) 62%, transparent), transparent 70%),
+      radial-gradient(48rem 30rem at 0% 6%, color-mix(in oklch, var(--carrier-to) 60%, transparent), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  /* Lifted toward white so every carrier's colour reads on the night ground. */
+  .text-carrier {
+    color: color-mix(in oklch, var(--carrier-from) 72%, white);
+  }
+}
+
+/* Film (components/site/motion). A video fades up over its still once it can play. */
+@layer components {
+  .film-fade {
+    opacity: 0;
+    transition: opacity var(--duration-slow-max) var(--ease-standard);
+  }
+  .film-fade[data-on] {
+    opacity: 1;
+  }
+  /* At rest (Reduce Motion, no script): the still, then every caption in turn. */
+  .film-stage {
+    position: relative;
+    padding-block: 6rem;
+  }
+  .film-screen {
+    position: relative;
+    height: min(60dvh, 40rem);
+  }
+  .film-captions {
+    display: grid;
+    gap: 4rem;
+    padding-top: 4rem;
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .film {
+      height: 460svh;
+    }
+    .film-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding: 0;
+      overflow: hidden;
+    }
+    .film-screen {
+      position: absolute;
+      inset: 0;
+      height: auto;
+      /* Its edges dissolve into the page, so the stage has no frame. */
+      mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+    }
+    /* Stage light behind the tiles, so the night has depth. */
+    .film-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(46rem 34rem at 78% 34%, color-mix(in oklch, var(--glow-cyan) 24%, transparent), transparent 70%),
+        radial-gradient(40rem 30rem at 58% 84%, color-mix(in oklch, var(--glow-emerald) 19%, transparent), transparent 70%);
+    }
+    /* A shade under the captions, so tiles passing behind never cost a word. */
+    .film-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(to top, var(--background) 8%, color-mix(in oklch, var(--background) 82%, transparent) 26%, transparent 42%);
+    }
+    @media (width >= 64rem) and (min-aspect-ratio: 3 / 2) {
+      .film-screen::after {
+        background-image: linear-gradient(to right, var(--background) 4%, color-mix(in oklch, var(--background) 80%, transparent) 34%, transparent 56%);
+      }
+    }
+    .film-captions {
+      position: relative;
+      display: grid;
+      align-items: end;
+      height: 100%;
+      padding-block: 0 12svh;
+    }
+    .film-scene {
+      grid-area: 1 / 1;
+      max-width: 34rem;
+      visibility: hidden;
+    }
+    @media (width >= 64rem) and (min-aspect-ratio: 3 / 2) {
+      .film-captions {
+        align-items: center;
+        padding-block: 0;
+      }
+      .film-scene .heading-display {
+        font-size: clamp(3.75rem, 6vw, 6rem);
+      }
+      .film-scene {
+        max-width: 41vw;
+      }
+    }
+    /* The still shown before the film loads is its end; hold it back so the story starts at the start. */
+    .film-still {
+      opacity: 0;
+    }
+  }
+  /* Room in each masked line or word: descenders below, and the last letter's edge, which tight tracking pushes out. */
+  .split-line {
+    padding-bottom: 0.12em;
+    padding-right: 0.07em;
+  }
+  .split-line-mask {
+    margin-bottom: -0.12em;
+    margin-right: -0.07em;
+  }
+}
+
+/* A light that follows the mouse across a panel (SiteMotion, Spotlight set --spot-x and --spot-y). */
+@layer components {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is([data-spot], .site .site-panel) {
+      position: relative;
+    }
+    :is([data-spot], .site .site-panel)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background-image: radial-gradient(22rem circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in oklch, var(--glow-emerald) 16%, transparent), transparent 70%);
+      transition: opacity var(--duration-medium-max) var(--ease-standard);
+    }
+    :is([data-spot], .site .site-panel):hover::after {
+      opacity: 1;
+    }
+  }
+}
+
+/* The two lights drift, slowly, behind a page's opening block. Transform only, on one layer. */
+.light-drift {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.light-drift::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background-image:
+    radial-gradient(38% 42% at 28% 34%, oklch(0.62 0.15 166 / 42%), transparent 70%),
+    radial-gradient(34% 40% at 74% 58%, oklch(0.6 0.13 224 / 36%), transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .light-drift::before {
+    animation: light-drift 26s ease-in-out infinite alternate;
+  }
+}
+@keyframes light-drift {
+  to {
+    transform: translate3d(9%, -7%, 0) rotate(14deg) scale(1.14);
+  }
+}
+
+/* Page transitions (components/patterns/page-transition.tsx moves these; the resting state is out of
+   sight). Over the page (its highest layer is 20), under the bar (40). Transform and opacity only. */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: clip;
+  pointer-events: none;
+}
+.page-curtain > * {
+  position: absolute;
+  inset: 0;
+}
+.page-curtain-shade {
+  background-color: oklch(0.09 0.018 245);
+  opacity: 0;
+}
+/* Opaque: the pages change behind it. Taller than the window, so its round corners pass out of view. */
+.page-curtain-sheet {
+  inset-block-start: -3rem;
+  border-radius: 3rem 3rem 0 0;
+  border-block-start: 1px solid color-mix(in oklch, var(--glow-emerald) 60%, transparent);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60rem 34rem at 12% 0%, oklch(0.6 0.13 168 / 34%), transparent 70%),
+    radial-gradient(52rem 32rem at 100% 12%, oklch(0.6 0.12 225 / 28%), transparent 70%);
+  transform: translateY(104%);
+}
+
+/* ------------------------------------------------------------------------------------------
+ * The dealer portal and the console (.console, set by components/patterns/console-frame.tsx).
+ * The same world as the website, built for work: a night-navy glass nav floating on a ground lit
+ * from two corners, raised panels, one lit tile per page. In light the ground is pale and the nav
+ * stays night, so the two themes keep one silhouette.
+ * ---------------------------------------------------------------------------------------- */
+
+:root {
+  --panel-ground: linear-gradient(170deg, oklch(1 0 0), oklch(0.988 0.005 225));
+  --panel-edge: oklch(0.255 0.03 242 / 9%);
+  --panel-shadow: inset 0 1px 0 oklch(1 0 0), 0 1px 2px oklch(0.255 0.03 242 / 5%), 0 18px 40px -26px oklch(0.255 0.05 242 / 34%);
+  --panel-shadow-up: inset 0 1px 0 oklch(1 0 0), 0 2px 4px oklch(0.255 0.03 242 / 6%), 0 30px 56px -28px oklch(0.255 0.06 242 / 48%);
+  --row-light: oklch(0.83 0.12 175 / 16%);
+}
+.dark {
+  --panel-ground: linear-gradient(165deg, oklch(0.248 0.034 238), oklch(0.19 0.027 244));
+  --panel-edge: oklch(1 0 0 / 9%);
+  --panel-shadow: inset 0 1px 0 oklch(1 0 0 / 7%), 0 24px 50px -30px oklch(0.06 0.02 245 / 95%);
+  --panel-shadow-up: inset 0 1px 0 oklch(1 0 0 / 12%), 0 34px 64px -30px oklch(0.04 0.02 245);
+  --row-light: oklch(0.83 0.14 170 / 9%);
+}
+
+.console {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+}
+/* The lit ground: fixed, one layer, never repainted by scrolling. */
+.console::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(56rem 34rem at 22% -14%, oklch(0.84 0.13 168 / 34%), transparent 70%),
+    radial-gradient(52rem 36rem at 104% 4%, oklch(0.8 0.11 222 / 32%), transparent 70%);
+}
+.dark .console::before {
+  background-image:
+    radial-gradient(56rem 34rem at 22% -14%, oklch(0.6 0.13 168 / 32%), transparent 70%),
+    radial-gradient(52rem 36rem at 104% 4%, oklch(0.55 0.12 226 / 30%), transparent 70%),
+    radial-gradient(44rem 30rem at 70% 116%, oklch(0.5 0.11 190 / 20%), transparent 70%);
+}
+
+@layer components {
+  /* Everything between the ground and the panels is clear. */
+  .console :is(.astryx-app-shell, .astryx-layout, .astryx-layout-content),
+  .console .astryx-app-shell div:has(> .astryx-app-shell-sidenav),
+  .console .astryx-app-shell-sidenav {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  /* The nav: one night-navy sheet, inset from the window, in both themes. */
+  .console .astryx-app-shell-sidenav {
+    padding: 0.75rem 0 0.75rem 0.75rem;
+    box-sizing: border-box;
+  }
+  .console .astryx-side-nav {
+    color-scheme: dark;
+    color: var(--foreground);
+    background-color: oklch(0.195 0.03 243 / 94%);
+    background-image:
+      radial-gradient(18rem 14rem at 0% 0%, oklch(0.6 0.13 168 / 38%), transparent 72%),
+      radial-gradient(16rem 14rem at 100% 100%, oklch(0.55 0.12 226 / 34%), transparent 72%);
+  }
+  /* The phone bar and drawer: the same sheet, edge to edge; the nav parts inside them are clear. */
+  .console :is(.astryx-app-shell-header, .astryx-mobile-nav-drawer) {
+    color-scheme: dark;
+    color: var(--foreground);
+    border-color: oklch(1 0 0 / 10%);
+    background-color: oklch(0.195 0.03 243);
+    background-image: radial-gradient(20rem 12rem at 0% 0%, oklch(0.6 0.13 168 / 38%), transparent 72%);
+  }
+  .console :is(.astryx-app-shell-header, .astryx-mobile-nav-drawer) .astryx-side-nav {
+    background: none;
+  }
+  .console .astryx-app-shell-sidenav .astryx-side-nav {
+    height: 100%;
+    border: 1px solid oklch(1 0 0 / 10%);
+    border-radius: 1.5rem;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 12%), 0 30px 60px -34px oklch(0.1 0.04 245 / 85%);
+    overflow: clip;
+  }
+  /* Its head and foot are the same sheet; the list between them scrolls by itself. */
+  .console .astryx-side-nav > * {
+    background-color: transparent;
+  }
+  .console .astryx-side-nav-item {
+    border-radius: 0.875rem;
+    color: oklch(0.86 0.014 235);
+    transition:
+      translate var(--duration-medium-min) var(--ease-site),
+      background-color var(--duration-fast-max) var(--ease-standard),
+      color var(--duration-fast-max) var(--ease-standard);
+  }
+  .console .astryx-side-nav-item:hover {
+    color: oklch(0.985 0.003 242);
+    background-color: oklch(1 0 0 / 8%);
+  }
+  /* Where you are: the lit gradient, dark ink. The one bright thing in the nav. */
+  .console .astryx-side-nav-item[data-selected="selected"] {
+    color: var(--on-glow);
+    background-color: transparent;
+    background-image: var(--gradient-action);
+    box-shadow: 0 12px 26px -14px var(--glow-emerald), inset 0 1px 0 oklch(1 0 0 / 45%);
+    --color-text-primary: var(--on-glow);
+    --color-text-secondary: var(--on-glow);
+    --color-icon-primary: var(--on-glow);
+    --color-icon-accent: var(--on-glow);
+    --color-accent: var(--on-glow);
+    --live-ink: var(--on-glow);
+    --muted-foreground: var(--on-glow);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .console .astryx-side-nav-item:not([data-selected="selected"]):hover {
+      translate: 4px 0;
+    }
+  }
+
+  /* Raised panels. */
+  .console .astryx-card,
+  .panel {
+    border: 1px solid var(--panel-edge);
+    border-radius: 1.25rem;
+    background-color: var(--card);
+    background-image: var(--panel-ground);
+    box-shadow: var(--panel-shadow);
+  }
+  .console .astryx-card .astryx-table-scroll-wrapper {
+    border-radius: 1.2rem;
+  }
+
+  /* Tables: a quiet head, tall rows, and a light that runs in from the left on hover. */
+  .console .astryx-table-header-cell {
+    background-color: transparent;
+    background-image: none;
+    font-size: 0.8125rem;
+    padding-block: 0.875rem;
+  }
+  .console .astryx-table-cell {
+    padding-block: 0.8125rem;
+  }
+  .console :is(.astryx-table-cell, .astryx-table-header-cell):first-child {
+    padding-inline-start: 1.25rem;
+  }
+  .console :is(.astryx-table-cell, .astryx-table-header-cell):last-child {
+    padding-inline-end: 1.25rem;
+  }
+  .console tbody tr.relative {
+    background-image: linear-gradient(90deg, var(--row-light), transparent 75%);
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition: background-size var(--duration-medium-max) var(--ease-site);
+  }
+  .console tbody tr.relative:is(:hover, :focus-within) {
+    background-size: 100% 100%;
+  }
+  /* A carrier's own colour at the head of its row: an edge, with a faint tint; more would read as an alarm on red carriers. */
+  .console tbody tr[data-carrier] {
+    background-image:
+      linear-gradient(var(--carrier-from), var(--carrier-to)),
+      linear-gradient(90deg, color-mix(in oklch, var(--carrier-from) 13%, transparent), transparent 70%);
+    background-repeat: no-repeat;
+    background-size: 5px 100%, 55% 100%;
+    transition: background-size var(--duration-medium-max) var(--ease-site);
+  }
+  .console tbody tr[data-carrier]:is(:hover, :focus-within) {
+    background-size: 9px 100%, 100% 100%;
+  }
+
+  /* Tabs: a segmented glass track; the chosen one is lit. */
+  .console .astryx-tab-list {
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.25rem;
+    border: 1px solid var(--panel-edge);
+    border-radius: 1rem;
+    background-color: color-mix(in oklch, var(--card) 72%, transparent);
+    box-shadow: inset 0 1px 3px oklch(0.2 0.03 242 / 10%);
+  }
+  .console .astryx-tab {
+    border-radius: 0.75rem;
+    padding-inline: 0.875rem;
+    font-weight: 600;
+  }
+  .console .astryx-tab-indicator {
+    display: none;
+  }
+  .console .astryx-tab[data-selected] {
+    color: var(--on-glow);
+    background-image: var(--gradient-action);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 45%), 0 8px 18px -12px var(--glow-emerald);
+    --color-text-primary: var(--on-glow);
+    --color-text-accent: var(--on-glow);
+    --live-ink: var(--on-glow);
+    --muted-foreground: var(--on-glow);
+  }
+
+  /* Fields: set into the panel, and lit when typed in. */
+  .console :is(.astryx-text-input, .astryx-text-area, .astryx-selector, .astryx-date-input, .astryx-number-input, .astryx-file-input) {
+    border-radius: 0.75rem;
+    transition: box-shadow var(--duration-fast-max) var(--ease-standard);
+  }
+  /* A field joined to its button (Show password) keeps the group's own corners. */
+  .console .astryx-input-group > .astryx-text-input:first-child {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .console .astryx-input-group > .astryx-button:last-child {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .console :is(.astryx-text-input, .astryx-text-area, .astryx-selector, .astryx-date-input):focus-within:not([data-status="error"]) {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--glow-emerald) 26%, transparent);
+  }
+
+  /* Menus, dialogs and the command palette: frosted sheets over a dimmed, blurred page. */
+  .console :is(.astryx-dropdown-menu, .astryx-selector-popup) {
+    border-radius: 1rem;
+  }
+  .console dialog {
+    border-radius: 1.5rem;
+    border: 1px solid var(--panel-edge);
+    background-color: color-mix(in oklch, var(--popover) 92%, transparent);
+    background-image: radial-gradient(30rem 14rem at 0% 0%, color-mix(in oklch, var(--glow-emerald) 15%, transparent), transparent 72%);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 14%), 0 60px 120px -40px oklch(0.05 0.03 245 / 80%);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+  .console dialog::backdrop {
+    background-color: oklch(0.12 0.03 245 / 58%);
+    backdrop-filter: blur(6px);
+  }
+  .console .astryx-mobile-nav dialog,
+  .console dialog.astryx-mobile-nav {
+    border-radius: 0;
+    background-image: none;
+  }
+  /* The palette opens with its field focused, so the caret is enough. */
+  .console dialog:has(.astryx-command-palette-item) input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .console .astryx-command-palette-item {
+    border-radius: 0.75rem;
+  }
+  .console .astryx-command-palette-item[data-highlighted] {
+    color: var(--on-glow);
+    background-image: var(--gradient-action);
+    --color-text-primary: var(--on-glow);
+    --color-text-secondary: var(--on-glow);
+    --color-icon-primary: var(--on-glow);
+    --color-icon-secondary: var(--on-glow);
+    --muted-foreground: var(--on-glow);
+  }
+
+  .console .astryx-button[data-variant="secondary"] {
+    background-image: linear-gradient(180deg, oklch(1 0 0 / 10%), transparent);
+  }
+  .console .astryx-banner {
+    border-radius: 1.25rem;
+  }
+
+  /* Loading: a light sweeps each shape in turn. It is a layer that slides, never a moving
+     background: a page can hold 80 shapes, and they must not cost the page that is loading. */
+  .console .astryx-skeleton {
+    position: relative;
+    overflow: clip;
+    border-radius: 0.625rem;
+    animation: none;
+  }
+  .console .astryx-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklch, var(--glow-cyan) 32%, transparent) 50%, transparent 70%);
+    transform: translateX(-100%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .console .astryx-skeleton::after {
+      animation: light-sweep 1.5s linear infinite;
+    }
+  }
+
+  /* The title of a portal or console page. */
+  .page-title {
+    font-family: var(--font-heading);
+    font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .page-title.num {
+    font-family: var(--font-heading);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Stat figures. */
+  .stat-figure {
+    font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  .stat-figure-lead {
+    font-size: clamp(3.25rem, 7vw, 6rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+  }
+  /* Delivered so far, as a bar of light. */
+  .meter {
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background-color: color-mix(in oklch, var(--foreground) 12%, transparent);
+  }
+  .meter > * {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-image: var(--gradient-action);
+    transform-origin: left;
+    transform: scaleX(var(--part, 0));
+    transition: transform var(--duration-slow-max) var(--ease-site);
+  }
+}
+@keyframes light-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@layer utilities {
+  /* The command bar over the page: frosted, so the ground's light comes through. */
+  .console-bar {
+    border: 1px solid var(--panel-edge);
+    background-color: color-mix(in oklch, var(--card) 66%, transparent);
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .console-bar,
+    .console dialog {
+      background-color: var(--popover);
+      backdrop-filter: none;
+    }
+  }
+  /* Work waiting: tangerine light from the corner of its tile. */
+  .panel-live {
+    background-image: radial-gradient(26rem 18rem at 100% 0%, color-mix(in oklch, var(--live) 40%, transparent), transparent 72%), var(--panel-ground);
+  }
+  .panel-lift {
+    transition:
+      translate var(--duration-medium-max) var(--ease-site),
+      box-shadow var(--duration-medium-max) var(--ease-site);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .panel-lift:hover {
+      translate: 0 -4px;
+      box-shadow: var(--panel-shadow-up);
+    }
+  }
+  /* A small bar in the carrier's colour, before its name. */
+  .carrier-chip {
+    background-image: linear-gradient(160deg, var(--carrier-from), var(--carrier-to));
+  }
+  /* A carrier's tile that can be chosen: ringed in the page's ink when it is. */
+  .console .astryx-selectable-card.surface-carrier {
+    border: 0;
+    border-radius: 1.25rem;
+    --selectable-card-ring-color: transparent;
+  }
+  .console .astryx-selectable-card.surface-carrier[data-selected="true"] {
+    outline: 3px solid var(--tile-ring, var(--glow-emerald));
+    outline-offset: 3px;
+  }
+}
+
+/* Entrances. Panels rise in turn, rows run in after them; once, on arrival. Under Reduce Motion
+   everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .cascade > * {
+    animation: cascade-in 240ms var(--ease-site) backwards;
+    animation-delay: calc(var(--i, 5) * 16ms);
+  }
+  .cascade > :nth-child(1) { --i: 0; }
+  .cascade > :nth-child(2) { --i: 1; }
+  .cascade > :nth-child(3) { --i: 2; }
+  .cascade > :nth-child(4) { --i: 3; }
+  .cascade > :nth-child(5) { --i: 4; }
+}
+@keyframes cascade-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
   }
 }

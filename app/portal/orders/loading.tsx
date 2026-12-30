@@ -5,11 +5,11 @@ import { HeaderSkeleton, PageSkeleton, TableSkeleton } from "@/components/portal
 
 export default function Loading() {
   return (
-    <PageSkeleton label="Loading orders">
-      <HeaderSkeleton />
-      <HStack gap={4}>
-        {[40, 88, 88, 104, 72].map((w, i) => (
-          <Skeleton key={i} width={w} height={20} index={i} />
+    <PageSkeleton label="Loading orders" gap={6}>
+      <HeaderSkeleton isLong />
+      <HStack gap={3} className="overflow-hidden">
+        {[72, 112, 112, 136, 96].map((w, i) => (
+          <Skeleton key={i} width={w} height={72} radius={3} index={i} />
         ))}
       </HStack>
       <TableSkeleton rows={10} columns={7} />

@@ -7,9 +7,10 @@ import { ValueChange } from "@/components/patterns/value-change"
 import { cn } from "@/lib/utils"
 
 /**
- * A row of figures: one bordered strip, cells split by hairlines. Every console screen that
- * leads with numbers (portal home, order detail, overview, fill screen) uses this, so a figure
- * always looks the same. Words that are not figures go in FactList, not here.
+ * The figures a page leads with, as raised tiles that arrive one after another. Every portal and
+ * console screen that shows numbers uses this, so a figure always looks the same. One tile may
+ * lead (`isLead`, twice the size) and one may be `isWide`: together they break the row into a
+ * bento. Words that are not figures go in FactList, not here.
  */
 export function StatGrid({
   columns = 4,
@@ -21,7 +22,7 @@ export function StatGrid({
   return (
     <dl
       className={cn(
-        "grid gap-px overflow-hidden rounded-lg border bg-border",
+        "cascade grid grid-flow-dense gap-3 md:gap-4",
         // Two figures stack on phones so their lines stay readable; four sit two by two; of
         // three, the first takes the full width on phones and the other two share a row.
         columns === 2 ? "sm:grid-cols-2" : "grid-cols-2",
@@ -35,11 +36,11 @@ export function StatGrid({
 }
 
 /**
- * One figure in a StatGrid: label, the number (mono, 24px), an optional line under it. A value
- * that is an element (Elapsed) sets its own faces.
- * `of` shows progress ("3 of 8"); `tone="live"` marks work still waiting (tangerine, nothing else);
- * `href` makes the whole cell a link. A number that changes while the page is open (a refresh
- * after a line is delivered) nudges in from the side it came from (ValueChange).
+ * One figure: its label, the number set large (Outfit, tabular), an optional line under it.
+ * `of` shows progress ("3 of 8") with a bar of light. `tone="live"` marks work still waiting
+ * (tangerine light, nothing else); `tone="brand"` lights the one tile a page is about (a balance).
+ * `href` makes the whole tile a link. A number that changes while the page is open nudges in from
+ * the side it came from (ValueChange).
  */
 export function Stat({
   label,
@@ -48,38 +49,48 @@ export function Stat({
   sub,
   tone,
   href,
+  isLead = false,
+  isWide = false,
+  action,
 }: {
   label: string
   value: React.ReactNode
-  /** The whole, for progress: renders "value of N". */
+  /** The whole, for progress: renders "value of N" and a bar. */
   of?: number
   sub?: React.ReactNode
-  tone?: "live" | "danger"
+  tone?: "live" | "danger" | "brand"
   href?: string
+  /** The page's main figure: two tiles wide and two high. */
+  isLead?: boolean
+  isWide?: boolean
+  /** A button under the figure (not with href: a link cannot hold a button). */
+  action?: React.ReactNode
 }) {
+  const part = of && typeof value === "number" ? Math.min(1, value / of) : undefined
+  // The figure is sized to its tile by how many characters it holds (.ops-fit), so a long
+  // amount shrinks before it wraps. A node (a running wait) is measured as its usual length.
+  const text = typeof value === "number" ? value.toLocaleString("en-US") : typeof value === "string" ? value : undefined
+  const len = Math.max(isLead ? 2 : 4, (text?.length ?? 9) + (of !== undefined ? 3 : 0))
   const body = (
     <>
       <dt>
-        <Text type="supporting">{label}</Text>
+        <Text type={isLead ? "body" : "supporting"} weight="medium" color="secondary">
+          {label}
+        </Text>
       </dt>
-      <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-        <Text
-          size="2xl"
-          weight="semibold"
-          color={tone ? "inherit" : "primary"}
+      <dd className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2 pt-2", isLead ? "mt-auto pt-6" : "mt-auto")}>
+        <span
           className={cn(
-            // One step down on phones, where a figure has half the width; a long one (an elapsed
-            // time) wraps between its units rather than running past the cell.
-            "leading-tight max-sm:text-2xl",
-            (typeof value === "string" || typeof value === "number") && "num",
+            "figure ops-fit-figure",
             tone === "live" && "text-live-ink",
             tone === "danger" && "text-danger-ink"
           )}
+          style={{ "--len": len, "--fit-max": isLead ? "8.5rem" : isWide ? "4.25rem" : "3rem" } as React.CSSProperties}
         >
-          {typeof value === "number" ? <ValueChange value={value}>{value}</ValueChange> : value}
-        </Text>
+          {typeof value === "number" ? <ValueChange value={value}>{value.toLocaleString("en-US")}</ValueChange> : value}
+        </span>
         {of !== undefined && (
-          <Text color="secondary" size="sm">
+          <Text color="secondary">
             of{" "}
             <Text type="inherit" className="num">
               {of}
@@ -87,6 +98,11 @@ export function Stat({
           </Text>
         )}
       </dd>
+      {part !== undefined && (
+        <dd aria-hidden className="meter mt-2" style={{ "--part": part } as React.CSSProperties}>
+          <span />
+        </dd>
+      )}
       {sub && (
         <dd>
           <Text type="supporting" display="block">
@@ -94,17 +110,18 @@ export function Stat({
           </Text>
         </dd>
       )}
+      {action && <dd className="pt-3">{action}</dd>}
     </>
   )
-  const cell = "flex min-w-0 flex-col gap-1 bg-card px-4 py-3.5"
+  const cell = cn(
+    "ops-stat ops-fit flex min-w-0 flex-col gap-1 text-foreground",
+    tone === "brand" ? "surface-bright rounded-card" : "panel",
+    tone === "live" && "panel-live",
+    isLead ? "col-span-2 row-span-2 min-h-64 p-6 md:p-8" : "min-h-36 p-4 md:p-5",
+    isWide && "col-span-2"
+  )
   return href ? (
-    <NextLink
-      href={href}
-      className={cn(
-        cell,
-        "transition-colors hover:bg-canvas focus-visible:bg-canvas"
-      )}
-    >
+    <NextLink href={href} className={cn(cell, "panel-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring")}>
       {body}
     </NextLink>
   ) : (
